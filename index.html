@@ -207,7 +207,7 @@
     @media(max-width:760px){.cta-bar{gap:.7rem;}.cta-bar .trust{width:100%;}}
     /* 10 Nov (blind SITE-BAR review + CEO): on a phone the 366px paragraph pushed Download below the first screen. Phones
        only: the buttons come right after the headline and its one line; the paragraph and the rest follow. The DOM keeps
-       its order (screen readers still read the paragraph first); desktop places every block on its own grid row. */
+       its order (screen readers still read the paragraph first). */
     @media (max-width:560px){
       .hero .wrap{display:flex;flex-direction:column;}
       .hero .wrap > *{order:3;}
@@ -215,6 +215,9 @@
       .hero .wrap > h1,.hero .wrap > .future-line{order:1;}
       .hero .wrap > .cta-bar{order:2;}
     }
+    .hero-intro{display:contents;}
+    .hero-intro > h1{order:1;}
+    .hero-intro > .hero-maker,.hero-intro > .hero-proof{order:3;}
     .trust{margin-top:1.2rem;font-family:var(--mono);font-size:0.77rem;color:var(--text-dim);letter-spacing:.01em;}
     .checks{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.7rem 1.9rem;margin:2.3rem 0 0;}
     .checks span{display:inline-flex;align-items:center;gap:.45rem;font-size:0.9rem;color:var(--text-mid);font-weight:500;}
@@ -222,44 +225,26 @@
 
     /* ---------- product showcase (cinematic Mac render · CSS chat mock) ---------- */
     .showcase{position:relative;margin:2.2rem auto 0;max-width:1040px;}
-    /* The headline is capped at 19ch for line length, which left 597px unused to
-       its right inside an 1180px column at every viewport. First attempt moved the
-       product window into that gap, which squeezed the demo to 548px and clipped
-       the code -- Matthew's call, and right: the demo is the one thing on this page
-       that must never be cropped. So the DEMO STAYS FULL WIDTH and the copy fills
-       the gap instead: headline left, supporting paragraph and buttons right. */
+    /* Keep the demo full width so its code fits. */
     @media (min-width:1200px){
       .hero .wrap{display:grid;
         grid-template-columns:minmax(0,36.5rem) minmax(0,1fr);
         column-gap:3.5rem;align-items:start;}
-      /* 10 Nov (blind review): a grid item is blockified, so the inline pill stretched the full 1180px; it keeps its own width. */
       .hero .wrap > .eyebrow{grid-column:1 / -1;grid-row:1;justify-self:start;}
-      /* The headline carries this column. At the shared 3rem cap it ran two
-         lines (104px) against a 291px copy column, leaving a ~340px hole
-         hanging under it -- the gap Matthew pointed at. Sizing it to the
-         column and centring it against the copy closes that, and a split
-         hero is where a large headline belongs anyway. */
-      /* 10 Nov (blind SITE-BAR review, CEO): the future-line had no grid cell, so the grid auto-placed it in row 6, under
-         the demo and the check row, and its -.75rem margin pulled it 12px into the checks. It is the copy column's lead
-         line now (row 2), and every block below it moves down one row. */
-      /* 21 Nov (CEO, blind review): centred against the copy column the headline sat low, with empty space above it.
-         It starts level with the copy's first line now. */
-      .hero .wrap > h1{grid-column:1;grid-row:2 / span 2;margin-bottom:0;
-        align-self:start;font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
+      .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 3;}
+      .hero-intro > h1{margin-bottom:0;
+        font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
+      .hero-intro > .hero-maker{margin-top:1.6rem;}
+      .hero-intro > .hero-proof{margin-top:1rem;}
       .hero .wrap > .future-line{grid-column:2;grid-row:2;margin:.5rem 0 0;max-width:none;}
-      .hero .wrap > .hero-maker{grid-column:1;grid-row:4;align-self:start;margin-top:1.6rem;}
-      /* 23 Nov (kit proof row): under the maker line, beside the price card and the why-pay card. */
-      .hero .wrap > .hero-proof{grid-column:1;grid-row:5 / span 2;align-self:start;margin-top:1rem;}
       .hero .wrap > p.sub{grid-column:2;grid-row:3;margin-top:.9rem;max-width:none;}
       .hero .wrap > .cta-bar{grid-column:2;grid-row:4;align-self:start;}
-      /* 10 Nov (Quality Desk): the "Free to start" card had no cell either, so it sat alone under the checks with half its
-         row empty. It explains the two buttons, so it goes right under them, as it does on phones. */
-      .hero .wrap > .nosub{grid-column:2;grid-row:5;margin:1rem 0 0;max-width:none;}
-      /* 22 Nov (growth check action 4): the "why pay" card follows the price card in the copy column; the demo and the
-         checks move down one row (sharing row 5 put it on top of the price card). */
-      .hero .wrap > .nosub.whypay{grid-row:6;margin-top:.75rem;}
-      .hero .showcase{grid-column:1 / -1;grid-row:7;}
-      .hero .wrap > .checks{grid-column:1 / -1;grid-row:8;}
+      /* The cards share a row, with the price on the left away from the chat button. */
+      .hero .wrap > .nosub{grid-row:5;margin:1rem 0 0;max-width:none;}
+      .hero .wrap > [data-price-card]{grid-column:1;}
+      .hero .wrap > .nosub.whypay{grid-column:2;}
+      .hero .showcase{grid-column:1 / -1;grid-row:6;}
+      .hero .wrap > .checks{grid-column:1 / -1;grid-row:7;}
     }
     .showcase::before{content:"";position:absolute;inset:-6% 2% -18% 2%;z-index:-1;border-radius:50%;
       background:radial-gradient(ellipse at center,rgba(168,85,247,.42),rgba(99,102,241,.16) 45%,transparent 72%);
@@ -1125,23 +1110,25 @@
 <section class="hero">
   <div class="wrap">
     <div class="eyebrow reveal in"><span class="dot"></span> Runs on your Mac · notarized by Apple</div>
-    <h1 class="reveal d1 in">AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span></h1>
-      <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
-      <!-- 2026-11-23 (RULES 77 fix 4; words: Article Studio, launch/app-bar/outlier/rules77-gaps-2026-11-23.md): the maker, with a
-           measured number (our run, 22 Nov 2026, Outlier 1.11.1020). Not "offline": that run did not record the network state. -->
-    <div class="hero-maker reveal d2 in">
-      <p class="maker-line">I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 92.6 tokens a second.</p>
-      <p class="maker-src">Outlier 1.11.1020, measured 22 Nov 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
-    </div>
-    <!-- 2026-11-23 (the CEO's kit-to-site order; the kit's proof component): three numbers we measured, each with its sample,
-         build and date, linked to the page that shows the method. Read from data/outlier-tier-benchmarks-2026-08/ (MMLU and
-         HumanEval tables, build 1.11.804) and data/v11-streaming-engine-benchmarks/ (Plus, 2026-06-24, build 1.11.593); the
-         Plus figure is the one in seo/_data/models.csv, which figure_provenance_gate holds the page to. -->
-    <div class="hero-proof reveal d2 in">
-      <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
-      <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
-      <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
-      <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
+    <div class="hero-intro">
+      <h1 class="reveal d1 in">AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span></h1>
+        <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
+        <!-- 2026-11-23 (RULES 77 fix 4; words: Article Studio, launch/app-bar/outlier/rules77-gaps-2026-11-23.md): the maker, with a
+             measured number (our run, 22 Nov 2026, Outlier 1.11.1020). Not "offline": that run did not record the network state. -->
+      <div class="hero-maker reveal d2 in">
+        <p class="maker-line">I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 92.6 tokens a second.</p>
+        <p class="maker-src">Outlier 1.11.1020, measured 22 Nov 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
+      </div>
+      <!-- 2026-11-23 (the CEO's kit-to-site order; the kit's proof component): three numbers we measured, each with its sample,
+           build and date, linked to the page that shows the method. Read from data/outlier-tier-benchmarks-2026-08/ (MMLU and
+           HumanEval tables, build 1.11.804) and data/v11-streaming-engine-benchmarks/ (Plus, 2026-06-24, build 1.11.593); the
+           Plus figure is the one in seo/_data/models.csv, which figure_provenance_gate holds the page to. -->
+      <div class="hero-proof reveal d2 in">
+        <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
+        <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
+      </div>
     </div>
       <p class="future-line reveal d2 in">Outlier runs the model on your own Mac, so your code and chats stay on it unless you use web search or Research. Pull the plug on the internet and it keeps answering.</p>
     <p class="sub reveal d2 in">It&rsquo;s built for the work you&rsquo;d rather not send to a cloud AI. With Pro it can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your chats and files are saved on your Mac, with no usage cap, and the <a href="/privacy.html">privacy page</a> explains the few connections it makes.</p>
