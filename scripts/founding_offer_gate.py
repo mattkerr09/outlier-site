@@ -108,7 +108,9 @@ def price_patterns(offer: dict) -> list[re.Pattern]:
             re.compile(r"\bfirst\s+\d+\s+buyers\b", re.I), re.compile(r"\bFounders\s+Lifetime\b", re.I)]
     for o in offer["offers"]:
         pats.append(re.compile(r"\b" + re.escape(o["code"]) + r"\b"))
-        pats += [re.compile(re.escape(p) + r"(?![\d])") for p in o.get("prices", [])]
+        # 2026-11-30: a per-seat or per-month figure ("Otter Pro $16.99/user/month") is a rival's price, never our
+        # one-time sale price, so it is not a leftover of the offer.
+        pats += [re.compile(re.escape(p) + r"(?![\d])(?!\s*/\s*(?:user|seat|mo\b|month))") for p in o.get("prices", [])]
     return pats
 
 
@@ -420,6 +422,10 @@ def self_check() -> int:
         ("leftovers after the end", wired + card % ends, wired, f"{SALE_LINE} until {ends[:10]}", after, 1),
         ("hidden span left after the end", clean, clean + span, "", after, 1),
         ("clean after the end", clean, clean, "Pro Lifetime: $249 once.", after, 0),
+        # 2026-11-30: a rival's per-seat price that happens to equal the sale figure is not a leftover; ours still is.
+        ("a rival's monthly price after the end", clean, clean + "<p>Otter Pro $16.99/user/month</p>", "", after, 0),
+        ("the sale price once after the end", clean, clean + "<p>Pro for $16.99 once</p>", "", after, 1),
+        ("the sale price per month after the end", clean, clean + "<p>Pro for $16.99 / mo</p>", "", after, 0),
     ]
     cases += [
         ("a former price is back", wired.replace('data-founding data-now=', 'data-founding data-ref="$24.50" data-now=') + card % ends, wired, "", before, 1),
