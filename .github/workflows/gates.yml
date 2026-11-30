@@ -191,6 +191,9 @@ jobs:
           python3 scripts/rival_price_gate.py .
           python3 scripts/tier_count_gate.py .
           python3 scripts/tier_lineup_gate.py .
+          # 2026-11-30: a page's <meta name="last-modified"> must equal its own JSON-LD dateModified. 97 pages had drifted
+          # (build_mac_checker.py and typed_url_pages.py also write the tag). Fix with: python3 scripts/meta_lastmod_sync.py
+          python3 scripts/meta_lastmod_sync.py --check .
 
       # 2026-11-20 (Outlier): the scripts/test_*.py page tests were never run by CI, so 22 of them sat red unnoticed and hid a real
       # regression (the /best/ rewrite dropped a quick answer's requirements and pushed answers below the method text). They are
