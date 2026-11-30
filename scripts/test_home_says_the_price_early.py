@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Check the regular and sale prices near the home page buttons."""
+
+from pathlib import Path
+import re
+
+HOME = Path(__file__).resolve().parents[1] / "index.html"
+PRICE = (
+    r"Pro is <span data-pbox-regular>([^<]*)</span>"
+    r"<span data-pbox-founding hidden>([^<]*)</span>"
+)
+
+
+def check(page):
+    descriptions = re.findall(r'<meta name="description" content="([^"]*)">', page)
+    assert len(descriptions) == 1, "expected one meta description"
+    description = descriptions[0]
+    assert "$39 once" in description and len(description) < 160, description
+
+    hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S)
+    assert hero, "hero section missing"
+    price_area = re.search(
+        r'<div class="cta-row[^"]*">.*?</div>\s*<p class="trust[^"]*">[^<]*</p>'
+        r'(.*?)<p class="phone-link">',
+        hero[1],
+        re.S,
+    )
+    assert price_area, "hero buttons, trust line or phone line missing"
+    assert price_area[1].count("data-pbox-regular") == 1, "expected one hero regular price"
+    assert price_area[1].count("data-pbox-founding") == 1, "expected one hero sale price"
+    hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + PRICE + r"</p>\s*", price_area[1])
+    assert hero_price and hero_price[1] == "$39 once", "hero price or hidden sale span missing"
+
+    pricing = re.search(r'<section id="pricing">(.*?)</section>', page, re.S)
+    assert pricing, "pricing section missing"
+    pricing_heading = re.search(r"<h2>(.*?)</h2>", pricing[1], re.S)
+    assert pricing_heading, "pricing heading missing"
+    pricing_price = re.search(PRICE, pricing_heading[1])
+    assert pricing_price and hero_price[2] == pricing_price[2], "hero and pricing sale wording differ"
+
+
+if __name__ == "__main__":
+    check(HOME.read_text(encoding="utf-8"))
+    print("PASS: the meta description and hero show the price early")
