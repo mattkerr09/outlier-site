@@ -7,6 +7,9 @@ from types import SimpleNamespace
 import pytest
 
 import checkout_price_gate as gate
+from founding_offer_strip import LLMS_LINE, LLMS_SENTENCE, strip_llms
+from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sale_copy
+from typed_url_pages import is_sale
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -168,5 +171,19 @@ def test_default_clock(site, monkeypatch):
 def test_sale_copy(name):
     text = (ROOT / name).read_text(encoding="utf-8")
     assert "applies the discount" not in text
-    assert SALE_LINE in text
-    assert "Checkout charges the sale price." in text
+    if is_sale(name, text):
+        assert SALE_LINE in text
+        assert "Checkout charges the sale price." in text
+        if name == "llms.txt":
+            assert "Pro adds every model for $39 once." + LLMS_SENTENCE in text
+            assert LLMS_LINE.search(text), "llms.txt sale price line differs"
+    elif name == "index.html":
+        check_no_home_sale_copy(text)
+        assert "Checkout charges the sale price." not in text
+        assert '<span data-pbox-regular>$39 once</span>' in text
+    else:
+        check_no_sale_copy(text)
+        assert "Checkout charges the sale price." not in text
+        assert strip_llms("Pro adds every model for $39 once." + LLMS_SENTENCE) in text
+        pricing = text.split("## Pricing", 1)[1].split("\n## ", 1)[0]
+        assert "$39 once, activates on up to 3 Macs, 30-day money-back guarantee." in pricing

@@ -95,6 +95,23 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
+def write_generator_fixture(root):
+    about = read("about/index.html")
+    target = root / "about/index.html"
+    target.parent.mkdir()
+    target.write_text(about, encoding="utf-8")
+    sale = typed_url_pages.is_sale("about/index.html", about)
+    for slug in (*typed_url_pages.PAGES, *typed_url_pages.HELP_PAGES):
+        path = f"{slug}/index.html"
+        target = root / path
+        target.parent.mkdir()
+        built = typed_url_pages.build(slug)
+        if not sale:
+            assert typed_url_pages.OFFER_BAR not in built, f"/{slug}/ still generates an offer bar"
+            built = typed_url_pages.strip_page(path, built)
+        target.write_text(built, encoding="utf-8")
+
+
 def sitemap_urls(raw):
     return [node.text.rstrip("/") for node in ET.fromstring(raw).iter()
             if node.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"]
@@ -212,14 +229,10 @@ class HelpPages(unittest.TestCase):
         self.assertIn("/help/", [n.attrs.get("href") for n in home.root.find("footer")[0].find("a")])
 
     def test_generator_and_drift_control(self):
-        slugs = (*typed_url_pages.PAGES, *typed_url_pages.HELP_PAGES)
         self.assertTrue(set(SAFETY) <= set(typed_url_pages.HELP_PAGES))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for slug in ("about", *slugs):
-                target = root / slug / "index.html"
-                target.parent.mkdir()
-                target.write_text(read("about/index.html") if slug == "about" else typed_url_pages.build(slug), encoding="utf-8")
+            write_generator_fixture(root)
             with patch.object(typed_url_pages, "ROOT", root):
                 self.assertEqual(typed_url_pages.main(["--check"]), 0)
                 target = root / "support/index.html"

@@ -14,9 +14,11 @@ import unittest
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
+from typed_url_pages import strip_page
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "best/free-local-ai-mac/index.html"
+PAGE_PATH = "best/free-local-ai-mac/index.html"
+PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/best/free-local-ai-mac/"
 EDIT_DATE = "2026-11-20"   # re-pinned 2026-11-20: the CEO-ordered /best/ unranking (8560cbe7d, 118acb694) re-dated the page
 
@@ -133,29 +135,38 @@ class FreeLocalAIAnswer(unittest.TestCase):
     def test_protected_blocks_unchanged(self):
         # 2026-11-20 re-pin: every block below was reviewed after that day's sale wording (2fa7aa899), no former price
         # (f5a7902b2), the /best/ unranking and live re-read (8560cbe7d, 118acb694) and the restored early-answer requirements.
+        # Each entry pins the sale hash and the stripped hash. None means the strip leaves the block as it is.
         protected = (
             # re-pinned 2026-11-20: Matthew's exact sale line (2fa7aa899) and no former price (f5a7902b2) changed this box
             (r'<div class="pbox" data-pbox="answer">.*?</div>',
-             "ade7f948ace65d223b964cb0665a6b110826adba4fecfaf8c330ac1c2b603b55"),
+             "ade7f948ace65d223b964cb0665a6b110826adba4fecfaf8c330ac1c2b603b55",
+             "193903fefc90f3a23599ae0fbc3555c96eedd4e5fbf4b7002235fd96d16a4bf8"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
             (r'<div class="cta">.*?</div>',
-             "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc"),
+             "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc",
+             "752c517a79741d955835aeead262a232bc76d87f5ded41f09ce5d53efc0146b5"),
             # re-pinned 2026-11-20: the rival rows were corrected from that day's live re-read (118acb694)
             (r'<table>.*?</table>',
-             "195f4ec45ac69133221665f2b7e6b78bdea178eb36085a0fc484ade32fd7cd4d"),
+             "195f4ec45ac69133221665f2b7e6b78bdea178eb36085a0fc484ade32fd7cd4d", None),
             (r'<p>Prices and licences read .*?</p>',
-             "f46d6cb5029d821c990fa8fe397b8530e4a3b3978b0c4d731e1435cab2ca5ff8"),
+             "f46d6cb5029d821c990fa8fe397b8530e4a3b3978b0c4d731e1435cab2ca5ff8", None),
             (r'<span class="byline" data-claims-checked=.*?</span>',
-             "74684029fe7e466a3d3bd19368365f52e374a3f60f4d2f77c8ff59771f573436"),
+             "74684029fe7e466a3d3bd19368365f52e374a3f60f4d2f77c8ff59771f573436", None),
             (r'<section class="subscribe-strip">.*',
-             "839ca422db5df9b97e694c7bbf7362562bbaa1ca950498d16639a4adb769bca2"),  # 23 Nov: only change, mac-only.js?v=20261121 -> v=20261123 (phone outline button; proven by reverting the string)
+             "839ca422db5df9b97e694c7bbf7362562bbaa1ca950498d16639a4adb769bca2",  # 23 Nov: mac-only.js phone button update
+             "1e4f74214e170e0c55a430103494872d19489d4a429d298e8fc6f9631be706ff"),
             (r'<div class="quick-answer">.*?(<ul>.*?</ul>)',
-             "9fdb588f4057eb516ab7f8e9093a957a184fc13a7106f95b8a4edaffec4cc0bb"),
+             "9fdb588f4057eb516ab7f8e9093a957a184fc13a7106f95b8a4edaffec4cc0bb", None),
         )
-        for pattern, expected in protected:
+        stripped = strip_page(PAGE_PATH, self.raw)
+        for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):
-                self.assertEqual(hashlib.sha256(release_neutral(block(pattern, self.raw)).encode()).hexdigest(),
-                                 expected)
+                after_pin = after_pin or sale_pin
+                if stripped != self.raw:
+                    self.assertEqual(hashlib.sha256(release_neutral(block(pattern, self.raw)).encode()).hexdigest(),
+                                     sale_pin)
+                self.assertEqual(hashlib.sha256(release_neutral(block(pattern, stripped)).encode()).hexdigest(),
+                                 after_pin)
 
     def test_article_word_floor_and_no_new_external_links(self):
         useful = re.sub(r'<div class="(?:byline-row|pbox|cta|related)"[^>]*>.*?</div>',

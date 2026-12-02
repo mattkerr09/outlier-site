@@ -11,6 +11,8 @@ import xml.etree.ElementTree as ET
 
 import download_size
 import typed_url_pages
+from test_help_pages_1120 import write_generator_fixture
+from test_home_says_the_price_early import check_no_sale_copy
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPARE = (
@@ -88,11 +90,15 @@ def check_download(raw):
                  "drag Outlier to Applications", "brew install --cask outlier-host/tap/outlier",
                  "download a model tier before going offline", "Pro keeps working", "opt-in"):
         assert fact.lower() in text.lower(), f"missing download fact: {fact}"
-    # Ignore only the existing sale mount's data attribute and reveal scripts.
-    static = re.sub(r'<span data-pbox-founding hidden>.*?</span>', "", raw, flags=re.S)
-    static = re.sub(r'<script\b[^>]*>.*?</script>', "", static, flags=re.S)
-    static = re.sub(r'data-now="[^"]*"', "", static)
-    assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static sale price outside hidden founding span"
+    if typed_url_pages.is_sale("download/index.html", raw):
+        # Ignore only the existing sale mount's data attribute and reveal scripts.
+        static = re.sub(r'<span data-pbox-founding hidden>.*?</span>', "", raw, flags=re.S)
+        static = re.sub(r'<script\b[^>]*>.*?</script>', "", static, flags=re.S)
+        static = re.sub(r'data-now="[^"]*"', "", static)
+        assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static sale price outside hidden founding span"
+    else:
+        check_no_sale_copy(raw)
+        assert "$39 once" in text and "$79 once" in text, "regular prices missing from download"
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faqs = [s for s in schemas if s.get("@type") == "FAQPage"]
     assert len(faqs) == 1, "expected one FAQPage"
@@ -135,8 +141,11 @@ class DownloadLlmsCompare(unittest.TestCase):
                      '<meta charset="UTF-8"><meta name="robots" content="noindex">'), "noindex", "download noindex")
         self.control(check_download, raw, raw.replace('</h1>', '</h1><p>Buy for $16.99</p>', 1),
                      "static sale price", "static $16.99 outside hidden founding span")
-        self.control(check_download, raw, raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1),
-                     "static sale price", "sale span unhidden")
+        if typed_url_pages.is_sale("download/index.html", raw):
+            planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
+        else:
+            planted = raw.replace('</h1>', '</h1><span data-pbox-founding>$16.99</span>', 1)
+        self.control(check_download, raw, planted, "static sale price", "sale span unhidden")
         self.control(check_download, raw, raw.replace('<h3>Is Outlier free?</h3>', '<h3>Another question?</h3>'),
                      "not visible", "FAQ question missing")
         self.control(check_download, raw, raw.replace(f'The installer is about {size} MB', f'The installer is about {size + 1} MB'),
@@ -145,10 +154,7 @@ class DownloadLlmsCompare(unittest.TestCase):
     def test_rebuild_and_check_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for slug in ("about", *typed_url_pages.PAGES, *getattr(typed_url_pages, "HELP_PAGES", ())):
-                target = root / slug / "index.html"
-                target.parent.mkdir()
-                target.write_text(read("about/index.html") if slug == "about" else typed_url_pages.build(slug), encoding="utf-8")
+            write_generator_fixture(root)
             with patch.object(typed_url_pages, "ROOT", root):
                 self.assertEqual(typed_url_pages.main(["--check"]), 0)
                 target = root / "download/index.html"

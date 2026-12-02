@@ -18,6 +18,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
 import download_size  # noqa: E402
+from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
+
+OFFER_BAR = '<div data-founding '
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
@@ -116,14 +119,28 @@ def pricing_faq() -> str:
                 for q, a in FAQ))
 
 
+def strip_page(path: str, text: str) -> str:
+    """Apply the sale strip's whole-file rules for HTML and llms.txt."""
+    if path in {"llms.txt", "llms-full.txt"}:
+        return swap_text(strip_llms(text))
+    text = strip_html(text)
+    if path == "index.html":
+        text = strip_home(text)
+    return swap_text(text)
+
+
+def is_sale(path: str, text: str) -> bool:
+    return strip_page(path, text) != text
+
+
 def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
-    tail_start = s.index('<div data-founding ')
-    tail = s[tail_start:s.index('<script data-pbox-script>')]
+    tail_start = s.find(OFFER_BAR)
+    tail = s[tail_start:s.index('<script data-pbox-script>', tail_start)] if tail_start != -1 else ""
     return head, nav, footer, tail
 
 
@@ -189,9 +206,14 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv
     changed = False
     for slug in (*PAGES, *HELP_PAGES):
-        out = ROOT / slug / "index.html"
+        path = f"{slug}/index.html"
+        out = ROOT / path
         new = build(slug)
-        same = out.exists() and out.read_text(encoding="utf-8") == new
+        expected = new
+        if check and OFFER_BAR not in new:
+            # The shared product box still emits hidden sale spans after the bar is removed.
+            expected = strip_page(path, new)
+        same = out.exists() and out.read_text(encoding="utf-8") == expected
         changed |= not same
         print(f"  /{slug}/: {'unchanged' if same else ('would write' if check else 'written')}")
         if not check and not same:

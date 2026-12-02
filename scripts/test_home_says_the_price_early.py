@@ -4,11 +4,24 @@
 from pathlib import Path
 import re
 
+from founding_offer_strip import CARD_COMMENT_NEW
+from typed_url_pages import is_sale
+
 HOME = Path(__file__).resolve().parents[1] / "index.html"
-PRICE = (
-    r"Pro is <span data-pbox-regular>([^<]*)</span>"
-    r"<span data-pbox-founding hidden>([^<]*)</span>"
-)
+REGULAR_PRICE = r"Pro is <span data-pbox-regular>([^<]*)</span>"
+PRICE = REGULAR_PRICE + r"<span data-pbox-founding hidden>([^<]*)</span>"
+
+
+def check_no_sale_copy(page):
+    for marker in ("data-pbox-founding", "data-founding"):
+        assert marker not in page, f"sale markup remains: {marker}"
+    for word in ("16.99", "34.99", "Black Friday"):
+        assert word not in page, f"static sale price or wording remains: {word}"
+
+
+def check_no_home_sale_copy(page):
+    # The strip writes this exact history note after removing the sale branch.
+    check_no_sale_copy(page.replace(CARD_COMMENT_NEW, "", 1))
 
 
 def check(page):
@@ -27,16 +40,26 @@ def check(page):
     )
     assert price_area, "hero buttons, trust line or phone line missing"
     assert price_area[1].count("data-pbox-regular") == 1, "expected one hero regular price"
-    assert price_area[1].count("data-pbox-founding") == 1, "expected one hero sale price"
-    hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + PRICE + r"</p>\s*", price_area[1])
-    assert hero_price and hero_price[1] == "$39 once", "hero price or hidden sale span missing"
+    sale = is_sale("index.html", page)
+    if sale:
+        assert price_area[1].count("data-pbox-founding") == 1, "expected one hero sale price"
+        hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + PRICE + r"</p>\s*", price_area[1])
+        assert hero_price and hero_price[1] == "$39 once", "hero price or hidden sale span missing"
+    else:
+        check_no_home_sale_copy(page)
+        hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + REGULAR_PRICE + r"</p>\s*", price_area[1])
+        assert hero_price and hero_price[1] == "$39 once", "expected one hero price of $39 once"
 
     pricing = re.search(r'<section id="pricing">(.*?)</section>', page, re.S)
     assert pricing, "pricing section missing"
     pricing_heading = re.search(r"<h2>(.*?)</h2>", pricing[1], re.S)
     assert pricing_heading, "pricing heading missing"
-    pricing_price = re.search(PRICE, pricing_heading[1])
-    assert pricing_price and hero_price[2] == pricing_price[2], "hero and pricing sale wording differ"
+    if sale:
+        pricing_price = re.search(PRICE, pricing_heading[1])
+        assert pricing_price and hero_price[2] == pricing_price[2], "hero and pricing sale wording differ"
+    else:
+        pricing_price = re.search(REGULAR_PRICE, pricing_heading[1])
+        assert pricing_price and pricing_price[1] == "$39 once", "pricing heading must say $39 once"
 
 
 if __name__ == "__main__":

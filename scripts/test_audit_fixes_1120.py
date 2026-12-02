@@ -12,11 +12,20 @@ from unittest.mock import patch
 
 import sitemap_lastmod
 import typed_url_pages
+from founding_offer_strip import strip_home, swap_text
+from test_help_pages_1120 import write_generator_fixture
+from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sale_copy
 
 ROOT = Path(__file__).resolve().parents[1]
 SALE = "Black Friday sale: $16.99 once through December 2. Then $39"
 BUNDLE = "Black Friday sale: $34.99 once through December 2. Then $79"
-CORRECTION = "Both removed. Outlier has one price, paid once: $39 once; the Black Friday sale lowers it through December 2."
+CORRECTION = ('Both removed. Outlier has one price, paid once: <strong>$39 once</strong>; '
+              'the Black Friday sale lowers it through December 2.')
+PRICE_QUESTION = "What happens after December 2?"
+PRICE_ANSWER = "The Black Friday sale ends. From December 3, Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."
+HOME_PRICE_COMMENT = "the current $39 regular price and $16.99 sale price"
+HOME_BNPL_COMMENT = "$39 and $16.99 are under Dodo's $50.01"
+RECEIPT_FALLBACK = "if (_o && _o.offer === 'founding' && (Date.now() - (_o.t || 0)) < 864e5) _value = 16.99;"
 TERMS_UPDATED = ('<p class="updated">Last updated: 2026-11-04 (one licence, one price, up to 3 Macs at a time; '
                  '2026-11-02: a lost or dead Mac, we release its seat) · Kerr &amp; Company LLC, Grand Rapids, MI</p>')
 TERMS_CHANGED = ('<p class="updated">Changed 2026-11-04: "lifetime" means the same for every Outlier lifetime licence, '
@@ -72,23 +81,40 @@ def check_pricing(raw):
                  "30 days, no questions asked", "$39 once", "$79 once",
                  "Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update."):
         assert fact in text, f"missing pricing fact: {fact}"
-    spans = re.findall(r'<span data-pbox-founding hidden>(.*?)</span>', raw, re.S)
-    assert all(any(line in span for span in spans) for line in (SALE, BUNDLE)), "pricing sale lines must be in hidden founding spans"
-    static = re.sub(r'<span data-pbox-founding hidden>.*?</span>', "", raw, flags=re.S)
-    static = re.sub(r'<script\b[^>]*>.*?</script>', "", static, flags=re.S)
-    static = re.sub(r'data-now="[^"]*"', "", static)
-    assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static pricing sale price outside hidden founding spans"
+    sale = typed_url_pages.is_sale("pricing/index.html", raw)
+    question = PRICE_QUESTION
+    if sale:
+        spans = re.findall(r'<span data-pbox-founding hidden>(.*?)</span>', raw, re.S)
+        assert all(any(line in span for span in spans) for line in (SALE, BUNDLE)), "pricing sale lines must be in hidden founding spans"
+        static = re.sub(r'<span data-pbox-founding hidden>.*?</span>', "", raw, flags=re.S)
+        static = re.sub(r'<script\b[^>]*>.*?</script>', "", static, flags=re.S)
+        static = re.sub(r'data-now="[^"]*"', "", static)
+        assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static pricing sale price outside hidden founding spans"
+    else:
+        check_no_sale_copy(raw)
+        assert '<span data-pbox-regular>: $39 once</span>' in article
+        assert '<span data-pbox-regular>$79 once</span>' in article
+        question = swap_text(question)
+        assert f"<h3>{question}</h3>\n    <p>{swap_text(PRICE_ANSWER)}</p>" in article
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faq = next(s for s in schemas if s.get("@type") == "FAQPage")
     assert [q["name"] for q in faq["mainEntity"]] == [
-        "Is it a subscription?", "What happens after December 2?", "Is there a free version?"]
+        "Is it a subscription?", question, "Is there a free version?"]
+    if not sale:
+        assert faq["mainEntity"][1]["acceptedAnswer"]["text"] == swap_text(PRICE_ANSWER)
     for q in faq["mainEntity"]:
         assert q["name"] in text and q["acceptedAnswer"]["text"] in text, "FAQ does not match visible copy"
 
 
 def check_correction(raw):
-    assert CORRECTION in visible(raw), "benchmark correction is stale"
-    assert "$49 once" not in visible(raw), "benchmark still says $49 once"
+    if typed_url_pages.is_sale("data/local-ai-benchmarks-mac-2026/index.html", raw):
+        sentence = CORRECTION
+    else:
+        check_no_sale_copy(raw)
+        sentence = swap_text(CORRECTION)
+    text = visible(raw)
+    assert visible(sentence) in text, "benchmark correction is stale"
+    assert "$49 once" not in text, "benchmark still says $49 once"
 
 
 def check_terms(raw):
@@ -100,20 +126,33 @@ def check_terms(raw):
 def check_thanks(raw):
     lines = [s for s in re.findall(r'<p><strong>.*?</p>', raw, re.S) if "once" in s]
     assert len(lines) == 2
+    sale_state = typed_url_pages.is_sale("thank-you.html", raw)
+    if not sale_state:
+        # The strip keeps the receipt's fallback for a purchase started during the sale.
+        check_no_sale_copy(raw.replace(RECEIPT_FALLBACK, "", 1))
     # 2026-11-20 (Matthew, 13:04:44Z): the sale line carries no comparison ("% off", "November price") any more.
     expected = (("Crisp Video", "$29", "$9.99", "$29"),
                 ("Check Engine SEO", "$39", "$19.99", "$39"))
     for line, (name, regular, sale, later) in zip(lines, expected):
         assert name in line
-        assert re.findall(r'\$\d+(?:\.\d+)?', line) == [regular, sale, later], "cross-sell prices differ"
-        assert f"Black Friday sale: {sale} once through December 2. Then {later}" in line
+        if sale_state:
+            assert re.findall(r'\$\d+(?:\.\d+)?', line) == [regular, sale, later], "cross-sell prices differ"
+            assert f"Black Friday sale: {sale} once through December 2. Then {later}" in line
+        else:
+            assert re.findall(r'\$\d+(?:\.\d+)?', line) == [regular], "cross-sell prices differ"
+            assert f'<span data-pbox-regular>{regular} once</span>' in line
         assert "% off" not in line and "November price" not in line
 
 
 def check_home(raw):
     assert "reaches Matthew directly" in raw and "reaches Matt directly" not in raw, "maker name is stale"
-    assert "the current $39 regular price and $16.99 sale price" in raw, "instalment comment is stale"
-    assert "$39 and $16.99 are under Dodo's $50.01" in raw, "BNPL comment is stale"
+    if typed_url_pages.is_sale("index.html", raw):
+        assert HOME_PRICE_COMMENT in raw, "instalment comment is stale"
+        assert HOME_BNPL_COMMENT in raw, "BNPL comment is stale"
+    else:
+        check_no_home_sale_copy(raw)
+        assert strip_home(f"and {HOME_PRICE_COMMENT} are under both floors") in raw, "instalment comment is stale"
+        assert strip_home(f"// 2026-11-19: {HOME_BNPL_COMMENT} instalment floor") in raw, "BNPL comment is stale"
     comments = " ".join(re.findall(r'/\*.*?\*/|//[^\n]*', raw, re.S))
     assert not re.search(r'\$49(?![\d.])', comments), "comment still says $49"
 
@@ -136,17 +175,18 @@ class AuditFixes(unittest.TestCase):
         for price in ("$16.99", "$34.99"):
             self.control(check_pricing, raw, raw.replace('<h1>Outlier pricing</h1>',
                          f'<h1>Outlier pricing</h1><p>{price}</p>'), f"static pricing {price}")
-        self.control(check_pricing, raw, raw.replace('data-pbox-founding hidden>',
-                     'data-pbox-founding>', 1), "pricing sale span visible")
+        if typed_url_pages.is_sale("pricing/index.html", raw):
+            planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
+        else:
+            planted = raw.replace('<span data-pbox-regular>: $39 once</span>',
+                                  f'<span data-pbox-regular>: $39 once</span><span data-pbox-founding>{SALE}</span>', 1)
+        self.control(check_pricing, raw, planted, "pricing sale span visible")
         self.control(check_pricing, raw, raw.replace("Outlier is $39 once and the bundle is $79 once",
                      "Outlier is $16.99 once and the bundle is $34.99 once"), "FAQ sale prices")
         self.assertIn('<loc>https://outlier.host/pricing/</loc>', read("sitemap.xml"))
         # Exercise --check's exit code on drift without writing to the checkout.
         with tempfile.TemporaryDirectory() as tmp:
-            for slug in ("about", *typed_url_pages.PAGES, *typed_url_pages.HELP_PAGES):
-                target = Path(tmp) / slug / "index.html"
-                target.parent.mkdir()
-                target.write_text(read("about/index.html") if slug == "about" else typed_url_pages.build(slug))
+            write_generator_fixture(Path(tmp))
             target = Path(tmp) / "pricing/index.html"
             planted = target.read_text().replace("Outlier pricing</h1>", "Old pricing</h1>")
             self.assertNotEqual(planted, target.read_text())
@@ -162,9 +202,9 @@ class AuditFixes(unittest.TestCase):
         raw = read(rel)
         self.control(check_correction, raw, raw.replace('paid once: <strong>$39 once</strong>',
                      'paid once: <strong>$49 once</strong>'), "benchmark $49 once")
-        self.control(check_correction, raw, raw.replace(
-            'Both removed. Outlier has one price, paid once: <strong>$39 once</strong>; the Black Friday sale lowers it through December 2.',
-            'Both removed; <strong>$49 once</strong> is the only Outlier price.'),
+        sentence = CORRECTION if typed_url_pages.is_sale(rel, raw) else swap_text(CORRECTION)
+        self.control(check_correction, raw, raw.replace(sentence,
+                     'Both removed; <strong>$49 once</strong> is the only Outlier price.'),
             "restored old benchmark correction")
 
     def test_3_terms_prices_only(self):
@@ -177,13 +217,19 @@ class AuditFixes(unittest.TestCase):
 
     def test_4_crisp_and_other_receipt_prices(self):
         raw = read("thank-you.html")
-        self.control(check_thanks, raw, raw.replace("Then $29", "Then $19", 1), "Crisp Then $19")
+        if typed_url_pages.is_sale("thank-you.html", raw):
+            planted = raw.replace("Then $29", "Then $19", 1)
+        else:
+            planted = raw.replace('data-pbox-regular>$29 once</span>',
+                                  'data-pbox-regular>$29 once</span> Then $19', 1)
+        self.control(check_thanks, raw, planted, "Crisp Then $19")
         self.control(check_thanks, raw, raw.replace('data-pbox-regular>$29 once', 'data-pbox-regular>$19 once', 1), "Crisp regular $19")
 
     def test_5_home_name_and_comments(self):
         raw = read("index.html")
         self.control(check_home, raw, raw.replace("reaches Matthew directly", "reaches Matt directly"), "Matt directly")
-        self.control(check_home, raw, raw.replace("the current $39 regular price", "the current $49 regular price"), "stale price comment")
+        comment = "the current $39 regular price" if typed_url_pages.is_sale("index.html", raw) else "the current $39 price"
+        self.control(check_home, raw, raw.replace(comment, comment.replace("$39", "$49")), "stale price comment")
 
     def test_unrelated_copy_is_allowed(self):
         for check, rel in ((check_pricing, "pricing/index.html"),

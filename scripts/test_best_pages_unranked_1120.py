@@ -10,6 +10,7 @@ import subprocess
 import unittest
 import xml.etree.ElementTree as ET
 
+from typed_url_pages import is_sale, strip_page
 
 ROOT = Path(__file__).resolve().parent.parent
 # 11-20: re-based on the commit that carries the live re-read's 12 rival corrections (ops qa/best-pages-2026-11-20/
@@ -271,10 +272,11 @@ class BestPagesUnranked(unittest.TestCase):
         for path in PAGES:
             with self.subTest(page=path):
                 before, after = base_text(path), (ROOT / path).read_text()
+                expected = before if is_sale(path, after) else strip_page(path, before)
                 pattern = r'<span data-pbox-(?:regular|founding)\b[^>]*>.*?</span>'
-                self.assertEqual(re.findall(pattern, before), re.findall(pattern, after))
+                self.assertEqual(re.findall(pattern, expected), re.findall(pattern, after))
                 self.assertEqual(
-                    re.findall(r'<div data-founding\b[^>]*></div>', before),
+                    re.findall(r'<div data-founding\b[^>]*></div>', expected),
                     re.findall(r'<div data-founding\b[^>]*></div>', after),
                 )
 
