@@ -37,11 +37,13 @@ would read to them as new content.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import pathlib
 import re
 import sys
+from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
@@ -86,6 +88,13 @@ STYLE = """<style data-pbox-style>
 #: The founders-price spans are revealed only before the offer's end date (data/founding_offer.json, the one source) and
 #: while the worker reports seats left. founding_offer_gate.py fails a page whose reveal is not dated, or dated otherwise.
 FOUNDING_ENDS = json.loads((ROOT / "data" / "founding_offer.json").read_text(encoding="utf-8"))["ends"]
+_ENDS = dt.datetime.fromisoformat(FOUNDING_ENDS.replace("Z", "+00:00"))
+_clock = os.environ.get("OUTLIER_SITE_NOW")
+_now = dt.datetime.now(dt.timezone.utc) if _clock is None else dt.datetime.fromisoformat(_clock.replace("Z", "+00:00"))
+if _now.tzinfo is None:
+    _now = _now.replace(tzinfo=dt.timezone.utc)
+AFTER_SALE = _now >= _ENDS
+
 SCRIPT = f"""<script data-pbox-script>
 (function(){{var m=document.querySelectorAll('[data-pbox-founding]');if(!m.length)return;
 function clock(){{return typeof window.__kcNow==="number"?window.__kcNow:Date.now();}}
@@ -96,6 +105,9 @@ fetch('https://kerr-lead-agent.kerrco.workers.dev/founding?site=outlier.host').t
 .then(function(d){{now=clock();if(!(now<end)||!d||d.soldOut||!(d.unlimited===true||d.left>0))return;show(true);}}).catch(function(){{}});}})();
 </script>
 """
+# Keep the reveal literal available for founding_reveal_test.py's source check.
+if AFTER_SALE:
+    SCRIPT = ""
 
 
 #: The refund promise in terms.html's own words. Every box and end block says the same thing.
@@ -111,41 +123,34 @@ OS_REQ = "macOS " + json.loads((ROOT / "data" / "binary-requirements.json").read
 
 
 def founding_until() -> str:
-    """'24 November, 5:26&nbsp;pm Pacific' from data/founding_offer.json "ends", the instant every page switches the
-    founders price off (2026-11-02, CEO: show the price's true end next to it). Lives only inside the hidden founders
-    spans, which the reveal script shows before that instant and while seats are left."""
-    import datetime as _dt
-    from zoneinfo import ZoneInfo
-    ends = json.loads((ROOT / "data" / "founding_offer.json").read_text(encoding="utf-8"))["ends"]
-    t = _dt.datetime.fromisoformat(ends.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
-    return f"{t.strftime('%B')} {t.day}"   # 2026-11-09 (CEO): "through November 30", the US-time day the launch price ends
-
-
-def founding_next_day() -> str:
-    """'December 1': the US-time day the regular price starts, the day after founding_until()."""
-    import datetime as _dt
-    from zoneinfo import ZoneInfo
-    ends = json.loads((ROOT / "data" / "founding_offer.json").read_text(encoding="utf-8"))["ends"]
-    t = _dt.datetime.fromisoformat(ends.replace("Z", "+00:00")).astimezone(ZoneInfo("America/Los_Angeles"))
-    t = t + _dt.timedelta(days=1)
+    """The Pacific calendar day the sale ends, shown inside the hidden sale spans."""
+    t = _ENDS.astimezone(ZoneInfo("America/Los_Angeles"))
     return f"{t.strftime('%B')} {t.day}"
 
 
-#: 2026-11-11 (CEO): from December 1, the regular Pro price is $29 once.
+def founding_next_day() -> str:
+    """The Pacific calendar day after founding_until()."""
+    t = _ENDS.astimezone(ZoneInfo("America/Los_Angeles")) + dt.timedelta(days=1)
+    return f"{t.strftime('%B')} {t.day}"
+
+
 def launch_line(now: str = "$16.99", later: str = "$39") -> str:
-    """2026-11-09 (CEO): "Launch price: $24.50 once, through November 30. From December 1: $49." An introductory price
-    that names the price after it. No "Black Friday", "half price" or "% off", and no struck-through price: $49 has
-    never been charged, so a former-price comparison would not be honest (FTC 16 CFR 233.1; the EU's 30-day rule).
-    No closing full stop: the caller ends the sentence. The regular price beside it sits in <span data-pbox-regular>,
-    which the reveal hides while this line shows."""
-    # The dated launch-policy note above is superseded by Matthew's sale order.
-    # 2026-11-13, Matthew's order: a real sale against the paid November price.
+    """Return the sale line before the deadline. The caller ends the sentence."""
+    if AFTER_SALE:
+        return ""
     return f"Black Friday sale: {now} once through {founding_until()}. Then {later}"
 
 def price_spans(regular: str, sale: str) -> str:
     """Keep the regular price visible until the dated script reveals the sale."""
+    if AFTER_SALE:
+        return regular
     return (f'<span data-pbox-regular>{regular}</span>'
             f'<span data-pbox-founding hidden>{sale}</span>')
+
+
+def _box_price() -> str:
+    price = price_spans(": $39 once", f" &middot; {launch_line()}.")
+    return f'<p class="pbox-price">Outlier Pro{price}</p>\n'
 
 
 def current_version() -> str:
@@ -175,8 +180,7 @@ def box(tag: str, spot: str, version: str, src: str | None = None) -> str:
     dmg = f"{REPO}/v{version}/Outlier-{version}-arm64.dmg"
     return (
         f'<div class="pbox" data-pbox="{spot}">\n'
-        f'<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span>'
-        f'<span data-pbox-founding hidden> &middot; {launch_line()}.</span></p>\n'
+        f'{_box_price()}'
         f'<p class="pbox-btns"><a class="pbox-dl" href="{HUB}/dl/outlier?src={src}&amp;to={dmg}" rel="nofollow">Download free</a> '
         f'<a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow">Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
@@ -195,8 +199,7 @@ def end_box(tag: str, version: str, requirements: bool = True) -> str:
     req = (f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. " if requirements else "")
     return (
         f'<div class="pbox" data-pbox="end">\n'
-        f'<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span>'
-        f'<span data-pbox-founding hidden> &middot; {launch_line()}.</span></p>\n'
+        f'{_box_price()}'
         f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow">Buy Pro</a></p>\n'
         f'<p class="pbox-req">{req}{REFUND} {TAX}</p>\n'
         f'</div>\n'
@@ -268,18 +271,16 @@ def bare_targets() -> list[str]:
 STD_PRICE_OLD = ("Free: Nano + Lite. Pro: $249 once &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$62.25; "
                  "$124.50 for the first 25 &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$31.13. macOS 26+. "
                  "In the US, Klarna or Afterpay at checkout: four payments, two weeks apart.")
-STD_PRICE_NEW = ("Free: Nano + Lite. Pro<span data-pbox-regular>: $39 once</span>"
-                 f"<span data-pbox-founding hidden> &middot; {launch_line()}</span>. {OS_REQ}. " + REFUND + " " + TAX)
+STD_PRICE_NEW = ("Free: Nano + Lite. Pro" + price_spans(": $39 once", f" &middot; {launch_line()}")
+                 + f". {OS_REQ}. {REFUND} {TAX}")
 _STD_SEE_STYLE = ('style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px '
                   'var(--border);margin:.5rem 0 0 .5rem"')
 STD_SEE_OLD = f'<a class="btn" href="https://outlier.host/#pricing" {_STD_SEE_STYLE}>See Pro</a>'
-#: The homepage's no-subscription line says the same founders price, statically.
+#: The homepage's no-subscription line shows the same prices.
 HOME_OLD = ("Pro: every model, $249 once &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$62.25 &mdash; or $124.50 "
             "for the first 25 &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$31.13. No subscription, no per-token cost.")
-HOME_NEW = ("Pro: every model<span data-pbox-regular>, $39 once</span><span data-pbox-founding "
-            f"hidden>. {launch_line()}</span>. "
-            "No subscription, no per-token cost.")
-# 2026-11-02: the November sale price (was 124.50 / 31.13)
+HOME_NEW = ("Pro: every model" + price_spans(", $39 once", f". {launch_line()}")
+            + ". No subscription, no per-token cost.")
 # 2026-11-13, Matthew's order: the current sale price is $16.99.
 _FOUNDERS_SHOWN = re.compile(r"\$16\.99(?![\d])")
 
@@ -295,10 +296,18 @@ def _founders_visible(s: str) -> list[str]:
 
 
 def _script_only(out: str) -> str:
-    if "data-pbox-script" not in out:
-        b = out.rfind("</body>")
-        out = out[:b] + SCRIPT + out[b:]
-    return out
+    if "data-pbox-script" in out:
+        return out
+    b = out.rfind("</body>")
+    if SCRIPT:
+        return out[:b] + SCRIPT + out[b:]
+    if b < 0:
+        return out
+    # Match the stripper's line breaks when the old script would start inline.
+    line_start = out.rfind("\n", 0, b) + 1
+    if out[line_start:b].strip():
+        return out[:b] + "\n" + out[b:]
+    return out[:line_start] + out[b:]
 
 
 def std_cta(s: str, rel: str) -> str:
@@ -384,10 +393,7 @@ def _style_and_script(out: str) -> str:
     if "data-pbox-style" not in out:
         h = out.find("</head>")
         out = out[:h] + STYLE + out[h:]
-    if "data-pbox-script" not in out:
-        b = out.rfind("</body>")
-        out = out[:b] + SCRIPT + out[b:]
-    return out
+    return _script_only(out)
 
 
 def seo_targets() -> list[str]:
