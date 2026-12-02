@@ -57,6 +57,10 @@ def base_text(path):
     ).stdout
 
 
+def _old_urls_kept(base, now):
+    return now[:len(base)] == base
+
+
 def text(raw):
     return " ".join(unescape(re.sub(r"<[^>]+>", "", raw)).split())
 
@@ -184,10 +188,12 @@ class BestPagesUnranked(unittest.TestCase):
                 self.assertEqual(dates[page.canonical[0]], date)
 
     def test_urls_unchanged(self):
-        self.assertEqual(
-            re.findall(r'<loc>(.*?)</loc>', base_text("sitemap.xml")),
-            re.findall(r'<loc>(.*?)</loc>', (ROOT / "sitemap.xml").read_text()),
-        )
+        base_locs = [loc.text for loc in ET.fromstring(base_text("sitemap.xml")).findall(".//{*}loc")]
+        now_locs = [loc.text for loc in ET.parse(ROOT / "sitemap.xml").findall(".//{*}loc")]
+        # 2026-12-02: Keep all old sitemap URLs unchanged and in order so existing links stay put.
+        # New pages may add URLs at the end.
+        self.assertTrue(_old_urls_kept(base_locs, now_locs), "existing sitemap URLs changed or moved")
+        self.assertEqual(len(now_locs), len(set(now_locs)), "duplicate sitemap URL")
         # 2026-11-23 (RULES 77 fix 2): llms.txt grew sections at its END. The guard keeps its purpose: every URL it had stays,
         # unchanged and in order; new URLs may only follow them.
         base_urls = re.findall(r'https://[^\s)]+', base_text("llms.txt"))
@@ -202,6 +208,22 @@ class BestPagesUnranked(unittest.TestCase):
                 # same link, not a removed one. Only the version inside a release-asset URL is compared loosely.
                 self.assertTrue({release_neutral(link) for link in before.links}
                                 <= {release_neutral(link) for link in after.links}, "existing link removed")
+
+    def test_sitemap_urls_only_added_at_end(self):
+        a, b, c, d, e = [f"https://example.com/{slug}/" for slug in "abcde"]
+        base = [a, b, c]
+        for change, now, kept in (
+            ("unchanged", [a, b, c], True),
+            ("two URLs added at the end", [a, b, c, d, e], True),
+            ("old URL removed", [a, c, d], False),
+            ("old URL renamed", [a, d, c], False),
+            ("two old URLs swapped", [b, a, c], False),
+            ("new URL in the middle", [a, d, b, c], False),
+            ("new URL at the start", [d, a, b, c], False),
+            ("shorter list", [a, b], False),
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(_old_urls_kept(base, now), kept)
 
     def test_tables_are_alphabetical_and_rival_cells_unchanged(self):
         for path in PAGES:
