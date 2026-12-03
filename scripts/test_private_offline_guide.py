@@ -15,9 +15,11 @@ import unittest
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
+from typed_url_pages import strip_page
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "how-to/keep-prompts-private-on-mac/index.html"
+PAGE_PATH = "how-to/keep-prompts-private-on-mac/index.html"
+PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/how-to/keep-prompts-private-on-mac/"
 EDIT_DATE = "2026-11-15"
 
@@ -186,23 +188,32 @@ class PrivateOfflineGuide(unittest.TestCase):
         self.assertEqual(external, ["https://kerrandcompanyholdings.com/"])
 
     def test_legal_price_product_blocks_and_evidence_unchanged(self):
+        # Each entry pins the sale hash and the stripped hash. None means the strip leaves the block as it is.
         protected = (
             # re-pinned 2026-11-20: Matthew's exact sale line (2fa7aa899) and no former price (f5a7902b2) changed this box
             (r'<div class="pbox" data-pbox="answer">.*?</div>',
-             "13b4e87871517637be5ed3bfa4956fd935992668dfbe12e2fea0c62ba1e081bc"),
+             "13b4e87871517637be5ed3bfa4956fd935992668dfbe12e2fea0c62ba1e081bc",
+             "71c3f9cd619264049ad33a7d8e3061456297018b4534fbbbf2e8e085ec0b84ca"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
             (r'<div class="pbox" data-pbox="end">.*?</div>',
-             "ccee6c35f715af115dea091254d870a8182eba9e15c2a6b6784bd85510fc18f1"),
+             "ccee6c35f715af115dea091254d870a8182eba9e15c2a6b6784bd85510fc18f1",
+             "29fdfe391c2e23f3b6d243a4512d122f4b592b7ccc1f3fc30a75e9077f004758"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
             (r'<a class="cta".*',
-             "bf3eed46a57829e887c11eb03676799039546d7127c522bbd1a35dfd02f3e647"),  # 23 Nov: only change, mac-only.js?v=20261121 -> v=20261123 (phone outline button; proven by reverting the string)
+             "bf3eed46a57829e887c11eb03676799039546d7127c522bbd1a35dfd02f3e647",  # 23 Nov: mac-only.js phone button update
+             "57f34e9b1feee1ad12d0ca95d4eb42d285422649ea33748849a9a42ade642913"),
             (r'<p>The chat path calls only .*?</p>',
-             "0a5dc7e6a4df08f0c90e44428481c732df32e4854617878124bd4fc908bb2b39"),
+             "0a5dc7e6a4df08f0c90e44428481c732df32e4854617878124bd4fc908bb2b39", None),
         )
-        for pattern, expected in protected:
+        stripped = strip_page(PAGE_PATH, self.raw)
+        for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):
-                self.assertEqual(hashlib.sha256(release_neutral(block(pattern, self.raw)).encode()).hexdigest(),
-                                 expected)
+                after_pin = after_pin or sale_pin
+                if stripped != self.raw:
+                    self.assertEqual(hashlib.sha256(release_neutral(block(pattern, self.raw)).encode()).hexdigest(),
+                                     sale_pin)
+                self.assertEqual(hashlib.sha256(release_neutral(block(pattern, stripped)).encode()).hexdigest(),
+                                 after_pin)
 
     def test_useful_body_word_floor_and_download_next_step(self):
         useful = self.body.split('<a class="cta"')[0]
