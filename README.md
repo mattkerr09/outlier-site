@@ -42,7 +42,7 @@ $ gh api repos/mattkerr09/outlier-site/pages --jq '{build_type,source,cname}'
   `/thank-you.html` both answer 200; an unknown path answers 404 with the site's own `404.html`.
 - **Headers:** Pages sends `cache-control: max-age=600` and no security headers (no HSTS, CSP or X-Frame-Options).
   Headers can only be added at Cloudflare, not from this repo.
-- **Not on this host:** the founding-offer state (`kerr-lead-agent.kerrco.workers.dev/founding`) and checkout
+- **Not on this host:** the lead worker (`kerr-lead-agent.kerrco.workers.dev`) and checkout
   (`kerr-affiliate-hub`) are Cloudflare Workers. The move did not touch them.
 
 ### Deploys go through `next` — push there, never to `main`
