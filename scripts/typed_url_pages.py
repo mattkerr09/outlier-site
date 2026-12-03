@@ -24,8 +24,10 @@ OFFER_BAR = '<div data-founding '
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
+                "updated": "2026-12-03",
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
+                 "updated": "2026-11-20",
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
@@ -47,7 +49,7 @@ HELP_PAGES = {
 
 FAQ = (
     ("Is it a subscription?", "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."),
-    ("What happens after December 2?", "The Black Friday sale ends. From December 3, Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."),
+    ("What do Outlier and the bundle cost?", "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."),
     ("Is there a free version?", "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."),
 )
 
@@ -62,8 +64,7 @@ DOWNLOAD_FAQ = (
 
 def download_content(version: str) -> str:
     size = download_size.load()["dmg_mb"]
-    return (f"""    <p class="updated-pill">Last updated 2026-11-20</p>
-    <p class="lead">Download Outlier for local AI chat on your Mac. Start free with Nano and Lite, then choose Pro if you want the other model tiers and features.</p>
+    return (f"""    <p class="lead">Download Outlier for local AI chat on your Mac. Start free with Nano and Lite, then choose Pro if you want the other model tiers and features.</p>
     <p>Current version: v{version}. The installer is about {size} MB. The app is signed and notarized. Model tiers download separately when you first use them.</p>
     <h2>Before you download</h2>
     <p>{DOWNLOAD_REQUIREMENTS}</p>
@@ -91,8 +92,7 @@ def download_details() -> str:
 
 
 def pricing_content() -> str:
-    return """    <p class="updated-pill">Last updated 2026-11-20</p>
-    <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
+    return """    <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
     <h2>Free: Nano and Lite</h2>
     <p>Free costs $0 and stays free. It is for everyday private chat, with no account needed. It includes:</p>
     <ul>
@@ -159,7 +159,7 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
         faq = FAQ if slug == "pricing" else DOWNLOAD_FAQ
         schema = [
             {"@context": "https://schema.org", "@type": "WebPage", "name": meta["title"],
-             "url": url, "dateModified": "2026-11-20"},
+             "url": url, "dateModified": meta["updated"]},
             {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
                 for q, a in faq]},
@@ -185,21 +185,36 @@ def build(slug: str) -> str:
         )
     version = product_box.current_version()
     box = product_box.box(f"{slug}-page", "answer", version, src=meta["src"])
+    bundle_price = product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")
+    if slug == "pricing" and product_box.AFTER_SALE:
+        # Keep the regular price spans required by the existing pricing audit.
+        box = re.sub(r'(<p class="pbox-price">Outlier Pro)(: [^<]+)(</p>)',
+                     r'\1<span data-pbox-regular>\2</span>\3', box, count=1)
+        bundle_price = f'<span data-pbox-regular>{bundle_price}</span>'
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: '
-              + product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")
+              + bundle_price
               + f': <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">the bundle</a>.</p>\n')
     box = box.replace('</p>\n', '</p>\n' + bundle, 1)
-    return (
+    if slug == "pricing":
+        price = re.search(r'<span data-pbox-regular>: ([^<]+)</span>', box)[1]
+        lead = (f'    <p class="lead">Free runs Nano and Lite on your Mac. Pro is {price} and adds the four bigger models, '
+                'Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and runs your tests, '
+                'and a 128K context window.</p>\n')
+        content = lead + box + pricing_content() + pricing_faq() + product_box.end_box("pricing", version, requirements=False)
+    else:
+        content = download_content(version) + box + download_details()
+    page = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta) + "</head>\n<body>\n"
         + nav + "\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"
-        + (pricing_content() if slug == "pricing" else download_content(version))
-        + box
-        + (pricing_faq() if slug == "pricing" else download_details())
+        + f'    <p class="updated-pill">Last updated {meta["updated"]}</p>\n'
+        + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
+        + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
         + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + "</body>\n</html>\n"
     )
+    return strip_page(f"{slug}/index.html", page) if not tail else page
 
 
 def main(argv: list[str]) -> int:
@@ -209,11 +224,7 @@ def main(argv: list[str]) -> int:
         path = f"{slug}/index.html"
         out = ROOT / path
         new = build(slug)
-        expected = new
-        if check and OFFER_BAR not in new:
-            # The shared product box still emits hidden sale spans after the bar is removed.
-            expected = strip_page(path, new)
-        same = out.exists() and out.read_text(encoding="utf-8") == expected
+        same = out.exists() and out.read_text(encoding="utf-8") == new
         changed |= not same
         print(f"  /{slug}/: {'unchanged' if same else ('would write' if check else 'written')}")
         if not check and not same:

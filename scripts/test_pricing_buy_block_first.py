@@ -1,0 +1,109 @@
+"""Check the pricing page order and the two generated pages offline."""
+from html import escape
+import json
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+import typed_url_pages
+
+ROOT = Path(__file__).resolve().parents[1]
+LEAD = (
+    "Free runs Nano and Lite on your Mac. Pro is $39 once and adds the four bigger models, "
+    "Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and "
+    "runs your tests, and a 128K context window."
+)
+BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
+SALE_COPY = re.compile(
+    r"Black Friday|December 2|16\.99|34\.99|%\s+off|\bsave\s+|\bwas\s+\$|"
+    r"</?(?:s|del)(?=[\s/>])|line-through",
+    re.I,
+)
+
+
+def page_path(slug):
+    return ROOT / slug / "index.html"
+
+
+@pytest.fixture
+def pricing():
+    return page_path("pricing").read_text(encoding="utf-8")
+
+
+def schema(raw, kind):
+    entries = [
+        json.loads(block)
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+    ]
+    (entry,) = [entry for entry in entries if entry.get("@type") == kind]
+    return entry
+
+
+def test_first_buy_before_first_section(pricing):
+    buy = BUY_LINK.search(pricing)
+    assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-page"
+    assert buy.start() < pricing.index("<h2>")
+
+
+def test_new_lead_before_first_buy(pricing):
+    lead = f'<p class="lead">{LEAD}</p>'
+    assert lead in pricing
+    assert pricing.index(lead) < BUY_LINK.search(pricing).start()
+
+
+def test_refund_inside_first_buy_box(pricing):
+    buy = BUY_LINK.search(pricing)
+    assert buy
+    boxes = re.finditer(r'<div class="pbox"[^>]*>.*?</div>', pricing, re.S)
+    (box,) = [box for box in boxes if box.start() < buy.start() < box.end()]
+    assert "30 days, no questions asked" in box[0]
+
+
+def test_end_box_after_faq(pricing):
+    faq_start = pricing.index("<h2>Pricing FAQ</h2>")
+    back_link = pricing.index("← Back to outlier.host")
+    faq = pricing[faq_start:back_link]
+    answers = list(re.finditer(r"<h3>[^<]+</h3>\s*<p>.*?</p>", faq, re.S))
+    end_box = re.search(r'<div class="pbox" data-pbox="end">.*?</div>', faq, re.S)
+    assert end_box and end_box.start() >= answers[-1].end()
+    buy = BUY_LINK.search(end_box[0])
+    assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-box-end"
+
+
+@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-03"), ("download", "2026-11-20")])
+def test_page_dates_agree(slug, expected):
+    raw = page_path(slug).read_text(encoding="utf-8")
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    sitemap = ET.parse(ROOT / "sitemap.xml")
+    (entry,) = [
+        entry for entry in sitemap.findall("s:url", ns)
+        if entry.findtext("s:loc", namespaces=ns) == f"https://outlier.host/{slug}/"
+    ]
+    dates = {
+        "visible": re.findall(r'<p class="updated-pill">Last updated ([^<]+)</p>', raw),
+        "json-ld": schema(raw, "WebPage")["dateModified"],
+        "sitemap": entry.findtext("s:lastmod", namespaces=ns),
+    }
+    assert dates == {"visible": [expected], "json-ld": expected, "sitemap": expected}
+
+
+@pytest.mark.parametrize("slug", ["pricing", "download"])
+def test_no_sale_copy(slug):
+    assert not SALE_COPY.search(page_path(slug).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("slug", ["pricing", "download"])
+def test_build_matches_file(slug):
+    assert typed_url_pages.build(slug).encode("utf-8") == page_path(slug).read_bytes()
+
+
+def test_faq_has_current_price(pricing):
+    question = "What do Outlier and the bundle cost?"
+    answer = "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."
+    assert "What happens after December 2?" not in pricing
+    entry = schema(pricing, "FAQPage")["mainEntity"][1]
+    assert entry["name"] == question
+    assert entry["acceptedAnswer"]["text"] == answer
+    assert f"<h3>{escape(question)}</h3>\n    <p>{escape(answer)}</p>" in pricing
