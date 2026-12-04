@@ -2,6 +2,7 @@
 """Check that each privacy article offers a Download near the top."""
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import unittest
 from urllib.parse import urlsplit
 
@@ -26,6 +27,7 @@ class Article(HTMLParser):
         self.boxes = 0
         self.divs = []
         self.tagged_links = []
+        self.hub_download_links = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -40,9 +42,13 @@ class Article(HTMLParser):
             self.in_code = True
         if tag == "a":
             href = attrs.get("href") or ""
-            if (is_box or any(self.divs)) and ("?" in href or "#" in href):
-                self.tagged_links.append(href)
-            if self.counting and self.words_before_download is None and urlsplit(href).path == "/dl/outlier":
+            path = urlsplit(href).path
+            if is_box or any(self.divs):
+                if "?" in href or "#" in href:
+                    self.tagged_links.append(href)
+                if path == "/dl/outlier":
+                    self.hub_download_links.append(href)
+            if self.counting and self.words_before_download is None and path == "/download/":
                 self.words_before_download = self.words
 
     def handle_endtag(self, tag):
@@ -64,12 +70,13 @@ class TestLearnDeadEnds(unittest.TestCase):
         article.feed(raw)
         article.close()
         self.assertLessEqual(article.boxes, 2, "more than two product boxes")
-        self.assertIsNotNone(article.words_before_download, "no /dl/outlier link in the article")
+        self.assertIsNotNone(article.words_before_download, "no /download/ link in the article")
         self.assertLessEqual(
             article.words_before_download, 0.4 * article.words,
-            "first /dl/outlier link is after 40% of the article text",
+            "first /download/ link is after 40% of the article text",
         )
         self.assertFalse(article.tagged_links, "product box links have a query string or fragment")
+        self.assertFalse(article.hub_download_links, "product box links to /dl/outlier")
 
     def test_privacy_articles_offer_an_early_download(self):
         for slug in PAGES:
@@ -79,17 +86,19 @@ class TestLearnDeadEnds(unittest.TestCase):
 
     def test_controls(self):
         raw = (ROOT / "learn" / PAGES[0] / "index.html").read_text(encoding="utf-8")
-        missing_download = raw.replace('/dl/outlier"', '/download/"')
+        missing_download = re.sub(r'<a\b[^>]*\bhref="/download/"[^>]*>[^<]*</a>', "", raw)
         controls = (
-            (missing_download, "no /dl/outlier link in the article"),
-            (missing_download.replace("</article>", '<a href="/dl/outlier">Download</a></article>', 1),
-             "first /dl/outlier link is after 40%"),
+            (missing_download, "no /download/ link in the article"),
+            (missing_download.replace("</article>", '<a href="/download/">Download</a></article>', 1),
+             "first /download/ link is after 40%"),
             (raw.replace("</article>", '<div data-pbox="extra"></div></article>', 1),
              "more than two product boxes"),
             (raw.replace('/buy/outlier"', '/buy/outlier?src=test"', 1),
              "query string or fragment"),
             (raw.replace('/buy/outlier"', '/buy/outlier#test"', 1),
              "query string or fragment"),
+            (raw.replace('/buy/outlier"', '/dl/outlier"', 1),
+             "product box links to /dl/outlier"),
         )
         for planted, error in controls:
             with self.subTest(error=error):

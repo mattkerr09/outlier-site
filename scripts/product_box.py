@@ -186,12 +186,14 @@ SRC_MAX = 60
 
 def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False) -> str:
     """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page")."""
-    download, buy = f"{HUB}/dl/outlier", f"{HUB}/buy/outlier"
-    if not plain_links:
+    buy = f"{HUB}/buy/outlier"
+    if plain_links:
+        download = "/download/"
+    else:
         suffix = f"-box-{spot}"
         src = src or (tag[:SRC_MAX - len(suffix)].rstrip("-") + suffix)
         dmg = f"{REPO}/v{version}/Outlier-{version}-arm64.dmg"
-        download = f"{download}?src={src}&amp;to={dmg}"
+        download = f"{HUB}/dl/outlier?src={src}&amp;to={dmg}"
         buy = f"{buy}?src={src}"
     return (
         f'<div class="pbox" data-pbox="{spot}">\n'
