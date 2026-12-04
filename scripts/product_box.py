@@ -49,6 +49,16 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
 REPO = "https://github.com/Outlier-host/outlier-app-releases/releases/download"
 
+#: 2026-12-04: The privacy articles use plain Download and Buy links.
+PLAIN_LINK_TARGETS = (
+    "learn/ai-chatbots-share-chats-with-trackers/index.html",
+    "learn/can-chrome-extensions-read-chatgpt-chats/index.html",
+    "learn/check-an-ai-app-is-offline-on-mac/index.html",
+    "learn/fireworks-ai-breach-notion-ai-chats/index.html",
+    "learn/is-local-ai-safe-from-prompt-injection/index.html",
+    "learn/paste-passwords-or-api-keys-into-chatgpt/index.html",
+)
+
 #: Pages that answer a question with no in-article Download/Buy (measured 2026-09-29).
 TARGETS_BOTH = [
     "data/outlier-tier-benchmarks-2026-08/index.html",
@@ -62,6 +72,7 @@ TARGETS_BOTH = [
     # 2026-11-20: vs/when-ollama-is-enough 301s to vs/ollama-vs-lm-studio since the 7 Nov Bing clean-up (34cc0392f),
     # and /seo/ moved to /learn/ etc. (ffe50fadd); the stale paths made every default run crash on a missing file.
     "learn/why-ai-agents-narrate-instead-of-acting/index.html",
+    *PLAIN_LINK_TARGETS,
 ]
 #: A reference page: one box at the end, not in the middle of the docs.
 TARGETS_END_ONLY = ["developers/index.html"]
@@ -173,16 +184,20 @@ def page_tag(rel: str) -> str:
 SRC_MAX = 60
 
 
-def box(tag: str, spot: str, version: str, src: str | None = None) -> str:
+def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False) -> str:
     """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page")."""
-    suffix = f"-box-{spot}"
-    src = src or (tag[:SRC_MAX - len(suffix)].rstrip("-") + suffix)
-    dmg = f"{REPO}/v{version}/Outlier-{version}-arm64.dmg"
+    download, buy = f"{HUB}/dl/outlier", f"{HUB}/buy/outlier"
+    if not plain_links:
+        suffix = f"-box-{spot}"
+        src = src or (tag[:SRC_MAX - len(suffix)].rstrip("-") + suffix)
+        dmg = f"{REPO}/v{version}/Outlier-{version}-arm64.dmg"
+        download = f"{download}?src={src}&amp;to={dmg}"
+        buy = f"{buy}?src={src}"
     return (
         f'<div class="pbox" data-pbox="{spot}">\n'
         f'{_box_price()}'
-        f'<p class="pbox-btns"><a class="pbox-dl" href="{HUB}/dl/outlier?src={src}&amp;to={dmg}" rel="nofollow">Download free</a> '
-        f'<a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow">Buy Pro</a></p>\n'
+        f'<p class="pbox-btns"><a class="pbox-dl" href="{download}" rel="nofollow">Download free</a> '
+        f'<a class="pbox-buy" href="{buy}" rel="nofollow">Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
         f'{REFUND} {TAX}</p>\n'
         f'</div>\n'
@@ -357,6 +372,7 @@ def _div_end(s: str, start: int) -> int:
 
 def insert(s: str, rel: str, version: str, end_only: bool, answer_only: bool = False) -> str:
     tag = page_tag(rel)
+    plain_links = rel in PLAIN_LINK_TARGETS
     out = s
     if not end_only:
         # 1) right after the part that answers the question
@@ -369,7 +385,7 @@ def insert(s: str, rel: str, version: str, end_only: bool, answer_only: bool = F
             at = h
         if at is None or at < 0:
             raise ValueError(f"{rel}: no place after the answer")
-        out = out[:at] + "\n" + box(tag, "answer", version) + out[at:]
+        out = out[:at] + "\n" + box(tag, "answer", version, plain_links=plain_links) + out[at:]
     if answer_only:
         return _style_and_script(out)
     # 2) at the end of the content
@@ -384,7 +400,7 @@ def insert(s: str, rel: str, version: str, end_only: bool, answer_only: bool = F
                 break
     if at < 0:
         raise ValueError(f"{rel}: no place at the end")
-    out = out[:at] + box(tag, "end", version) + out[at:]
+    out = out[:at] + box(tag, "end", version, plain_links=plain_links) + out[at:]
     return _style_and_script(out)
 
 
