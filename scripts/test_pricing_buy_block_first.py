@@ -106,4 +106,5 @@ def test_faq_has_current_price(pricing):
     entry = schema(pricing, "FAQPage")["mainEntity"][1]
     assert entry["name"] == question
     assert entry["acceptedAnswer"]["text"] == answer
-    assert f"<h3>{escape(question)}</h3>\n    <p>{escape(answer)}</p>" in pricing
+    marked_answer = escape(answer).replace("$79 once", '<span data-bundle-price>$79 once</span>')
+    assert f"<h3>{escape(question)}</h3>\n    <p>{marked_answer}</p>" in pricing

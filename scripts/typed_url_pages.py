@@ -3,8 +3,9 @@
 
     python3 scripts/typed_url_pages.py [--check]
 
-The site chrome comes from /about/ and the shared product box supplies prices,
-requirements and the dated sale switch. --check writes nothing and fails on drift.
+The site chrome comes from /about/ and the shared product box supplies prices
+and requirements. The bundle follows the sale bar's schedule. --check writes
+nothing and fails on drift.
 """
 from __future__ import annotations
 
@@ -22,6 +23,8 @@ from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  
 
 OFFER_BAR = '<div data-founding '
 SALE_BAR = '<script src="/sale-bar.js" data-app="outlier" defer></script>\n'
+SALE_BAR_SOURCE = ROOT / "sale-bar.js"
+BUNDLE_PRICE = '<span data-bundle-price>$79 once</span>'
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
@@ -116,8 +119,33 @@ def pricing_faq() -> str:
             '<a href="mailto:matt@outlier.host?subject=Refund%20request">matt@outlier.host</a>. '
             'Read the <a href="/terms.html">terms</a> for the licence details.</p>\n'
             "    <h2>Pricing FAQ</h2>\n" + "".join(
-                "    <h3>" + html.escape(q) + "</h3>\n    <p>" + html.escape(a) + "</p>\n"
+                "    <h3>" + html.escape(q) + "</h3>\n    <p>"
+                + html.escape(a).replace("$79 once", BUNDLE_PRICE) + "</p>\n"
                 for q, a in FAQ))
+
+
+def bundle_sale_script() -> str:
+    source = SALE_BAR_SOURCE.read_text(encoding="utf-8")
+    sales = re.search(r"\bvar SALES = (\[.*?\]);", source, re.S)
+    if not sales:
+        raise ValueError(f"No SALES table in {SALE_BAR_SOURCE}")
+    return """<script data-bundle-sale>
+(function () {
+  var SALES = """ + sales[1] + """;
+  var now = Date.now();
+  var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
+  if (!sale) return;
+  var cents = [1900, 3900, 3900].reduce(function (total, price) {
+    return total + (price - Math.round(price * sale.bp / 10000));
+  }, 0);
+  var text = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+    ", applied at checkout until " + sale.endsText;
+  document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
+    price.textContent = text;
+  });
+})();
+</script>
+"""
 
 
 def strip_page(path: str, text: str) -> str:
@@ -193,6 +221,10 @@ def build(slug: str) -> str:
         box = re.sub(r'(<p class="pbox-price">Outlier Pro)(: [^<]+)(</p>)',
                      r'\1<span data-pbox-regular>\2</span>\3', box, count=1)
         bundle_price = f'<span data-pbox-regular>{bundle_price}</span>'
+    if bundle_price == "$79 once":
+        bundle_price = BUNDLE_PRICE
+    else:
+        bundle_price = bundle_price.replace('data-pbox-regular>', 'data-pbox-regular data-bundle-price>', 1)
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: '
               + bundle_price
               + f': <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">the bundle</a>.</p>\n')
@@ -214,7 +246,8 @@ def build(slug: str) -> str:
         + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
-        + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + "</body>\n</html>\n"
+        + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT
+        + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + bundle_sale_script() + "</body>\n</html>\n"
     )
     return strip_page(f"{slug}/index.html", page) if not tail else page
 
