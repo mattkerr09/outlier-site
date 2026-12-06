@@ -10,7 +10,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
+KIT_MASTER = Path.home() / "ops" / "kit" / "sale-bar" / "sale-bar.js"
+MASTER = KIT_MASTER if KIT_MASTER.is_file() else ROOT / "sale-bar.js"
 BASE = "7908c2e0b466fff67cd4aa5fe5587fc92cd8398f"
 ANCHOR = re.compile(rb"<a\b[^>]*>.*?</a>", re.I | re.S)
 BANNED = re.compile(
