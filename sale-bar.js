@@ -27,14 +27,10 @@
     adplaybook:     ["AdPlaybook Pro", 3900]
   };
 
-  // A product that is not on sale yet: [the moment its checkout opens, how the bar names that day].
-  // Keep it equal to the site's own launch date (Bedside Reader: launch_date in assets/site-config.js, UTC midnight).
   var OPENS = {
     bedsidereader: [Date.UTC(2026, 11, 10, 0, 0, 0), "December 10"]
   };
 
-  // A product with no open checkout and no set opening day shows no bar, so the bar never offers a price nobody can pay.
-  // Take an app out of this list in the same change that opens its checkout (its /buy link goes live), or give it an OPENS day.
   var NOT_ON_SALE = { stitchograph: true, grammarnest: true, adplaybook: true, mindtheminutes: true };
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
@@ -80,7 +76,6 @@
 
     function hiddenKey(code) { return "kc-sale-hidden-" + code; }
 
-    // A site's own older price bar steps aside while a code sale runs, so the page never shows two bars.
     function ownBars(show) {
       var own = doc.querySelectorAll("[data-sale-bar]");
       for (var i = 0; i < own.length; i++) { css(own[i], { display: show ? "" : "none" }); }
