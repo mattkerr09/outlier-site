@@ -297,11 +297,11 @@ plausible.init()
         var now = Date.now();
         var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
         if (sale) {
-          [1900, 3900].forEach(function (cents, i) {
-            var price = (cents - Math.round(cents * sale.bp / 10000)) / 100;
+          var saleLine = sale.name + ': ' + (sale.bp / 100) + '% off with code ' + sale.code +
+            ', applied at checkout. Ends ' + sale.endsText;
+          plain.forEach(function (offer, i) {
             // Check Engine has a period after its price span.
-            plain[i].querySelector('[data-pbox-regular]').textContent = sale.name + ': $' + price.toFixed(2)
-              + ' with code ' + sale.code + ', applied at checkout. Ends ' + sale.endsText + (i === 0 ? '.' : '');
+            offer.querySelector('[data-pbox-regular]').textContent = saleLine + (i === 0 ? '.' : '');
           });
         } else if (now >= Date.UTC(2027, 1, 1, 8, 0, 0)) {
           var crisp = plain[0].querySelector('[data-pbox-regular]');
