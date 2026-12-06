@@ -110,7 +110,7 @@
     <p class="lead">Free runs Nano and Lite on your Mac. Pro is $39 once and adds the four bigger models, Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and runs your tests, and a 128K context window.</p>
 <div class="pbox" data-pbox="answer">
 <p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>
-<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: <span data-pbox-regular>$79 once</span>: <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-pricing-bundle" rel="nofollow">the bundle</a>.</p>
+<p class="pbox-req" data-bundle-price>Or all three apps, Outlier, Crisp and Check Engine SEO: <span data-pbox-regular>$79 once</span>: <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-pricing-bundle" rel="nofollow">the bundle</a>.</p>
 <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Pro</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
@@ -134,7 +134,7 @@
     <h3>Is it a subscription?</h3>
     <p>No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token.</p>
     <h3>What do Outlier and the bundle cost?</h3>
-    <p>Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free.</p>
+    <p data-bundle-price>Outlier is $39 once and the bundle is <span data-pbox-regular>$79 once</span>. Nano and Lite stay free.</p>
     <h3>Is there a free version?</h3>
     <p>Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed.</p>
 <div class="pbox" data-pbox="end">
@@ -156,5 +156,27 @@
   </div>
 </footer>
 <script src="/js/mac-only.js?v=20261123" defer></script>
+<script data-bundle-sale>
+(function () {
+  // Match the sale bar master. scripts/test_bundle_sale_price.py checks both pages.
+  var SALES = [
+    { code: "HOLIDAY", bp: 5000, starts: Date.UTC(2026, 11, 6, 8, 16, 44),
+      ends: Date.UTC(2027, 0, 1, 4, 59, 59), endsText: "December 31 at midnight Eastern" },
+    { code: "NEWYEAR", bp: 3300, starts: Date.UTC(2027, 0, 1, 5, 0, 0),
+      ends: Date.UTC(2027, 1, 1, 4, 59, 59), endsText: "January 31 at midnight Eastern" }
+  ];
+  var now = Date.now();
+  var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
+  if (!sale) return;
+  var cents = [1900, 3900, 3900].reduce(function (total, price) {
+    return total + price - Math.round(price * sale.bp / 10000);
+  }, 0);
+  var text = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+    ", applied at checkout until " + sale.endsText;
+  document.querySelectorAll("[data-bundle-price] [data-pbox-regular]").forEach(function (price) {
+    price.textContent = text;
+  });
+})();
+</script>
 </body>
 </html>
