@@ -286,7 +286,24 @@ plausible.init()
         var plain = document.querySelectorAll('.xsell > p:not([data-owner-offer])');
         var owner = document.querySelector('[data-owner-offer]');
         if (!owner || plain.length !== 2) return;
-        if (Date.now() >= Date.UTC(2027, 1, 1, 8, 0, 0)) {
+        var SALES = [
+          { name: 'Holiday sale', code: 'HOLIDAY', bp: 5000,
+            starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
+            endsText: 'December 31 at midnight Eastern' },
+          { name: 'New Year sale', code: 'NEWYEAR', bp: 3300,
+            starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
+            endsText: 'January 31 at midnight Eastern' }
+        ];
+        var now = Date.now();
+        var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
+        if (sale) {
+          [1900, 3900].forEach(function (cents, i) {
+            var price = (cents - Math.round(cents * sale.bp / 10000)) / 100;
+            // Check Engine has a period after its price span.
+            plain[i].querySelector('[data-pbox-regular]').textContent = sale.name + ': $' + price.toFixed(2)
+              + ' with code ' + sale.code + ', applied at checkout. Ends ' + sale.endsText + (i === 0 ? '.' : '');
+          });
+        } else if (now >= Date.UTC(2027, 1, 1, 8, 0, 0)) {
           var crisp = plain[0].querySelector('[data-pbox-regular]');
           crisp.textContent = '$29 once';
           crisp.nextElementSibling.hidden = false;
