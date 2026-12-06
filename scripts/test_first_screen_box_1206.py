@@ -17,6 +17,8 @@ NEW_PAGES = (
     "vs/deepseek-vs-qwen/index.html",
 )
 SOURCE = "cd-20261206-outlier-first"
+DOWNLOAD = "https://outlier.host/dl/outlier?src="
+BUY = "https://outlier.host/buy/outlier?src="
 PRICE = re.compile(r"<span data-pbox-regular>([^<]*)</span>")
 BANNED_WORDING = re.compile(
     r"\b(?:was|now|save|saves|saving|savings|count[\s-]*down|only\s+today|hurry)\b|%\s*off\b|!",
@@ -26,16 +28,19 @@ CROSSED_OUT = re.compile(r"<(?:s|del|strike)\b|\bline-through\b", re.IGNORECASE)
 
 
 class Page(HTMLParser):
-    def __init__(self, path):
+    def __init__(self, path, raw):
         super().__init__()
         self.path = path
-        self.raw = (ROOT / path).read_text(encoding="utf-8")
+        self.raw = raw
         self.line_starts = [0, *(match.end() for match in re.finditer("\n", self.raw))]
         self.open_divs = []
         self.quick_answers = []
         self.boxes = []
+        self.ctas = []
         self.links = []
         self.first_h2 = None
+        self.in_style = False
+        self.pbox_styles = set()
         self.feed(self.raw)
         self.close()
         assert not self.open_divs, f"{path}: unclosed div"
@@ -50,9 +55,24 @@ class Page(HTMLParser):
         elif tag == "h2" and self.first_h2 is None:
             self.first_h2 = self.source_offset()
         elif tag == "a":
-            self.links.append((self.source_offset(), dict(attrs).get("href") or ""))
+            href = next((value for name, value in attrs if name == "href"), "")
+            self.links.append((self.source_offset(), href or ""))
+        elif tag == "style":
+            self.in_style = True
+
+    def handle_startendtag(self, tag, attrs):
+        assert tag != "div", f"{self.path}: self-closing div"
+        super().handle_startendtag(tag, attrs)
+
+    def handle_data(self, data):
+        if self.in_style:
+            css = re.sub(r"/\*.*?\*/", "", data, flags=re.DOTALL)
+            rules = (line.strip() for line in css.splitlines())
+            self.pbox_styles.update(rule for rule in rules if rule.startswith(".pbox"))
 
     def handle_endtag(self, tag):
+        if tag == "style":
+            self.in_style = False
         if tag != "div":
             return
         assert self.open_divs, f"{self.path}: unexpected closing div"
@@ -62,34 +82,51 @@ class Page(HTMLParser):
         if "quick-answer" in classes:
             self.quick_answers.append((start, end))
         if "pbox" in classes:
-            self.boxes.append((start, end, attrs.get("data-pbox")))
+            self.boxes.append((start, end, attrs))
+        if "cta" in classes:
+            self.ctas.append((start, end))
 
     def answer_box(self):
         assert len(self.quick_answers) == 1, f"{self.path}: expected one quick answer"
         assert self.first_h2 is not None, f"{self.path}: missing first h2"
         _, answer_end = self.quick_answers[0]
-        boxes = [(start, end, kind) for start, end, kind in self.boxes
+        boxes = [(start, end, attrs) for start, end, attrs in self.boxes
                  if answer_end <= start < end <= self.first_h2]
         assert len(boxes) == 1, f"{self.path}: expected one box between the answer and first h2"
-        start, end, kind = boxes[0]
-        assert kind == "answer", f"{self.path}: missing answer box marker"
+        start, end, attrs = boxes[0]
+        assert attrs.get("data-pbox") == "answer", f"{self.path}: missing answer box marker"
+        assert "hidden" not in attrs, f"{self.path}: answer box is hidden"
         assert not self.raw[answer_end:start].strip(), f"{self.path}: box must follow the answer"
         return start, end
 
+    def links_in(self, start, end):
+        return [href for offset, href in self.links if start < offset < end]
 
-def check_new_box(page, expected_price):
+
+def box_markup(page, start, end):
+    return re.sub(r"<!--.*?-->", "", page.raw[start:end], flags=re.DOTALL)
+
+
+def check_answer_links(page, start, end):
+    links = page.links_in(start, end)
+    assert len(links) == 2, f"{page.path}: expected two links in the box"
+    download, buy = links
+    assert download.startswith(DOWNLOAD), f"{page.path}: wrong Download link"
+    assert buy.startswith(BUY), f"{page.path}: wrong Buy link"
+    return links
+
+
+def check_new_box(page, expected_price, expected_styles):
     start, end = page.answer_box()
-    box = page.raw[start:end]
+    box = box_markup(page, start, end)
     assert PRICE.findall(box) == expected_price, f"{page.path}: price differs from the pattern"
-    visible_text = unescape(re.sub(r"<!--.*?-->|<[^>]+>", "", box, flags=re.DOTALL))
+    text_with_breaks = re.sub(r"</?(?:br|div|p)\b[^>]*>", " ", box, flags=re.IGNORECASE)
+    visible_text = unescape(re.sub(r"<[^>]+>", "", text_with_breaks))
     assert not BANNED_WORDING.search(visible_text), f"{page.path}: banned wording in the box"
     assert not CROSSED_OUT.search(box), f"{page.path}: crossed-out wording in the box"
 
-    links = [href for offset, href in page.links if start < offset < end]
-    assert len(links) == 2, f"{page.path}: expected two links in the box"
-    download, buy = links
-    assert download.startswith("https://outlier.host/dl/outlier?src="), page.path
-    assert buy.startswith("https://outlier.host/buy/outlier?src="), page.path
+    links = check_answer_links(page, start, end)
+    download = links[0]
     for href in links:
         query = parse_qs(urlsplit(href).query, keep_blank_values=True)
         assert query.get("src") == [SOURCE], f"{page.path}: wrong source tag in {href}"
@@ -99,22 +136,88 @@ def check_new_box(page, expected_price):
     target = targets[0]
     url = urlsplit(target)
     assert url.scheme == "https" and url.netloc and url.path.endswith(".dmg"), page.path
+    assert page.ctas, f"{page.path}: missing end box"
+    end_links = page.links_in(*max(page.ctas))
+    assert any(href.startswith(BUY) for href in end_links), f"{page.path}: missing end box Buy link"
     assert any(
-        href == target or target in parse_qs(urlsplit(href).query).get("to", [])
-        for offset, href in page.links if offset < start or offset >= end
+        href == target or (
+            href.startswith(DOWNLOAD) and target in parse_qs(urlsplit(href).query).get("to", [])
+        )
+        for href in end_links
     ), f"{page.path}: download target differs from the existing installer URL"
+    assert expected_styles <= page.pbox_styles, f"{page.path}: missing copied box styles"
+
+
+def check_pages(pages):
+    reference = Page(PATTERN_PAGES[0], pages[PATTERN_PAGES[0]])
+    start, end = reference.answer_box()
+    check_answer_links(reference, start, end)
+    expected_price = PRICE.findall(box_markup(reference, start, end))
+    assert len(expected_price) == 1, f"{reference.path}: expected one regular price span"
+    assert reference.pbox_styles, f"{reference.path}: missing reference box styles"
+    for path in PATTERN_PAGES[1:]:
+        page = Page(path, pages[path])
+        check_answer_links(page, *page.answer_box())
+    for path in NEW_PAGES:
+        check_new_box(Page(path, pages[path]), expected_price, reference.pbox_styles)
+
+
+def regression_cases():
+    styles = ".pbox{padding:1rem}\n.pbox .pbox-btns{display:flex}"
+    price = "<span data-pbox-regular>: $1 once</span>"
+    box_start = '<div class="pbox" data-pbox="answer">'
+    download_start = '<a class="pbox-dl"'
+    target = "&amp;to=https://example.test/fixture.dmg"
+    button_row = (
+        f'<p class="pbox-btns">{download_start} href="{DOWNLOAD}{SOURCE}{target}">Download</a> '
+        f'<a class="pbox-buy" href="{BUY}{SOURCE}">Buy</a></p>'
+    )
+    bottom_buy = f'<a href="{BUY}fixture-end">Buy</a>'
+    fixture = f"""<style>
+{styles}
+</style>
+<div class="quick-answer">Answer</div>
+{box_start}
+<p class="pbox-price">Outlier Pro{price}</p>
+{button_row}
+</div>
+<h2>More</h2>
+<div class="cta">
+<a href="{DOWNLOAD}fixture-end{target}">Download</a> {bottom_buy}
+</div>"""
+    pages = dict.fromkeys(PATTERN_PAGES + NEW_PAGES, fixture)
+    mac, deepseek = NEW_PAGES
+    return pages, (
+        (1, mac, download_start, f'{download_start} href="#"'),
+        (2, mac, box_start, box_start[:-1] + " hidden>"),
+        (3, mac, price, f"<!--{price}-->: $2 once"),
+        (4, mac, box_start, box_start + "<p>only<br>today</p>"),
+        (5, mac, box_start, box_start + "<div/>"),
+        (6, PATTERN_PAGES[1], button_row, ""),
+        (7, mac, bottom_buy, ""),
+        (8, deepseek, styles, ""),
+    )
+
+
+def check_regression(check, pages, case):
+    finding, path, before, after = case
+    assert pages[path].count(before) == 1, f"finding {finding}: invalid fixture"
+    mutated = {**pages, path: pages[path].replace(before, after, 1)}
+    try:
+        check(mutated)
+    except AssertionError:
+        return
+    raise AssertionError(f"finding {finding}: accepted the broken fixture")
 
 
 def main():
-    reference = Page(PATTERN_PAGES[0])
-    start, end = reference.answer_box()
-    expected_price = PRICE.findall(reference.raw[start:end])
-    assert len(expected_price) == 1, f"{reference.path}: expected one regular price span"
-    for path in PATTERN_PAGES[1:]:
-        Page(path).answer_box()
-    for path in NEW_PAGES:
-        check_new_box(Page(path), expected_price)
-    print("First-screen boxes passed on all five pages")
+    pages = {path: (ROOT / path).read_text(encoding="utf-8") for path in PATTERN_PAGES + NEW_PAGES}
+    check_pages(pages)
+    pages, cases = regression_cases()
+    check_pages(pages)
+    for case in cases:
+        check_regression(check_pages, pages, case)
+    print("First-screen boxes passed on all five pages and all eight regression cases")
 
 
 if __name__ == "__main__":
