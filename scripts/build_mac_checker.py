@@ -197,7 +197,8 @@ def main(date):
   <script type="application/ld+json">
   {json.dumps(ld_crumb)}
   </script>
-{snippet}</head>
+{snippet}<script src="/sale-bar.js" data-app="outlier" defer></script>
+</head>
 <body>
 {nav}<article>
   <div class="wrap">

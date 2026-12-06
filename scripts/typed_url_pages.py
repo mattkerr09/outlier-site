@@ -21,6 +21,7 @@ import download_size  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
 
 OFFER_BAR = '<div data-founding '
+SALE_BAR = '<script src="/sale-bar.js" data-app="outlier" defer></script>\n'
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
@@ -137,6 +138,7 @@ def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
+    head = head.replace(SALE_BAR, "")
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
     tail_start = s.find(OFFER_BAR)
@@ -165,7 +167,7 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
                 for q, a in faq]},
         ]
         h += "".join('<script type="application/ld+json">' + json.dumps(v) + '</script>\n' for v in schema)
-    return h + product_box.STYLE
+    return h + product_box.STYLE + SALE_BAR
 
 
 def build(slug: str) -> str:
