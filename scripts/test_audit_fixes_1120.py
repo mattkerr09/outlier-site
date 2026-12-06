@@ -94,9 +94,10 @@ def check_pricing(raw):
     else:
         check_no_sale_copy(raw)
         assert '<span data-pbox-regular>: $39 once</span>' in article
-        assert '<span data-pbox-regular>$79 once</span>' in article
+        assert '<span data-pbox-regular data-bundle-price>$79 once</span>' in article
         question = swap_text(question)
-        assert f"<h3>{question}</h3>\n    <p>{swap_text(PRICE_ANSWER)}</p>" in article
+        answer = swap_text(PRICE_ANSWER).replace("$79 once", '<span data-bundle-price>$79 once</span>')
+        assert f"<h3>{question}</h3>\n    <p>{answer}</p>" in article
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faq = next(s for s in schemas if s.get("@type") == "FAQPage")
     assert [q["name"] for q in faq["mainEntity"]] == [
@@ -185,8 +186,11 @@ class AuditFixes(unittest.TestCase):
             planted = raw.replace('<span data-pbox-regular>: $39 once</span>',
                                   f'<span data-pbox-regular>: $39 once</span><span data-pbox-founding>{SALE}</span>', 1)
         self.control(check_pricing, raw, planted, "pricing sale span visible")
-        self.control(check_pricing, raw, raw.replace("Outlier is $39 once and the bundle is $79 once",
-                     "Outlier is $16.99 once and the bundle is $34.99 once"), "FAQ sale prices")
+        planted = raw.replace("Outlier is $39 once and the bundle is $79 once",
+                              "Outlier is $16.99 once and the bundle is $34.99 once")
+        planted = planted.replace('Outlier is $39 once and the bundle is <span data-bundle-price>$79 once</span>',
+                                  'Outlier is $16.99 once and the bundle is <span data-bundle-price>$34.99 once</span>')
+        self.control(check_pricing, raw, planted, "FAQ sale prices")
         self.assertIn('<loc>https://outlier.host/pricing/</loc>', read("sitemap.xml"))
         # Exercise --check's exit code on drift without writing to the checkout.
         with tempfile.TemporaryDirectory() as tmp:
