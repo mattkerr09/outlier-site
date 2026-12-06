@@ -1,0 +1,168 @@
+"""Check the thank-you offers against the sale schedule without a network."""
+
+from html import unescape
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
+BASE = "7908c2e0b466fff67cd4aa5fe5587fc92cd8398f"
+ANCHOR = re.compile(rb"<a\b[^>]*>.*?</a>", re.I | re.S)
+BANNED = re.compile(
+    r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|"
+    r"only\s+\d[\d,]*\s+left|hurry)\b|\.\s*\.",
+    re.I,
+)
+LIST_PRICES = ("$19 once through January 31. Then $29.", "$39 once.")
+HOLIDAY_PRICES = tuple(
+    f"Holiday sale: ${price} with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern."
+    for price in ("9.50", "19.50")
+)
+NEW_YEAR_PRICES = tuple(
+    f"New Year sale: ${price} with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."
+    for price in ("12.73", "26.13")
+)
+
+HARNESS = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const { script, offers, now } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const owner = { hidden: true };
+const plain = offers.map(({ price }) => ({
+  hidden: false,
+  querySelector(selector) {
+    if (selector === '[data-pbox-regular]') return price;
+    throw Error(`Unexpected selector ${selector}`);
+  },
+}));
+for (const { price, stop } of offers) price.nextElementSibling = stop;
+
+class Clock extends Date {
+  static now() { return Date.parse(now); }
+}
+
+(async () => {
+  if (now !== null) {
+    await vm.runInNewContext(script, {
+      Date: Clock,
+      window: { __outlierReturn: { status: 'succeeded', payment_id: 'pay_test' } },
+      document: {
+        querySelector(selector) {
+          if (selector === '[data-owner-offer]') return owner;
+          throw Error(`Unexpected selector ${selector}`);
+        },
+        querySelectorAll(selector) {
+          if (selector === '.xsell > p:not([data-owner-offer])') return plain;
+          throw Error(`Unexpected selector ${selector}`);
+        },
+      },
+      setTimeout: () => 1,
+      clearTimeout() {},
+      fetch: async () => ({ status: 404 }),
+    }, { filename: 'thank-you.html' });
+  }
+  if (!owner.hidden || plain.some(p => p.hidden)) throw Error('Expected both plain offers');
+  const lines = offers.map(({ before, price, stop, after }) => {
+    const punctuation = stop && !stop.hidden ? stop.textContent : '';
+    return (before + price.textContent + punctuation + after).replace(/\s+/g, ' ').trim();
+  });
+  process.stdout.write(JSON.stringify(lines));
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
+"""
+
+
+def run_node(program, payload):
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("Node.js is required to test the thank-you sale lines")
+    result = subprocess.run(
+        [node, "-e", program], input=json.dumps(payload),
+        capture_output=True, text=True, timeout=10,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip())
+    return json.loads(result.stdout)
+
+
+def visible_text(markup):
+    markup = re.sub(r"<span hidden>[^<]*</span>", "", markup)
+    return unescape(re.sub(r"<[^>]+>", "", markup))
+
+
+def parse_offer(paragraph):
+    before, price, after = re.fullmatch(
+        r"(.*?)<span data-pbox-regular>([^<]*)</span>(.*)", paragraph, re.S,
+    ).groups()
+    stop = re.match(r"<span( hidden)?>([^<]*)</span>", after)
+    return {
+        "before": visible_text(before),
+        "price": {"textContent": unescape(price)},
+        "stop": {"hidden": stop[1] is not None, "textContent": unescape(stop[2])} if stop else None,
+        "after": visible_text(after[stop.end():] if stop else after),
+    }
+
+
+class ThankYouSaleLines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = (ROOT / "thank-you.html").read_bytes()
+        page = cls.page.decode("utf-8")
+        cls.block = re.search(r'<div class="xsell"[^>]*>.*?</div>', page, re.S)[0]
+        cls.offers = [parse_offer(p) for p in re.findall(r"<p>(.*?)</p>", cls.block, re.S)]
+        cls.script, = [
+            script for script in re.findall(r"<script>(.*?)</script>", page, re.S)
+            if "/owner?payment_id=" in script
+        ]
+
+    def test_links_match_base(self):
+        base = subprocess.check_output(["git", "show", f"{BASE}:thank-you.html"], cwd=ROOT)
+        self.assertEqual(ANCHOR.findall(self.page), ANCHOR.findall(base))
+
+    def test_sales_match_master(self):
+        sources = [self.script, MASTER.read_text(encoding="utf-8")]
+        arrays = [re.search(r"\bvar SALES = (\[.*?\]);", source, re.S)[1] for source in sources]
+        evaluator = """
+const vm = require('node:vm');
+const arrays = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array))));
+"""
+        page, master = run_node(evaluator, arrays)
+        self.assertEqual(page, master)
+
+    def test_offer_text(self):
+        self.assertNotIn("innerHTML", self.script)
+        self.assertNotRegex(self.block, r"(?i)<(?:s|del|strike)\b|line-through")
+        self.assertNotRegex(visible_text(self.block), BANNED)
+        for now, prices in (
+            (None, LIST_PRICES),
+            ("2026-12-06T08:16:43Z", LIST_PRICES),
+            ("2026-12-06T08:16:44Z", HOLIDAY_PRICES),
+            ("2026-12-06T09:00:00Z", HOLIDAY_PRICES),
+            ("2027-01-01T04:59:59Z", HOLIDAY_PRICES),
+            ("2027-01-01T04:59:59.001Z", LIST_PRICES),
+            ("2027-01-01T05:00:00Z", NEW_YEAR_PRICES),
+            ("2027-02-01T04:59:59Z", NEW_YEAR_PRICES),
+            ("2027-02-01T05:00:00Z", LIST_PRICES),
+            ("2027-02-01T08:00:00Z", ("$29 once.", "$39 once.")),
+        ):
+            with self.subTest(now=now):
+                lines = run_node(HARNESS, {"script": self.script, "offers": self.offers, "now": now})
+                self.assertEqual(lines, [
+                    f"Crisp Video: restores and upscales old video to 4K on your own Mac or PC. {prices[0]} Get Crisp",
+                    "Check Engine SEO: audits your whole website on your own computer and tells you what to fix first."
+                    f" {prices[1]} Get Check Engine",
+                ])
+                for line in lines:
+                    self.assertNotRegex(line, BANNED)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
