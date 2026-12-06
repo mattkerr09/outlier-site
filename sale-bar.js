@@ -33,6 +33,10 @@
     bedsidereader: [Date.UTC(2026, 11, 10, 0, 0, 0), "December 10"]
   };
 
+  // A product with no open checkout and no set opening day shows no bar, so the bar never offers a price nobody can pay.
+  // Take an app out of this list in the same change that opens its checkout (its /buy link goes live), or give it an OPENS day.
+  var NOT_ON_SALE = { stitchograph: true, grammarnest: true, adplaybook: true, mindtheminutes: true };
+
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
 
@@ -55,7 +59,7 @@
 
   function state(now, app) {
     var s = current(now), a = APPS[app];
-    if (!s || !a) { return null; }
+    if (!s || !a || NOT_ON_SALE[app]) { return null; }
     var price = money(priceWith(a[1], s.bp));
     var o = OPENS[app], soon = !!(o && now < o[0]);
     return {
@@ -152,5 +156,5 @@
     timer = win.setInterval(tick, 30000);
   }
 
-  return { SALES: SALES, APPS: APPS, OPENS: OPENS, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
+  return { SALES: SALES, APPS: APPS, OPENS: OPENS, NOT_ON_SALE: NOT_ON_SALE, state: state, leftText: leftText, priceWith: priceWith, money: money, mount: mount };
 });
