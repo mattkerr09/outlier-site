@@ -273,7 +273,7 @@ plausible.init()
          for Outlier twice: only the other two apps are offered. -->
     <div class="xsell" aria-labelledby="xsell-h">
       <h2 id="xsell-h">Also from Kerr &amp; Company</h2>
-      <p><strong>Crisp Video</strong>: restores and upscales old video to 4K on your own Mac or PC. <span data-pbox-regular>$19 once through January 31. Then $29.</span><span hidden>.</span>
+      <p><strong>Crisp Video</strong>: restores and upscales old video to 4K on your own Mac or PC. <span data-pbox-regular>$29 once</span>.
         <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/crisp?src=ty-outlier-xsell" rel="nofollow">Get Crisp</a></p>
       <p><strong>Check Engine SEO</strong>: audits your whole website on your own computer and tells you what to fix first. <span data-pbox-regular>$39 once</span>.
         <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/docket?src=ty-outlier-xsell" rel="nofollow">Get Check Engine</a></p>
@@ -299,14 +299,10 @@ plausible.init()
         if (sale) {
           var saleLine = sale.name + ': ' + (sale.bp / 100) + '% off with code ' + sale.code +
             ', applied at checkout. Ends ' + sale.endsText;
-          plain.forEach(function (offer, i) {
-            // Check Engine has a period after its price span.
-            offer.querySelector('[data-pbox-regular]').textContent = saleLine + (i === 0 ? '.' : '');
+          plain.forEach(function (offer) {
+            // Both offers have a period after their price span.
+            offer.querySelector('[data-pbox-regular]').textContent = saleLine;
           });
-        } else if (now >= Date.UTC(2027, 1, 1, 8, 0, 0)) {
-          var crisp = plain[0].querySelector('[data-pbox-regular]');
-          crisp.textContent = '$29 once';
-          crisp.nextElementSibling.hidden = false;
         }
 
         var r = window.__outlierReturn || {};

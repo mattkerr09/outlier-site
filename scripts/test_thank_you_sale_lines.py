@@ -20,7 +20,7 @@ BANNED = re.compile(
     re.I,
 )
 APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
-LIST_PRICES = ("$19 once through January 31. Then $29.", "$39 once.")
+LIST_PRICES = ("$29 once.", "$39 once.")
 HOLIDAY_LINES = ("Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.",) * 2
 NEW_YEAR_LINES = ("New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
 
@@ -36,8 +36,6 @@ const plain = offers.map(({ price }) => ({
     throw Error(`Unexpected selector ${selector}`);
   },
 }));
-for (const { price, stop } of offers) price.nextElementSibling = stop;
-
 class Clock extends Date {
   static now() { return Date.parse(now); }
 }
@@ -63,9 +61,8 @@ class Clock extends Date {
     }, { filename: 'thank-you.html' });
   }
   if (!owner.hidden || plain.some(p => p.hidden)) throw Error('Expected both plain offers');
-  const lines = offers.map(({ before, price, stop, after }) => {
-    const punctuation = stop && !stop.hidden ? stop.textContent : '';
-    return (before + price.textContent + punctuation + after).replace(/\s+/g, ' ').trim();
+  const lines = offers.map(({ before, price, after }) => {
+    return (before + price.textContent + after).replace(/\s+/g, ' ').trim();
   });
   process.stdout.write(JSON.stringify(lines));
 })().catch(error => {
@@ -97,12 +94,10 @@ def parse_offer(paragraph):
     before, price, after = re.fullmatch(
         r"(.*?)<span data-pbox-regular>([^<]*)</span>(.*)", paragraph, re.S,
     ).groups()
-    stop = re.match(r"<span( hidden)?>([^<]*)</span>", after)
     return {
         "before": visible_text(before),
         "price": {"textContent": unescape(price)},
-        "stop": {"hidden": stop[1] is not None, "textContent": unescape(stop[2])} if stop else None,
-        "after": visible_text(after[stop.end():] if stop else after),
+        "after": visible_text(after),
     }
 
 
@@ -147,7 +142,7 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
             ("2027-01-01T05:00:00Z", NEW_YEAR_LINES),
             ("2027-02-01T04:59:59Z", NEW_YEAR_LINES),
             ("2027-02-01T05:00:00Z", LIST_PRICES),
-            ("2027-02-01T08:00:00Z", ("$29 once.", "$39 once.")),
+            ("2027-02-01T08:00:00Z", LIST_PRICES),
         ):
             with self.subTest(now=now):
                 lines = run_node(HARNESS, {"script": self.script, "offers": self.offers, "now": now})

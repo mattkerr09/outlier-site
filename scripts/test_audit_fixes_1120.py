@@ -19,7 +19,6 @@ from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sal
 ROOT = Path(__file__).resolve().parents[1]
 SALE = "Black Friday sale: $16.99 once through December 2. Then $39"
 BUNDLE = "Black Friday sale: $34.99 once through December 2. Then $79"
-CRISP_PRICE = "$19 once through January 31. Then $29."
 CORRECTION = ('Both removed. Outlier has one price, paid once: <strong>$39 once</strong>; '
               'the Black Friday sale lowers it through December 2.')
 PRICE_QUESTION = "What happens after December 2?"
@@ -140,12 +139,9 @@ def check_thanks(raw):
         if sale_state:
             assert re.findall(r'\$\d+(?:\.\d+)?', line) == [regular, sale, later], "cross-sell prices differ"
             assert f"Black Friday sale: {sale} once through December 2. Then {later}" in line
-        elif name == "Crisp Video":
-            assert re.findall(r'\$\d+(?:\.\d+)?', line) == ["$19", "$29"], "cross-sell prices differ"
-            assert f'<span data-pbox-regular>{CRISP_PRICE}</span>' in line
         else:
             assert re.findall(r'\$\d+(?:\.\d+)?', line) == [regular], "cross-sell prices differ"
-            assert f'<span data-pbox-regular>{regular} once</span>' in line
+            assert f'<span data-pbox-regular>{regular} once</span>.' in line
         assert "% off" not in line and "November price" not in line
 
 
@@ -225,13 +221,8 @@ class AuditFixes(unittest.TestCase):
 
     def test_4_crisp_and_other_receipt_prices(self):
         raw = read("thank-you.html")
-        if typed_url_pages.is_sale("thank-you.html", raw):
-            regular, wrong = "$29 once", "$19 once"
-        else:
-            regular, wrong = CRISP_PRICE, "$29 once"
-        self.control(check_thanks, raw, raw.replace("Then $29", "Then $19", 1), "Crisp Then $19")
-        self.control(check_thanks, raw, raw.replace(f'data-pbox-regular>{regular}',
-                     f'data-pbox-regular>{wrong}', 1), f"Crisp regular {wrong}")
+        self.control(check_thanks, raw, raw.replace('data-pbox-regular>$29 once',
+                     'data-pbox-regular>$19 once', 1), "Crisp $19 once")
 
     def test_5_home_name_and_comments(self):
         raw = read("index.html")

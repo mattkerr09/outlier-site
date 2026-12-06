@@ -11,7 +11,7 @@ import pytest
 PAGE = Path(__file__).resolve().parents[1] / "thank-you.html"
 NODE = Path("/opt/homebrew/bin/node")
 HUB = "https://kerr-affiliate-hub.kerrco.workers.dev"
-CRISP_PRICE = "$19 once through January 31. Then $29."
+CRISP_PRICE = "$29 once"
 CODE = "OWNABCDEFGHJ"
 
 HARNESS = r"""
@@ -45,9 +45,6 @@ function text(element) {
 const owner = new Element('p');
 owner.hidden = page.ownerHidden;
 const prices = page.prices.map(value => Object.assign(new Element('span'), { textContent: value }));
-const stop = new Element('span');
-stop.hidden = page.stopHidden;
-prices[0].nextElementSibling = stop;
 const plain = prices.map(price => Object.assign(new Element('p'), {
   querySelector(selector) {
     if (selector === '[data-pbox-regular]') return price;
@@ -111,7 +108,6 @@ const context = {
     ownerHidden: owner.hidden,
     plainHidden: plain.map(p => p.hidden),
     prices: prices.map(text),
-    stopHidden: stop.hidden,
     lines: text(owner).split('\n'),
     links: find(owner, 'a').map(a => [a.textContent, a.href, a.rel]),
     codes: find(owner, 'code').map(text),
@@ -135,9 +131,8 @@ def page():
     assert len(scripts) == 1
     return {
         "script": scripts[0],
-        "prices": [re.search(r'<span data-pbox-regular>([^<]*)</span>', line)[1] for line in (crisp, docket)],
+        "prices": [re.search(r'<span data-pbox-regular>([^<]*)</span>\.', line)[1] for line in (crisp, docket)],
         "ownerHidden": '<p data-owner-offer hidden></p>' in raw,
-        "stopHidden": '</span><span hidden>.</span>' in crisp,
     }
 
 
@@ -180,8 +175,8 @@ def assert_plain(result):
 
 def test_static_prices_and_safe_rendering(page):
     assert page["prices"] == [CRISP_PRICE, "$39 once"]
-    assert page["ownerHidden"] and page["stopHidden"]
-    assert re.search(r'Date\.UTC\(2027,\s*1,\s*1,\s*8\b|2027-02-01T08:00:00Z', page["script"])
+    assert page["ownerHidden"]
+    assert not re.search(r'Date\.UTC\(2027,\s*1,\s*1,\s*8\b|2027-02-01T08:00:00Z', page["script"])
     assert "innerHTML" not in page["script"]
 
 
@@ -264,12 +259,12 @@ def test_owner_request_needs_succeeded_payment(page, return_data):
     assert_plain(result)
 
 
-@pytest.mark.parametrize("now,price,stop_hidden", [
-    ("2027-02-01T07:59:59Z", CRISP_PRICE, True),
-    ("2027-02-01T08:00:00Z", "$29 once", False),
+@pytest.mark.parametrize("now", [
+    "2027-02-01T07:59:59Z",
+    "2027-02-01T08:00:00Z",
 ])
-def test_crisp_switches_at_pacific_midnight(page, now, price, stop_hidden):
+def test_plain_prices_stay_the_same_at_pacific_midnight(page, now):
     result = run_page(page, now=now, status=404)
     assert_plain(result)
-    assert result["prices"] == [price, "$39 once"]
-    assert result["stopHidden"] is stop_hidden
+    assert result["prices"] == [CRISP_PRICE, "$39 once"]
+    assert result["requests"] == [{"url": f"{HUB}/owner?payment_id=pay_test", "credentials": "omit"}]
