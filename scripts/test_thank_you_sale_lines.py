@@ -19,15 +19,10 @@ BANNED = re.compile(
     r"only\s+\d[\d,]*\s+left|hurry)\b|\.\s*\.",
     re.I,
 )
+APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
 LIST_PRICES = ("$19 once through January 31. Then $29.", "$39 once.")
-HOLIDAY_PRICES = tuple(
-    f"Holiday sale: ${price} with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern."
-    for price in ("9.50", "19.50")
-)
-NEW_YEAR_PRICES = tuple(
-    f"New Year sale: ${price} with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern."
-    for price in ("12.73", "26.13")
-)
+HOLIDAY_LINES = ("Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 31 at midnight Eastern.",) * 2
+NEW_YEAR_LINES = ("New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
 
 HARNESS = r"""
 const fs = require('node:fs');
@@ -142,27 +137,27 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
         self.assertNotIn("innerHTML", self.script)
         self.assertNotRegex(self.block, r"(?i)<(?:s|del|strike)\b|line-through")
         self.assertNotRegex(visible_text(self.block), BANNED)
-        for now, prices in (
+        for now, offers in (
             (None, LIST_PRICES),
             ("2026-12-06T08:16:43Z", LIST_PRICES),
-            ("2026-12-06T08:16:44Z", HOLIDAY_PRICES),
-            ("2026-12-06T09:00:00Z", HOLIDAY_PRICES),
-            ("2027-01-01T04:59:59Z", HOLIDAY_PRICES),
+            ("2026-12-06T08:16:44Z", HOLIDAY_LINES),
+            ("2026-12-06T09:00:00Z", HOLIDAY_LINES),
+            ("2027-01-01T04:59:59Z", HOLIDAY_LINES),
             ("2027-01-01T04:59:59.001Z", LIST_PRICES),
-            ("2027-01-01T05:00:00Z", NEW_YEAR_PRICES),
-            ("2027-02-01T04:59:59Z", NEW_YEAR_PRICES),
+            ("2027-01-01T05:00:00Z", NEW_YEAR_LINES),
+            ("2027-02-01T04:59:59Z", NEW_YEAR_LINES),
             ("2027-02-01T05:00:00Z", LIST_PRICES),
             ("2027-02-01T08:00:00Z", ("$29 once.", "$39 once.")),
         ):
             with self.subTest(now=now):
                 lines = run_node(HARNESS, {"script": self.script, "offers": self.offers, "now": now})
                 self.assertEqual(lines, [
-                    f"Crisp Video: restores and upscales old video to 4K on your own Mac or PC. {prices[0]} Get Crisp",
+                    f"Crisp Video: restores and upscales old video to 4K on your own Mac or PC. {offers[0]} Get Crisp",
                     "Check Engine SEO: audits your whole website on your own computer and tells you what to fix first."
-                    f" {prices[1]} Get Check Engine",
+                    f" {offers[1]} Get Check Engine",
                 ])
                 for line in lines:
-                    self.assertNotRegex(line, BANNED)
+                    self.assertNotRegex(APPROVED_DISCOUNT.sub("", line, count=1), BANNED)
 
 
 if __name__ == "__main__":

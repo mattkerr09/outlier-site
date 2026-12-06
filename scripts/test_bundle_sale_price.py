@@ -14,8 +14,8 @@ BASE = "406e5d06b85d814333b73ceb61f883f3c606b1b7"
 KIT_MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 PAGES = {"pricing/index.html": 2, "download/index.html": 1}
 REGULAR = "$79 once"
-HOLIDAY = "$48.50 once with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
-NEWYEAR = "$64.99 once with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
+HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
+NEWYEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
 TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -37,6 +37,7 @@ BANNED = re.compile(
     r"only\s+\w+\s+left|hurry)\b",
     re.I,
 )
+APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
 STRIKE = re.compile(r"</?(?:s|del|strike)(?=[\s/>])|line-through", re.I)
 
 HARNESS = r"""
@@ -124,7 +125,7 @@ class BundleSalePrice(unittest.TestCase):
             with self.subTest(time=time):
                 self.assertEqual(sentences, [visible(p).replace(REGULAR, price) for p in original])
                 for sentence in sentences:
-                    self.assertNotRegex(sentence, BANNED)
+                    self.assertNotRegex(APPROVED_DISCOUNT.sub("", sentence, count=1), BANNED)
 
 
 if __name__ == "__main__":

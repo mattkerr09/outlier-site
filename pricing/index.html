@@ -169,10 +169,7 @@
   var now = Date.now();
   var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
   if (!sale) return;
-  var cents = [1900, 3900, 3900].reduce(function (total, price) {
-    return total + (price - Math.round(price * sale.bp / 10000));
-  }, 0);
-  var text = "$" + (cents / 100).toFixed(2) + " once with code " + sale.code +
+  var text = (sale.bp / 100) + "% off with code " + sale.code +
     ", applied at checkout until " + sale.endsText;
   document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
     price.textContent = text;
