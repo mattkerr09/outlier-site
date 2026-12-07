@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Block new absolute promises about the agent's honesty and self-checking.
+"""Block new absolute promises about the agent's honesty and about uploads.
 
     python3 scripts/honesty_claim_gate.py --self-check
     python3 scripts/honesty_claim_gate.py .
@@ -7,7 +7,8 @@
 Read body text, titles, descriptions, social cards and every JSON-LD string.
 Absolute words and honesty terms must share a sentence and be at most 12 words
 apart. Two assertion/oracle promises from the 2026-11-09 audit have explicit
-patterns too. This is a prose check, not proof that the app behaves honestly.
+patterns too. An upload claim must be scoped to a specific local action.
+This is a prose check, not proof that the app behaves honestly.
 
 The baseline records exact file/sentence pairs, not whole exempt pages. Old
 hits warn; new sentences fail. Remove fixed entries and never grow the list.
@@ -41,6 +42,18 @@ SPECIAL = re.compile(
     r"(?:a|the)\s+correct\s+assertion\b"
     r"|\ban?\s+external\s+check\s+(?:has\s+)?(?:already\s+)?certified\s+"
     r"(?:the\s+)?old\s+assertion\b", re.I)
+NOTHING_UPLOADED = re.compile(r"\bnothing\s+uploaded\b", re.I)
+# Each pattern keeps the claim attached to a named local action in the same
+# sentence. A reference to "local AI" alone does not scope an upload promise.
+SCOPED_UPLOAD = re.compile(
+    r"(?:fine-tune an AI model on your Mac: LoRA|LoRA fine-tuning on your own data, on-device), nothing uploaded"
+    r"|Train a LoRA adapter on your own examples, on-device, with nothing uploaded"
+    r"|Local vision models run on Apple Silicon, and Outlier analyzes dragged-in images with nothing uploaded"
+    r"|On Pro, Outlier supports vision via drag-and-drop: images are analyzed on your Mac with nothing uploaded"
+    r"|Local vision AI on Mac: how VLMs work, which open models are available, and how it works on my M1 Ultra — with nothing uploaded"
+    r"|(?:Outlier|it) (?:reads?|analyzes?) (?:the|a|one) (?:file|photo|image) on your Mac with nothing uploaded",
+    re.I,
+)
 QUOTED = re.compile(r'"[^"\n]+"|(?<!\w)\'(?:[^\'\n]|(?<=\w)\'(?=\w))+\'(?!\w)')
 QUOTE_BEFORE = re.compile(
     r"\b(?:(?:do\s+not|don't|never)\s+(?:say|write|claim|promise|use)"
@@ -80,6 +93,8 @@ def forbidden(sentence: str) -> bool:
             # is advice to the writer, not an absolute promise about the app.
             masked[start:quote.end()] = " " * (quote.end() - start)
     text = "".join(masked)
+    if NOTHING_UPLOADED.search(text) and not SCOPED_UPLOAD.fullmatch(text.strip().rstrip(".!?")):
+        return True
     if SPECIAL.search(text):
         return True
     for absolute in ABSOLUTE.finditer(text):
@@ -260,6 +275,10 @@ def self_check(verbose: bool = False) -> int:
         "It can't say done over a failing test.", "It never lies.", "It is never faking a pass.",
         "Outlier won’t cheat.", 'Outlier says "it never cheats".',
         "Outlier never\ncheats.",
+        "Outlier runs local AI on your Mac, with no account and nothing uploaded.",
+        "No account, no caps, nothing uploaded.",
+        "Fine-tune an AI model on your Mac: LoRA, nothing uploaded for any Outlier feature.",
+        "Nothing <strong>uploaded</strong>.",
     ]
     negatives = [
         "never sends your code anywhere", "never leaves your Mac", "nobody has paid $49",
@@ -274,6 +293,10 @@ def self_check(verbose: bool = False) -> int:
         "It cannot load this video game; the demo cheats.",
         "It can fake a pass.", "It sometimes claims success.",
         "It never " + "word " * 13 + "cheats.",
+        "Fine-tune an AI model on your Mac: LoRA, nothing uploaded",
+        "Outlier analyzes one photo on your Mac with nothing uploaded.",
+        "On Pro, Outlier supports vision via drag-and-drop: images are analyzed on your Mac with nothing uploaded.",
+        'Avoid saying "nothing uploaded" across the app.',
     ]
     bad = []
     for expected, cases in ((True, positives), (False, negatives)):

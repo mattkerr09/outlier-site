@@ -10,12 +10,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
   <title>Outlier: AI without the data center, local on your Mac</title>
-  <meta name="description" content="AI without the data center. Chats stay on your Mac unless you use web search or Research. Free to start. Pro is $39 once.">
+  <meta name="description" content="AI without the data center. Chats stay on your Mac unless you turn on web search, Research or a cloud model. Free to start. Pro is $39 once.">
   <meta name="theme-color" content="#07060b">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://outlier.host/">
   <meta property="og:title" content="Outlier: AI without the data center, private on your Mac">
-  <meta property="og:description" content="AI without the data center. Chats stay on your Mac unless you use web search or Research. It edits code, runs tests and searches the web through web search or Pro's Research mode. Free to start.">
+  <meta property="og:description" content="AI without the data center. Chats stay on your Mac unless you turn on web search, Research or a cloud model. Free to start.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://outlier.host/">
   <meta property="og:image" content="https://outlier.host/og-card.png">
@@ -24,7 +24,7 @@
   <meta property="og:site_name" content="Outlier">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Outlier: AI without the data center, private on your Mac">
-  <meta name="twitter:description" content="AI without the data center. Chats stay on your Mac unless you use web search or Research. Free to start.">
+  <meta name="twitter:description" content="AI without the data center. Chats stay on your Mac unless you turn on web search, Research or a cloud model. Free to start.">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <!-- FONTS ARE SELF-HOSTED. This is a product claim, not a performance tweak.
        Outlier's headline is privacy by default. Until 2026-08-18 this
@@ -248,8 +248,15 @@
       .hero .wrap > [data-price-card]{grid-column:1;}
       .hero .wrap > .nosub.whypay{grid-column:2;}
       .hero .showcase{grid-column:1 / -1;grid-row:6;}
-      .hero .wrap > .checks{grid-column:1 / -1;grid-row:7;}
+      .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:7;}
+      .hero .wrap > .checks{grid-column:1 / -1;grid-row:8;}
     }
+    .real-screens{margin:1.5rem 0 0;}
+    .real-screens ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;}
+    .real-screens img{width:100%;height:auto;border:1px solid var(--border-lit);border-radius:var(--radius-sm);}
+    .real-screens li span{display:block;margin-top:.4rem;font-weight:600;}
+    .real-screens figcaption{margin-top:.8rem;color:var(--text-mid);font-size:.85rem;}
+    @media (max-width:640px){.real-screens ul{grid-template-columns:1fr;}}
     .showcase::before{content:"";position:absolute;inset:-6% 2% -18% 2%;z-index:-1;border-radius:50%;
       background:radial-gradient(ellipse at center,rgba(168,85,247,.42),rgba(99,102,241,.16) 45%,transparent 72%);
       filter:blur(60px);}
@@ -889,6 +896,15 @@
       .showcase .macwin{transform:none !important;animation:none !important;transition:none;}
       .hero::after{animation:none;}
     }
+    /* Keep the hero or article in place when the sale bar arrives. */
+    body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    @media (max-width: 1120px) { body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { body { --sale-bar-space: 130px; } }
+    @media (max-width: 285px) { body { --sale-bar-space: 152px; } }
+    @media (scripting: none) { body { --sale-bar-space: 0px; } }
   </style>
   <!-- Privacy-friendly analytics by Plausible -->
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
@@ -903,7 +919,7 @@
     "name": "Outlier",
     "url": "https://outlier.host/",
     "logo": "https://outlier.host/logo.png",
-    "description": "Outlier is a private, offline alternative to cloud AI like Claude and ChatGPT — local AI that runs on your Mac, with no caps and no data centers.",
+    "description": "AI without the data center. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.",
     "sameAs": [
       "https://huggingface.co/Outlier-Ai",
       "https://github.com/Outlier-host"
@@ -939,14 +955,14 @@
       "url": "https://outlier.host/"
     },
     "featureList": [
-      "Runs large language models fully on-device, offline",
+      "Runs local models on your Mac with the Wi-Fi off",
       "No account required and no usage caps",
       "Six model tiers from Nano 4B to Plus 397B",
       "Paged Mixture-of-Experts inference streams expert weights from SSD",
       "Vision: reads images locally without uploading them",
       "Local coding agent and deep research"
     ],
-    "description": "A private, offline alternative to cloud AI like Claude and ChatGPT: local AI on your Mac, no caps, no data centers, and your chats stay on your Mac.",
+    "description": "AI without the data center. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.",
     "offers": [
       {
         "@type": "Offer",
@@ -969,7 +985,7 @@
   {"@context": "https://schema.org", "@type": "WebSite", "@id": "https://outlier.host/#website", "name": "Outlier", "url": "https://outlier.host/", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/"}}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "WebPage", "@id": "https://outlier.host/#webpage", "url": "https://outlier.host/", "name": "Outlier: AI without the data center, local on your Mac", "description": "AI without the data center. Chats stay on your Mac unless you use web search or Research. Free to start.", "inLanguage": "en", "isPartOf": {"@id": "https://outlier.host/#website"}, "about": {"@type": "SoftwareApplication", "name": "Outlier"}, "author": {"@id": "https://outlier.host/about/#matthew-kerr"}}
+  {"@context": "https://schema.org", "@type": "WebPage", "@id": "https://outlier.host/#webpage", "url": "https://outlier.host/", "name": "Outlier: AI without the data center, local on your Mac", "description": "AI without the data center. Chats stay on your Mac unless you turn on web search, Research or a cloud model. Free to start.", "inLanguage": "en", "isPartOf": {"@id": "https://outlier.host/#website"}, "about": {"@type": "SoftwareApplication", "name": "Outlier"}, "author": {"@id": "https://outlier.host/about/#matthew-kerr"}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Person", "@id": "https://outlier.host/about/#matthew-kerr", "name": "Matthew Kerr", "url": "https://outlier.host/about/", "worksFor": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/"}, "homeLocation": {"@type": "Place", "name": "Grand Rapids"}}
@@ -1025,7 +1041,7 @@
       "name": "Do I need an internet connection?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Not to use it. The model runs on your Mac and answers with the network off: that is the whole point of the product, not a fallback mode. You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you turn web on or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. On its own it checks for updates, and when you open an upgrade window it fetches the price to show you; neither carries anything you wrote. The license check runs at startup and once a day after that. If it cannot reach us it keeps your Pro features working rather than locking you out: an unreachable server is treated as no answer, not as a refusal. Only an explicit revocation from the payment provider ever changes anything."
+        "text": "Not to use it. The model runs on your Mac and answers with the network off: that is the whole point of the product, not a fallback mode. You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you turn on web search or Research, pick a cloud model with your own API key, or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. On its own it checks for updates, and when you open an upgrade window it fetches the price to show you; neither carries anything you wrote. The license check runs at startup and once a day after that. If it cannot reach us it keeps your Pro features working rather than locking you out: an unreachable server is treated as no answer, not as a refusal. Only an explicit revocation from the payment provider ever changes anything."
       }
     },
     {
@@ -1131,8 +1147,8 @@
         <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
       </div>
     </div>
-      <p class="future-line reveal d2 in">Outlier runs the model on your own Mac, so your code and chats stay on it unless you use web search or Research. Pull the plug on the internet and it keeps answering.</p>
-    <p class="sub reveal d2 in">It&rsquo;s built for the work you&rsquo;d rather not send to a cloud AI. With Pro it can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your chats and files are saved on your Mac, with no usage cap, and the <a href="/privacy.html">privacy page</a> explains the few connections it makes.</p>
+      <p class="future-line reveal d2 in">Outlier runs the model on your own Mac, so your code and chats stay on it unless you turn on web search, Research or a cloud model. Pull the plug on the internet and it keeps answering.</p>
+    <p class="sub reveal d2 in">With Pro, Outlier can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends.</p>
     <div class="cta-bar">
       <div class="cta-row reveal d3 in">
       <a class="btn btn-primary" href="https://outlier.host/dl/outlier?src=home-hero&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">
@@ -1181,7 +1197,7 @@
       <div class="nosub whypay reveal d3 in">
         <h2 class="whypay-h">Why pay when LM Studio and Ollama are free?</h2>
         <ul class="nosub-list whypay-list">
-          <li><b>No account and no cloud plan.</b> Download it and start chatting: there is nothing to sign in to. <a href="https://lmstudio.ai/pricing" rel="nofollow">LM Studio</a>&rsquo;s and <a href="https://ollama.com/pricing" rel="nofollow">Ollama</a>&rsquo;s paid plans are monthly, $20.00 to $100.00 a month, and sell models that run in their cloud. Outlier has no cloud to sell. Every model runs on your Mac.</li>
+          <li><b>No account and no subscription.</b> Download it and start chatting: there is nothing to sign in to. <a href="https://lmstudio.ai/pricing" rel="nofollow">LM Studio</a>&rsquo;s and <a href="https://ollama.com/pricing" rel="nofollow">Ollama</a>&rsquo;s paid plans are monthly, $20.00 to $100.00 a month, and sell models that run in their cloud. Outlier's six model tiers run on your Mac. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</li>
           <li><b>One payment, then it&rsquo;s yours.</b> Pro is one payment for all six models and every feature, with a 30-day refund.</li>
           <li><b>Sized to your Mac before you download.</b> Each model says the memory it needs: Nano 6 GB, Lite 12 GB, Core 24 GB. A 16 GB MacBook Air runs both free models.</li>
         </ul>
@@ -1268,6 +1284,14 @@
       </div>
       <figcaption>Interface illustration. The conversation inside it is a real captured exchange, unedited: prompt, answer and timings from Outlier Core on an M1&nbsp;Ultra.</figcaption>
     </figure>
+    <figure class="real-screens">
+      <ul>
+        <li><img src="/shots/outlier-install-dmg.webp" width="920" height="437" loading="lazy" decoding="async" alt="The Outlier disk image open in Finder, with the app beside the Applications folder"><span>Install</span></li>
+        <li><img src="/shots/outlier-pick-model.webp" width="520" height="325" loading="lazy" decoding="async" alt="First launch: Outlier detects the Mac and suggests Outlier Nano, a 2.4 GB download"><span>Pick a model</span></li>
+        <li><img src="/shots/outlier-first-download.webp" width="520" height="337" loading="lazy" decoding="async" alt="Outlier downloading its AI model once, with a progress bar and time left"><span>Download once</span></li>
+      </ul>
+      <figcaption>Real screens: Outlier 1.11.1020 on a clean macOS 15.7.7 virtual machine, from our first-use test on 7 Dec 2026.</figcaption>
+    </figure>
     <div class="checks reveal d3 in">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Works offline</span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Private by default</span>
@@ -1294,7 +1318,7 @@
         <span class="kicker">Private by design</span>
         <h2>Private<br><span class="accent">by default.</span></h2>
       </div>
-      <p class="lead">Local model inference runs entirely on your Apple Silicon chip. Your prompts, files, code, and chat history stay on your disk, under your control. Your chats are never on our servers, because we never receive them. <strong>Nothing you type leaves your Mac unless you use web search or Pro's Research mode, or pick a cloud model with your own API key</strong> (with web on, the search query goes out, and in agent mode the pages and web tools it uses; with web off, a download the agent wants asks you first). With web search off, Auto never starts Research, and the app goes online on its own only for things that carry none of your words: model downloads, the update check, the price shown when you open an upgrade window, and on Pro the license check. No telemetry on inference. Nano, Lite, Quick and Core are auditable on <a href="https://huggingface.co/Outlier-Ai" target="_blank" rel="noopener noreferrer" style="color:var(--v0);text-decoration:underline;text-underline-offset:2px;">HuggingFace</a>; Plus and Vision 3.8 come from public community conversions of Qwen's models.</p>
+      <p class="lead">Local models run on your Apple Silicon chip. When you chat with a local model and web search off, the work stays local. Your prompts, files, code, and chat history stay on your disk, under your control. Your chats are never on our servers, because we never receive them. <strong>Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</strong> With web search on, the search query goes out, and agent mode can use web tools. With web search off, the agent asks before a download. With web search off, Auto never starts Research, and the app goes online on its own only for things that carry none of your words: model downloads, the update check, the price shown when you open an upgrade window, and on Pro the license check. No telemetry on inference. Nano, Lite, Quick and Core are auditable on <a href="https://huggingface.co/Outlier-Ai" target="_blank" rel="noopener noreferrer" style="color:var(--v0);text-decoration:underline;text-underline-offset:2px;">HuggingFace</a>; Plus and Vision 3.8 come from public community conversions of Qwen's models.</p>
       <div class="proof reveal d2">
         <div class="proof-head"><b></b>Captured 2026-11-04 on Outlier 1.11.992 while Core was answering, web search off. A past capture, not a live reading.</div>
 <pre><span class="p-cmd">$ lsof -a -p $(pgrep -x outlier-cli) -i -n -P</span>
@@ -1308,7 +1332,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
     <div class="flowcard reveal d1">
       <div class="flow good">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span>
-        <span class="ft"><b>Your prompt runs on your Mac</b><span>Apple Silicon does the work, fully offline.</span></span>
+        <span class="ft"><b>Your prompt runs on your Mac</b><span>Local models work with the Wi-Fi off.</span></span>
         <span class="tag">Stays local</span>
       </div>
       <div class="flow good">
@@ -1562,7 +1586,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
             <td data-label="Plan"><span class="plan pro">Pro</span></td>
             <td class="meta" data-label="Best for">Best default quality, reasoning, coding</td>
             <td class="meta" data-label="Disk / RAM">15.13 GB · 24 GB min RAM</td>
-            <td class="meta" data-label="Speed / note">High-end quality, fully offline</td>
+            <td class="meta" data-label="Speed / note">High-end quality, runs on your Mac</td>
           </tr>
           <tr class="flag">
             <td><div class="tname">Outlier Plus</div><div class="tbase">Qwen3.5-397B-A17B · V9 paged</div></td>
@@ -1722,7 +1746,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
       <details>
         <summary>Do I need an internet connection?</summary>
         <div class="body">Not to use it. The model runs on your Mac and answers with the network off: that is the whole point of the product, not a fallback mode.
-        You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you turn web on or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. On its own it checks for updates, and when you open an upgrade window it fetches the price to show you; neither carries anything you wrote.
+        You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you turn on web search or Research, pick a cloud model with your own API key, or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. On its own it checks for updates, and when you open an upgrade window it fetches the price to show you; neither carries anything you wrote.
         The license check runs at startup and once a day after that. If it cannot reach us it <strong>keeps your Pro features working</strong> rather than locking you out: an unreachable server is treated as no answer, not as a refusal. Only an explicit revocation from the payment provider ever changes anything.</div>
       </details>
       <details>
@@ -1812,7 +1836,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
         <a href="/best/free-local-ai-mac/">Free local AI for Mac</a>
         <a href="/how-to/use-ai-offline-mac/">Use AI offline on your Mac</a>
         <a href="/vs/best-chatgpt-alternative-mac-offline/">An offline ChatGPT alternative</a>
-        <a href="/best/private-ai-no-cloud/">Private AI with no cloud</a>
+        <a href="/best/private-ai-no-cloud/">Private AI on your Mac</a>
       </div>
     </nav>
     <div class="foot-main">

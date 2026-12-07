@@ -72,12 +72,21 @@
     footer a { color: var(--text-dim); }
     footer a:hover { color: var(--accent-light); text-decoration: none; }
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+    /* Keep the hero or article in place when the sale bar arrives. */
+    body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    @media (max-width: 1120px) { body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { body { --sale-bar-space: 130px; } }
+    @media (max-width: 285px) { body { --sale-bar-space: 152px; } }
+    @media (scripting: none) { body { --sale-bar-space: 0px; } }
   </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Outlier pricing", "url": "https://outlier.host/pricing/", "dateModified": "2026-12-03"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."}}, {"@type": "Question", "name": "What do Outlier and the bundle cost?", "acceptedAnswer": {"@type": "Answer", "text": "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."}}, {"@type": "Question", "name": "Is there a free version?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."}}, {"@type": "Question", "name": "What do Outlier and the bundle cost?", "acceptedAnswer": {"@type": "Answer", "text": "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."}}, {"@type": "Question", "name": "Is there a free version?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."}}, {"@type": "Question", "name": "Can I pay from Turkey?", "acceptedAnswer": {"@type": "Answer", "text": "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."}}]}</script>
 <style data-pbox-style>
 .pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
 .pbox p{margin:.3rem 0}
@@ -109,15 +118,16 @@
     <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>
     <p class="lead">Free runs Nano and Lite on your Mac. Pro is $39 once and adds the four bigger models, Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and runs your tests, and a 128K context window.</p>
 <div class="pbox" data-pbox="answer">
-<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</p>
 <p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>
 <p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: <span data-pbox-regular data-bundle-price>$79 once</span>: <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-pricing-bundle" rel="nofollow">the bundle</a>.</p>
 <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Pro</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<p class="pbox-req">Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</p>
 </div>
     <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
     <h2>Free: Nano and Lite</h2>
-    <p>Free costs $0 and stays free. It is for everyday private chat, with no account needed. It includes:</p>
+    <p>Free costs $0 and stays free. It is for everyday chat, with no account needed. It includes:</p>
     <ul>
       <li>Nano 4B and Lite 9B.</li>
       <li>Local chat and saved sessions.</li>
@@ -138,6 +148,8 @@
     <p>Outlier is $39 once and the bundle is <span data-bundle-price>$79 once</span>. Nano and Lite stay free.</p>
     <h3>Is there a free version?</h3>
     <p>Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed.</p>
+    <h3>Can I pay from Turkey?</h3>
+    <p>Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</p>
 <div class="pbox" data-pbox="end">
 <p class="pbox-price">Outlier Pro: $39 once</p>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-box-end" rel="nofollow">Buy Pro</a></p>

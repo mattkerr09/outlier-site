@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Check the privacy copy, Turkey FAQ, title reverts and first screen."""
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path
+import argparse
+import json
+import re
+
+from honesty_claim_gate import NOTHING_UPLOADED, scan
+
+ROOT = Path(__file__).resolve().parents[1]
+CAVEAT = "unless you turn on web search, Research or a cloud model"
+TURKEY_QUESTION = "Can I pay from Turkey?"
+TURKEY_ANSWER = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
+TITLES = {
+    "developers/index.html": "Outlier for developers: a private OpenAI-compatible API",
+    "vs/m1-vs-m4-for-local-ai/index.html": "M1 vs M4 memory bandwidth for local AI (Pro and Max too)",
+    "vs/apple-intelligence-vs-local-ai/index.html": "Is Apple Intelligence local? What leaves your Mac | Outlier",
+    "vs/local-ai-vs-claude-code/index.html": "Local AI vs Claude Code: speed, quality, privacy | Outlier",
+    "learn/is-local-ai-safe/index.html": "Is local AI safe? What to actually check (2026) | Outlier",
+    "learn/does-chatgpt-use-a-data-center/index.html": "Where are ChatGPT's data centers? Locations (2026)",
+}
+BOX_PAGES = (
+    "mac-vs-pc-for-local-ai", "deepseek-vs-qwen", "m1-vs-m4-for-local-ai",
+    "cursor-alternatives-local-mac", "local-ai-vs-claude-code", "apple-intelligence-vs-local-ai",
+)
+SHOTS = (
+    ("outlier-install-dmg.webp", "920", "437",
+     "The Outlier disk image open in Finder, with the app beside the Applications folder", "Install"),
+    ("outlier-pick-model.webp", "520", "325",
+     "First launch: Outlier detects the Mac and suggests Outlier Nano, a 2.4 GB download", "Pick a model"),
+    ("outlier-first-download.webp", "520", "337",
+     "Outlier downloading its AI model once, with a progress bar and time left", "Download once"),
+)
+CAPTION = (
+    "Real screens: Outlier 1.11.1020 on a clean macOS 15.7.7 virtual machine, "
+    "from our first-use test on 7 Dec 2026."
+)
+
+
+class Tags(HTMLParser):
+    def __init__(self, raw):
+        super().__init__()
+        self.tags = {}
+        self.feed(raw)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.setdefault(tag, []).append(dict(attrs))
+
+    def get(self, tag):
+        return self.tags.get(tag, [])
+
+
+def read(root, rel):
+    return re.sub(r"<!--.*?-->", "", (root / rel).read_text(encoding="utf-8"), flags=re.S)
+
+
+def schema(raw, kind):
+    objects = [json.loads(block) for block in
+               re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
+    return [obj for obj in objects if isinstance(obj, dict) and obj.get("@type") == kind]
+
+
+def test_upload_claims(root=ROOT):
+    hits, pages, errors = scan(root)
+    bad = [(rel, field) for rel, field, sentence in hits if NOTHING_UPLOADED.search(sentence)]
+    assert pages >= 20 and not errors, f"incomplete scan: {pages} pages, {errors}"
+    assert not bad, f"{len(bad)} unscoped upload claims: {bad}"
+
+
+def test_cloud_caveats(root=ROOT):
+    checks = (
+        ("index.html", "WebPage", r'<p class="future-line[^"]*">(.*?)</p>'),
+        ("for/index.html", "CollectionPage", r"<p>(Local AI for your work\..*?)</p>"),
+        ("for/lawyers/index.html", "Article", None),
+    )
+    missing = []
+    checked = 0
+    for rel, kind, visible in checks:
+        raw = read(root, rel)
+        assert "unless you use web search or Research" not in raw, f"{rel}: old caveat"
+        meta = {a.get("name") or a.get("property"): a.get("content", "") for a in Tags(raw).get("meta")}
+        fields = {key: meta.get(key, "") for key in ("description", "og:description")}
+        fields[f"{kind} description"] = schema(raw, kind)[0]["description"]
+        if visible:
+            fields["twitter:description"] = meta.get("twitter:description", "")
+            fields["body"] = "".join(re.findall(visible, raw, re.S))
+        checked += len(fields)
+        missing.extend(f"{rel} {field}" for field, value in fields.items() if CAVEAT not in value)
+    assert checked == 13 and not missing, f"missing cloud model caveats: {missing}"
+
+
+def test_turkey_faq(root=ROOT):
+    raw = read(root, "pricing/index.html")
+    faq, = schema(raw, "FAQPage")
+    answers = [entry["acceptedAnswer"]["text"] for entry in faq["mainEntity"]
+               if entry["name"] == TURKEY_QUESTION]
+    assert answers == [TURKEY_ANSWER], "pricing: Turkey FAQ schema"
+    assert re.search(rf"<h3>{re.escape(TURKEY_QUESTION)}</h3>\s*<p>{re.escape(TURKEY_ANSWER)}</p>", raw)
+    box = re.search(r'<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)[1]
+    assert box.count(TURKEY_ANSWER) == 1, "pricing: show Turkey note once in the main buy box"
+    buttons = box.index('<p class="pbox-btns">')
+    assert f'<p class="pbox-req">{TURKEY_ANSWER}</p>' in box[buttons:]
+
+
+def test_titles(root=ROOT):
+    for rel, title in TITLES.items():
+        raw = read(root, rel)
+        assert [unescape(text) for text in re.findall(r"<title>(.*?)</title>", raw)] == [title], rel
+        meta = {a.get("name") or a.get("property"): a.get("content") for a in Tags(raw).get("meta")}
+        assert meta["og:title"] == meta["twitter:title"] == title, f"{rel}: social titles"
+        if rel != "developers/index.html":
+            assert [obj["headline"] for obj in schema(raw, "Article")] == [title], f"{rel}: headline"
+
+
+def test_answer_boxes(root=ROOT):
+    for slug in BOX_PAGES:
+        rel = f"vs/{slug}/index.html"
+        boxes = [a for a in Tags(read(root, rel)).get("div") if a.get("data-pbox") == "answer"]
+        assert len(boxes) == 1, f"{rel}: expected one answer box, found {len(boxes)}"
+        assert "hidden" not in boxes[0] and "pbox" in boxes[0].get("class", "").split(), rel
+
+
+def test_sale_bar_space(root=ROOT):
+    for rel in ("index.html", "pricing/index.html", "download/index.html"):
+        raw = read(root, rel)
+        css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", raw, re.S))
+        reserve = re.search(r"\bbody\s*\{[^}]*padding-top:\s*var\(--sale-bar-space\);[^}]*}", css)
+        assert reserve and re.search(r"--sale-bar-space:\s*[1-9]\d*px;", reserve[0]), rel
+        bar = re.search(r"body\s*>\s*\.kc-sale\s*\{([^}]+)}", css)
+        assert bar and "position: absolute !important;" in bar[1], rel
+        assert "min-height: var(--sale-bar-space);" in bar[1], rel
+        tags = Tags(raw)
+        assert any(a.get("src") == "/sale-bar.js" for a in tags.get("script")), rel
+        static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
+        assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"
+
+
+def test_real_screens(root=ROOT):
+    raw = read(root, "index.html")
+    row = re.search(
+        r"<figcaption>Interface illustration\..*?</figcaption>\s*</figure>\s*"
+        r'<figure class="real-screens">(.*?)</figure>', raw, re.S,
+    )
+    assert row, "home: real screens must follow the illustrated hero figure"
+    assert f"<figcaption>{CAPTION}</figcaption>" in row[1]
+    images = Tags(row[1]).get("img")
+    assert len(images) == len(SHOTS), "home: expected three real screens"
+    assert re.findall(r"<span>([^<]+)</span>", row[1]) == [shot[-1] for shot in SHOTS]
+    for attrs, (file, width, height, alt, _) in zip(images, SHOTS):
+        path = f"shots/{file}"
+        assert (root / path).is_file(), f"missing {path}"
+        assert attrs == {"src": f"/{path}", "width": width, "height": height,
+                         "alt": alt, "loading": "lazy", "decoding": "async"}, path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=ROOT)
+    args = parser.parse_args()
+    checks = (test_upload_claims, test_cloud_caveats, test_turkey_faq, test_titles,
+              test_answer_boxes, test_sale_bar_space, test_real_screens)
+    failures = 0
+    for check in checks:
+        try:
+            check(args.root)
+        except AssertionError as exc:
+            print(f"FAIL {check.__name__}: {exc}")
+            failures += 1
+    print(f"Due 107, 139 and 151: {len(checks) - failures}/{len(checks)} checks passed")
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
