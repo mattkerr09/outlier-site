@@ -5,7 +5,7 @@
     python3 scripts/founding_offer_strip.py [root] --apply    # change the files (refused before the end date)
     python3 scripts/founding_offer_strip.py --self-check
 
-WHY. The sale (data/founding_offer.json, Matthew's order of 2026-11-13) ends at 2026-12-03T07:59:00Z. The pages carry a
+WHY. The sale (scripts/data/founding_offer.json, Matthew's order of 2026-11-13) ends at 2026-12-03T07:59:00Z. The pages carry a
 dated switch, so every visitor sees $39 from that second without anyone pushing. What the switch leaves behind is the sale
 markup itself: hidden reveal spans, the offer bar and its guard, the reveal scripts, the home card's sale branch, the sale
 Offer in the home page's JSON-LD, and the sale lines in llms.txt. scripts/founding_offer_gate.py fails on ANY of it once the
@@ -23,7 +23,7 @@ WHAT IT CHANGES
   * TEXT_SWAPS: the few sentences that talk about the sale ending (the home FAQ's offer-bar sentence, the pricing FAQ
     "What happens after December 2?", the benchmark page's sale clause) and the now-unused .pc-sale style.
 Left alone on purpose: privacy.html and the pages that say the APP asks the worker whether the sale is on (the app still
-does, until an app release changes it), data/founding_offer.json (the record the gate reads), updates/latest.json.
+does, until an app release changes it), scripts/data/founding_offer.json (the record the gate reads), updates/latest.json.
 Idempotent: a second run changes nothing. Before the end date --apply refuses (the sale is real until then).
 """
 from __future__ import annotations
@@ -199,9 +199,9 @@ def main(argv: list[str]) -> int:
     for a in argv:
         if a.startswith("--now="):
             now = dt.datetime.fromisoformat(a.split("=", 1)[1].replace("Z", "+00:00"))
-    ends = json.loads((root / "data/founding_offer.json").read_text())["ends"]
+    ends = json.loads((root / "scripts/data/founding_offer.json").read_text())["ends"]
     if ends != SALE_END:
-        print(f"founding_offer_strip: data/founding_offer.json ends {ends}, not {SALE_END}; refusing (a new offer?)")
+        print(f"founding_offer_strip: scripts/data/founding_offer.json ends {ends}, not {SALE_END}; refusing (a new offer?)")
         return 1
     over = now >= dt.datetime.fromisoformat(SALE_END.replace("Z", "+00:00"))
     files = changed_files(root)
@@ -238,8 +238,8 @@ def self_check() -> int:
     ok = ok and strip_llms(llms) == "Pro adds every model for $39 once.\n"
     with tempfile.TemporaryDirectory() as d:
         r = pathlib.Path(d)
-        (r / "data").mkdir()
-        (r / "data/founding_offer.json").write_text(json.dumps({"ends": SALE_END}))
+        (r / "scripts/data").mkdir(parents=True)
+        (r / "scripts/data/founding_offer.json").write_text(json.dumps({"ends": SALE_END}))
         (r / "a.html").write_text(page)
         before = main([str(r), "--apply", "--now=2026-12-03T07:58:59Z"])
         unchanged = (r / "a.html").read_text() == page

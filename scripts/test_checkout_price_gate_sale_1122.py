@@ -13,6 +13,7 @@ from typed_url_pages import is_sale
 
 
 ROOT = Path(__file__).resolve().parent.parent
+OFFER = Path("scripts/data/founding_offer.json")
 SALE_LINE = "Black Friday sale: $16.99 once through December 2. Then $39."
 
 
@@ -29,20 +30,19 @@ def no_network(monkeypatch):
 
 @pytest.fixture
 def site(tmp_path):
-    data = tmp_path / "data"
-    data.mkdir()
-    for name in ("product-facts.json", "founding_offer.json"):
-        (data / name).write_bytes((ROOT / "data" / name).read_bytes())
+    for path in (Path("data/product-facts.json"), OFFER):
+        (tmp_path / path.parent).mkdir(parents=True)
+        (tmp_path / path).write_bytes((ROOT / path).read_bytes())
     return tmp_path
 
 
 def end(site):
-    offer = json.loads((site / "data" / "founding_offer.json").read_text())
+    offer = json.loads((site / OFFER).read_text())
     return dt.datetime.fromisoformat(offer["ends"].replace("Z", "+00:00")).timestamp()
 
 
 def change_offer(site, change):
-    path = site / "data" / "founding_offer.json"
+    path = site / OFFER
     offer = json.loads(path.read_text())
     change(offer)
     path.write_text(json.dumps(offer), encoding="utf-8")
@@ -90,7 +90,7 @@ def test_from_end_on(site, monkeypatch, capsys, offset, price, expected):
 @pytest.mark.parametrize("invalid", [None, "not JSON", "{}", '{"offers": []}'])
 def test_missing_or_invalid_offer_file(site, capsys, offset, invalid):
     now = end(site) + offset
-    path = site / "data" / "founding_offer.json"
+    path = site / OFFER
     if invalid is None:
         path.unlink()
     else:

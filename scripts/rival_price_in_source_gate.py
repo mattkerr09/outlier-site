@@ -33,6 +33,7 @@ def _ours() -> set[str]:
     import json, pathlib
     out = {"$0", "$249"}                    # literal fallback: a missing table must not silence the gate
     f = pathlib.Path(__file__).resolve().parent.parent / "data" / "product-facts.json"
+    offer_file = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "data" / "founding_offer.json"
     try:
         d = json.loads(f.read_text(encoding="utf-8"))
         cents = [d.get("price_cents")] + list((d.get("family_price_cents") or {}).values())
@@ -46,7 +47,7 @@ def _ours() -> set[str]:
     # bundle's post-sale price, on the indexable /pricing/) read as an unsourced rival claim. Every $ figure in the
     # offers' "what" and "prices" fields is ours; nothing else is added.
     try:
-        offer = json.loads((pathlib.Path(__file__).resolve().parent.parent / "data" / "founding_offer.json").read_text(encoding="utf-8"))
+        offer = json.loads(offer_file.read_text(encoding="utf-8"))
         for o in offer.get("offers") or []:
             for text in [o.get("what") or ""] + list(o.get("prices") or []) + [o.get("ref") or ""]:
                 out.update(re.findall(r"\$\d[\d,]*(?:\.\d\d)?", text))
@@ -67,8 +68,7 @@ def _ours() -> set[str]:
     # pages' switch reads: Outlier's founders price and the founding bundle's. Reading only the card turned $124.50 into
     # 147 "undated rival prices" the moment the card changed.
     try:
-        offer = json.loads((pathlib.Path(__file__).resolve().parent.parent / "data" / "founding_offer.json")
-                           .read_text(encoding="utf-8"))
+        offer = json.loads(offer_file.read_text(encoding="utf-8"))
         for o in offer.get("offers", []):
             out.update(p for p in o.get("prices", []) if re.fullmatch(r"\$\d[\d,]*(?:\.\d\d)?", p))
             # 2026-11-13 (Matthew's Black Friday order): a real sale quotes the price buyers paid all November as its

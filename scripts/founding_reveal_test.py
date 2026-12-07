@@ -11,7 +11,7 @@ PBOX = re.compile(r"<script data-pbox-script>(.*?)</script>", re.S)
 script = PBOX.search(home).group(1)
 card_script = next(s for s in re.findall(r"<script\b[^>]*>(.*?)</script>", home, re.S)
                    if "[data-lifetime-card]" in s)
-end = json.loads((ROOT / "data/founding_offer.json").read_text())["ends"]
+end = json.loads((ROOT / "scripts/data/founding_offer.json").read_text())["ends"]
 regular = {}
 for key in ("name", "price", "bnpl", "offer", "btn"):
     node = re.search(r"<([a-z]+)\b([^>]*\bdata-lt-" + key + r"\b[^>]*)>(.*?)</\1>", home, re.S)

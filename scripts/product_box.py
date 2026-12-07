@@ -96,9 +96,9 @@ STYLE = """<style data-pbox-style>
 </style>
 """
 
-#: The founders-price spans are revealed only before the offer's end date (data/founding_offer.json, the one source) and
+#: The founders-price spans are revealed only before the offer's end date (scripts/data/founding_offer.json, the one source) and
 #: while the worker reports seats left. founding_offer_gate.py fails a page whose reveal is not dated, or dated otherwise.
-FOUNDING_ENDS = json.loads((ROOT / "data" / "founding_offer.json").read_text(encoding="utf-8"))["ends"]
+FOUNDING_ENDS = json.loads((ROOT / "scripts" / "data" / "founding_offer.json").read_text(encoding="utf-8"))["ends"]
 _ENDS = dt.datetime.fromisoformat(FOUNDING_ENDS.replace("Z", "+00:00"))
 _clock = os.environ.get("OUTLIER_SITE_NOW")
 _now = dt.datetime.now(dt.timezone.utc) if _clock is None else dt.datetime.fromisoformat(_clock.replace("Z", "+00:00"))

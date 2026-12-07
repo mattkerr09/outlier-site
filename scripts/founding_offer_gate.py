@@ -2,7 +2,7 @@
 """The sale price switches off at the moment the offer ends, and nothing may show it after.
 
 WHY. Matthew's 2026-11-13 order sets Outlier to $16.99, the bundle to $34.99, and the deadline in
-data/founding_offer.json. Dodo refuses an expired code, so a page that still shows the sale price after
+scripts/data/founding_offer.json. Dodo refuses an expired code, so a page that still shows the sale price after
 that moment offers a price nobody can get, to exactly the person who was ready to buy. A switch that waits
 for someone to remember the date is how that would happen, so the pages carry the date themselves:
 
@@ -15,7 +15,7 @@ for someone to remember the date is how that would happen, so the pages carry th
     before the end date and while seats are left, so a visitor without JavaScript, and every crawler that
     reads raw HTML, gets the regular price.
 
-Every date in a page is a literal and every one must equal "ends" in data/founding_offer.json.
+Every date in a page is a literal and every one must equal "ends" in scripts/data/founding_offer.json.
 
 WHAT FAILS
   always   a page loads founding.js without the dated guard right before it; a guard, a reveal script or
@@ -60,7 +60,7 @@ SERVED = {".html", ".htm", ".txt", ".xml", ".json", ".md"}
 #: checks byte-for-byte against the GitHub feed (ship_chain cmp); the app's update dialog shows its release notes. It is a
 #: record of a release, not buyer copy, and it can't carry this gate's date literal without changing the signed release's
 #: notes; the next release replaces it.
-NOT_PAGES = {"data/founding_offer.json", "data/product-facts.json", "updates/latest.json"}
+NOT_PAGES = {"scripts/data/founding_offer.json", "data/product-facts.json", "updates/latest.json"}
 UA = {"User-Agent": "kerr-ops/1.0 (founding_offer_gate)"}
 
 # 2026-11-13, Matthew's order: the paid November price is the only sale reference.
@@ -77,7 +77,7 @@ RECEIPT = re.compile(r"<span data-receipt-name>([^<]*)</span>")
 
 
 def load(root: pathlib.Path) -> dict:
-    d = json.loads((root / "data" / "founding_offer.json").read_text(encoding="utf-8"))
+    d = json.loads((root / "scripts" / "data" / "founding_offer.json").read_text(encoding="utf-8"))
     d["_end"] = dt.datetime.fromisoformat(d["ends"].replace("Z", "+00:00"))
     try:
         d["_receipt"] = json.loads((root / "data" / "product-facts.json").read_text(encoding="utf-8")).get("product_name") or ""
@@ -331,7 +331,7 @@ def check(root: pathlib.Path, now: dt.datetime, live: bool) -> int:
     try:
         offer = load(root)
     except (OSError, ValueError, KeyError) as e:
-        print(f"FAIL: data/founding_offer.json is missing or unreadable ({e}). It is the one source for the end date.")
+        print(f"FAIL: scripts/data/founding_offer.json is missing or unreadable ({e}). It is the one source for the end date.")
         return 1
     ends = offer["ends"]
     if (ends != SALE_END or [(o.get("what"), o.get("prices")) for o in offer["offers"]]
@@ -465,7 +465,8 @@ def self_check() -> int:
         with tempfile.TemporaryDirectory() as t:
             r = pathlib.Path(t)
             (r / "data").mkdir()
-            (r / "data" / "founding_offer.json").write_text(offer)
+            (r / "scripts" / "data").mkdir(parents=True)
+            (r / "scripts" / "data" / "founding_offer.json").write_text(offer)
             (r / "data" / "product-facts.json").write_text(json.dumps({"product_name": receipt_name}))
             (r / "index.html").write_text(home)
             (r / "llms.txt").write_text(llms + "\n")

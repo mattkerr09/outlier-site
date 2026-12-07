@@ -8,7 +8,7 @@ stale at 19900 against a live 34900 because nothing on the shipped path read it.
 
 This reads https://checkout.dodopayments.com/buy/<product id> with GET and
 compares the amount on the page to data/product-facts.json and the dated
-FOUNDINGOUTLIER offer in data/founding_offer.json. Before the offer ends, the
+FOUNDINGOUTLIER offer in scripts/data/founding_offer.json. Before the offer ends, the
 fact-file price and sale price are allowed. From the end on, only the stated
 post-sale price is allowed.
 
@@ -80,7 +80,7 @@ def _break_test() -> int:
 
 def accepted_prices(root: pathlib.Path, cents: int, now: float) -> dict[int, str]:
     """Read the offer strictly: missing price data must never widen the check."""
-    offer_p = root / "data" / "founding_offer.json"
+    offer_p = root / "scripts" / "data" / "founding_offer.json"
     try:
         data = json.loads(offer_p.read_text(encoding="utf-8"))
         ends = dt.datetime.fromisoformat(data["ends"].replace("Z", "+00:00"))
