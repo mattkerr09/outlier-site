@@ -38,10 +38,10 @@ class HomeLinks(HTMLParser):
 def check(page):
     links = HomeLinks()
     links.feed(page)
-    assert len(links.slots["dl"]) == 10, f"expected 10 download links, found {len(links.slots['dl'])}"
+    assert len(links.slots["dl"]) == 9, f"expected 9 download links, found {len(links.slots['dl'])}"
     assert len(links.slots["buy"]) == 7, f"expected 7 buy links, found {len(links.slots['buy'])}"
 
 
 if __name__ == "__main__":
     check(HOME.read_text(encoding="utf-8"))
-    print("PASS: 10 download links and 7 buy links have distinct slots per route")
+    print("PASS: 9 download links and 7 buy links have distinct slots per route")

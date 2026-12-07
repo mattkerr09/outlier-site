@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Check the home hero's first-screen actions, price, and screenshot."""
+
+from html import unescape
+from pathlib import Path
+import re
+from urllib.parse import parse_qs, urlsplit
+
+HOME = Path(__file__).resolve().parents[1] / "index.html"
+
+
+def home():
+    return re.sub(r"<!--.*?-->", "", HOME.read_text(encoding="utf-8"), flags=re.S)
+
+
+def hero(page):
+    match = re.search(r'^<section class="hero">(.*?)^</section>', page, re.M | re.S)
+    assert match, "missing home hero"
+    return match[1]
+
+
+def visible_text(markup):
+    return " ".join(unescape(re.sub(r"<[^>]+>", "", markup)).split())
+
+
+def test_hero_actions():
+    markup = hero(home())
+    links = re.findall(r"(<a\b[^>]*>)(.*?)</a>", markup, re.S)
+    downloads = [tag for tag, label in links if visible_text(label) == "Download for Mac"]
+    assert len(downloads) == 1, f"expected one hero Download, found {len(downloads)}"
+    href = re.search(r'href="([^"]+)"', downloads[0])
+    assert href and parse_qs(urlsplit(unescape(href[1])).query).get("src") == ["home-top"]
+
+    row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
+    assert row, "missing hero button row"
+    actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
+    assert [visible_text(label) for _, label in actions] == ["Download for Mac", "Buy Pro"]
+    assert actions[0][0] == downloads[0] and 'data-buy="hero"' in actions[1][0]
+
+
+def test_hero_price():
+    page = home()
+    markup = hero(page)
+    assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
+    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*<p class="([^"]+)">(.*?)</p>',
+                      markup, re.S)
+    assert price and price[1] == "hero-price", "price must follow the row in normal text"
+    assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
+    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
+    assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
+
+
+def test_hero_layout():
+    page = home()
+    media_rules = r"\s*\{((?:[^{}]|\{[^{}]*\})*)\}"
+    phone = re.search(r"@media \(max-width:560px\)" + media_rules, page)
+    assert phone, "missing phone hero rules"
+    for selector in (".hero-top-cta", ".mac-only-note"):
+        assert re.search(r"\.hero-intro > " + re.escape(selector) + r"\b[^{}]*\{\s*order:1\b", phone[1]), (
+            f"{selector} must use the phone headline's order"
+        )
+    desktop = re.search(r"@media \(min-width:1200px\)" + media_rules, page)
+    assert desktop and re.search(r"\[data-price-card\]\s*\{\s*grid-column:2\s*;", desktop[1]), (
+        "price card must use the right desktop column"
+    )
+
+
+def test_hero_copy():
+    markup = hero(home())
+    eyebrow = re.search(r'<div class="eyebrow[^"]*">(.*?)</div>', markup, re.S)
+    assert eyebrow and visible_text(eyebrow[1]) == (
+        "Private AI chat and coding assistant · runs on your Mac · notarized by Apple"
+    )
+    headline = re.search(r"<h1\b[^>]*>(.*?)</h1>", markup, re.S)
+    assert headline and headline[1] == (
+        'AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span>'
+    )
+
+
+def test_hero_first_still():
+    page = home()
+    assert "outlier-install-dmg.webp" not in page, "home still names the installer image"
+    row = re.search(r'<figure class="real-screens">\s*<ul>\s*<li><img\b([^>]+)>', hero(page))
+    assert row, "missing first real-screens image"
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', row[1]))
+    assert (attrs.get("src"), attrs.get("width"), attrs.get("height")) == (
+        "/shots/outlier-first-launch.webp", "920", "611"
+    )

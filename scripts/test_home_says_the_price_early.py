@@ -33,21 +33,22 @@ def check(page):
     hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S)
     assert hero, "hero section missing"
     price_area = re.search(
-        r'<div class="cta-row[^"]*">.*?</div>\s*<p class="trust[^"]*">[^<]*</p>'
-        r'(.*?)<p class="phone-link">',
+        r'<div class="cta-row hero-top-cta">.*?</div>\s*'
+        r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*'
+        r'<p class="trust">[^<]*</p>\s*<p class="phone-link">',
         hero[1],
         re.S,
     )
-    assert price_area, "hero buttons, trust line or phone line missing"
+    assert price_area, "hero buttons, price line, trust line or phone line missing"
     assert price_area[1].count("data-pbox-regular") == 1, "expected one hero regular price"
     sale = is_sale("index.html", page)
     if sale:
         assert price_area[1].count("data-pbox-founding") == 1, "expected one hero sale price"
-        hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + PRICE + r"</p>\s*", price_area[1])
+        hero_price = re.fullmatch(PRICE, price_area[1])
         assert hero_price and hero_price[1] == "$39 once", "hero price or hidden sale span missing"
     else:
         check_no_home_sale_copy(page)
-        hero_price = re.fullmatch(r'\s*<p class="[^"]+">' + REGULAR_PRICE + r"</p>\s*", price_area[1])
+        hero_price = re.fullmatch(REGULAR_PRICE, price_area[1])
         assert hero_price and hero_price[1] == "$39 once", "expected one hero price of $39 once"
 
     pricing = re.search(r'<section id="pricing">(.*?)</section>', page, re.S)

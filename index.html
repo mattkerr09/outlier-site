@@ -221,29 +221,21 @@
     .hero h1{max-width:19ch;}
     .hero .showcase{margin-left:0;margin-right:0;max-width:none;}
     .hero .showcase figcaption{text-align:center;}
-    /* hero: the CTA row carries the version/proof line inline on its right, the way
-       the reference heroes do, which lifts the product surface into the first screen. */
-    .cta-bar{display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap;margin-bottom:1.5rem;}
-    .cta-bar .trust{margin:0;}
-    .cta-bar .hero-price{width:100%;}
-    @media(max-width:760px){.cta-bar{gap:.7rem;}.cta-bar .trust{width:100%;}}
-    /* 10 Nov (blind SITE-BAR review + CEO): on a phone the 366px paragraph pushed Download below the first screen. Phones
-       only: the buttons come right after the headline and its one line; the paragraph and the rest follow. The DOM keeps
-       its order (screen readers still read the paragraph first). */
+    /* On phones keep the buttons, the inserted Mac link and the price together below the headline. */
     @media (max-width:560px){
       .hero .wrap{display:flex;flex-direction:column;}
       .hero .wrap > *{order:3;}
       .hero .wrap > .eyebrow{order:0;align-self:flex-start;}
-      .hero .wrap > h1,.hero .wrap > .future-line{order:1;}
-      .hero-intro > .hero-top-cta{order:1;margin-bottom:1.25rem;}
-      .hero .wrap > .cta-bar{order:2;}
+      .hero .wrap > .future-line{order:1;margin-top:1.25rem;}
+      .hero-intro > .hero-top-cta,.hero-intro > .mac-only-note,.hero-intro > .hero-price,
+      .hero-intro > .trust,.hero-intro > .phone-link,.hero-intro > .win-link{order:1;}
     }
     .hero-intro{display:contents;}
     .hero-intro > h1{order:1;}
     .hero-intro > .hero-maker,.hero-intro > .hero-proof{order:3;}
     .trust{margin-top:1.2rem;font-family:var(--mono);font-size:0.77rem;color:var(--text-dim);letter-spacing:.01em;}
-    .hero-top-cta{flex-direction:column;align-items:flex-start;gap:.45rem;}
-    .hero-top-cta .trust{margin:0;}
+    .hero-price{margin:.65rem 0 0;color:var(--text-mid);}
+    .hero-intro > .trust{margin:.45rem 0 0;}
     .checks{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:.7rem 1.9rem;margin:2.3rem 0 0;}
     .checks span{display:inline-flex;align-items:center;gap:.45rem;font-size:0.9rem;color:var(--text-mid);font-weight:500;}
     .checks svg{width:15px;height:15px;color:var(--v1);flex:none;}
@@ -263,12 +255,11 @@
       .hero-intro > .hero-maker{margin-top:1.6rem;}
       .hero-intro > .hero-proof{margin-top:1rem;}
       .hero .wrap > .future-line{grid-column:2;grid-row:2;margin:.5rem 0 0;max-width:none;}
-      .hero .wrap > p.sub{grid-column:2;grid-row:3;margin-top:.9rem;max-width:none;}
-      .hero .wrap > .cta-bar{grid-column:2;grid-row:4;align-self:start;}
-      /* The cards share a row, with the price on the left away from the chat button. */
-      .hero .wrap > .nosub{grid-row:5;margin:1rem 0 0;max-width:none;}
-      .hero .wrap > [data-price-card]{grid-column:1;}
-      .hero .wrap > .nosub.whypay{grid-column:2;}
+      .hero .wrap > p.sub{grid-column:2;grid-row:3;margin:.9rem 0 1.1rem;max-width:none;}
+      .hero .wrap > .nosub{margin:0;max-width:none;}
+      .hero .wrap > [data-price-card]{grid-column:2;grid-row:4;}
+      .hero .wrap > .nosub.whypay{grid-column:1 / -1;grid-row:5;margin-top:1rem;}
+      .whypay .whypay-list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.5rem;}
       .hero .showcase{grid-column:1 / -1;grid-row:6;}
       .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:7;}
       .hero .wrap > .checks{grid-column:1 / -1;grid-row:8;}
@@ -1141,7 +1132,7 @@
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow reveal in"><span class="dot"></span> Runs on your Mac · notarized by Apple</div>
+    <div class="eyebrow reveal in"><span class="dot"></span> Private AI chat and coding assistant · runs on your Mac · notarized by Apple</div>
     <div class="hero-intro">
       <h1 class="reveal d1 in">AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span></h1>
       <div class="cta-row hero-top-cta">
@@ -1149,8 +1140,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
           Download for Mac
         </a>
-        <p class="trust">Free · M1 or newer · macOS 15+ · 277 MB</p>
+        <a class="btn btn-ghost" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" target="_blank" rel="noopener noreferrer nofollow">Buy Pro</a>
       </div>
+      <p class="hero-price">Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.</p>
+      <p class="trust">Free · M1 or newer · macOS 15+ · 277 MB</p>
+      <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
+      <!-- 10 Nov (CEO, Show HN prep): 40+ visitors a week arrive on Windows. Shown only when the browser says Windows; no date
+           promised (the waiting list below deliberately names none). -->
+      <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>
         <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
         <!-- 2026-11-23 (RULES 77 fix 4; words: Article Studio, launch/app-bar/outlier/rules77-gaps-2026-11-23.md): the maker, with a
              measured number (our run, 22 Nov 2026, Outlier 1.11.1020). Not "offline": that run did not record the network state. -->
@@ -1171,21 +1168,6 @@
     </div>
       <p class="future-line reveal d2 in">Outlier runs the model on your own Mac, so your code and chats stay on it unless you turn on web search, Research or a cloud model. Pull the plug on the internet and it keeps answering.</p>
     <p class="sub reveal d2 in">With Pro, Outlier can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends.</p>
-    <div class="cta-bar">
-      <div class="cta-row reveal d3 in">
-      <a class="btn btn-primary" href="https://outlier.host/dl/outlier?src=home-hero&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
-        Download for Mac
-      </a>
-      <a class="btn btn-ghost" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" target="_blank" rel="noopener noreferrer nofollow">Buy Pro</a>
-    </div>
-      <p class="trust reveal d3 in">v1.11.1020 · notarized · Free · M1 or newer · macOS 15+ (free update) · 277 MB</p>
-      <p class="trust hero-price reveal d3 in">Pro is <span data-pbox-regular>$39 once</span></p>
-      <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
-      <!-- 10 Nov (CEO, Show HN prep): 40+ visitors a week arrive on Windows. Shown only when the browser says Windows; no date
-           promised (the waiting list below deliberately names none). -->
-      <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>
-    </div>
 
       <!-- 2026-11-23 (the CEO's kit-to-site order; Article Studio's map): the kit's price-card replaces the one-line price box.
            Free and Pro side by side, what Free does NOT include as numbers, Buy inside, the refund, and the memory each model
@@ -1308,7 +1290,7 @@
     </figure>
     <figure class="real-screens">
       <ul>
-        <li><img src="/shots/outlier-install-dmg.webp" width="920" height="437" loading="lazy" decoding="async" alt="The Outlier disk image open in Finder, with the app beside the Applications folder"><span>Install</span></li>
+        <li><img src="/shots/outlier-first-launch.webp" width="920" height="611" loading="lazy" decoding="async" alt="First launch: the Outlier window says Ready"><span>Open it</span></li>
         <li><img src="/shots/outlier-pick-model.webp" width="520" height="325" loading="lazy" decoding="async" alt="First launch: Outlier detects the Mac and suggests Outlier Nano, a 2.4 GB download"><span>Pick a model</span></li>
         <li><img src="/shots/outlier-first-download.webp" width="520" height="337" loading="lazy" decoding="async" alt="Outlier downloading its AI model once, with a progress bar and time left"><span>Download once</span></li>
       </ul>
@@ -2065,11 +2047,11 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
 <script>(function(){try{var w=/Windows/i.test(navigator.userAgent)||/Win/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||"");if(w){document.querySelectorAll(".win-link").forEach(function(e){e.hidden=false;});}}catch(_){}})();</script>
 <script>
 (function () {
-  var bar = document.querySelector('.hero .cta-bar') || document.querySelector('.cta-bar');
-  if (!bar || !('IntersectionObserver' in window)) return;
+  var row = document.querySelector('.hero .hero-top-cta');
+  if (!row || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (es) {
     document.documentElement.classList.toggle('hero-cta-on', es[0].isIntersecting);
-  }).observe(bar);
+  }).observe(row);
 })();
 /* Carry the visitor's source and any affiliate id into the link they send to their Mac (Product Hunt on a phone kept
    arriving on the Mac as phone-share; Outlier's walk of Saturday's path, 2026-09-29). */

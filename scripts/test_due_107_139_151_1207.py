@@ -24,8 +24,8 @@ BOX_PAGES = (
     "cursor-alternatives-local-mac", "local-ai-vs-claude-code", "apple-intelligence-vs-local-ai",
 )
 SHOTS = (
-    ("outlier-install-dmg.webp", "920", "437",
-     "The Outlier disk image open in Finder, with the app beside the Applications folder", "Install"),
+    ("outlier-first-launch.webp", "920", "611",
+     "First launch: the Outlier window says Ready", "Open it"),
     ("outlier-pick-model.webp", "520", "325",
      "First launch: Outlier detects the Mac and suggests Outlier Nano, a 2.4 GB download", "Pick a model"),
     ("outlier-first-download.webp", "520", "337",

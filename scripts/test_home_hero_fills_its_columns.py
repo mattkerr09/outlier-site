@@ -29,11 +29,15 @@ def check(page):
         "expected two desktop hero columns"
     )
     assert "grid-column:1" in rule(css, ".hero .wrap > .hero-intro"), "intro belongs on the left"
-    assert "grid-row:5" in rule(css, ".hero .wrap > .nosub"), "both cards must share a row"
-    assert "grid-column:1" in rule(css, ".hero .wrap > [data-price-card]"), (
-        "keep the price card and its Pro list on the left, away from the right-side button"
+    assert {"grid-column:2", "grid-row:4"} <= set(rule(css, ".hero .wrap > [data-price-card]")), (
+        "keep the price card under the right-column description"
     )
-    assert "grid-column:2" in rule(css, ".hero .wrap > .nosub.whypay"), "the Why pay card belongs beside the price card"
+    assert {"grid-column:1/-1", "grid-row:5"} <= set(rule(css, ".hero .wrap > .nosub.whypay")), (
+        "the Why pay card must span both columns in the next row"
+    )
+    assert "grid-template-columns:repeat(3,minmax(0,1fr))" in rule(css, ".whypay .whypay-list"), (
+        "the three Why pay items belong side by side"
+    )
 
     fallback = page[:desktop.start()].decode("utf-8")
     assert "display:contents" in rule(fallback, ".hero-intro"), "the intro wrapper must have no box below 1200px"
@@ -47,12 +51,12 @@ def check(page):
     assert re.search(r'<div class="hero-intro">\s*<h1\b.*?class="hero-maker\b.*?class="hero-proof\b', intro, re.S), (
         "the headline, maker and proof must be grouped in reading order"
     )
-    assert re.search(r'class="cta-bar".*?data-price-card>.*?class="pc-col pc-pro".*?'
+    assert re.search(r'<p class="sub\b.*?data-price-card>.*?class="pc-col pc-pro".*?'
                      r'<ul class="pc-list">.*?class="nosub whypay\b.*?class="showcase\b', rest, re.S), (
-        "keep the buttons, price card with its Pro list, Why pay card and demo in reading order"
+        "keep the description, price card with its Pro list, Why pay card and demo in reading order"
     )
 
 
 if __name__ == "__main__":
     check(HOME.read_bytes())
-    print("PASS: the desktop hero fills both columns, keeps Pro on the left, and preserves the phone rules")
+    print("PASS: the desktop hero puts the price card on the right and Why pay across both columns")
