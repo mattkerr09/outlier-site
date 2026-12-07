@@ -138,9 +138,10 @@ class FreeLocalAIAnswer(unittest.TestCase):
         # Each entry pins the sale hash and the stripped hash. None means the strip leaves the block as it is.
         protected = (
             # re-pinned 2026-11-20: Matthew's exact sale line (2fa7aa899) and no former price (f5a7902b2) changed this box
+            # re-pinned 2026-12-07 (CEO): the only change is the new first line "Outlier is AI without the data center..." (job 1642); without it the box hashes to the old pin
             (r'<div class="pbox" data-pbox="answer">.*?</div>',
              "ade7f948ace65d223b964cb0665a6b110826adba4fecfaf8c330ac1c2b603b55",
-             "193903fefc90f3a23599ae0fbc3555c96eedd4e5fbf4b7002235fd96d16a4bf8"),
+             "421d4bad933e1a3aa63a2298db93a946595af1264d2c0fe413b3e89012cbb546"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
             (r'<div class="cta">.*?</div>',
              "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc",

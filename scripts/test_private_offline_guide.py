@@ -191,9 +191,10 @@ class PrivateOfflineGuide(unittest.TestCase):
         # Each entry pins the sale hash and the stripped hash. None means the strip leaves the block as it is.
         protected = (
             # re-pinned 2026-11-20: Matthew's exact sale line (2fa7aa899) and no former price (f5a7902b2) changed this box
+            # re-pinned 2026-12-07 (CEO): the only change is the new first line "Outlier is AI without the data center..." (job 1642); without it the box hashes to the old pin
             (r'<div class="pbox" data-pbox="answer">.*?</div>',
              "13b4e87871517637be5ed3bfa4956fd935992668dfbe12e2fea0c62ba1e081bc",
-             "71c3f9cd619264049ad33a7d8e3061456297018b4534fbbbf2e8e085ec0b84ca"),
+             "2d459ee67206254f3c7e0abc57f7daa9150f50f3dc5d26f824871ff976aec58d"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
             (r'<div class="pbox" data-pbox="end">.*?</div>',
              "ccee6c35f715af115dea091254d870a8182eba9e15c2a6b6784bd85510fc18f1",
