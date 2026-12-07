@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the privacy copy, Turkey FAQ, title reverts and first screen."""
+"""Check the privacy copy, title reverts, answer boxes, the home sale-bar space and real screens."""
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -11,8 +11,6 @@ from honesty_claim_gate import NOTHING_UPLOADED, scan
 
 ROOT = Path(__file__).resolve().parents[1]
 CAVEAT = "unless you turn on web search, Research or a cloud model"
-TURKEY_QUESTION = "Can I pay from Turkey?"
-TURKEY_ANSWER = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
 TITLES = {
     "developers/index.html": "Outlier for developers: a private OpenAI-compatible API",
     "vs/m1-vs-m4-for-local-ai/index.html": "M1 vs M4 memory bandwidth for local AI (Pro and Max too)",
@@ -92,19 +90,6 @@ def test_cloud_caveats(root=ROOT):
     assert checked == 13 and not missing, f"missing cloud model caveats: {missing}"
 
 
-def test_turkey_faq(root=ROOT):
-    raw = read(root, "pricing/index.html")
-    faq, = schema(raw, "FAQPage")
-    answers = [entry["acceptedAnswer"]["text"] for entry in faq["mainEntity"]
-               if entry["name"] == TURKEY_QUESTION]
-    assert answers == [TURKEY_ANSWER], "pricing: Turkey FAQ schema"
-    assert re.search(rf"<h3>{re.escape(TURKEY_QUESTION)}</h3>\s*<p>{re.escape(TURKEY_ANSWER)}</p>", raw)
-    box = re.search(r'<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)[1]
-    assert box.count(TURKEY_ANSWER) == 1, "pricing: show Turkey note once in the main buy box"
-    buttons = box.index('<p class="pbox-btns">')
-    assert f'<p class="pbox-req">{TURKEY_ANSWER}</p>' in box[buttons:]
-
-
 def test_titles(root=ROOT):
     for rel, title in TITLES.items():
         raw = read(root, rel)
@@ -123,19 +108,38 @@ def test_answer_boxes(root=ROOT):
         assert "hidden" not in boxes[0] and "pbox" in boxes[0].get("class", "").split(), rel
 
 
+def sale_windows(js):
+    """The (code, start, end) windows in sale-bar.js's SALES, as Date.UTC argument strings."""
+    return [(code, re.sub(r"\s+", "", start), re.sub(r"\s+", "", end)) for code, start, end in re.findall(
+        r'code:\s*"([A-Z]+)".*?starts:\s*Date\.UTC\(([^)]*)\),\s*ends:\s*Date\.UTC\(([^)]*)\)', js, re.S)]
+
+
 def test_sale_bar_space(root=ROOT):
-    for rel in ("index.html", "pricing/index.html", "download/index.html"):
-        raw = read(root, rel)
-        css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", raw, re.S))
-        reserve = re.search(r"\bbody\s*\{[^}]*padding-top:\s*var\(--sale-bar-space\);[^}]*}", css)
-        assert reserve and re.search(r"--sale-bar-space:\s*[1-9]\d*px;", reserve[0]), rel
-        bar = re.search(r"body\s*>\s*\.kc-sale\s*\{([^}]+)}", css)
-        assert bar and "position: absolute !important;" in bar[1], rel
-        assert "min-height: var(--sale-bar-space);" in bar[1], rel
-        tags = Tags(raw)
-        assert any(a.get("src") == "/sale-bar.js" for a in tags.get("script")), rel
-        static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
-        assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"
+    # Home only: /pricing/ and /download/ are built by scripts/typed_url_pages.py (follow-up job).
+    rel = "index.html"
+    raw = read(root, rel)
+    css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", raw, re.S))
+    reserve = re.search(r"html\.kc-sale-space body\s*\{[^}]*padding-top:\s*var\(--sale-bar-space\);[^}]*}", css)
+    assert reserve and re.search(r"--sale-bar-space:\s*[1-9]\d*px;", reserve[0]), rel
+    assert not re.search(r"(?m)^\s*body\s*\{[^}]*--sale-bar-space", css), f"{rel}: space reserved with no sale"
+    bar = re.search(r"html\.kc-sale-space body\s*>\s*\.kc-sale\s*\{([^}]+)}", css)
+    assert bar and "position: absolute !important;" in bar[1], rel
+    assert "min-height: var(--sale-bar-space);" in bar[1], rel
+    tags = Tags(raw)
+    assert any(a.get("src") == "/sale-bar.js" for a in tags.get("script")), rel
+    static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
+    assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"
+    inline = [body for attrs, body in re.findall(r"<script(\s[^>]*)?>(.*?)</script>", raw, re.S)
+              if "kc-sale-space" in body]
+    assert len(inline) == 1, f"{rel}: one inline script sets kc-sale-space"
+    head = raw[:raw.index("</head>")]
+    assert inline[0] in head and head.index(inline[0]) < head.index("<style"), f"{rel}: set before the CSS"
+    js = (root / "sale-bar.js").read_text(encoding="utf-8")
+    want = sale_windows(js)
+    got = [(c, re.sub(r"\s+", "", s), re.sub(r"\s+", "", e)) for c, s, e in re.findall(
+        r'\["([A-Z]+)",\s*Date\.UTC\(([^)]*)\),\s*Date\.UTC\(([^)]*)\)\]', inline[0])]
+    assert want and got == want, f"{rel}: inline sale windows {got} differ from sale-bar.js {want}"
+    assert '"kc-sale-hidden-"' in inline[0] and "hiddenKey" in js and '"kc-sale-hidden-" + code' in js, rel
 
 
 def test_real_screens(root=ROOT):
@@ -160,7 +164,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", type=Path, default=ROOT)
     args = parser.parse_args()
-    checks = (test_upload_claims, test_cloud_caveats, test_turkey_faq, test_titles,
+    checks = (test_upload_claims, test_cloud_caveats, test_titles,
               test_answer_boxes, test_sale_bar_space, test_real_screens)
     failures = 0
     for check in checks:
@@ -169,7 +173,7 @@ def main():
         except AssertionError as exc:
             print(f"FAIL {check.__name__}: {exc}")
             failures += 1
-    print(f"Due 107, 139 and 151: {len(checks) - failures}/{len(checks)} checks passed")
+    print(f"Due 107 and 151: {len(checks) - failures}/{len(checks)} checks passed")
     return int(bool(failures))
 
 

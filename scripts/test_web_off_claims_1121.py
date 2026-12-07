@@ -32,20 +32,17 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
  'learn/why-local-ai-is-slow-to-start/index.html': ['Runs on your Mac; nothing you type leaves it unless you '
                                                     "use web search or Pro's Research mode, cloud escalation "
                                                     'or a cloud model.'],
- 'index.html': ['Chats stay on your Mac unless you use web search or Research.',
-                'Outlier runs the model on your own Mac, so your code and chats stay on it unless you use '
-                'web search or Research.',
-                "It edits code, runs tests and searches the web through web search or Pro's Research mode.",
-                "Nothing you type leaves your Mac unless you use web search or Pro's Research mode, or pick "
-                'a cloud model with your own API key',
+ 'index.html': ['Chats stay on your Mac unless you turn on web search, Research or a cloud model.',
+                'Outlier runs the model on your own Mac, so your code and chats stay on it unless you turn on '
+                'web search, Research or a cloud model.',
+                '<strong>Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</strong>',
                 'With web search off, Auto never starts Research, and the app goes online on its own only '
                 'for things that carry none of your words: model downloads, the update check, the price '
                 'shown when you open an upgrade window, and on Pro the license check.',
                 "Pro's Research reads the web, and Research runs only with web search on.",
                 'Web search, web pages, web-connected tools and external API keys can send requests out; '
                 'Research runs only with web search on.'],
- 'for/index.html': ['Chats stay on your Mac unless you use web search or Research, and nothing trains on '
-                    'them.',
+ 'for/index.html': ['Chats stay on your Mac unless you turn on web search, Research or a cloud model.',
                     'In Chat or Code mode with web search off, confidential or non-public information stays '
                     "on your Mac; Pro's Research reads the web.",
                     'Outlier runs models locally on your Mac; Chat or Code mode with web search off keeps '
@@ -60,8 +57,7 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                     'search off; Auto never starts Research with web search off.',
                     "Keep web search off and pick Chat or Code mode for source material, since Pro's "
                     'Research reads the web.',
-                    'Outlier runs on your Mac; Chat or Code mode with web search off keeps that work local '
-                    'and nothing trains on it, and Auto never starts Research with web search off.',
+                    'Outlier runs AI on your Mac. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key. Auto never starts Research with web search off.',
                     'Outlier drafts, post-edits and checks terminology on your Mac; use Chat or Code mode '
                     'with web search off to keep source text local (with web search off, Auto never starts '
                     'Research).',
@@ -77,13 +73,11 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                     "Outlier's Nano and Lite models are free, Pro is $39 once, and donor and beneficiary "
                     "records stay on the staffer's Mac in Chat or Code mode with web search off; Auto never "
                     'starts Research with web search off.'],
- 'for/lawyers/index.html': ['Chats stay on your Mac unless you use web search or Research.',
+ 'for/lawyers/index.html': ['Chats stay on your Mac unless you turn on web search, Research or a cloud model.',
                             "Local AI helps with the confidentiality duty when you use Outlier's local "
                             'models in Chat or Code mode with web search off; Auto never starts Research '
                             'with web search off.',
-                            'Outlier runs language models directly on your Mac; privileged client '
-                            'information stays there in Chat or Code mode with web search off, and Auto '
-                            'never starts Research with web search off.'],
+                            'Outlier runs local models on your Mac. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key. Auto never starts Research with web search off.'],
  'help/index.html': ['When you use local models in Chat or Code mode with web search off, your prompts, chat '
                      'history, memory, personas, projects, uploaded files and model output stay on your Mac; '
                      'Auto never starts Research with web search off.',
@@ -264,7 +258,7 @@ def main():
         root = Path(temp)
         page = root / "index.html"
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        current = "Nothing you type leaves your Mac unless you use web search or Pro's Research mode, or pick a cloud model with your own API key"
+        current = "<strong>Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</strong>"
         old = "Nothing you type leaves your Mac unless you turn web on or switch a chat to a cloud model with your own API key"
         if source.count(current) != 1:
             failures.append("negative control: replacement target missing or ambiguous")
