@@ -100,7 +100,7 @@ def check_pricing(raw):
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faq = next(s for s in schemas if s.get("@type") == "FAQPage")
     assert [q["name"] for q in faq["mainEntity"]] == [
-        "Is it a subscription?", question, "Is there a free version?"]
+        "Is it a subscription?", question, "Is there a free version?", "Can I pay from Turkey?"]
     if not sale:
         assert faq["mainEntity"][1]["acceptedAnswer"]["text"] == swap_text(PRICE_ANSWER)
     for q in faq["mainEntity"]:

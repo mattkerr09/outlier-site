@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the privacy copy, title reverts, answer boxes, the home sale-bar space and real screens."""
+"""Check the privacy copy, title reverts, answer boxes, sale-bar space and real screens."""
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -115,8 +115,13 @@ def sale_windows(js):
 
 
 def test_sale_bar_space(root=ROOT):
-    # Home only: /pricing/ and /download/ are built by scripts/typed_url_pages.py (follow-up job).
-    rel = "index.html"
+    js = (root / "sale-bar.js").read_text(encoding="utf-8")
+    want = sale_windows(js)
+    for rel in ("index.html", "pricing/index.html", "download/index.html"):
+        check_sale_bar_space(root, rel, js, want)
+
+
+def check_sale_bar_space(root, rel, js, want):
     raw = read(root, rel)
     css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", raw, re.S))
     reserve = re.search(r"html\.kc-sale-space body\s*\{[^}]*padding-top:\s*var\(--sale-bar-space\);[^}]*}", css)
@@ -126,7 +131,8 @@ def test_sale_bar_space(root=ROOT):
     assert bar and "position: absolute !important;" in bar[1], rel
     assert "min-height: var(--sale-bar-space);" in bar[1], rel
     tags = Tags(raw)
-    assert any(a.get("src") == "/sale-bar.js" for a in tags.get("script")), rel
+    assert [a.get("src") for a in tags.get("script") if a.get("src") == "/sale-bar.js"] == ["/sale-bar.js"], rel
+    assert raw.count("sale-bar.js") == 1, f"{rel}: expected one sale-bar.js reference"
     static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
     assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"
     inline = [body for attrs, body in re.findall(r"<script(\s[^>]*)?>(.*?)</script>", raw, re.S)
@@ -134,8 +140,6 @@ def test_sale_bar_space(root=ROOT):
     assert len(inline) == 1, f"{rel}: one inline script sets kc-sale-space"
     head = raw[:raw.index("</head>")]
     assert inline[0] in head and head.index(inline[0]) < head.index("<style"), f"{rel}: set before the CSS"
-    js = (root / "sale-bar.js").read_text(encoding="utf-8")
-    want = sale_windows(js)
     got = [(c, re.sub(r"\s+", "", s), re.sub(r"\s+", "", e)) for c, s, e in re.findall(
         r'\["([A-Z]+)",\s*Date\.UTC\(([^)]*)\),\s*Date\.UTC\(([^)]*)\)\]', inline[0])]
     assert want and got == want, f"{rel}: inline sale windows {got} differ from sale-bar.js {want}"

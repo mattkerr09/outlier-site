@@ -29,6 +29,10 @@ TIMES = {
 }
 LINKS = re.compile(rb"<a(?=[\s>])[^>]*>.*?</a>|<link(?=[\s/>])[^>]*>", re.I | re.S)
 JSON_LD = re.compile(rb'<script type="application/ld\+json">.*?</script>', re.S)
+TURKEY_FAQ_ENTRY = (
+    b', {"@type": "Question", "name": "Can I pay from Turkey?", "acceptedAnswer": {"@type": "Answer", '
+    b'"text": "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."}}'
+)
 PARAGRAPHS = re.compile(r"<p\b[^>]*>.*?</p>", re.S)
 PRICE_SPAN = re.compile(r"<span( data-pbox-regular)? data-bundle-price>([^<]*)</span>")
 SALE_TABLE = re.compile(r"\bvar SALES\s*=\s*(\[.*?\]);", re.S)
@@ -86,7 +90,14 @@ class BundleSalePrice(unittest.TestCase):
         base = subprocess.check_output(["git", "show", f"{BASE}:{page}"], cwd=ROOT)
         raw = (ROOT / page).read_bytes()
         self.assertEqual(LINKS.findall(raw), LINKS.findall(base), "Links differ from the base commit")
-        self.assertEqual(JSON_LD.findall(raw), JSON_LD.findall(base), "JSON-LD differs from the base commit")
+        expected_schema = JSON_LD.findall(base)
+        if page == "pricing/index.html":
+            webpage, faq = expected_schema
+            suffix = b']}</script>'
+            self.assertIn(b'"@type": "FAQPage"', faq)
+            self.assertTrue(faq.endswith(suffix))
+            expected_schema = [webpage, faq[:-len(suffix)] + TURKEY_FAQ_ENTRY + suffix]
+        self.assertEqual(JSON_LD.findall(raw), expected_schema, "JSON-LD differs from the expected bytes")
 
         markup = raw.decode("utf-8")
         self.assertNotRegex(markup, STRIKE)

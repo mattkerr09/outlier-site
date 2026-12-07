@@ -77,7 +77,7 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                             "Local AI helps with the confidentiality duty when you use Outlier's local "
                             'models in Chat or Code mode with web search off; Auto never starts Research '
                             'with web search off.',
-                            'Outlier runs local models on your Mac. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key. Auto never starts Research with web search off.'],
+                            'Outlier runs local models on your Mac, where your chats stay unless you turn on web search, Research or a cloud model. Auto never starts Research with web search off.'],
  'help/index.html': ['When you use local models in Chat or Code mode with web search off, your prompts, chat '
                      'history, memory, personas, projects, uploaded files and model output stay on your Mac; '
                      'Auto never starts Research with web search off.',

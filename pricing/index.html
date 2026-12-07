@@ -12,6 +12,28 @@
   <meta name="description" content="Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund.">
   <meta name="theme-color" content="#07060b">
   <link rel="canonical" href="https://outlier.host/pricing/">
+  <script>
+  /* Reserve the sale bar's space before first paint, only while the sale bar script will show it: a sale is on
+     and the bar was not closed this session. The windows are that script's SALES; the page test checks
+     they match. Closing the bar, or no bar by page load, gives the space back. No sale text here. */
+  (function () {
+    try {
+      var root = document.documentElement, now = Date.now();
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
+                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      for (var i = 0; i < sales.length; i++) {
+        if (now >= sales[i][1] && now <= sales[i][2] && !sessionStorage.getItem("kc-sale-hidden-" + sales[i][0])) {
+          root.classList.add("kc-sale-space");
+        }
+      }
+      var free = function () { root.classList.remove("kc-sale-space"); };
+      document.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) { free(); }
+      });
+      window.addEventListener("load", function () { if (!document.querySelector("body > .kc-sale")) { free(); } });
+    } catch (e) {}
+  })();
+  </script>
   <style>
     :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
     .subscribe-strip{border-top:1px solid var(--border);padding:2.6rem 0;}
@@ -72,12 +94,21 @@
     footer a { color: var(--text-dim); }
     footer a:hover { color: var(--accent-light); text-decoration: none; }
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    @media (max-width: 1120px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
   </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Outlier pricing", "url": "https://outlier.host/pricing/", "dateModified": "2026-12-03"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."}}, {"@type": "Question", "name": "What do Outlier and the bundle cost?", "acceptedAnswer": {"@type": "Answer", "text": "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."}}, {"@type": "Question", "name": "Is there a free version?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."}}, {"@type": "Question", "name": "What do Outlier and the bundle cost?", "acceptedAnswer": {"@type": "Answer", "text": "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."}}, {"@type": "Question", "name": "Is there a free version?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."}}, {"@type": "Question", "name": "Can I pay from Turkey?", "acceptedAnswer": {"@type": "Answer", "text": "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."}}]}</script>
 <style data-pbox-style>
 .pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
 .pbox p{margin:.3rem 0}
@@ -113,7 +144,7 @@
 <p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>
 <p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: <span data-pbox-regular data-bundle-price>$79 once</span>: <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-pricing-bundle" rel="nofollow">the bundle</a>.</p>
 <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Pro</a></p>
-<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax. Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</p>
 </div>
     <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
     <h2>Free: Nano and Lite</h2>
@@ -138,6 +169,8 @@
     <p>Outlier is $39 once and the bundle is <span data-bundle-price>$79 once</span>. Nano and Lite stay free.</p>
     <h3>Is there a free version?</h3>
     <p>Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed.</p>
+    <h3>Can I pay from Turkey?</h3>
+    <p>Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</p>
 <div class="pbox" data-pbox="end">
 <p class="pbox-price">Outlier Pro: $39 once</p>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-box-end" rel="nofollow">Buy Pro</a></p>
