@@ -123,6 +123,8 @@ if AFTER_SALE:
 
 #: The refund promise in terms.html's own words. Every box and end block says the same thing.
 REFUND = "Refund window: 30 days, no questions asked."
+LEAD = ("<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, "
+        "and chats work with the Wi-Fi off.</p>")
 #: 2026-11-07 (sales audit): tax and currency at the button, true per Dodo's November orders (6 of 8 buyers paid in their own
 #: currency, 4 of them with VAT or sales tax added at checkout). Every box says it right after the refund promise.
 TAX = "Priced in US dollars. Checkout shows your currency and any local tax."
@@ -197,6 +199,7 @@ def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_link
         buy = f"{buy}?src={src}"
     return (
         f'<div class="pbox" data-pbox="{spot}">\n'
+        f'{LEAD}\n'
         f'{_box_price()}'
         f'<p class="pbox-btns"><a class="pbox-dl" href="{download}" rel="nofollow">Download free</a> '
         f'<a class="pbox-buy" href="{buy}" rel="nofollow">Buy Pro</a></p>\n'
@@ -402,7 +405,10 @@ def insert(s: str, rel: str, version: str, end_only: bool, answer_only: bool = F
                 break
     if at < 0:
         raise ValueError(f"{rel}: no place at the end")
-    out = out[:at] + box(tag, "end", version, plain_links=plain_links) + out[at:]
+    ending = box(tag, "end", version, plain_links=plain_links)
+    if not end_only:
+        ending = ending.replace(f"{LEAD}\n", "", 1)
+    out = out[:at] + ending + out[at:]
     return _style_and_script(out)
 
 

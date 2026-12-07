@@ -19,12 +19,12 @@ FORBIDDEN = ("data-pbox-founding", "data-pbox-regular", "Black Friday", "16.99",
              "/founding", "data-pbox-script")
 REGULAR_SPAN = re.compile(r"<span data-pbox-regular>([^<]*)</span>")
 
-# SHA-256 of the exact UTF-8 fragments from product_box.py on
-# 895865ce59d0114bb82229ede3e6edd8625fc01a, in the order returned by fragments().
+# SHA-256 of the exact UTF-8 fragments from product_box.py, in fragments() order.
+# The original snapshots include the lead paragraph where box() now emits it.
 BASE_HASHES = (
-    "d401d1330913199811547820656e88394ef9fc05322043a5beb763f3ebe3ac5b",  # box answer
-    "da18853b1323df547d01a1bdc6879d5099cdb2416c1a5ccde8dd0d1717ee37af",  # box answer with src override
-    "6072637dfb709b43df239ac159cd1e171c2f8307823c18c106bbe41f7d6376ee",  # box end
+    "08d3bc289ae0fb3cbb2e0d3bf43c8bb79dabcb8d5dfdde837bbd4f0ce5f23d65",  # box answer
+    "f68a33f48c3e9f68d8afa7af4a5029211ce99dccb65e82ffe0ecd83905c6697a",  # box answer with src override
+    "ee4c6f07c64dc12997a17adeeb930dadbf21d8b16763720ab97e82a662e58d3a",  # box end
     "c8a8cc6c566d2aaef7b98d2d1699936344475c44cb72937e6cdc016fc0ded6b9",  # end_box with requirements
     "f874d79765e1aeb85c90866a93dd84110edf9743eb757c2131782d028aa68271",  # end_box without requirements
     "4d6ee9cfb811b1e0ddf8311515a3ca0637e2082d9f9e7c2e7616db528649c879",  # STD_PRICE_NEW
@@ -34,9 +34,9 @@ BASE_HASHES = (
     "e8251c265919afbb3f64a24459ecfab5c9af095b52a1efeaee7f2993475813d4",  # launch_line
     "a0ee422070de013a26a7208ae32cd852437c4c2f2dfd9eeaba19ac2e2a986065",  # launch_line bundle
     "40f79b6dcf554f1fb8de19d598f0a08352be833fa7cc7a350b881823213dcdef",  # price_spans bundle
-    "2f2285d9ae1d70b9fab73522f1d14b57c61b953f3476da17d775a3c3d7f1e46a",  # insert both
-    "cf5e01f64ce5066c20641c82150f9719244a755745d388bcd89f6f6d614c9645",  # insert answer only
-    "3c8ebd375ded2c19d3b11cdf0084e11ff97a15b1ccb629a3f92ec40f5d0fecd5",  # insert end only
+    "2d1cf115e16223ab34fe8fcc43fc9d562ff05c16b5d28a79459af34ebdbb7547",  # insert both
+    "c21b5e59444715a36003dfebd8349915f3bee2d7559c04f2c1cd716a36097d96",  # insert answer only
+    "c53186c3b91200202808679f70757e0f354e7a270ddd8c40dd8b3a72adeba730",  # insert end only
     "21d75f7af93b1793e8b575a71fa004b702817f1a472f2ab63b06f52db7d40bf2",  # insert_end under Download
     "c549ab611777ece0a3b5fb9fd9c8ee9d3557f5a35ca94357179ffd5cf63a75ff",  # insert_end under small print
     "995831c15c1f5e81eff4bd3cb3a3c533540f23426e59cbb2917213b40e39f446",  # insert_end under CTA block
