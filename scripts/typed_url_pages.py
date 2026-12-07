@@ -225,7 +225,9 @@ def build(slug: str) -> str:
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: '
               + bundle_price
               + f': <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">the bundle</a>.</p>\n')
-    box = box.replace('</p>\n', '</p>\n' + bundle, 1)
+    # CEO 2026-12-07: the box now opens with the 'AI without the data center' lead <p>, so the bundle line
+    # goes right after the price paragraph, not after the box's first </p>.
+    box = re.sub(r'(<p class="pbox-price">.*?</p>\n)', lambda m: m.group(1) + bundle, box, count=1, flags=re.S)
     if slug == "pricing":
         price = re.search(r'<span data-pbox-regular>: ([^<]+)</span>', box)[1]
         lead = (f'    <p class="lead">Free runs Nano and Lite on your Mac. Pro is {price} and adds the four bigger models, '
