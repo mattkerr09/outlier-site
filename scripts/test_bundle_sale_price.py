@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import unittest
 
+from windows_switch import RECORD, live_installer_url, windows_button
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "406e5d06b85d814333b73ceb61f883f3c606b1b7"
@@ -89,7 +91,13 @@ class BundleSalePrice(unittest.TestCase):
     def check_page(self, page, count, node, master_table):
         base = subprocess.check_output(["git", "show", f"{BASE}:{page}"], cwd=ROOT)
         raw = (ROOT / page).read_bytes()
-        self.assertEqual(LINKS.findall(raw), LINKS.findall(base), "Links differ from the base commit")
+        expected_links = LINKS.findall(base)
+        url = live_installer_url(ROOT / RECORD)
+        if url is not None:
+            index, = [i for i, link in enumerate(expected_links) if b'class="pbox-dl"' in link]
+            mac = expected_links[index].replace(b">Download free</a>", b">Download for Mac</a>")
+            expected_links[index:index + 1] = [mac, windows_button(page, url).encode("utf-8")]
+        self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
         if page == "pricing/index.html":
             webpage, faq = expected_schema

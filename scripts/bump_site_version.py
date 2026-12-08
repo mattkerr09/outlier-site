@@ -31,6 +31,8 @@ import re
 import subprocess
 import sys
 
+from windows_switch import WINDOWS_BUTTON
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 #: published path -> how many bare "old version" mentions may legitimately remain.
@@ -50,8 +52,8 @@ HISTORY_RE = re.compile(r"Captured \d{4}-\d{2}-\d{2} on Outlier 1\.11\.\d+")
 
 
 def _pointer_count(s: str, version: str) -> int:
-    """How many times `version` appears outside the history phrases above."""
-    return HISTORY_RE.sub("", s).count(version)
+    """Count Mac version mentions outside history and the Windows installer link."""
+    return HISTORY_RE.sub("", WINDOWS_BUTTON.sub("", s)).count(version)
 
 
 def shapes(old: str, new: str) -> dict[str, str]:

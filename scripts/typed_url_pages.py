@@ -19,11 +19,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
 import download_size  # noqa: E402
+import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
 
 OFFER_BAR = '<div data-founding '
 SALE_BAR = '<script src="/sale-bar.js" data-app="outlier" defer></script>\n'
 SALE_BAR_SOURCE = ROOT / "sale-bar.js"
+WINDOWS_RELEASE = ROOT / windows_switch.RECORD
 BUNDLE_PRICE = '<span data-bundle-price>$79 once</span>'
 TURKEY_PAYMENT = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
 
@@ -288,7 +290,11 @@ def build(slug: str) -> str:
         + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + bundle_sale_script() + "</body>\n</html>\n"
     )
-    return strip_page(f"{slug}/index.html", page) if not tail else page
+    path = f"{slug}/index.html"
+    if not tail:
+        page = strip_page(path, page)
+    url = windows_switch.live_installer_url(WINDOWS_RELEASE)
+    return windows_switch.render(page, path, url) if url is not None else page
 
 
 def main(argv: list[str]) -> int:
