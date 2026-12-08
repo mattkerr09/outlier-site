@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = "vs/gguf-vs-mlx-model-formats/index.html"
 PATTERN = "vs/m1-vs-m4-for-local-ai/index.html"
-SOURCE = "cd-20261208-outlier-gguf"
+SOURCE = "vs-gguf-vs-mlx-model-formats-box-answer"
 DOWNLOAD = "https://outlier.host/dl/outlier?src="
 BUY = "https://outlier.host/buy/outlier?src="
 FIXED_LINES = ("pbox-price", "pbox-req")
