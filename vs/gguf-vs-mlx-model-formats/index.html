@@ -106,6 +106,14 @@
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
   .phone-link{margin:.9rem 0 0;font-size:.9rem;color:var(--text-mid);}
 .phone-link button{font:inherit;color:var(--text);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
 </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -143,6 +151,12 @@
       <span class="qa-label">Quick answer</span>
       <p>On a Mac with Apple silicon, either one runs. Pick GGUF for the widest choice of models and a file that also works on an Intel Mac, an NVIDIA box or plain CPU. Pick MLX if you are staying on Apple silicon and want to fine-tune on your Mac or build a native Swift app. About eight times as many models carry the gguf tag as the mlx tag on Hugging Face (counts read 2026-10-19). When I ran the same model at 4-bit both ways on one Mac (Qwen3-8B on an M1 Ultra, 3 November 2026), llama.cpp's GGUF showed the first word sooner, 0.76 s against 1.19 s on a 515-token prompt, and MLX wrote faster after that, 78 against 62 tokens a second, so MLX finished first on any answer longer than about 130 tokens. They aren't competing products: GGUF is a single self-describing file that llama.cpp reads on Metal, CUDA, HIP, Vulkan or plain CPU, and MLX is Apple's MIT-licensed array framework, which runs safetensors weights through Metal against unified memory.</p>
     </div>
+<div class="pbox" data-pbox="answer">
+<p>Outlier runs MLX-format models on your Mac's own chip. Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</p>
+<p class="pbox-price">Outlier Pro: $39 once</p>
+<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=cd-20261208-outlier-gguf&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=cd-20261208-outlier-gguf" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
 
     <p class="lead">Disclosure first: I build <a href="https://outlier.host/">Outlier</a>, a Mac app that runs MLX-format models on-device, so I am on one side of this particular comparison. That's why I'd rather explain the mechanism than sell a conclusion. This page is about the file <em>formats</em>; <a href="/vs/mlx-vs-llama-cpp/">MLX vs llama.cpp</a> compares the runtimes that read them. Most GGUF-vs-MLX arguments go wrong in the first sentence, because the two things being compared aren't the same kind of thing.</p>
 
