@@ -3,19 +3,19 @@
 from __future__ import annotations
 
 import argparse
-from html import escape
 import json
 from pathlib import Path
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote
+
+from wrap_counting_links import DL_WORKER
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = "data/windows_release.json"
-WINDOWS_REQ = (
-    "Windows 10 22H2 or Windows 11, 64-bit, with an AVX2 processor. "
-    "16 GB RAM recommended. NVIDIA or AMD GPU optional."
-)
+# WINDOWS_PLAN_2026-11-07.md, section 3.
+WINDOWS_REQ = "Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2."
+WINDOWS_PRO_TODO = "<!-- TODO-CONFIRM Windows Pro features before launch. -->"
 MAC_REQ = (
     "Apple Silicon only, M1 or newer, on macOS 15 or later "
     "(a free update). Intel Macs are not supported."
@@ -30,15 +30,6 @@ MAC_LINK_HELPER = """<script>
   document.head.appendChild(script);
 })();
 </script>"""
-WINDOWS_TRACKING = """<script>
-document.addEventListener('click', function (e) {
-  var a = e.target && e.target.closest ? e.target.closest('[data-windows-download]') : null;
-  if (a && window.plausible) {
-    var where = a.closest('[id]');
-    try { window.plausible('Download', { props: { placement: where ? where.id : 'page', platform: 'windows' } }); } catch (err) {}
-  }
-}, true);
-</script>"""
 
 HOME_WAITLIST_NOTE = """      <!-- 10 Nov (CEO, Show HN prep): 40+ visitors a week arrive on Windows. Shown only when the browser says Windows; no date
            promised (the waiting list below deliberately names none). -->
@@ -52,13 +43,9 @@ HOME_WAITLIST = """<!-- Windows waiting list. Renders into this div; the script 
 <script>(function(){try{var w=/Windows/i.test(navigator.userAgent)||/Win/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||"");if(w){document.querySelectorAll(".win-link").forEach(function(e){e.hidden=false;});}}catch(_){}})();</script>"""
 HOME_COMPARE_MAC = '<td class="n us" data-label="Outlier {tier}">No: Apple Silicon Macs only</td>'
 HOME_COMPARE_WINDOWS = '<td class="y us" data-label="Outlier {tier}">Windows</td>'
-HOME_EVENT = "try { window.plausible(buy ? 'Buy Click' : 'Download', { props: { placement: where } }); } catch (err) {}"
-HOME_EVENT_WINDOWS = """var props = { placement: where };
-      if (a.hasAttribute('data-windows-download')) props.platform = 'windows';
-      try { window.plausible(buy ? 'Buy Click' : 'Download', { props: props }); } catch (err) {}"""
 
 PBOX = (
-    (MAC_NOTE, MAC_LINK_HELPER + "\n" + WINDOWS_TRACKING),
+    (MAC_NOTE, MAC_LINK_HELPER),
     ("Outlier · local AI for Mac ·", "Outlier · local AI for Mac and Windows ·"),
     (">Download free</a>", ">Download for Mac</a>"),
 )
@@ -68,7 +55,7 @@ EDITS = {
          "AI without the data center for Mac and Windows", 2),
         ('AI without the data center, private on your Mac">', 'Private local AI for Mac and Windows">', 2),
         ("AI without the data center. Chats stay on your Mac unless",
-         "Local AI for Mac and Windows. Chats stay on your device unless", 4),
+         "Local AI for Mac and Windows. Chats stay on your Mac unless", 4),
         ('"alternateName": "Outlier for Mac"', '"alternateName": "Outlier for Mac and Windows"'),
         ('"operatingSystem": "macOS 15+ (Apple Silicon)"',
          '"operatingSystem": "macOS 15+ (Apple Silicon), Windows 10 22H2 or Windows 11 (64-bit, AVX2)"'),
@@ -83,7 +70,6 @@ EDITS = {
         (HOME_COMPARE_MAC.format(tier="Free"), HOME_COMPARE_WINDOWS.format(tier="Free")),
         (HOME_COMPARE_MAC.format(tier="Pro"), HOME_COMPARE_WINDOWS.format(tier="Pro")),
         ("[data-buy], a[href$", "[data-buy], [data-windows-download], a[href$"),
-        (HOME_EVENT, HOME_EVENT_WINDOWS),
         (MAC_NOTE, MAC_LINK_HELPER),
     ),
     "download/index.html": PBOX + (
@@ -103,7 +89,7 @@ EDITS = {
          "    <p>Select Download for Windows above and open the installer. Open Outlier and download a model tier.</p>\n"
          "    <h2>Download FAQ</h2>"),
         ("<p>Pro adds Quick, Core, Vision and Plus.",
-         "<p>On Mac, Pro adds Quick, Core, Vision and Plus."),
+         f"{WINDOWS_PRO_TODO}\n    <p>On Mac, Pro adds Quick, Core, Vision and Plus."),
     ),
     "pricing/index.html": PBOX + (
         ("<title>Outlier pricing | Outlier</title>", "<title>Outlier pricing for Mac and Windows</title>"),
@@ -113,7 +99,7 @@ EDITS = {
          "Start with Free for everyday chat. On Mac, choose Pro for the other four model tiers and every feature. "
          "Both plans run local AI on your own device."),
         ("<p>Pro adds Quick, Core, Vision and Plus to Nano and Lite.",
-         "<p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
+         f"{WINDOWS_PRO_TODO}\n    <p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
         ("<h2>Mac requirements and refunds</h2>\n"
          "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>",
          "<h2>System requirements and refunds</h2>\n"
@@ -142,8 +128,10 @@ BUTTONS = {
     "pricing/index.html": ("pricing-page", "pbox-dl"),
 }
 WINDOWS_BUTTON = re.compile(r' <a class="[^"]+" data-windows-download href="[^"]+" rel="nofollow">Download for Windows</a>')
-HOST_LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
-HTTPS_ASSET = re.compile(rf"https://(?:{HOST_LABEL}\.)+{HOST_LABEL}/(?:[A-Za-z0-9/_.~+-]|%2[bB])+")
+RELEASE_ASSET = re.compile(
+    r"https://github\.com/Outlier-host/outlier-app-releases/releases/download/"
+    r"((?:[A-Za-z0-9_.~+-]|%2[bB])+)/((?:[A-Za-z0-9_.~+-]|%2[bB])+)"
+)
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
 
 
@@ -152,17 +140,14 @@ def installer_url(record: dict) -> str:
     if not isinstance(version, str) or not VERSION.fullmatch(version):
         raise ValueError("version must have three numbers, with an optional release suffix")
     url = record.get("installer_url")
-    if not isinstance(url, str) or not HTTPS_ASSET.fullmatch(url):
-        raise ValueError("installer_url must be an HTTPS download URL")
-    parts = urlsplit(url)
-    filename = unquote(parts.path.rsplit("/", 1)[-1])
+    asset = RELEASE_ASSET.fullmatch(url) if isinstance(url, str) else None
+    if not asset:
+        raise ValueError("installer_url must name a tagged asset in the Outlier GitHub release repo")
+    tag, filename = map(unquote, asset.groups())
+    if tag != f"v{version}":
+        raise ValueError("installer_url must use the release tag for version")
     if filename not in (f"Outlier-{version}-x64-setup.exe", f"Outlier_{version}_x64-setup.exe"):
         raise ValueError("installer_url must name the x64 setup file for version")
-    checksum = record.get("sha256")
-    if not isinstance(checksum, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", checksum):
-        raise ValueError("sha256 must be 64 hexadecimal characters")
-    if type(record.get("bytes")) is not int or record["bytes"] <= 0:
-        raise ValueError("bytes must be a positive integer")
     return url
 
 
@@ -190,11 +175,15 @@ def render(text: str, page: str, url: str | None) -> str:
         text = replace(text, *edit)
     if page in BUTTONS:
         placement, css_class = BUTTONS[page]
-        mac = re.compile(r'<a\b[^>]*href="[^"]+\?src=' + placement + r'&amp;to=[^"]+\.dmg"[^>]*>Download for Mac</a>')
+        mac = re.compile(r'<a\b[^>]*href="' + re.escape(DL_WORKER)
+                         + r'\?src=' + placement + r'&amp;to=[^"]+\.dmg"[^>]*>Download for Mac</a>')
         matches = mac.findall(text)
         if len(matches) != 1:
             raise ValueError(f"expected one Mac download button for {placement}")
-        button = (f'<a class="{css_class}" data-windows-download href="{escape(url, quote=True)}" '
+        # Keep the URL readable like the DMG links, but protect + and existing
+        # percent escapes from the worker's query decoding.
+        href = f"{DL_WORKER}?src={placement}-windows&amp;to={quote(url, safe=':/')}"
+        button = (f'<a class="{css_class}" data-windows-download href="{href}" '
                   'rel="nofollow">Download for Windows</a>')
         text = replace(text, matches[0], matches[0] + " " + button)
     return text

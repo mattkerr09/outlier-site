@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -17,13 +18,11 @@ import windows_switch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/windows_switch.py"
 PAGES = ("index.html", "download/index.html", "pricing/index.html", "llms.txt")
-INSTALLER = b"synthetic Windows installer"
+RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases/download"
 RELEASE = {
     "live": True,
     "version": "9.8.7",
-    "installer_url": "https://example.invalid/releases/v9.8.7/Outlier-9.8.7-x64-setup.exe",
-    "sha256": sha256(INSTALLER).hexdigest(),
-    "bytes": len(INSTALLER),
+    "installer_url": f"{RELEASES}/v9.8.7/Outlier-9.8.7-x64-setup.exe",
 }
 
 # The site gate's offline content checks. The GitHub-backed Mac version check
@@ -95,7 +94,7 @@ def build_live_site(site):
     feed_path = site / "updates/latest.json"
     feed = json.loads(feed_path.read_bytes())
     version = feed["version"]
-    url = f"https://example.invalid/releases/latest/download/Outlier-{version}-x64-setup.exe"
+    url = f"{RELEASES}/v{version}/Outlier-{version}-x64-setup.exe"
     write_release(site, dict(RELEASE, version=version, installer_url=url))
     feed["platforms"]["windows-x86_64"] = {"signature": "synthetic updater signature", "url": url}
     feed_path.write_text(json.dumps(feed), encoding="utf-8")
@@ -143,7 +142,7 @@ class Links(HTMLParser):
             self.current = None
 
 
-def test_live_site_has_windows_downloads_and_claims(live_site):
+def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
     release = json.loads((live_site / windows_switch.RECORD).read_bytes())
     for page in PAGES[:3]:
         raw = (live_site / page).read_text(encoding="utf-8")
@@ -154,21 +153,39 @@ def test_live_site_has_windows_downloads_and_claims(live_site):
         attrs, label = links[index]
         mac_attrs, mac_label = links[index - 1]
         assert label == "Download for Windows"
-        assert attrs["href"] == release["installer_url"]
-        assert mac_label == "Download for Mac" and mac_attrs["href"].endswith(".dmg")
+        assert mac_label == "Download for Mac"
+        windows_url = urlsplit(attrs["href"])
+        mac_url = urlsplit(mac_attrs["href"])
+        assert (windows_url.scheme, windows_url.netloc, windows_url.path) == (
+            mac_url.scheme, mac_url.netloc, mac_url.path
+        ) == ("https", "outlier.host", "/dl/outlier")
+        mac_query = parse_qs(mac_url.query)
+        assert mac_query["to"][0].endswith(".dmg")
+        assert parse_qs(windows_url.query) == {
+            "src": [mac_query["src"][0] + "-windows"],
+            "to": [release["installer_url"]],
+        }
         assert "Mac and Windows" in re.search(r"<title>.*?</title>", raw)[0]
         assert "Mac and Windows" in re.search(r'<meta name="description" content="[^"]+">', raw)[0]
-        assert "Windows 10 22H2 or Windows 11, 64-bit, with an AVX2 processor." in raw
-        assert "16 GB RAM recommended. NVIDIA or AMD GPU optional." in raw
+        assert "Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2." in raw
+        assert "16 GB RAM recommended" not in raw and "NVIDIA or AMD GPU optional" not in raw
         assert "Windows version is in testing" not in raw
 
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
     assert re.search(r'"operatingSystem": "[^"]*macOS[^"]*Windows 10', homepage)
+    assert "Chats stay on your Mac unless you turn on web search, Research or a cloud model." in homepage
     assert "data-win-notify" not in homepage
     llms = (live_site / "llms.txt").read_text(encoding="utf-8")
     assert "- Windows: Windows 10 22H2 or Windows 11" in llms
     assert "Windows version is in testing" not in llms
     assert "runs only on Apple Silicon" not in llms
+
+
+@pytest.mark.parametrize("page", PAGES[1:3])
+def test_windows_pro_claim_is_marked_for_confirmation(live_site, page):
+    raw = (live_site / page).read_text(encoding="utf-8")
+    assert raw.count("<!-- TODO-CONFIRM Windows Pro features before launch. -->") == 1
+    assert "On Mac, Pro adds Quick, Core, Vision and Plus" in raw
 
 
 def test_switch_can_be_retried_updated_and_reversed(small_site):
@@ -180,11 +197,13 @@ def test_switch_can_be_retried_updated_and_reversed(small_site):
     assert "no pages changed" in switch(small_site).stdout
     assert hashes(small_site) == live
 
-    url = "https://example.invalid/releases/latest/download/Outlier_9.8.8-rc.1%2Bbuild.2_x64-setup.exe"
+    url = f"{RELEASES}/v9.8.8-rc.1%2Bbuild.2/Outlier_9.8.8-rc.1%2Bbuild.2_x64-setup.exe"
     write_release(small_site, dict(RELEASE, version="9.8.8-rc.1+build.2", installer_url=url))
     switch(small_site)
     for page in PAGES[:3]:
-        assert url in (small_site / page).read_text(encoding="utf-8")
+        links = Links((small_site / page).read_text(encoding="utf-8")).links
+        (href,) = [attrs["href"] for attrs, _ in links if "data-windows-download" in attrs]
+        assert parse_qs(urlsplit(href).query)["to"] == [url]
 
     write_release(small_site, {"live": False})
     switch(small_site)
@@ -195,8 +214,9 @@ def test_switch_can_be_retried_updated_and_reversed(small_site):
     ("live", "true"), ("version", ""), ("version", "9.8"),
     ("installer_url", ""), ("installer_url", RELEASE["installer_url"].replace("https:", "http:")),
     ("installer_url", RELEASE["installer_url"].replace("9.8.7-x64", "9.8.8-x64")),
-    ("installer_url", RELEASE["installer_url"].replace("example.invalid", "..")),
-    ("sha256", ""), ("sha256", "z" * 64), ("bytes", 0), ("bytes", True),
+    ("installer_url", RELEASE["installer_url"].replace("/v9.8.7/", "/v9.8.8/")),
+    ("installer_url", RELEASE["installer_url"].replace("github.com", "example.invalid")),
+    ("installer_url", RELEASE["installer_url"].replace("outlier-app-releases", "another-repo")),
 ])
 def test_bad_release_leaves_pages_alone(small_site, field, value):
     before = hashes(small_site)
@@ -232,16 +252,20 @@ sys.exit(download_version_gate.main('.'))
 """, cwd=live_site)
 
 
-@pytest.mark.parametrize("page", PAGES[:3])
-def test_windows_button_fires_the_plausible_download_event(live_site, page):
+@pytest.mark.parametrize("page", PAGES[1:3])
+def test_sales_pages_have_no_separate_download_event(live_site, page):
+    raw = (live_site / page).read_text(encoding="utf-8")
+    assert "window.plausible(" not in raw
+
+
+def test_home_uses_same_plausible_listener_for_mac_and_windows(live_site):
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node is needed to run the inline click listener")
-    raw = (live_site / page).read_text(encoding="utf-8")
+    raw = (live_site / "index.html").read_text(encoding="utf-8")
     scripts = re.findall(r"<script>(.*?)</script>", raw, re.S)
-    listeners = [js for js in scripts if "window.plausible(" in js and "data-windows-download" in js]
+    listeners = [js for js in scripts if "window.plausible(" in js and "'Download'" in js]
     assert len(listeners) == 1
-    placement = "hardware" if page == "index.html" else "page"
     run(node, stdin=f"""
 const assert = require('node:assert/strict');
 const calls = [];
@@ -258,15 +282,11 @@ const document = {{
 const link = {{
   hasAttribute: name => name === 'data-windows-download',
   getAttribute: () => null,
-  closest: () => ({json.dumps({"id": placement} if placement != "page" else None)}),
+  closest: () => ({{id: 'hardware'}}),
 }};
 listener({{target: {{closest: selector => selector.includes('[data-windows-download]') ? link : null}}}});
-assert.deepEqual(calls, [['Download', {{props: {{placement: '{placement}', platform: 'windows'}}}}]]);
 const macLink = {{...link, hasAttribute: () => false}};
 listener({{target: {{closest: selector => selector.includes('.dmg') ? macLink : null}}}});
-if ({json.dumps(page == "index.html")}) {{
-  assert.deepEqual(calls.slice(1), [['Download', {{props: {{placement: '{placement}'}}}}]]);
-}} else {{
-  assert.equal(calls.length, 1);
-}}
+const event = ['Download', {{props: {{placement: 'hardware'}}}}];
+assert.deepEqual(calls, [event, event]);
 """)
