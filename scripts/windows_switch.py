@@ -13,9 +13,7 @@ from wrap_counting_links import DL_WORKER
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = "data/windows_release.json"
-# WINDOWS_PLAN_2026-11-07.md, section 3.
 WINDOWS_REQ = "Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2."
-WINDOWS_PRO_TODO = "<!-- TODO-CONFIRM Windows Pro features before launch. -->"
 MAC_REQ = (
     "Apple Silicon only, M1 or newer, on macOS 15 or later "
     "(a free update). Intel Macs are not supported."
@@ -55,7 +53,15 @@ EDITS = {
          "AI without the data center for Mac and Windows", 2),
         ('AI without the data center, private on your Mac">', 'Private local AI for Mac and Windows">', 2),
         ("AI without the data center. Chats stay on your Mac unless",
-         "Local AI for Mac and Windows. Chats stay on your Mac unless", 4),
+         "Local AI for Mac and Windows. Chats stay on your computer unless", 4),
+        ('<span class="dot"></span> Private AI chat and coding assistant · runs on your Mac · notarized by Apple',
+         '<span class="dot"></span> Private AI chat'),
+        ('Private and offline, on your&nbsp;Mac.</span></h1>',
+         'Private and offline on Mac and Windows.</span></h1>'),
+        ("Outlier runs the model on your own Mac, so your code and chats stay on it unless",
+         "Outlier runs the model on your computer, so your code and chats stay there unless"),
+        ("Outlier's six model tiers run on your Mac, so your chats stay there unless",
+         "Outlier runs models locally, so your chats stay on your computer unless"),
         ('"alternateName": "Outlier for Mac"', '"alternateName": "Outlier for Mac and Windows"'),
         ('"operatingSystem": "macOS 15+ (Apple Silicon)"',
          '"operatingSystem": "macOS 15+ (Apple Silicon), Windows 10 22H2 or Windows 11 (64-bit, AVX2)"'),
@@ -89,7 +95,7 @@ EDITS = {
          "    <p>Select Download for Windows above and open the installer. Open Outlier and download a model tier.</p>\n"
          "    <h2>Download FAQ</h2>"),
         ("<p>Pro adds Quick, Core, Vision and Plus.",
-         f"{WINDOWS_PRO_TODO}\n    <p>On Mac, Pro adds Quick, Core, Vision and Plus."),
+         "<p>On Mac, Pro adds Quick, Core, Vision and Plus."),
     ),
     "pricing/index.html": PBOX + (
         ("<title>Outlier pricing | Outlier</title>", "<title>Outlier pricing for Mac and Windows</title>"),
@@ -99,7 +105,7 @@ EDITS = {
          "Start with Free for everyday chat. On Mac, choose Pro for the other four model tiers and every feature. "
          "Both plans run local AI on your own device."),
         ("<p>Pro adds Quick, Core, Vision and Plus to Nano and Lite.",
-         f"{WINDOWS_PRO_TODO}\n    <p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
+         "<p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
         ("<h2>Mac requirements and refunds</h2>\n"
          "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>",
          "<h2>System requirements and refunds</h2>\n"
@@ -127,7 +133,10 @@ BUTTONS = {
     "download/index.html": ("download-page", "pbox-dl"),
     "pricing/index.html": ("pricing-page", "pbox-dl"),
 }
-WINDOWS_BUTTON = re.compile(r' <a class="[^"]+" data-windows-download href="[^"]+" rel="nofollow">Download for Windows</a>')
+WINDOWS_BUTTON = re.compile(
+    r' <a class="[^"]+" data-windows-download href="' + re.escape(DL_WORKER)
+    + r'\?src=[a-z0-9-]+-windows&amp;to=[^"]+\.exe" rel="nofollow">Download for Windows</a>'
+)
 RELEASE_ASSET = re.compile(
     r"https://github\.com/Outlier-host/outlier-app-releases/releases/download/"
     r"((?:[A-Za-z0-9_.~+-]|%2[bB])+)/((?:[A-Za-z0-9_.~+-]|%2[bB])+)"
@@ -149,6 +158,29 @@ def installer_url(record: dict) -> str:
     if filename not in (f"Outlier-{version}-x64-setup.exe", f"Outlier_{version}_x64-setup.exe"):
         raise ValueError("installer_url must name the x64 setup file for version")
     return url
+
+
+def live_installer_url(path: Path) -> str | None:
+    record = json.loads(path.read_bytes())
+    if not isinstance(record, dict) or type(record.get("live")) is not bool:
+        raise ValueError(f"{RECORD}: live must be true or false")
+    confirmed = record.get("windows_pro_features_confirmed", False)
+    if type(confirmed) is not bool:
+        raise ValueError(f"{RECORD}: windows_pro_features_confirmed must be true or false")
+    if not record["live"]:
+        return None
+    if not confirmed:
+        raise ValueError(f"{RECORD}: confirm Windows Pro features before going live "
+                         "(windows_pro_features_confirmed must be true)")
+    return installer_url(record)
+
+
+def windows_button(page: str, url: str) -> str:
+    placement, css_class = BUTTONS[page]
+    # Protect + and existing percent escapes from the worker's query decoding.
+    href = f"{DL_WORKER}?src={placement}-windows&amp;to={quote(url, safe=':/')}"
+    return (f'<a class="{css_class}" data-windows-download href="{href}" '
+            'rel="nofollow">Download for Windows</a>')
 
 
 def replace(text: str, before: str, after: str, count: int = 1) -> str:
@@ -174,26 +206,18 @@ def render(text: str, page: str, url: str | None) -> str:
     for edit in EDITS[page]:
         text = replace(text, *edit)
     if page in BUTTONS:
-        placement, css_class = BUTTONS[page]
+        placement, _ = BUTTONS[page]
         mac = re.compile(r'<a\b[^>]*href="' + re.escape(DL_WORKER)
                          + r'\?src=' + placement + r'&amp;to=[^"]+\.dmg"[^>]*>Download for Mac</a>')
         matches = mac.findall(text)
         if len(matches) != 1:
             raise ValueError(f"expected one Mac download button for {placement}")
-        # Keep the URL readable like the DMG links, but protect + and existing
-        # percent escapes from the worker's query decoding.
-        href = f"{DL_WORKER}?src={placement}-windows&amp;to={quote(url, safe=':/')}"
-        button = (f'<a class="{css_class}" data-windows-download href="{href}" '
-                  'rel="nofollow">Download for Windows</a>')
-        text = replace(text, matches[0], matches[0] + " " + button)
+        text = replace(text, matches[0], matches[0] + " " + windows_button(page, url))
     return text
 
 
 def apply(root: Path) -> list[str]:
-    record = json.loads((root / RECORD).read_bytes())
-    if not isinstance(record, dict) or type(record.get("live")) is not bool:
-        raise ValueError(f"{RECORD}: live must be true or false")
-    url = installer_url(record) if record["live"] else None
+    url = live_installer_url(root / RECORD)
 
     # Check every page before writing any, so a stale anchor leaves the site alone.
     changes = {}

@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+import bump_site_version
 import windows_switch
 
 
@@ -21,6 +22,7 @@ PAGES = ("index.html", "download/index.html", "pricing/index.html", "llms.txt")
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases/download"
 RELEASE = {
     "live": True,
+    "windows_pro_features_confirmed": True,
     "version": "9.8.7",
     "installer_url": f"{RELEASES}/v9.8.7/Outlier-9.8.7-x64-setup.exe",
 }
@@ -120,6 +122,17 @@ def test_staged_site_keeps_every_page_byte_identical(tmp_path):
     assert hashes(tmp_path) == before
 
 
+def test_tracked_docs_have_no_internal_markers():
+    files = run("git", "ls-files", "-z", "--", "docs/").stdout.split("\0")
+    markers = (b"/Users/", b"TODO-CONFIRM", b"WINDOWS_PLAN")
+    failures = []
+    for name in filter(None, files):
+        path = ROOT / name
+        if path.exists():
+            failures.extend(f"{name}: {marker.decode()}" for marker in markers if marker in path.read_bytes())
+    assert not failures, "\n".join(failures)
+
+
 class Links(HTMLParser):
     def __init__(self, markup):
         super().__init__()
@@ -173,7 +186,6 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
 
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
     assert re.search(r'"operatingSystem": "[^"]*macOS[^"]*Windows 10', homepage)
-    assert "Chats stay on your Mac unless you turn on web search, Research or a cloud model." in homepage
     assert "data-win-notify" not in homepage
     llms = (live_site / "llms.txt").read_text(encoding="utf-8")
     assert "- Windows: Windows 10 22H2 or Windows 11" in llms
@@ -181,11 +193,45 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
     assert "runs only on Apple Silicon" not in llms
 
 
+def test_live_home_privacy_copy_covers_both_platforms(live_site):
+    homepage = (live_site / "index.html").read_text(encoding="utf-8")
+    claim = ("Local AI for Mac and Windows. Chats stay on your computer unless "
+             "you turn on web search, Research or a cloud model.")
+    assert homepage.count(claim) == 4
+    assert "Chats stay on your Mac" not in homepage
+    hero = homepage.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
+    assert "Private and offline on Mac and Windows.</span></h1>" in hero
+    assert ("Outlier runs the model on your computer, so your code and chats stay there unless "
+            "you turn on web search, Research or a cloud model.") in hero
+    assert "on your Mac" not in hero and "on your&nbsp;Mac" not in hero
+
+
 @pytest.mark.parametrize("page", PAGES[1:3])
-def test_windows_pro_claim_is_marked_for_confirmation(live_site, page):
+def test_confirmed_windows_release_renders_without_internal_comment(live_site, page):
     raw = (live_site / page).read_text(encoding="utf-8")
-    assert raw.count("<!-- TODO-CONFIRM Windows Pro features before launch. -->") == 1
+    assert "TODO-CONFIRM" not in raw
     assert "On Mac, Pro adds Quick, Core, Vision and Plus" in raw
+
+
+def test_unconfirmed_windows_release_refuses_before_writing_pages(small_site):
+    before = hashes(small_site)
+    write_release(small_site, dict(RELEASE, windows_pro_features_confirmed=False))
+    assert "confirm Windows Pro features before going live" in switch(small_site, expected=1).stderr
+    assert hashes(small_site) == before
+
+
+@pytest.mark.parametrize("page", ("index.html", "download/index.html"))
+def test_mac_version_bump_leaves_the_windows_installer_alone(live_site, page):
+    record = json.loads((live_site / windows_switch.RECORD).read_bytes())
+    old = record["version"]
+    staged = windows_switch.render((live_site / page).read_text(encoding="utf-8"), page, None)
+    live = (live_site / page).read_text(encoding="utf-8")
+    for before, after in bump_site_version.shapes(old, "9.8.7").items():
+        staged = staged.replace(before, after)
+        live = live.replace(before, after)
+    assert bump_site_version._pointer_count(live, old) == bump_site_version._pointer_count(staged, old)
+    button, = [attrs for attrs, _ in Links(live).links if "data-windows-download" in attrs]
+    assert parse_qs(urlsplit(button["href"]).query)["to"] == [record["installer_url"]]
 
 
 def test_switch_can_be_retried_updated_and_reversed(small_site):
@@ -211,7 +257,7 @@ def test_switch_can_be_retried_updated_and_reversed(small_site):
 
 
 @pytest.mark.parametrize("field,value", [
-    ("live", "true"), ("version", ""), ("version", "9.8"),
+    ("live", "true"), ("windows_pro_features_confirmed", "true"), ("version", ""), ("version", "9.8"),
     ("installer_url", ""), ("installer_url", RELEASE["installer_url"].replace("https:", "http:")),
     ("installer_url", RELEASE["installer_url"].replace("9.8.7-x64", "9.8.8-x64")),
     ("installer_url", RELEASE["installer_url"].replace("/v9.8.7/", "/v9.8.8/")),

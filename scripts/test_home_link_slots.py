@@ -6,18 +6,22 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from windows_switch import BUTTONS, RECORD, live_installer_url
+
 HOME = Path(__file__).resolve().parents[1] / "index.html"
 DMG = ("https://github.com/Outlier-host/outlier-app-releases/releases/download/"
        "v1.11.1020/Outlier-1.11.1020-arm64.dmg")
 
 
 class HomeLinks(HTMLParser):
-    def __init__(self):
+    def __init__(self, windows_url):
         super().__init__()
         self.slots = {"dl": set(), "buy": set()}
+        self.windows_url = windows_url
 
     def handle_starttag(self, tag, attrs):
-        href = dict(attrs).get("href")
+        attrs = dict(attrs)
+        href = attrs.get("href")
         if tag != "a" or not href:
             return
         url = urlsplit(href)
@@ -32,16 +36,26 @@ class HomeLinks(HTMLParser):
         assert src[0] not in self.slots[route], f"line {line}: duplicate {route} src {src[0]}"
         self.slots[route].add(src[0])
         if route == "dl":
-            assert query.get("to") == [DMG], f"line {line}: download target changed"
+            placement, _ = BUTTONS["index.html"]
+            windows = self.windows_url is not None and src[0] == f"{placement}-windows"
+            target = self.windows_url if windows else DMG
+            assert ("data-windows-download" in attrs) == windows, f"line {line}: unexpected download platform"
+            assert query.get("to") == [target], f"line {line}: download target changed"
 
 
-def check(page):
-    links = HomeLinks()
+def check(page, windows_url=None):
+    links = HomeLinks(windows_url)
     links.feed(page)
-    assert len(links.slots["dl"]) == 9, f"expected 9 download links, found {len(links.slots['dl'])}"
+    downloads = 9
+    if windows_url is not None:
+        placement, _ = BUTTONS["index.html"]
+        assert {placement, f"{placement}-windows"} <= links.slots["dl"], "missing hardware download link"
+        downloads += 1
+    assert len(links.slots["dl"]) == downloads, f"expected {downloads} download links, found {len(links.slots['dl'])}"
     assert len(links.slots["buy"]) == 7, f"expected 7 buy links, found {len(links.slots['buy'])}"
 
 
 if __name__ == "__main__":
-    check(HOME.read_text(encoding="utf-8"))
-    print("PASS: 9 download links and 7 buy links have distinct slots per route")
+    url = live_installer_url(HOME.parent / RECORD)
+    check(HOME.read_text(encoding="utf-8"), url)
+    print("PASS: download and buy links have distinct slots per route")
