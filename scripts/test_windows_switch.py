@@ -8,11 +8,13 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
 import bump_site_version
+import home_faq_jsonld
 import windows_switch
 
 
@@ -206,6 +208,27 @@ def test_live_home_privacy_copy_covers_both_platforms(live_site):
     assert "on your Mac" not in hero and "on your&nbsp;Mac" not in hero
 
 
+def test_live_home_hero_keeps_coding_assistant_pitch(live_site):
+    homepage = (live_site / "index.html").read_text(encoding="utf-8")
+    hero = homepage.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
+    assert re.search(
+        r'<div class="eyebrow[^"]*"><span class="dot"></span> '
+        r'Private AI chat and coding assistant · Mac and Windows</div>', hero
+    )
+
+
+def test_live_home_faq_uses_platform_neutral_copy(live_site):
+    homepage = (live_site / "index.html").read_text(encoding="utf-8")
+    answers = {item["q"]: item["a"] for item in home_faq_jsonld.faq_items(homepage)}
+    assert answers["Does my data stay private?"].startswith(
+        "The model runs on your computer. Chat history and memory stay on your disk. "
+    )
+    assert answers["Do I need an internet connection?"].startswith(
+        "Not to use it. The model runs on your computer and answers with the network off: "
+    )
+    assert home_faq_jsonld.current(homepage) == home_faq_jsonld.block(homepage)
+
+
 @pytest.mark.parametrize("page", PAGES[1:3])
 def test_confirmed_windows_release_renders_without_internal_comment(live_site, page):
     raw = (live_site / page).read_text(encoding="utf-8")
@@ -220,18 +243,50 @@ def test_unconfirmed_windows_release_refuses_before_writing_pages(small_site):
     assert hashes(small_site) == before
 
 
-@pytest.mark.parametrize("page", ("index.html", "download/index.html"))
-def test_mac_version_bump_leaves_the_windows_installer_alone(live_site, page):
-    record = json.loads((live_site / windows_switch.RECORD).read_bytes())
-    old = record["version"]
-    staged = windows_switch.render((live_site / page).read_text(encoding="utf-8"), page, None)
-    live = (live_site / page).read_text(encoding="utf-8")
-    for before, after in bump_site_version.shapes(old, "9.8.7").items():
-        staged = staged.replace(before, after)
-        live = live.replace(before, after)
-    assert bump_site_version._pointer_count(live, old) == bump_site_version._pointer_count(staged, old)
-    button, = [attrs for attrs, _ in Links(live).links if "data-windows-download" in attrs]
-    assert parse_qs(urlsplit(button["href"]).query)["to"] == [record["installer_url"]]
+@pytest.mark.parametrize("old", ("9.8.6", "9.8.7"), ids=("different-versions", "same-version"))
+def test_mac_version_bump_leaves_the_windows_installer_alone(small_site, monkeypatch, old):
+    monkeypatch.setattr(bump_site_version, "ROOT", small_site)
+    # Give the fixture its own Mac version so historical references to the
+    # checkout's real version do not get in the way of this bump.
+    current = bump_site_version.current_version()
+    for page in bump_site_version.FILES:
+        path = small_site / page
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / page, path)
+        markup = path.read_text(encoding="utf-8")
+        for before, after in bump_site_version.shapes(current, old).items():
+            markup = markup.replace(before, after)
+        path.write_text(markup, encoding="utf-8")
+    assert bump_site_version.current_version() == old
+
+    write_release(small_site, RELEASE)
+    switch(small_site)
+    pages = [small_site / name for name in ("index.html", "download/index.html")]
+    original = {path: path.read_text(encoding="utf-8") for path in pages}
+    new = "9.8.8"
+    # Run the normal page writes without refreshing the app catalog or release size.
+    with patch.object(bump_site_version.subprocess, "run",
+                      return_value=subprocess.CompletedProcess([], 0, "", "")), \
+            patch.object(bump_site_version, "write_size", return_value=0):
+        assert bump_site_version.main([new]) == 0
+    assert bump_site_version.current_version() == new
+
+    mac_href = re.compile(r'href="([^"]+-arm64\.dmg)"')
+    windows_link = re.compile(r'<a\b[^>]* data-windows-download [^>]*>Download for Windows</a>')
+    old_asset = f"/v{old}/Outlier-{old}-arm64.dmg"
+    new_asset = f"/v{new}/Outlier-{new}-arm64.dmg"
+    for path, before in original.items():
+        after = path.read_text(encoding="utf-8")
+        old_mac_links = mac_href.findall(before)
+        assert old_mac_links and all(href.endswith(old_asset) for href in old_mac_links)
+        assert mac_href.findall(after) == [href.replace(old_asset, new_asset) for href in old_mac_links]
+        button, = windows_link.findall(before)
+        assert windows_link.findall(after) == [button]
+        attrs, _ = Links(button).links[0]
+        assert parse_qs(urlsplit(attrs["href"]).query)["to"] == [RELEASE["installer_url"]]
+        assert bump_site_version._pointer_count(before, old) == before.replace(button, "").count(old)
+        assert bump_site_version._pointer_count(after, old) == 0
 
 
 def test_switch_can_be_retried_updated_and_reversed(small_site):

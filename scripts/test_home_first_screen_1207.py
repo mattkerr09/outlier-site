@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from windows_switch import RECORD, live_installer_url
+
 HOME = Path(__file__).resolve().parents[1] / "index.html"
 
 
@@ -67,13 +69,17 @@ def test_hero_layout():
 
 def test_hero_copy():
     markup = hero(home())
+    if live_installer_url(HOME.parent / RECORD) is not None:
+        tagline = "Private AI chat and coding assistant · Mac and Windows"
+        privacy = "Private and offline on Mac and Windows."
+    else:
+        tagline = "Private AI chat and coding assistant · runs on your Mac · notarized by Apple"
+        privacy = "Private and offline, on your&nbsp;Mac."
     eyebrow = re.search(r'<div class="eyebrow[^"]*">(.*?)</div>', markup, re.S)
-    assert eyebrow and visible_text(eyebrow[1]) == (
-        "Private AI chat and coding assistant · runs on your Mac · notarized by Apple"
-    )
+    assert eyebrow and visible_text(eyebrow[1]) == tagline
     headline = re.search(r"<h1\b[^>]*>(.*?)</h1>", markup, re.S)
     assert headline and headline[1] == (
-        'AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span>'
+        f'AI without the data&nbsp;center.<br><span class="accent">{privacy}</span>'
     )
 
 

@@ -6,6 +6,8 @@ import re
 import sys
 import tempfile
 
+from windows_switch import RECORD, live_installer_url
+
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = [
     r"nothing you type leaves (your|the) (mac|device)(?! unless you use web search or)",
@@ -26,16 +28,26 @@ EXEMPTIONS = {
     ],
 }
 
+HOME_PLATFORM_CLAIMS = {
+    False: (
+        "Chats stay on your Mac unless you turn on web search, Research or a cloud model.",
+        "Outlier runs the model on your own Mac, so your code and chats stay on it unless you turn on "
+        "web search, Research or a cloud model.",
+    ),
+    True: (
+        "Chats stay on your computer unless you turn on web search, Research or a cloud model.",
+        "Outlier runs the model on your computer, so your code and chats stay there unless you turn on "
+        "web search, Research or a cloud model.",
+    ),
+}
+
 EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Mac; nothing you type leaves it unless you use '
                                                 "web search or Pro's Research mode, cloud escalation or a "
                                                 'cloud model.'],
  'learn/why-local-ai-is-slow-to-start/index.html': ['Runs on your Mac; nothing you type leaves it unless you '
                                                     "use web search or Pro's Research mode, cloud escalation "
                                                     'or a cloud model.'],
- 'index.html': ['Chats stay on your Mac unless you turn on web search, Research or a cloud model.',
-                'Outlier runs the model on your own Mac, so your code and chats stay on it unless you turn on '
-                'web search, Research or a cloud model.',
-                '<strong>Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</strong>',
+ 'index.html': ['<strong>Your words go online only through features you turn on, such as web search and Research, or a cloud model you pick with your own API key.</strong>',
                 'With web search off, Auto never starts Research, and the app goes online on its own only '
                 'for things that carry none of your words: model downloads, the update check, the price '
                 'shown when you open an upgrade window, and on Pro the license check.',
@@ -241,14 +253,22 @@ def forbidden_claims(root):
 
 def check(root):
     failures = forbidden_claims(root)
+    live = live_installer_url(root / RECORD) is not None
     for rel, claims in EDITED_CLAIMS.items():
         source = (root / rel).read_text(encoding="utf-8")
+        if rel == "index.html":
+            claims = (*HOME_PLATFORM_CLAIMS[live], *claims)
         for claim in claims:
             if claim not in source:
                 failures.append(f"{rel}: rewritten claim missing: {claim}")
             elif "Research" not in claim[:200]:
                 failures.append(f"{rel}: Research missing within 200 characters of claim")
     return failures
+
+
+def test_web_off_claims():
+    failures = check(ROOT)
+    assert not failures, "\n".join(failures)
 
 
 def main():
