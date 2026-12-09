@@ -2,6 +2,9 @@
 """Report each sitemap URL's last main-text change from Git history and local edits, in UTC.
 
 Use --write to update the sitemap or --check to check the stored dates.
+Writing before midnight UTC and committing after midnight can trigger this error.
+
+sitemap date is one day older than the commit's author date: run `python3 scripts/sitemap_lastmod_from_content.py --write` again and amend the commit
 """
 from __future__ import annotations
 
@@ -87,8 +90,9 @@ def main_text(raw: str, *, keep_offer: bool = False) -> str:
     parser.close()
     text = " ".join("".join(parser.parts).split())
     text = LEGACY_DOWNLOAD_NOTE.sub(" ", text)
-    return " ".join("".join(char for char in text.casefold()
-                            if not category(char).startswith("P") and char not in NON_PUNCTUATION_DASHES).split())
+    spaced = "".join(" " if category(char).startswith("P") or char in NON_PUNCTUATION_DASHES else char
+                     for char in text.casefold())
+    return " ".join(spaced.split())
 
 
 @dataclass(frozen=True)
@@ -228,7 +232,11 @@ def lastmod_error(lastmod: str | None, git_date: date, today: date) -> str | Non
         return f"expected a YYYY-MM-DD lastmod, found {lastmod!r}"
     if stored > today:
         return f"sitemap lastmod {stored} is in the future"
-    if not 0 <= (stored - git_date).days <= 1:
+    days_after_author_date = (stored - git_date).days
+    if days_after_author_date == -1:
+        return ("sitemap date is one day older than the commit's author date: "
+                "run `python3 scripts/sitemap_lastmod_from_content.py --write` again and amend the commit")
+    if not 0 <= days_after_author_date <= 1:
         return f"sitemap lastmod {stored} must be {git_date} or one day later"
     return None
 

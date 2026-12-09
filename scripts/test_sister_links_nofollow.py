@@ -206,6 +206,50 @@ def test_punctuation_does_not_move_lastmod_but_one_word_does(git_site, monkeypat
     assert compute(git_site, [url])[url] == ContentChange(today, "", "Uncommitted main text")
 
 
+@pytest.mark.parametrize(("before", "after", "moves_date"), [
+    ("It costs $3.99.", "It costs $399.", True),
+    ("It needs 3.5 GB.", "It needs 35 GB.", True),
+    ("Try this&mdash;it works.", "Try this, it works.", False),
+    ("Try this&mdash;it works.", "Try this it works.", False),
+    ("This works.", "THIS WORKS.", False),
+])
+def test_punctuation_boundaries_in_content_history(git_site, before, after, moves_date):
+    url = "https://outlier.host/"
+    page = git_site / "index.html"
+    page.write_text(f"<p>{before}</p>", encoding="utf-8")
+    first = fixture_commit(git_site, ["index.html"], "2026-01-01T09:00:00Z", "Add the answer")
+    page.write_text(f"<p>{after}</p>", encoding="utf-8")
+    edit = fixture_commit(git_site, ["index.html"], "2026-02-02T09:00:00Z", "Edit the answer")
+
+    change = compute(git_site, [url])[url]
+    assert (change.date.isoformat(), change.commit) == (
+        ("2026-02-02", edit) if moves_date else ("2026-01-01", first)
+    )
+
+
+def test_check_explains_write_before_utc_midnight(git_site, monkeypatch, capsys):
+    url = "https://outlier.host/"
+    page = git_site / "index.html"
+    page.write_text("<p>A quick answer.</p>", encoding="utf-8")
+    fixture_sitemap(git_site, {url: "2026-01-01"})
+    fixture_commit(git_site, ["index.html", "sitemap.xml"], "2026-01-01T09:00:00Z", "Add the answer")
+
+    page.write_text("<p>A short answer.</p>", encoding="utf-8")
+    monkeypatch.setattr(lastmod, "utc_today", lambda: date(2026, 2, 1))
+    assert lastmod.run(git_site, write=True) == 0
+    fixture_commit(git_site, ["index.html", "sitemap.xml"], "2026-02-02T00:01:00Z", "Edit the answer")
+    monkeypatch.setattr(lastmod, "utc_today", lambda: date(2026, 2, 2))
+    capsys.readouterr()
+
+    assert lastmod.run(git_site, check=True) == 1
+    assert capsys.readouterr().out.splitlines()[0] == (
+        f"{url}: sitemap date is one day older than the commit's author date: "
+        "run `python3 scripts/sitemap_lastmod_from_content.py --write` again and amend the commit"
+    )
+    assert lastmod.run(git_site, write=True) == 0
+    assert lastmod.run(git_site, check=True) == 0
+
+
 def test_generator_uses_content_dates(git_site, monkeypatch):
     real_url = "https://outlier.host/seo/lesson/"
     churn_url = "https://outlier.host/seo/churn/"
