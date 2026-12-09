@@ -11,7 +11,8 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
@@ -79,7 +80,7 @@ class Markup(HTMLParser):
             self.hrefs.append(attrs['href'])
 
 
-def check(html, sitemap):
+def check(html):
     headings = [text(h) for h in blocks(html, 'h2')]
     assert all(h in headings for h in ORIGINAL_H2), 'Original h2 removed or changed'
     assert [h for h in headings if h in ORIGINAL_H2] == ORIGINAL_H2
@@ -151,17 +152,12 @@ def check(html, sitemap):
     for question in ORIGINAL_FAQS:
         assert f'<h3>{question}</h3>' in article
 
-    ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-    entries = ET.fromstring(sitemap).findall('s:url', ns)
-    match = [e for e in entries if e.find('s:loc', ns).text ==
-             'https://outlier.host/best/private-ai-no-cloud/']
-    assert len(match) == 1
 
 
 def main():
     html = (ROOT / PAGE).read_text()
-    sitemap = (ROOT / 'sitemap.xml').read_text()
-    check(html, sitemap)
+    check(html)
+    assert_sitemap_lastmod(ROOT, "https://outlier.host/best/private-ai-no-cloud/")
     print('PASS: private AI server additions, links, FAQ and dates')
     for name, mutated, expected in [
         ('removed original h2', html.replace(f'<h2>{ORIGINAL_H2[0]}</h2>', '', 1),
@@ -169,7 +165,7 @@ def main():
         ('en dash', html.replace('</h1>', '\u2013</h1>', 1), 'En or em dash found'),
     ]:
         try:
-            check(mutated, sitemap)
+            check(mutated)
         except AssertionError as exc:
             assert str(exc) == expected, exc
             print(f'PASS: negative control rejected {name}: {exc}')

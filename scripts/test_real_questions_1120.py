@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline checks for three real search questions, including failing controls.
 
-Rival prices are pinned to the supplied 20 November vendor reads. No network,
-model, sound, real index or commit is used. Historical page-content tests still
-run; their old whole-commit scope assertions do not apply to later work.
+Rival prices are pinned to the supplied 20 November vendor reads. These tests run
+offline and read Git history for sitemap dates. Historical page-content tests
+still run; their old whole-commit scope assertions do not apply to later work.
 """
 from html.parser import HTMLParser
 import html
@@ -16,13 +16,14 @@ import subprocess
 import sys
 import unittest
 from urllib.parse import urlsplit
-from xml.etree import ElementTree
 
 from near_dup_gate import words, shingles
+from sitemap_test_helpers import assert_sitemap_lastmod
 from test_private_ai_pages_1120 import visible
 
 # Retired the 20 November real-search-questions job's old-base scope and byte pins:
 # later reviewed sitewide edits make those byte pins wrong.
+
 ROOT = Path(__file__).resolve().parent.parent
 LM = 'vs/lm-studio-vs-jan/index.html'
 MSTY = 'vs/msty-alternatives/index.html'
@@ -219,8 +220,6 @@ class RealQuestions(unittest.TestCase):
                 print(f'{rel}: {title}\nQuick answer: {answer}', flush=True)
 
     def test_discovery_faq_and_similarity(self):
-        ns = {'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
-        sitemap = ElementTree.fromstring((ROOT / 'sitemap.xml').read_text())
         corpus = {}
         all_faqs = {}
         for p in ROOT.rglob('index.html'):
@@ -236,8 +235,7 @@ class RealQuestions(unittest.TestCase):
                         all_faqs.setdefault(q['name'].strip().casefold(), []).append(p.relative_to(ROOT).as_posix())
         for rel in PAGES:
             path = '/' + rel.removesuffix('index.html')
-            entries = [n for n in sitemap.findall('s:url', ns) if n.findtext('s:loc', namespaces=ns) == 'https://outlier.host'+path]
-            self.assertEqual(len(entries), 1)
+            assert_sitemap_lastmod(ROOT, "https://outlier.host" + path)
             if rel in NEW:
                 inbound = ['vs/index.html', 'vs/mac-native-ai-comparison/index.html']
                 if rel == LM:

@@ -2,8 +2,7 @@
 """Check the GGUF additions and that the original article survives.
 
 The original page's headings, links, quick answer and table rows are written out below as literals, read once
-from the pre-upgrade page on 21 November 2026. No git calls and no commit hash: a test that reads its "original"
-from git compares the page with itself once the branch is merged.
+from the pre-upgrade page on 21 November 2026. Only the sitemap date check uses Git history.
 """
 from collections import Counter
 from html import unescape
@@ -11,7 +10,8 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'vs/gguf-vs-ggml/index.html'
@@ -85,7 +85,7 @@ class Markup(HTMLParser):
                 break
 
 
-def check(html, sitemap):
+def check(html):
     current = Markup(html)
     assert text(blocks(html, 'title')[0]) == TITLE
     for key in ('og:title', 'twitter:title'):
@@ -143,21 +143,17 @@ def check(html, sitemap):
     assert article['headline'] == H1
     assert 'FAQPage' not in html
     assert not any(c in html for c in ('\u2013', '\u2014'))
-    ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-    entries = ET.fromstring(sitemap).findall('s:url', ns)
-    match = [e for e in entries if e.find('s:loc', ns).text == 'https://outlier.host/vs/gguf-vs-ggml/']
-    assert len(match) == 1
 
 
 def main():
     html = (ROOT / PAGE).read_text()
-    sitemap = (ROOT / 'sitemap.xml').read_text()
-    check(html, sitemap)
+    check(html)
+    assert_sitemap_lastmod(ROOT, "https://outlier.host/vs/gguf-vs-ggml/")
     print('PASS: GGUF additions, figures, dates and original content preserved')
     removed = f'<h2>{ORIGINAL_H2[0]}</h2>'
     assert removed in html
     try:
-        check(html.replace(removed, '', 1), sitemap)
+        check(html.replace(removed, '', 1))
     except AssertionError as exc:
         assert str(exc) == 'Original h2 removed or changed', exc
         print(f'PASS: negative control rejected a removed original h2: {exc}')

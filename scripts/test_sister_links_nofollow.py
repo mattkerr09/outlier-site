@@ -1,18 +1,21 @@
 """Check link policy, history-based sitemap dates, and dateline controls."""
 from collections import Counter
-from datetime import date, datetime, timezone
-import os
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
 import jsonld_dateline_gate
 import meta_lastmod_sync
+import render_seo_keep_datelines
+import sitemap_lastmod_from_content as lastmod
 from sister_link_gate import PARENT, ours, sister_links
 from sitemap_lastmod_from_content import (
-    ContentChange, cluster_lines, compute, main_text, sitemap_entries, update_dates,
+    ContentChange, cluster_lines, compute, lastmod_error, main_text, sitemap_entries, update_dates,
 )
+from sitemap_test_helpers import fixture_commit, fixture_git
 import visible_dateline_gate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,14 +72,15 @@ def test_hosts_match_by_domain_and_only_anchors_count():
 
 def test_sitemap_dates_match_content_history(sitemap):
     entries, changes = sitemap
-    mismatches = [f"{url}: {old} != {changes[url].date}" for url, old in entries.items()
-                  if old != changes[url].date.isoformat()]
-    assert not mismatches, "sitemap lastmod differs from Git:\n" + "\n".join(mismatches)
+    today = lastmod.utc_today()
+    mismatches = [f"{url}: {error}" for url, stored in entries.items()
+                  if (error := lastmod_error(stored, changes[url].date, today))]
+    assert not mismatches, "sitemap lastmod falls outside the allowed dates:\n" + "\n".join(mismatches)
 
 
 def test_sitemap_dates_are_not_in_the_future(sitemap):
     entries, _ = sitemap
-    today = datetime.now(timezone.utc).date()
+    today = lastmod.utc_today()
     future = [url for url, lastmod in entries.items() if date.fromisoformat(lastmod) > today]
     assert not future, f"sitemap lastmod is in the future: {future}"
 
@@ -84,12 +88,12 @@ def test_sitemap_dates_are_not_in_the_future(sitemap):
 def test_sitemap_reports_shared_dates(sitemap, capsys):
     entries, changes = sitemap
     counts = Counter(entries.values())
-    lines = cluster_lines(changes)
+    lines = cluster_lines(entries, changes)
     assert [line for line in lines if not line.startswith(" ")] == [
         f"{day}  {count} URLs" for day, count in sorted(counts.items()) if count > 5
     ]
-    for change in set(changes.values()):
-        if counts[change.date.isoformat()] > 5:
+    for url, change in changes.items():
+        if counts[entries[url]] > 5 and change.commit:
             assert any(line.endswith(f"  {change.commit[:12]}  {change.subject}") for line in lines)
     with capsys.disabled():
         print("\nSitemap lastmod clusters from Git\n" + "\n".join(lines))
@@ -100,9 +104,12 @@ def test_cluster_report_threshold_and_multiple_commits():
     content = ContentChange(day, "f" * 40, "Add main text")
     other = ContentChange(day, "a" * 40, "Correct the result")
     group = {str(i): content for i in range(5)}
-    assert cluster_lines(group) == []
-    assert cluster_lines({**group, "six": other}) == [
-        "2026-01-01  6 URLs",
+    # All dates are one day after the author date, which the check allows.
+    stored = (day + timedelta(days=1)).isoformat()
+    entries = dict.fromkeys(group, stored)
+    assert cluster_lines(entries, group) == []
+    assert cluster_lines({**entries, "six": stored}, {**group, "six": other}) == [
+        "2026-01-02  6 URLs",
         "    5  ffffffffffff  Add main text",
         "    1  aaaaaaaaaaaa  Correct the result",
     ]
@@ -118,9 +125,9 @@ def test_main_text_filters_shared_chrome_and_keeps_prose():
     <article><p>A second article.</p></article></main><footer>Old footer</footer></body></html>"""
     changed_chrome = page.replace("Old", "New").replace("old ", "new ")
     changed_chrome = changed_chrome.replace('href="/old"', 'href="/old" rel="nofollow noopener"')
-    assert main_text(page) == main_text(changed_chrome) == "Read this & that. A second article."
+    assert main_text(page) == main_text(changed_chrome) == "read this that a second article"
     assert main_text(page.replace("A second", "A different")) != main_text(page)
-    assert "Old shared copy" in main_text(page.replace('class="pbox"', 'class="pbox" data-pbox="answer"'),
+    assert "old shared copy" in main_text(page.replace('class="pbox"', 'class="pbox" data-pbox="answer"'),
                                          keep_offer=True)
 
 
@@ -130,23 +137,110 @@ def git_site(tmp_path):
     return tmp_path
 
 
-def fixture_commit(root, paths, when, subject):
-    # Create commits only in the disposable history used by this test.
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root, env={
-            **os.environ, "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
-            "GIT_COMMITTER_NAME": "Fixture", "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
-            "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when,
-        }, text=True).strip()
+def fixture_sitemap(root, dates):
+    urls = "".join(f"<url><loc>{url}</loc><lastmod>{day}</lastmod></url>" for url, day in dates.items())
+    (root / "sitemap.xml").write_text(
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', encoding="utf-8")
 
-    try:
-        parent = ["-p", git("rev-parse", "--verify", "--quiet", "HEAD")]
-    except subprocess.CalledProcessError:
-        parent = []
-    git("add", "--", *paths)
-    commit = git("commit-tree", git("write-tree"), *parent, "-m", subject)
-    git("update-ref", "HEAD", commit)
-    return commit
+
+@pytest.mark.parametrize("author_time", ["18:30:00", "23:30:00"])
+def test_write_before_commit_and_rebase(git_site, monkeypatch, author_time):
+    url = "https://outlier.host/"
+    page = git_site / "index.html"
+    page.write_text("<p>A quick answer.</p>", encoding="utf-8")
+    fixture_sitemap(git_site, {url: "2026-01-01"})
+    base = fixture_commit(git_site, ["index.html", "sitemap.xml"], "2026-01-01T09:00:00Z", "Add the answer")
+    when = f"2026-02-01T{author_time}-05:00"
+    monkeypatch.setattr(lastmod, "utc_today", lambda: date(2026, 2, 2))
+
+    page.write_text("<p>A short answer.</p>", encoding="utf-8")
+    assert lastmod.run(git_site, check=True) == 1
+    assert lastmod.run(git_site, write=True) == 0
+    assert sitemap_entries((git_site / "sitemap.xml").read_text()) == {url: "2026-02-02"}
+    edit = fixture_commit(git_site, ["index.html", "sitemap.xml"], when, "Edit the answer")
+    assert lastmod.run(git_site, check=True) == 0
+
+    newer = "2026-02-05T09:00:00+00:00"
+    fixture_git(git_site, "branch", "edited", when=newer)
+    fixture_git(git_site, "checkout", "--detach", base, when=newer)
+    (git_site / "notes.txt").write_text("Update the notes.\n", encoding="utf-8")
+    new_base = fixture_commit(git_site, ["notes.txt"], newer, "Update the notes")
+    fixture_git(git_site, "checkout", "edited", when=newer)
+    fixture_git(git_site, "rebase", "--onto", new_base, base, when=newer)
+    rebased = compute(git_site, [url])[url]
+    assert rebased.commit != edit
+    authored, committed = fixture_git(git_site, "show", "-s", "--format=%aI %cI", "HEAD", when=newer).split()
+    assert datetime.fromisoformat(authored) == datetime.fromisoformat(when)
+    assert datetime.fromisoformat(committed.replace("Z", "+00:00")) == datetime.fromisoformat(newer)
+    assert lastmod.run(git_site, check=True) == 0
+
+    monkeypatch.setattr(lastmod, "utc_today", lambda: date(2026, 3, 2))
+    for wrong_date in ("2026-01-31", "2026-03-01", "2026-03-03"):
+        fixture_sitemap(git_site, {url: wrong_date})
+        assert lastmod.run(git_site, check=True) == 1
+    # A day after the author date is still invalid when that day is in the future.
+    monkeypatch.setattr(lastmod, "utc_today", lambda: rebased.date)
+    fixture_sitemap(git_site, {url: (rebased.date + timedelta(days=1)).isoformat()})
+    assert lastmod.run(git_site, check=True) == 1
+
+
+def test_punctuation_does_not_move_lastmod_but_one_word_does(git_site, monkeypatch):
+    url = "https://outlier.host/"
+    page = git_site / "index.html"
+    original = "<p>A quick answer &mdash; try this.</p><p>Last updated 2026-01-01</p>"
+    punctuation = "<p>A QUICK answer: try this!</p><p>Last updated <time>2026-02-02</time></p>"
+    page.write_text(original, encoding="utf-8")
+    first = fixture_commit(git_site, ["index.html"], "2026-01-01T09:00:00Z", "Add the answer")
+    today = date(2026, 2, 2)
+    monkeypatch.setattr(lastmod, "utc_today", lambda: today)
+    page.write_text(punctuation, encoding="utf-8")
+    assert compute(git_site, [url])[url].commit == first
+    when = "2026-02-01T18:30:00-05:00"
+    fixture_commit(git_site, ["index.html"], when, "Change case, punctuation and the dateline")
+    assert compute(git_site, [url])[url].commit == first
+
+    page.write_text(punctuation.replace("QUICK", "short"), encoding="utf-8")
+    fixture_git(git_site, "add", "--", "index.html", when=when)
+    page.write_text(punctuation, encoding="utf-8")
+    # Only the staged blob changed. The working copy is identical to HEAD.
+    assert compute(git_site, [url])[url] == ContentChange(today, "", "Uncommitted main text")
+
+
+def test_generator_uses_content_dates(git_site, monkeypatch):
+    real_url = "https://outlier.host/seo/lesson/"
+    churn_url = "https://outlier.host/seo/churn/"
+    pages = ["seo/lesson/index.html", "seo/churn/index.html"]
+    byline = '<p class="byline">Last updated 2026-01-01 · Outlier v1.0.0</p>'
+    raw = "<p>A quick answer.</p>" + byline
+    for relative in pages:
+        page = git_site / relative
+        page.parent.mkdir(parents=True)
+        page.write_text(raw, encoding="utf-8")
+    old_dates = {real_url: "2026-01-01", churn_url: "2026-01-01"}
+    fixture_sitemap(git_site, old_dates)
+    renderer = git_site / "_seo_build/scripts/render.py"
+    renderer.parent.mkdir(parents=True)
+    renderer.write_text(
+        "from pathlib import Path\n"
+        "def edit(path, old, new):\n"
+        "    target = Path(path)\n"
+        "    target.write_text(target.read_text().replace(old, new))\n"
+        f"edit({pages[0]!r}, 'quick', 'short')\n"
+        f"edit({pages[1]!r}, '2026-01-01', '2026-02-02')\n"
+        "edit('sitemap.xml', '2026-01-01', '2099-01-01')\n",
+        encoding="utf-8",
+    )
+    fixture_commit(git_site, [*pages, "sitemap.xml", "_seo_build/scripts/render.py"],
+                   "2026-01-01T09:00:00Z", "Add generator and pages")
+
+    monkeypatch.setattr(sys, "argv", ["render_seo_keep_datelines.py"])
+    monkeypatch.setattr(render_seo_keep_datelines, "ROOT", git_site)
+    monkeypatch.setattr(lastmod, "utc_today", lambda: date(2026, 2, 2))
+    assert render_seo_keep_datelines.main() == 0
+    assert (git_site / pages[1]).read_text(encoding="utf-8") == raw
+    assert (git_site / pages[0]).read_text(encoding="utf-8") == raw.replace("quick", "short")
+    assert sitemap_entries((git_site / "sitemap.xml").read_text()) == {**old_dates, real_url: "2026-02-02"}
+    assert lastmod.run(git_site, check=True) == 0
 
 
 def test_content_history_ignores_rel_but_dateline_gates_catch_real_edits(git_site, monkeypatch, capsys):

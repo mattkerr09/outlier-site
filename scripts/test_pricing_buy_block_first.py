@@ -3,7 +3,8 @@ from html import escape
 import json
 from pathlib import Path
 import re
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 import pytest
 
@@ -81,13 +82,7 @@ def test_end_box_after_faq(pricing):
 @pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-09"), ("download", "2026-12-09")])
 def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
-    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    sitemap = ET.parse(ROOT / "sitemap.xml")
-    entries = [
-        entry for entry in sitemap.findall("s:url", ns)
-        if entry.findtext("s:loc", namespaces=ns) == f"https://outlier.host/{slug}/"
-    ]
-    assert len(entries) == 1
+    assert_sitemap_lastmod(ROOT, f"https://outlier.host/{slug}/")
     dates = {
         "visible": re.findall(r'<p class="updated-pill">Last updated ([^<]+)</p>', raw),
         "json-ld": schema(raw, "WebPage")["dateModified"],

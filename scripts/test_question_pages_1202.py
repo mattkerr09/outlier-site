@@ -7,8 +7,8 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit
-from xml.etree import ElementTree
 
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-12-02"
@@ -272,17 +272,13 @@ class QuestionPages(unittest.TestCase):
         print("CONTROLS: missing loopback link, lsof and search figures fail", flush=True)
 
     def test_discovery(self):
-        sitemap = ElementTree.fromstring((ROOT / "sitemap.xml").read_text())
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         hub = "learn/index.html"
         memory = "learn/what-is-unified-memory/index.html"
         comparison = "vs/macbook-air-vs-pro-local-ai/index.html"
         offline = "learn/can-ai-run-without-internet/index.html"
         for rel in (*PAGES, hub, memory, comparison, offline):
             path = "/" + rel.removesuffix("index.html")
-            entries = [node for node in sitemap.findall("s:url", ns)
-                       if node.findtext("s:loc", namespaces=ns) == "https://outlier.host" + path]
-            self.assertEqual(len(entries), 1, rel)
+            assert_sitemap_lastmod(ROOT, "https://outlier.host" + path)
         for rel, hosts in ((BANDWIDTH, (hub, memory)), (AIR, (hub, comparison))):
             path = "/" + rel.removesuffix("index.html")
             for host in hosts:

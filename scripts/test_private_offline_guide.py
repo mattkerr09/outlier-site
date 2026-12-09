@@ -13,7 +13,8 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import unquote, urljoin, urlsplit
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 from typed_url_pages import strip_page
 
@@ -161,10 +162,8 @@ class PrivateOfflineGuide(unittest.TestCase):
         article = next(s for s in self.schemas if s.get("@type") == "Article")
         self.assertEqual(article["dateModified"], EDIT_DATE)
         self.assertEqual(article["datePublished"], "2026-06-17")
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        entries = [u for u in ET.parse(ROOT / "sitemap.xml").getroot()
-                   if u.findtext("s:loc", namespaces=ns) == CANONICAL]
-        self.assertEqual(len(entries), 1)
+        assert_sitemap_lastmod(ROOT, CANONICAL)
+
 
     def test_local_links_resolve_and_useful_guides_are_linked(self):
         links = [html.unescape(h) for h in re.findall(r'href=["\']([^"\']+)["\']', self.raw)]

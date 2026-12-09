@@ -12,7 +12,8 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 from typed_url_pages import strip_page
 
@@ -122,10 +123,7 @@ class FreeLocalAIAnswer(unittest.TestCase):
         article = next(s for s in self.schemas if s.get("@type") == "Article")
         self.assertEqual(article["dateModified"], EDIT_DATE)
         self.assertEqual(article["datePublished"], "2026-06-09")
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        entries = [u for u in ET.parse(ROOT / "sitemap.xml").getroot()
-                   if u.findtext("s:loc", namespaces=ns) == CANONICAL]
-        self.assertEqual(len(entries), 1)
+        assert_sitemap_lastmod(ROOT, CANONICAL)
         links = re.findall(r'href="([^"]+)"', self.article)
         for path in ("download/", "pricing/", "how-to/install-local-ai-on-mac/",
                      "how-to/download-a-model-tier/", "how-to/use-ai-offline-mac/"):

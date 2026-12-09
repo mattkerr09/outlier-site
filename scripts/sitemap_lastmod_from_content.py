@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print each sitemap URL's last main-text change from Git history, in UTC.
+"""Report each sitemap URL's last main-text change from Git history and local edits, in UTC.
 
 Use --write to update the sitemap or --check to check the stored dates.
 """
@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 import subprocess
+from unicodedata import category
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
@@ -33,6 +34,9 @@ OFFER_PAGES = {"pricing/index.html", "download/index.html"}
 LEGACY_DOWNLOAD_NOTE = re.compile(
     r"Free · M1 or newer · macOS 15\+ \(free update\) · \d+ MB\. Intel Macs are not supported\."
 )
+VISIBLE_DATELINE = re.compile(r"(<(?:p|div|span)\b[^>]*>\s*)Last updated\s*:?\s*"
+                              r"(?:<time\b[^>]*>)?\d{4}-\d{2}-\d{2}\b(?:</time>)?", re.I)
+NON_PUNCTUATION_DASHES = "\u00ad\u207b\u208b\u2212"
 
 
 class MainText(HTMLParser):
@@ -79,10 +83,12 @@ class MainText(HTMLParser):
 
 def main_text(raw: str, *, keep_offer: bool = False) -> str:
     parser = MainText(keep_offer)
-    parser.feed(raw)
+    parser.feed(VISIBLE_DATELINE.sub(r"\1", raw))
     parser.close()
     text = " ".join("".join(parser.parts).split())
-    return " ".join(LEGACY_DOWNLOAD_NOTE.sub(" ", text).split())
+    text = LEGACY_DOWNLOAD_NOTE.sub(" ", text)
+    return " ".join("".join(char for char in text.casefold()
+                            if not category(char).startswith("P") and char not in NON_PUNCTUATION_DASHES).split())
 
 
 @dataclass(frozen=True)
@@ -123,13 +129,14 @@ def last_change(root: Path, path: str, blob_text) -> ContentChange:
     output = subprocess.check_output([
         "git", "--literal-pathspecs", "log", "--topo-order", "--follow", "--raw",
         "--diff-merges=dense-combined", "--no-abbrev", "-z",
-        "--format=%x1e%H%x00%ct%x00%s", "HEAD", "--", path,
+        "--format=%x1e%H%x00%aI%x00%s", "HEAD", "--", path,
     ], cwd=root)
     first = None
     for record in output.split(b"\x1e")[1:]:
         commit, timestamp, subject, diff = record.split(b"\0", 3)
-        change = ContentChange(datetime.fromtimestamp(int(timestamp), timezone.utc).date(),
-                               commit.decode(), subject.decode())
+        # Git can emit Z for UTC. Python 3.9 requires the numeric offset.
+        author_date = datetime.fromisoformat(timestamp.decode().replace("Z", "+00:00"))
+        change = ContentChange(author_date.astimezone(timezone.utc).date(), commit.decode(), subject.decode())
         keep_offer = path in OFFER_PAGES
         for field in diff.split(b"\0"):
             if not field.startswith(b"\n:"):
@@ -147,8 +154,43 @@ def last_change(root: Path, path: str, blob_text) -> ContentChange:
     raise ValueError(f"{path}: no commit in Git history supplies a date")
 
 
-def compute(root: Path, urls) -> dict[str, ContentChange]:
+def utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def git_blob(root: Path, revision: str) -> bytes:
+    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", revision],
+                            cwd=root, stdout=subprocess.PIPE)
+    if result.returncode == 1:  # Path absent in this revision or in the index.
+        return b"0"
+    result.check_returncode()
+    return result.stdout.strip()
+
+
+def has_local_edit(root: Path, path: str, blob_text) -> bool:
+    head = git_blob(root, f"HEAD:{path}")
+    staged = git_blob(root, f":{path}")
+    page = root / path
+    if head == b"0":
+        return page.is_file() or staged != b"0"
+    keep_offer = path in OFFER_PAGES
+    committed = blob_text(head, keep_offer)
+    if blob_text(staged, keep_offer) != committed:
+        return True
+    raw = page.read_text(encoding="utf-8") if page.is_file() else ""
+    return main_text(raw, keep_offer=keep_offer) != committed
+
+
+def compute(root: Path, urls, *, today: date | None = None) -> dict[str, ContentChange]:
     paths = {url: page_path(root, url).relative_to(root).as_posix() for url in urls}
+    if not paths:
+        return {}
+    today = today if today is not None else utc_today()
+    status = subprocess.check_output([
+        "git", "--no-optional-locks", "--literal-pathspecs", "status", "--porcelain=v1", "-z",
+        "--no-renames", "--untracked-files=all", "--", *paths.values(),
+    ], cwd=root)
+    dirty = {record[3:].decode() for record in status.split(b"\0") if record}
     with subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
         @cache
@@ -165,23 +207,42 @@ def compute(root: Path, urls) -> dict[str, ContentChange]:
                 raise ValueError(f"truncated Git blob: {oid.decode()}")
             return main_text(data.decode("utf-8"), keep_offer=keep_offer)
 
-        changes = {url: last_change(root, path, blob_text) for url, path in paths.items()}
+        changes = {
+            url: (ContentChange(today, "", "Uncommitted main text")
+                  if path in dirty and has_local_edit(root, path, blob_text)
+                  else last_change(root, path, blob_text))
+            for url, path in paths.items()
+        }
         git.stdin.close()
         if git.wait() != 0:
             raise ValueError("git cat-file failed")
     return changes
 
 
-def cluster_lines(changes: dict[str, ContentChange]) -> list[str]:
+def lastmod_error(lastmod: str | None, git_date: date, today: date) -> str | None:
+    try:
+        stored = date.fromisoformat(lastmod or "")
+    except ValueError:
+        return f"expected a YYYY-MM-DD lastmod, found {lastmod!r}"
+    if stored.isoformat() != lastmod:
+        return f"expected a YYYY-MM-DD lastmod, found {lastmod!r}"
+    if stored > today:
+        return f"sitemap lastmod {stored} is in the future"
+    if not 0 <= (stored - git_date).days <= 1:
+        return f"sitemap lastmod {stored} must be {git_date} or one day later"
+    return None
+
+
+def cluster_lines(entries: dict[str, str | None], changes: dict[str, ContentChange]) -> list[str]:
     groups = defaultdict(Counter)
-    for change in changes.values():
-        groups[change.date][change] += 1
+    for url, lastmod in entries.items():
+        groups[lastmod][changes[url]] += 1
     lines = []
-    for day, commits in sorted(groups.items()):
+    for day, commits in sorted(groups.items(), key=lambda item: item[0] or ""):
         if sum(commits.values()) > 5:
             lines.append(f"{day}  {sum(commits.values())} URLs")
             for change, count in sorted(commits.items(), key=lambda item: (-item[1], item[0].commit)):
-                lines.append(f"  {count:3}  {change.commit[:12]}  {change.subject}")
+                lines.append(f"  {count:3}  {change.commit[:12] or 'working tree'}  {change.subject}")
     return lines
 
 
@@ -206,34 +267,46 @@ def update_dates(raw: str, dates: dict[str, str]) -> str:
     return updated
 
 
-def main(argv=None) -> int:
+def run(root: Path, *, check: bool = False, write: bool = False, brief: bool = False) -> int:
+    path = root / "sitemap.xml"
+    raw = path.read_bytes().decode("utf-8")
+    entries = sitemap_entries(raw)
+    today = utc_today()
+    changes = compute(root, entries, today=today)
+    if check:
+        failed = False
+        for url, lastmod in entries.items():
+            error = lastmod_error(lastmod, changes[url].date, today)
+            if error:
+                if not brief:
+                    print(f"{url}: {error}")
+                failed = True
+        status = "FAIL" if failed else "PASS"
+        print(f"sitemap lastmod: {status}, {len(entries)} URLs checked")
+        return int(failed)
+
+    dates = {url: change.date.isoformat() for url, change in changes.items()}
+    future = [url for url, change in changes.items() if change.date > today]
+    for url in future:
+        print(f"{url}: Git date {dates[url]} is in the future")
+    if future:
+        return 1
+    for url, change in changes.items():
+        print(f"{change.date}\t{url}\t{change.commit[:12]}\t{change.subject}")
+    if write and entries != dates:
+        path.write_bytes(update_dates(raw, dates).encode("utf-8"))
+    return 0
+
+
+def main(argv=None, *, default_check: bool = False) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
     parser.add_argument("root", nargs="?", type=Path, default=ROOT)
     args = parser.parse_args(argv)
-    path = args.root / "sitemap.xml"
-    raw = path.read_bytes().decode("utf-8")
-    entries = sitemap_entries(raw)
-    changes = compute(args.root, entries)
-    dates = {url: change.date.isoformat() for url, change in changes.items()}
-    today = datetime.now(timezone.utc).date()
-    future = [url for url, change in changes.items() if change.date > today]
-    for url in future:
-        print(f"{url}: Git date {dates[url]} is in the future")
-    if future:
-        return 1
-    if args.check:
-        mismatches = [(url, lastmod) for url, lastmod in entries.items() if lastmod != dates[url]]
-        for url, lastmod in mismatches:
-            print(f"{url}: sitemap has {lastmod}, Git content date is {dates[url]}")
-        return int(bool(mismatches))
-    for url, change in changes.items():
-        print(f"{change.date}\t{url}\t{change.commit[:12]}\t{change.subject}")
-    if args.write and entries != dates:
-        path.write_bytes(update_dates(raw, dates).encode("utf-8"))
-    return 0
+    brief = default_check and not (args.check or args.write)
+    return run(args.root, check=args.check or brief, write=args.write, brief=brief)
 
 
 if __name__ == "__main__":

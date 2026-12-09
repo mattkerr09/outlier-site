@@ -8,6 +8,7 @@ import re
 import unittest
 from urllib.parse import urlsplit
 
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = (
@@ -182,17 +183,12 @@ class PrivateAIPages2(unittest.TestCase):
         print("CONTROLS: three altered extension figures, altered cadence and stale source read dates fail", flush=True)
 
     def test_discovery(self):
-        from xml.etree import ElementTree
-        sitemap = ElementTree.fromstring((ROOT / "sitemap.xml").read_text())
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         for rel in PAGES:
             path = "/" + rel.removesuffix("index.html")
             for hub in ("learn/index.html", "learn/is-local-ai-safe/index.html"):
                 links = visible((ROOT / hub).read_text()).links
                 self.assertIn(path, {urlsplit(href).path for href in links}, hub)
-            entries = [node for node in sitemap.findall("s:url", ns)
-                       if node.findtext("s:loc", namespaces=ns) == "https://outlier.host" + path]
-            self.assertEqual(len(entries), 1)
+            assert_sitemap_lastmod(ROOT, "https://outlier.host" + path)
 
 
 if __name__ == "__main__":

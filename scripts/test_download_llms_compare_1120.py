@@ -7,7 +7,8 @@ import re
 import tempfile
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
+
+from sitemap_test_helpers import assert_sitemap_lastmod
 
 import download_size
 import typed_url_pages
@@ -166,11 +167,8 @@ class DownloadLlmsCompare(unittest.TestCase):
         print("CONTROL download generator drift: --check fails and writes nothing", flush=True)
 
     def test_sitemap(self):
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        sitemap = ET.fromstring(read("sitemap.xml"))
-        entries = [node for node in sitemap.findall("s:url", ns)
-                   if node.findtext("s:loc", namespaces=ns) == "https://outlier.host/download/"]
-        self.assertEqual(len(entries), 1)
+        assert_sitemap_lastmod(ROOT, "https://outlier.host/download/")
+
 
     def test_unrelated_copy_is_allowed(self):
         check_llms(read("llms.txt") + "\nExtra copy.\n")

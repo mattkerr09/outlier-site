@@ -4,13 +4,15 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from sitemap_lastmod_from_content import sitemap_entries
 import typed_url_pages
 from founding_offer_strip import strip_home, swap_text
+from sitemap_test_helpers import assert_sitemap_lastmod, fixture_commit
 from test_help_pages_1120 import write_generator_fixture
 from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sale_copy
 
@@ -237,11 +239,39 @@ class AuditFixes(unittest.TestCase):
                 check(read(rel).replace("</body>", "<p>Extra copy.</p></body>"))
 
     def test_sitemap_includes_audited_pages(self):
-        entries = sitemap_entries(read("sitemap.xml"))
         for rel in ("index.html", "pricing/index.html", "terms.html",
                     "data/local-ai-benchmarks-mac-2026/index.html"):
             url = "https://outlier.host/" + rel.removesuffix("index.html")
-            self.assertIn(url, entries)
+            assert_sitemap_lastmod(ROOT, url)
+
+    def test_sitemap_lastmod_break_control(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "index.html").write_text("<p>A useful answer.</p>", encoding="utf-8")
+            sitemap = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                       '<url><loc>https://outlier.host/</loc><lastmod>2026-01-02</lastmod>'
+                       '</url></urlset>')
+            target = root / "sitemap.xml"
+            target.write_text(sitemap, encoding="utf-8")
+            fixture_commit(root, ["index.html", "sitemap.xml"], "2026-01-02T09:00:00Z", "Add the page")
+            script = str(ROOT / "scripts/sitemap_lastmod_from_content.py")
+            command = [sys.executable, script, "--check", str(root)]
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            planted = sitemap.replace("2026-01-02", "2026-01-01")
+            target.write_text(planted, encoding="utf-8")
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
+            self.assertEqual(target.read_text(encoding="utf-8"), planted, "--check wrote to the sitemap")
+            wrapper = [sys.executable, str(ROOT / "scripts/sitemap_lastmod.py"), str(root)]
+            result = subprocess.run(wrapper, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.splitlines(), ["sitemap lastmod: FAIL, 1 URLs checked"])
+            self.assertEqual(target.read_text(encoding="utf-8"), planted, "no-flag check wrote to the sitemap")
+            self.assertEqual(subprocess.run(command[:2] + ["--write", str(root)], capture_output=True).returncode, 0)
+            result = subprocess.run(wrapper, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.splitlines(), ["sitemap lastmod: PASS, 1 URLs checked"])
+            self.assertEqual(target.read_text(encoding="utf-8"), sitemap)
 
 
 if __name__ == "__main__":
