@@ -41,18 +41,23 @@ def test_hero_actions():
     row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
     assert row, "missing hero button row"
     actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
-    assert [visible_text(label) for _, label in actions] == ["Download for Mac", "Buy Pro"]
-    assert actions[0][0] == downloads[0] and 'data-buy="hero"' in actions[1][0]
+    assert [visible_text(label) for _, label in actions] == ["Buy Outlier Pro", "Download for Mac"]
+    buy, download = [tag for tag, _ in actions]
+    assert 'class="btn btn-primary"' in buy and 'data-buy="hero"' in buy
+    assert 'href="https://outlier.host/buy/outlier?src=home-hero"' in buy
+    assert download == downloads[0] and 'class="btn btn-ghost"' in download
 
 
 def test_hero_price():
     page = home()
     markup = hero(page)
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
-    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*<p class="([^"]+)">(.*?)</p>',
-                      markup, re.S)
-    assert price and price[1] == "hero-price", "price must follow the row in normal text"
-    assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
+    price = re.search(r'<p class="hero-price">([^\n]*?)</p>\s*'
+                      r'<p class="hero-price" data-hero-sale hidden></p>\s*'
+                      r'<p class="hero-price" data-hero-reasons>([^<]+)</p>\s*<div class="cta-row hero-top-cta">', markup)
+    assert price, "price and reasons must precede the first buttons in normal text"
+    assert price[1] == 'Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.'
+    assert price[2] == "Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent."
     style = re.search(r"\.hero-price\s*\{([^{}]+)\}", home_css())
     assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
 
@@ -62,7 +67,7 @@ def test_hero_layout():
     media_rules = r"\s*\{((?:[^{}]|\{[^{}]*\})*)\}"
     phone = re.search(r"@media \(max-width:640px\)" + media_rules, page)
     assert phone, "missing phone hero rules"
-    for selector in (".hero-top-cta", ".mac-only-note"):
+    for selector in (".hero-price", ".hero-top-cta", ".mac-only-note"):
         assert re.search(r"\.hero-intro > " + re.escape(selector) + r"\b[^{}]*\{\s*order:1\b", phone[1]), (
             f"{selector} must use the phone headline's order"
         )

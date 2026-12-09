@@ -601,7 +601,7 @@
       <a href="#compare">Compare</a>
       <a href="#faq">FAQ</a>
       <span class="nav-ver">v1.11.1020</span>
-      <a class="btn btn-primary btn-sm" href="https://outlier.host/dl/outlier?src=home-nav&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">Download</a>
+      <a class="btn btn-ghost btn-sm" href="https://outlier.host/dl/outlier?src=home-nav&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">Download</a>
     </nav>
   </div>
 </header>
@@ -613,19 +613,21 @@
     <div class="hero-layout">
       <div class="hero-intro">
         <h1>AI without the data&nbsp;center.<br><span class="accent">Private and offline, on your&nbsp;Mac.</span></h1>
+        <p class="hero-price">Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.</p>
+        <p class="hero-price" data-hero-sale hidden></p>
+        <p class="hero-price" data-hero-reasons>Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent.</p>
+        <div class="cta-row hero-top-cta">
+          <a class="btn btn-primary" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" target="_blank" rel="noopener noreferrer nofollow">Buy Outlier Pro</a>
+          <a class="btn btn-ghost" href="https://outlier.host/dl/outlier?src=home-top&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
+            Download for Mac
+          </a>
+        </div>
+        <p class="trust">v1.11.1020 · Free to download · M1 or newer · macOS 15+ · 277 MB · 30-day refund on Pro</p>
         <div class="hero-maker">
           <p>I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 92.6 tokens a second.</p>
           <p class="maker-src">Outlier 1.11.1020, measured 22 Nov 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
         </div>
-        <div class="cta-row hero-top-cta">
-          <a class="btn btn-primary" href="https://outlier.host/dl/outlier?src=home-top&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" target="_blank" rel="noopener noreferrer nofollow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
-            Download for Mac
-          </a>
-          <a class="btn btn-ghost" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" target="_blank" rel="noopener noreferrer nofollow">Buy Pro</a>
-        </div>
-        <p class="hero-price">Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.</p>
-        <p class="trust">v1.11.1020 · Free · M1 or newer · macOS 15+ · 277 MB</p>
       <!-- Show the waiting list link only on Windows and leave out a release date. -->
       <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>
       </div>
@@ -1566,6 +1568,26 @@ document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
       try { window.plausible(buy ? 'Buy Click' : 'Download', { props: { placement: where } }); } catch (err) {}
     }
   }, true);
+})();
+</script>
+<script data-hero-sale-script>
+(function () {
+  var line = document.querySelector('[data-hero-sale]');
+
+  function update() {
+    // Reuse the bar's offer wording and follow it when it is dismissed or expires.
+    var bar = document.querySelector('body > .kc-sale[aria-label="Holiday sale"]');
+    var code = bar && bar.querySelector('strong');
+    var lead = bar && bar.querySelector(':first-child');
+    var tail = bar && bar.querySelector('span:not(:first-child)');
+    line.hidden = !(code && lead && tail);
+    if (!line.hidden) {
+      line.textContent = (lead.textContent + code.textContent + tail.textContent).trim();
+    }
+  }
+
+  new MutationObserver(update).observe(document.body, { childList: true });
+  update();
 })();
 </script>
 <script src="/js/mac-only.js?v=20261123" defer></script>

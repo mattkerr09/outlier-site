@@ -48,7 +48,7 @@ class FiftyOffWording(unittest.TestCase):
         links = [(attrs, visible_text(label))
                  for attrs, label in re.findall(r"<a\b([^>]*)>(.*?)</a>", hero[1], re.S)]
         self.assertIn("Download for Mac", [label for attrs, label in links if "/dl/" in attrs or ".dmg" in attrs])
-        self.assertIn("Buy Pro", [label for attrs, label in links if 'data-buy="hero"' in attrs])
+        self.assertIn("Buy Outlier Pro", [label for attrs, label in links if 'data-buy="hero"' in attrs])
 
 
 if __name__ == "__main__":

@@ -36,11 +36,13 @@ def check(page, css):
     assert phone_layout, "scoped phone hero rules missing"
     phone_css = phone_layout[0].decode("utf-8")
     assert "display:grid" in rule(phone_css, "body.look-own .hero-intro"), "phone intro must use a grid"
-    for selector in ("h1", ".hero-top-cta", ".mac-only-note"):
+    for selector in ("h1", ".hero-price", ".hero-top-cta", ".mac-only-note"):
         assert "order:1" in rule(phone_css, f"body.look-own .hero-intro > {selector}"), (
             f"keep {selector} at the top on phones"
         )
-    assert "grid-row:3" in rule(phone_css, "body.look-own .hero-intro > .hero-price"), "price follows the buttons"
+    assert not any(prop.startswith("grid-row:") for prop in rule(phone_css, "body.look-own .hero-intro > .hero-price")), (
+        "price and buttons must follow their source order"
+    )
     assert "order:2" in rule(phone_css, "body.look-own .hero-intro > *"), "maker follows the actions"
     stacked = re.search(rb"@media\s*\(max-width:\s*900px\)" + MEDIA_BODY, css)
     assert stacked and "grid-template-columns:1fr" in rule(stacked[0].decode("utf-8"), "body.look-own .hero-layout"), (
@@ -53,8 +55,10 @@ def check(page, css):
     intro = re.search(r'<div class="hero-layout">\s*<div class="hero-intro">(.*?)'
                       r'</div>\s*<figure class="cost-chart" data-price-card\b', hero[1], re.S)
     assert intro, "intro and chart must sit in the left and right columns"
-    assert re.search(r'^\s*<h1\b.*?class="hero-maker".*?class="cta-row hero-top-cta".*?'
-                     r'class="hero-price"', intro[1], re.S), "keep the desktop intro in reading order"
+    assert re.search(r'^\s*<h1\b.*?class="hero-price".*?data-hero-reasons.*?'
+                     r'class="cta-row hero-top-cta".*?class="hero-maker"', intro[1], re.S), (
+        "keep the desktop intro in reading order"
+    )
     assert re.search(r'<figure class="cost-chart"[^>]*>.*?</figure>.*?'
                      r'<figure class="real-screens">\s*<ul>\s*<li><img src="/shots/outlier-first-launch.webp"',
                      hero[1], re.S), "the real first-launch screenshot follows the chart in the hero"
