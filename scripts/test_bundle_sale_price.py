@@ -105,14 +105,17 @@ class BundleSalePrice(unittest.TestCase):
         raw = (ROOT / page).read_bytes()
         expected_links = LINKS.findall(base)
         index, = [i for i, link in enumerate(expected_links) if b"/buy/bundle?" in link]
-        expected_links[index] = expected_links[index].replace(b">the bundle</a>", b">Get the bundle</a>")
+        bundle, mac, buy = expected_links[index:index + 3]
+        bundle = bundle.replace(b">the bundle</a>", b">Get the bundle</a>")
+        mac = mac.replace(b">Download free</a>", b">Download for Mac</a>")
+        buy = buy.replace(b">Buy Pro</a>", b">Buy Outlier Pro</a>")
         url = live_installer_url(ROOT / RECORD)
-        if url is not None:
-            index, = [i for i, link in enumerate(expected_links) if b'class="pbox-dl"' in link]
-            mac = expected_links[index].replace(b">Download free</a>", b">Download for Mac</a>")
-            expected_links[index:index + 1] = [mac, windows_button(page, url).encode("utf-8")]
+        windows = [windows_button(page, url).encode("utf-8")] if url is not None else []
+        expected_links[index:index + 3] = [buy, mac, *windows, bundle]
         self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
+        old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
+        expected_schema[0] = expected_schema[0].replace(old_date, b"2026-12-09")
         if page == "pricing/index.html":
             webpage, faq = expected_schema
             suffix = b']}</script>'

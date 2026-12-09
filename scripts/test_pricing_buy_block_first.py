@@ -10,11 +10,8 @@ import pytest
 import typed_url_pages
 
 ROOT = Path(__file__).resolve().parents[1]
-LEAD = (
-    "Free runs Nano and Lite on your Mac. Pro is $39 once and adds the four bigger models, "
-    "Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and "
-    "runs your tests, and a 128K context window."
-)
+OFFER = '<p class="pbox-price">Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.</p>'
+REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent.</p>'
 BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
 # "50% off" is allowed: Matthew Kerr, 2026-12-06, "it needs to say 50% off, not the price."
 SALE_COPY = re.compile(
@@ -48,10 +45,18 @@ def test_first_buy_before_first_section(pricing):
     assert buy.start() < pricing.index("<h2>")
 
 
-def test_new_lead_before_first_buy(pricing):
-    lead = f'<p class="lead">{LEAD}</p>'
-    assert lead in pricing
-    assert pricing.index(lead) < BUY_LINK.search(pricing).start()
+@pytest.mark.parametrize("slug", ["pricing", "download"])
+def test_offer_before_first_buy(slug):
+    raw = page_path(slug).read_text(encoding="utf-8")
+    box = re.search(r'</h1>\s*<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)
+    assert box
+    offer = f'<p>Outlier is AI without the data center.</p>\n{OFFER}\n<p data-hero-sale hidden></p>\n{REASONS}\n'
+    assert box[1].lstrip().startswith(offer)
+    buttons = re.search(r'<p class="pbox-btns">(.*?)</p>', box[1], re.S)
+    assert buttons
+    assert re.findall(r'<a class="(pbox-buy|pbox-dl)"[^>]+>([^<]+)</a>', buttons[1]) == [
+        ("pbox-buy", "Buy Outlier Pro"), ("pbox-dl", "Download for Mac"),
+    ]
 
 
 def test_refund_inside_first_buy_box(pricing):
@@ -73,7 +78,7 @@ def test_end_box_after_faq(pricing):
     assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-box-end"
 
 
-@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-03"), ("download", "2026-11-20")])
+@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-09"), ("download", "2026-12-09")])
 def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}

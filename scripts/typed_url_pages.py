@@ -64,12 +64,39 @@ SALE_SPACE_CSS = '''    /* Keep the hero in place when the sale bar arrives. The
     @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
 '''
 
+OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
+    .pbox[data-pbox="answer"] .pbox-buy { background: #0071e3; border-color: transparent; color: #fff; }
+    .pbox[data-pbox="answer"] .pbox-dl { background: transparent; border: 1px solid currentColor; color: var(--text); }
+    .pbox[data-pbox="answer"] .pbox-btns a { padding-inline: .8rem; }
+'''
+
+HOLIDAY_LINE_SCRIPT = '''<script data-hero-sale-script>
+(function () {
+  var line = document.querySelector('[data-hero-sale]');
+
+  function update() {
+    var bar = document.querySelector('body > .kc-sale[aria-label="Holiday sale"]');
+    var code = bar && bar.querySelector('strong');
+    var lead = bar && bar.querySelector(':first-child');
+    var tail = bar && bar.querySelector('span:not(:first-child)');
+    line.hidden = !(code && lead && tail);
+    if (!line.hidden) {
+      line.textContent = (lead.textContent + code.textContent + tail.textContent).trim();
+    }
+  }
+
+  new MutationObserver(update).observe(document.body, { childList: true });
+  update();
+})();
+</script>
+'''
+
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": "2026-12-03",
+                "updated": "2026-12-09",
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
-                 "updated": "2026-11-20",
+                 "updated": "2026-12-09",
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
@@ -121,7 +148,7 @@ def download_details() -> str:
     <p>Pro adds Quick, Core, Vision and Plus. It also adds the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The Outlier Lifetime Licence is one payment, with no subscription or renewal. It covers up to 3 Macs at a time and includes future model releases for as long as Outlier exists. Read the <a href="/pricing/">Free and Pro pricing</a> before you buy.</p>
     <h2>How to install Outlier</h2>
     <ol>
-      <li>Download the DMG using the Download free button above.</li>
+      <li>Download the DMG using the Download for Mac button above.</li>
       <li>Open the DMG and drag Outlier to Applications.</li>
       <li>Open Outlier and download a model tier before going offline.</li>
     </ol>
@@ -146,7 +173,7 @@ def pricing_content() -> str:
     </ul>
     <p>Nano needs 6 GB of memory and Lite needs 12 GB. Both fit a 16 GB MacBook Air. Start here to see how local chat works before you pay.</p>
     <h2>Pro: the Outlier Lifetime Licence</h2>
-    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. You get all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
+    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. You get all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
     <p>The licence activates on up to 3 Macs at a time. Pay once to keep everything Pro has, including future model releases, for as long as Outlier exists. There is no subscription, no renewal and no per-token charge for local generation.</p>
 """
 
@@ -227,7 +254,7 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
         h += '  <meta name="robots" content="noindex">\n'
     if slug in {"pricing", "download"}:
         h = h.replace("  <style>", SALE_SPACE_SCRIPT + "  <style>", 1)
-        h = h.replace("  </style>", SALE_SPACE_CSS + "  </style>", 1)
+        h = h.replace("  </style>", SALE_SPACE_CSS + OFFER_CSS + "  </style>", 1)
         faq = FAQ if slug == "pricing" else DOWNLOAD_FAQ
         schema = [
             {"@context": "https://schema.org", "@type": "WebPage", "name": meta["title"],
@@ -257,11 +284,20 @@ def build(slug: str) -> str:
         )
     version = product_box.current_version()
     box = product_box.box(f"{slug}-page", "answer", version, src=meta["src"])
-    bundle_price = product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")
-    if slug == "pricing" and product_box.AFTER_SALE:
-        # Keep the regular price spans required by the existing pricing audit.
+    # The shared box renders the regular price as plain text after the old sale.
+    # Give it the same price span in either state before using it in the offer.
+    if product_box.AFTER_SALE:
         box = re.sub(r'(<p class="pbox-price">Outlier Pro)(: [^<]+)(</p>)',
                      r'\1<span data-pbox-regular>\2</span>\3', box, count=1)
+    price = re.search(r'<span data-pbox-regular>: ([^<]+)</span>', box)[1]
+    offer = (f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{price}</span> '
+             'for a lifetime licence. No subscription.</p>\n'
+             '<p data-hero-sale hidden></p>\n'
+             '<p>Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent.</p>\n')
+    box = box.replace(product_box.LEAD, '<p>Outlier is AI without the data center.</p>', 1)
+    box = re.sub(r'<p class="pbox-price">.*?</p>\n', lambda _: offer, box, count=1)
+    bundle_price = product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")
+    if slug == "pricing" and product_box.AFTER_SALE:
         bundle_price = f'<span data-pbox-regular>{bundle_price}</span>'
     if bundle_price == "$79 once":
         bundle_price = BUNDLE_PRICE
@@ -270,29 +306,29 @@ def build(slug: str) -> str:
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, '
               + bundle_price
               + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">Get the bundle</a>.</p>\n')
-    # CEO 2026-12-07: the box now opens with the 'AI without the data center' lead <p>, so the bundle line
-    # goes right after the price paragraph, not after the box's first </p>.
-    box = re.sub(r'(<p class="pbox-price">.*?</p>\n)', lambda m: m.group(1) + bundle, box, count=1, flags=re.S)
+    box = re.sub(r'(<p class="pbox-btns">)(<a class="pbox-dl" [^>]+>)Download free</a> '
+                 r'(<a class="pbox-buy" [^>]+>)Buy Pro</a></p>',
+                 r'\1\3Buy Outlier Pro</a> \2Download for Mac</a></p>',
+                 box, count=1)
+    box = box.replace('</div>\n', bundle + '</div>\n', 1)
     if slug == "pricing":
         box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_PAYMENT}</p>", 1)
-        price = re.search(r'<span data-pbox-regular>: ([^<]+)</span>', box)[1]
-        lead = (f'    <p class="lead">Free runs Nano and Lite on your Mac. Pro is {price} and adds the four bigger models, '
-                'Quick, Core, Vision and Plus, the coding agent that reads your codebase, edits files and runs your tests, '
-                'and a 128K context window.</p>\n')
-        content = lead + box + pricing_content() + pricing_faq() + product_box.end_box("pricing", version, requirements=False)
+        content = pricing_content() + pricing_faq() + product_box.end_box("pricing", version, requirements=False)
     else:
-        content = download_content(version) + box + download_details()
+        content = download_content(version) + download_details()
     page = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta) + "</head>\n<body>\n"
         + nav + "\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"
+        + box
         + f'    <p class="updated-pill">Last updated {meta["updated"]}</p>\n'
         + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
         + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT
-        + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + bundle_sale_script() + "</body>\n</html>\n"
+        + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + HOLIDAY_LINE_SCRIPT + bundle_sale_script()
+        + "</body>\n</html>\n"
     )
     path = f"{slug}/index.html"
     if not tail:

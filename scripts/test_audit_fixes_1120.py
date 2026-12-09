@@ -92,7 +92,7 @@ def check_pricing(raw):
         assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static pricing sale price outside hidden founding spans"
     else:
         check_no_sale_copy(raw)
-        assert '<span data-pbox-regular>: $39 once</span>' in article
+        assert '<span data-pbox-regular>$39 once</span>' in article
         assert '<span data-pbox-regular data-bundle-price>$79 once</span>' in article
         question = swap_text(question)
         answer = swap_text(PRICE_ANSWER).replace("$79 once", '<span data-bundle-price>$79 once</span>')
@@ -179,8 +179,8 @@ class AuditFixes(unittest.TestCase):
         if typed_url_pages.is_sale("pricing/index.html", raw):
             planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
         else:
-            planted = raw.replace('<span data-pbox-regular>: $39 once</span>',
-                                  f'<span data-pbox-regular>: $39 once</span><span data-pbox-founding>{SALE}</span>', 1)
+            planted = raw.replace('<span data-pbox-regular>$39 once</span>',
+                                  f'<span data-pbox-regular>$39 once</span><span data-pbox-founding>{SALE}</span>', 1)
         self.control(check_pricing, raw, planted, "pricing sale span visible")
         planted = raw.replace("Outlier is $39 once and the bundle is $79 once",
                               "Outlier is $16.99 once and the bundle is $34.99 once")
