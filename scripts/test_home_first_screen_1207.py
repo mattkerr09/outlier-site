@@ -9,10 +9,15 @@ from urllib.parse import parse_qs, urlsplit
 from windows_switch import RECORD, live_installer_url
 
 HOME = Path(__file__).resolve().parents[1] / "index.html"
+LOOK_OWN_CSS = HOME.parent / "css" / "look-own.css"
 
 
 def home():
     return re.sub(r"<!--.*?-->", "", HOME.read_text(encoding="utf-8"), flags=re.S)
+
+
+def home_css():
+    return LOOK_OWN_CSS.read_text(encoding="utf-8") + "\n" + home()
 
 
 def hero(page):
@@ -48,14 +53,14 @@ def test_hero_price():
                       markup, re.S)
     assert price and price[1] == "hero-price", "price must follow the row in normal text"
     assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
-    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
+    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", home_css())
     assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
 
 
 def test_hero_layout():
-    page = home()
+    page = home_css()
     media_rules = r"\s*\{((?:[^{}]|\{[^{}]*\})*)\}"
-    phone = re.search(r"@media \(max-width:560px\)" + media_rules, page)
+    phone = re.search(r"@media \(max-width:640px\)" + media_rules, page)
     assert phone, "missing phone hero rules"
     for selector in (".hero-top-cta", ".mac-only-note"):
         assert re.search(r"\.hero-intro > " + re.escape(selector) + r"\b[^{}]*\{\s*order:1\b", phone[1]), (
