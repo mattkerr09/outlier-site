@@ -33,19 +33,13 @@ def check(page):
     hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S)
     assert hero, "hero section missing"
     price_area = re.search(
-        r'<p class="hero-price">Outlier (.*?) for a lifetime licence\. No subscription\.</p>\s*'
-        r'<p class="hero-price" data-hero-sale hidden></p>\s*'
-        r'<p class="hero-price" data-hero-reasons>[^<]+</p>\s*'
         r'<div class="cta-row hero-top-cta">.*?</div>\s*'
-        r'<p class="trust">[^<]*30-day refund on Pro</p>',
+        r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*'
+        r'<p class="trust">[^<]*</p>\s*<p class="phone-link">',
         hero[1],
         re.S,
     )
-    assert price_area, "hero buttons, price line or trust line missing"
-    assert re.search(r'<div class="hero-notes">\s*<p class="phone-link">[^<]*'
-                     r'<button type="button" data-send-mac-link>', hero[1][price_area.end():]), (
-        "hero phone link missing after the price area"
-    )
+    assert price_area, "hero buttons, price line, trust line or phone line missing"
     assert price_area[1].count("data-pbox-regular") == 1, "expected one hero regular price"
     sale = is_sale("index.html", page)
     if sale:

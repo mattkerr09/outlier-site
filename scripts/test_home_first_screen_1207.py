@@ -9,15 +9,10 @@ from urllib.parse import parse_qs, urlsplit
 from windows_switch import RECORD, live_installer_url
 
 HOME = Path(__file__).resolve().parents[1] / "index.html"
-LOOK_OWN_CSS = HOME.parent / "css" / "look-own.css"
 
 
 def home():
     return re.sub(r"<!--.*?-->", "", HOME.read_text(encoding="utf-8"), flags=re.S)
-
-
-def home_css():
-    return LOOK_OWN_CSS.read_text(encoding="utf-8") + "\n" + home()
 
 
 def hero(page):
@@ -52,22 +47,20 @@ def test_hero_price():
     page = home()
     markup = hero(page)
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
-    price = re.search(r'<p class="hero-price">([^\n]*?)</p>\s*'
-                      r'<p class="hero-price" data-hero-sale hidden></p>\s*'
-                      r'<p class="hero-price" data-hero-reasons>([^<]+)</p>\s*<div class="cta-row hero-top-cta">', markup)
-    assert price, "price and reasons must precede the first buttons in normal text"
-    assert price[1] == 'Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.'
-    assert price[2] == "Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent."
-    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", home_css())
+    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*<p class="([^"]+)">(.*?)</p>',
+                      markup, re.S)
+    assert price and price[1] == "hero-price", "price must follow the row in normal text"
+    assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
+    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
     assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
 
 
 def test_hero_layout():
-    page = home_css()
+    page = home()
     media_rules = r"\s*\{((?:[^{}]|\{[^{}]*\})*)\}"
-    phone = re.search(r"@media \(max-width:640px\)" + media_rules, page)
+    phone = re.search(r"@media \(max-width:560px\)" + media_rules, page)
     assert phone, "missing phone hero rules"
-    for selector in (".hero-price", ".hero-top-cta", ".mac-only-note"):
+    for selector in (".hero-top-cta", ".mac-only-note"):
         assert re.search(r"\.hero-intro > " + re.escape(selector) + r"\b[^{}]*\{\s*order:1\b", phone[1]), (
             f"{selector} must use the phone headline's order"
         )
