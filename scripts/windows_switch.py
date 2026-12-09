@@ -44,7 +44,6 @@ HOME_COMPARE_WINDOWS = '<td class="y us" data-label="Outlier {tier}">Windows</td
 PBOX = (
     (MAC_NOTE, MAC_LINK_HELPER),
     ("Outlier · local AI for Mac ·", "Outlier · local AI for Mac and Windows ·"),
-    (">Download free</a>", ">Download for Mac</a>"),
 )
 EDITS = {
     "index.html": (
@@ -92,7 +91,7 @@ EDITS = {
          f"    <p><strong>Windows</strong> · {WINDOWS_REQ}</p>"),
         ("<p>Current version:", "<p><strong>Mac.</strong> Current version:"),
         ("<h2>How to install Outlier</h2>", "<h2>How to install Outlier on Mac</h2>"),
-        ("Download the DMG using the Download free button above.", "Select Download for Mac above."),
+        ("Download the DMG using the Download for Mac button above.", "Select Download for Mac above."),
         ("<h2>Download FAQ</h2>",
          "<h2>How to install Outlier on Windows</h2>\n"
          "    <p>Select Download for Windows above and open the installer. Open Outlier and download a model tier.</p>\n"
