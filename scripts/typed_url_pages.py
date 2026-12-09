@@ -174,8 +174,12 @@ def bundle_sale_script() -> str:
   var now = Date.now();
   var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
   if (!sale) return;
-  var text = (sale.bp / 100) + "% off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
+  // Match affiliate-hub checkout by rounding each app's discount in cents.
+  var cents = [2900, 3900, 3900].reduce(function (total, price) {
+    return total + (price - Math.round(price * sale.bp / 10000));
+  }, 0);
+  if (cents >= 7900) return;
+  var text = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
   document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
     price.textContent = text;
   });
@@ -263,9 +267,9 @@ def build(slug: str) -> str:
         bundle_price = BUNDLE_PRICE
     else:
         bundle_price = bundle_price.replace('data-pbox-regular>', 'data-pbox-regular data-bundle-price>', 1)
-    bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: '
+    bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, '
               + bundle_price
-              + f': <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">the bundle</a>.</p>\n')
+              + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">Get the bundle</a>.</p>\n')
     # CEO 2026-12-07: the box now opens with the 'AI without the data center' lead <p>, so the bundle line
     # goes right after the price paragraph, not after the box's first </p>.
     box = re.sub(r'(<p class="pbox-price">.*?</p>\n)', lambda m: m.group(1) + bundle, box, count=1, flags=re.S)

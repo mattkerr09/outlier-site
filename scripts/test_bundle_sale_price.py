@@ -13,6 +13,7 @@ import unittest
 # The gate uses -I. Load the local helpers without creating cache files.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+from typed_url_pages import bundle_sale_script  # noqa: E402
 from windows_switch import RECORD, live_installer_url, windows_button  # noqa: E402
 
 
@@ -123,6 +124,7 @@ class BundleSalePrice(unittest.TestCase):
         markup = raw.decode("utf-8")
         self.assertNotRegex(markup, STRIKE)
         script, = re.findall(r"<script data-bundle-sale>(.*?)</script>", markup, re.S)
+        self.assertEqual(bundle_sale_script(), f"<script data-bundle-sale>{script}</script>\n")
         self.assertNotIn("innerHTML", script)
         page_table, = SALE_TABLE.findall(script)
 
