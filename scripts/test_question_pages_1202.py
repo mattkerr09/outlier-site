@@ -283,7 +283,6 @@ class QuestionPages(unittest.TestCase):
             entries = [node for node in sitemap.findall("s:url", ns)
                        if node.findtext("s:loc", namespaces=ns) == "https://outlier.host" + path]
             self.assertEqual(len(entries), 1, rel)
-            self.assertEqual(entries[0].findtext("s:lastmod", namespaces=ns), DATE, rel)
         for rel, hosts in ((BANDWIDTH, (hub, memory)), (AIR, (hub, comparison))):
             path = "/" + rel.removesuffix("index.html")
             for host in hosts:

@@ -171,11 +171,10 @@ class BestPagesUnranked(unittest.TestCase):
                     self.assertEqual(a["datePublished"], b["datePublished"])
                     self.assertEqual(a.get("author"), b.get("author"))
 
-    def test_modified_dates_and_sitemap(self):
+    def test_page_datelines_and_sitemap_membership(self):
         sitemap = ET.fromstring((ROOT / "sitemap.xml").read_text())
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        dates = {u.findtext("s:loc", namespaces=ns): u.findtext("s:lastmod", namespaces=ns)
-                 for u in sitemap.findall("s:url", ns)}
+        urls = {u.findtext("s:loc", namespaces=ns) for u in sitemap.findall("s:url", ns)}
         for path in PAGES:
             with self.subTest(page=path):
                 raw = (ROOT / path).read_text()
@@ -186,7 +185,7 @@ class BestPagesUnranked(unittest.TestCase):
                 dated = [s for s in schemas(raw) if s.get("@type") in {"Article", "CollectionPage"}]
                 self.assertEqual(len(dated), 1)
                 self.assertEqual(dated[0]["dateModified"], date)
-                self.assertEqual(dates[page.canonical[0]], date)
+                self.assertIn(page.canonical[0], urls)
 
     def test_urls_unchanged(self):
         base_locs = [loc.text for loc in ET.fromstring(base_text("sitemap.xml")).findall(".//{*}loc")]

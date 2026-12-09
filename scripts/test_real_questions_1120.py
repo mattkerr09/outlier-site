@@ -238,7 +238,6 @@ class RealQuestions(unittest.TestCase):
             path = '/' + rel.removesuffix('index.html')
             entries = [n for n in sitemap.findall('s:url', ns) if n.findtext('s:loc', namespaces=ns) == 'https://outlier.host'+path]
             self.assertEqual(len(entries), 1)
-            self.assertEqual(entries[0].findtext('s:lastmod', namespaces=ns), '2026-11-20')
             if rel in NEW:
                 inbound = ['vs/index.html', 'vs/mac-native-ai-comparison/index.html']
                 if rel == LM:

@@ -83,16 +83,16 @@ def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap = ET.parse(ROOT / "sitemap.xml")
-    (entry,) = [
+    entries = [
         entry for entry in sitemap.findall("s:url", ns)
         if entry.findtext("s:loc", namespaces=ns) == f"https://outlier.host/{slug}/"
     ]
+    assert len(entries) == 1
     dates = {
         "visible": re.findall(r'<p class="updated-pill">Last updated ([^<]+)</p>', raw),
         "json-ld": schema(raw, "WebPage")["dateModified"],
-        "sitemap": entry.findtext("s:lastmod", namespaces=ns),
     }
-    assert dates == {"visible": [expected], "json-ld": expected, "sitemap": expected}
+    assert dates == {"visible": [expected], "json-ld": expected}
 
 
 @pytest.mark.parametrize("slug", ["pricing", "download"])

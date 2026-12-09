@@ -112,12 +112,14 @@ class LinkToolsTests(unittest.TestCase):
                     self.assertEqual(internal_link_gate.main(temp), 1)
 
     def test_nofollow_and_wrapping_cover_both_hosts(self):
-        for host in (hub_nofollow.HUB, hub_nofollow.FIRST_PARTY):
+        for host, tokens in ((hub_nofollow.HUB, "external nofollow noopener"),
+                             (hub_nofollow.FIRST_PARTY, "external nofollow")):
             for route in ("dl/outlier", "buy/outlier", "buy/crisp"):
-                text = f'<a href="{host}/{route}?src=x" rel="external">Link</a>'
+                text = (f'<a href="{host}/{route}?src=x" rel="external" '
+                        'target="_blank" data-rel="keep">Link</a>')
                 fixed, count = hub_nofollow.add_nofollow(text)
                 self.assertEqual(count, 1)
-                self.assertIn('rel="external nofollow"', fixed)
+                self.assertEqual(fixed, text.replace('rel="external"', f'rel="{tokens}"'))
                 self.assertEqual(hub_nofollow.add_nofollow(fixed), (fixed, 0))
                 self.assertEqual(wrap.wrap(fixed, "x"), fixed)
         dmg = "https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.2.3/Outlier-1.2.3-arm64.dmg"

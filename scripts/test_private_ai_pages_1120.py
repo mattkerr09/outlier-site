@@ -201,7 +201,6 @@ class PrivateAIPages(unittest.TestCase):
             entries = [node for node in sitemap.findall("s:url", ns)
                        if node.findtext("s:loc", namespaces=ns) == "https://outlier.host" + path]
             self.assertEqual(len(entries), 1)
-            self.assertEqual(entries[0].findtext("s:lastmod", namespaces=ns), "2026-11-20")
 
 
 if __name__ == "__main__":

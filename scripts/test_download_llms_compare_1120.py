@@ -171,7 +171,6 @@ class DownloadLlmsCompare(unittest.TestCase):
         entries = [node for node in sitemap.findall("s:url", ns)
                    if node.findtext("s:loc", namespaces=ns) == "https://outlier.host/download/"]
         self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0].findtext("s:lastmod", namespaces=ns), "2026-12-09")
 
     def test_unrelated_copy_is_allowed(self):
         check_llms(read("llms.txt") + "\nExtra copy.\n")

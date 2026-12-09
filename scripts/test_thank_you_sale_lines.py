@@ -115,7 +115,10 @@ class ThankYouSaleLines(unittest.TestCase):
 
     def test_links_match_base(self):
         base = subprocess.check_output(["git", "show", f"{BASE}:thank-you.html"], cwd=ROOT)
-        self.assertEqual(ANCHOR.findall(self.page), ANCHOR.findall(base))
+        expected = [anchor.replace(b'rel="nofollow"', b'rel="nofollow noopener"')
+                    if anchor.startswith(b'<a href="https://kerr-affiliate-hub.kerrco.workers.dev/') else anchor
+                    for anchor in ANCHOR.findall(base)]
+        self.assertEqual(ANCHOR.findall(self.page), expected)
 
     def test_sales_match_master(self):
         sources = [self.script, MASTER.read_text(encoding="utf-8")]

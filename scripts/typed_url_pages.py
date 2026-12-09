@@ -305,7 +305,7 @@ def build(slug: str) -> str:
         bundle_price = bundle_price.replace('data-pbox-regular>', 'data-pbox-regular data-bundle-price>', 1)
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, '
               + bundle_price
-              + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow">Get the bundle</a>.</p>\n')
+              + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow noopener">Get the bundle</a>.</p>\n')
     box = re.sub(r'(<p class="pbox-btns">)(<a class="pbox-dl" [^>]+>)Download free</a> '
                  r'(<a class="pbox-buy" [^>]+>)Buy Pro</a></p>',
                  r'\1\3Buy Outlier Pro</a> \2Download for Mac</a></p>',

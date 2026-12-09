@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Print each sitemap URL's last main-text change from Git history, in UTC.
+
+Use --write to update the sitemap or --check to check the stored dates.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from functools import cache
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+VOID = set("area base br col embed hr img input link meta param source track wbr".split())
+BLOCK = set("address article aside blockquote br caption dd details div dl dt fieldset figcaption figure "
+            "form h1 h2 h3 h4 h5 h6 hr li main ol p pre section summary table td th tr ul".split())
+CHROME_TAGS = {"head", "title", "script", "style", "template", "nav", "header", "footer"}
+# Shared blocks also occur inside articles and in older layouts without a footer tag.
+CHROME_CLASSES = {"byline", "byline-row", "crumb", "crumbs", "cta", "cta-band", "foot", "kc-sale",
+                  "phone-link", "related", "sale-bar", "sublist", "subscribe-strip", "updated-pill"}
+SALE_ATTRS = {"data-founding", "data-hero-sale", "data-lt-offer", "data-pbox-founding",
+              "data-pbox-sale-button", "data-sale-bar"}
+OFFER_PAGES = {"pricing/index.html", "download/index.html"}
+# The retired renderer put this shared note after every Download for Mac button.
+LEGACY_DOWNLOAD_NOTE = re.compile(
+    r"Free · M1 or newer · macOS 15\+ \(free update\) · \d+ MB\. Intel Macs are not supported\."
+)
+
+
+class MainText(HTMLParser):
+    def __init__(self, keep_offer: bool):
+        super().__init__(convert_charrefs=True)
+        self.keep_offer = keep_offer
+        self.parts: list[str] = []
+        self.omitted: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        # A void element cannot start or extend an excluded subtree.
+        if tag in VOID:
+            if not self.omitted and tag in BLOCK:
+                self.parts.append(" ")
+            return
+        attributes = dict(attrs)
+        classes = set((attributes.get("class") or "").split())
+        shared_box = "pbox" in classes and not (self.keep_offer and attributes.get("data-pbox") == "answer")
+        if (self.omitted or tag in CHROME_TAGS or CHROME_CLASSES & classes or shared_box
+                or SALE_ATTRS & attributes.keys() or attributes.get("id") == "sale-bar"):
+            if not self.omitted and tag in BLOCK:
+                self.parts.append(" ")
+            self.omitted.append(tag)
+        elif tag in BLOCK:
+            self.parts.append(" ")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if self.omitted:
+            for index in range(len(self.omitted) - 1, -1, -1):
+                if self.omitted[index] == tag:
+                    del self.omitted[index:]
+                    break
+        elif tag in BLOCK:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        if not self.omitted:
+            self.parts.append(data)
+
+
+def main_text(raw: str, *, keep_offer: bool = False) -> str:
+    parser = MainText(keep_offer)
+    parser.feed(raw)
+    parser.close()
+    text = " ".join("".join(parser.parts).split())
+    return " ".join(LEGACY_DOWNLOAD_NOTE.sub(" ", text).split())
+
+
+@dataclass(frozen=True)
+class ContentChange:
+    date: date
+    commit: str
+    subject: str
+
+
+def page_path(root: Path, url: str) -> Path:
+    parsed = urlsplit(url)
+    if parsed.scheme != "https" or parsed.netloc != "outlier.host" or parsed.query or parsed.fragment:
+        raise ValueError(f"not a site URL: {url}")
+    relative = unquote(parsed.path).lstrip("/")
+    target = root / relative
+    if not relative or relative.endswith("/"):
+        target /= "index.html"
+    if not target.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f"URL leaves site root: {url}")
+    return target
+
+
+def sitemap_entries(raw: str) -> dict[str, str | None]:
+    entries = {}
+    for entry in ET.fromstring(raw).findall("s:url", NS):
+        url = entry.findtext("s:loc", namespaces=NS)
+        if not url or url in entries:
+            raise ValueError(f"missing or repeated sitemap URL: {url}")
+        entries[url] = entry.findtext("s:lastmod", namespaces=NS)
+    if not entries:
+        raise ValueError("sitemap has no URLs")
+    return entries
+
+
+def last_change(root: Path, path: str, blob_text) -> ContentChange:
+    # Raw rows hold the parent blob IDs, including the old path across a rename.
+    # A merge counts when it introduces text that differs from every parent.
+    output = subprocess.check_output([
+        "git", "--literal-pathspecs", "log", "--topo-order", "--follow", "--raw",
+        "--diff-merges=dense-combined", "--no-abbrev", "-z",
+        "--format=%x1e%H%x00%ct%x00%s", "HEAD", "--", path,
+    ], cwd=root)
+    first = None
+    for record in output.split(b"\x1e")[1:]:
+        commit, timestamp, subject, diff = record.split(b"\0", 3)
+        change = ContentChange(datetime.fromtimestamp(int(timestamp), timezone.utc).date(),
+                               commit.decode(), subject.decode())
+        keep_offer = path in OFFER_PAGES
+        for field in diff.split(b"\0"):
+            if not field.startswith(b"\n:"):
+                continue
+            columns = field.split()
+            *parents, after = columns[len(columns) // 2:-1]
+            if not after.strip(b"0"):
+                continue
+            first = change
+            text = blob_text(after, keep_offer)
+            if all(blob_text(parent, keep_offer) != text for parent in parents):
+                return change
+    if first is not None:
+        return first
+    raise ValueError(f"{path}: no commit in Git history supplies a date")
+
+
+def compute(root: Path, urls) -> dict[str, ContentChange]:
+    paths = {url: page_path(root, url).relative_to(root).as_posix() for url in urls}
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
+        @cache
+        def blob_text(oid: bytes, keep_offer: bool) -> str:
+            if not oid.strip(b"0"):
+                return ""
+            git.stdin.write(oid + b"\n")
+            git.stdin.flush()
+            header = git.stdout.readline().split()
+            if len(header) != 3 or header[1] != b"blob":
+                raise ValueError(f"expected Git blob: {oid.decode()}")
+            data = git.stdout.read(int(header[2]))
+            if git.stdout.read(1) != b"\n":
+                raise ValueError(f"truncated Git blob: {oid.decode()}")
+            return main_text(data.decode("utf-8"), keep_offer=keep_offer)
+
+        changes = {url: last_change(root, path, blob_text) for url, path in paths.items()}
+        git.stdin.close()
+        if git.wait() != 0:
+            raise ValueError("git cat-file failed")
+    return changes
+
+
+def cluster_lines(changes: dict[str, ContentChange]) -> list[str]:
+    groups = defaultdict(Counter)
+    for change in changes.values():
+        groups[change.date][change] += 1
+    lines = []
+    for day, commits in sorted(groups.items()):
+        if sum(commits.values()) > 5:
+            lines.append(f"{day}  {sum(commits.values())} URLs")
+            for change, count in sorted(commits.items(), key=lambda item: (-item[1], item[0].commit)):
+                lines.append(f"  {count:3}  {change.commit[:12]}  {change.subject}")
+    return lines
+
+
+def update_dates(raw: str, dates: dict[str, str]) -> str:
+    # Keep the sitemap's indentation, URL order, and other fields as they were.
+    def replace(match):
+        block = match[0]
+        loc = re.search(r"<loc>(.*?)</loc>", block, re.S)
+        if loc is None:
+            return block
+        url = ET.fromstring(loc[0]).text
+        if url not in dates:
+            return block
+        lastmod = f"<lastmod>{dates[url]}</lastmod>"
+        if "<lastmod>" in block:
+            return re.sub(r"<lastmod>.*?</lastmod>", lastmod, block, count=1, flags=re.S)
+        return block[:loc.end()] + "\n    " + lastmod + block[loc.end():]
+
+    updated = re.sub(r"<url>.*?</url>", replace, raw, flags=re.S)
+    if sitemap_entries(updated) != dates:
+        raise ValueError("could not update every sitemap lastmod")
+    return updated
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--write", action="store_true")
+    parser.add_argument("root", nargs="?", type=Path, default=ROOT)
+    args = parser.parse_args(argv)
+    path = args.root / "sitemap.xml"
+    raw = path.read_bytes().decode("utf-8")
+    entries = sitemap_entries(raw)
+    changes = compute(args.root, entries)
+    dates = {url: change.date.isoformat() for url, change in changes.items()}
+    today = datetime.now(timezone.utc).date()
+    future = [url for url, change in changes.items() if change.date > today]
+    for url in future:
+        print(f"{url}: Git date {dates[url]} is in the future")
+    if future:
+        return 1
+    if args.check:
+        mismatches = [(url, lastmod) for url, lastmod in entries.items() if lastmod != dates[url]]
+        for url, lastmod in mismatches:
+            print(f"{url}: sitemap has {lastmod}, Git content date is {dates[url]}")
+        return int(bool(mismatches))
+    for url, change in changes.items():
+        print(f"{change.date}\t{url}\t{change.commit[:12]}\t{change.subject}")
+    if args.write and entries != dates:
+        path.write_bytes(update_dates(raw, dates).encode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

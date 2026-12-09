@@ -103,10 +103,13 @@ class BundleSalePrice(unittest.TestCase):
     def check_page(self, page, lines, node, master_table):
         base = subprocess.check_output(["git", "show", f"{BASE}:{page}"], cwd=ROOT)
         raw = (ROOT / page).read_bytes()
-        expected_links = LINKS.findall(base)
+        expected_links = [link.replace(b'href="https://kerrandcompanyholdings.com/">',
+                                       b'href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">')
+                          for link in LINKS.findall(base)]
         index, = [i for i, link in enumerate(expected_links) if b"/buy/bundle?" in link]
         bundle, mac, buy = expected_links[index:index + 3]
-        bundle = bundle.replace(b">the bundle</a>", b">Get the bundle</a>")
+        bundle = bundle.replace(b'rel="nofollow">the bundle</a>',
+                                b'rel="nofollow noopener">Get the bundle</a>')
         mac = mac.replace(b">Download free</a>", b">Download for Mac</a>")
         buy = buy.replace(b">Buy Pro</a>", b">Buy Outlier Pro</a>")
         url = live_installer_url(ROOT / RECORD)
