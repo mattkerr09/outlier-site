@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
 """Check the bundle copy on both pages without a browser or network."""
+from decimal import Decimal
 from html import unescape
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import unittest
 
-from windows_switch import RECORD, live_installer_url, windows_button
+# The gate uses -I. Load the local helpers without creating cache files.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from windows_switch import RECORD, live_installer_url, windows_button  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "406e5d06b85d814333b73ceb61f883f3c606b1b7"
 KIT_MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
-PAGES = {"pricing/index.html": 2, "download/index.html": 1}
+BUNDLE = "Or all three apps, Outlier, Crisp and Check Engine SEO, {price}. Get the bundle."
+FAQ = "Outlier is $39 once and the bundle is {price}. Nano and Lite stay free."
+PAGES = {"pricing/index.html": (BUNDLE, FAQ), "download/index.html": (BUNDLE,)}
 REGULAR = "$79 once"
-HOLIDAY = "50% off with code HOLIDAY, applied at checkout until December 31 at midnight Eastern"
-NEWYEAR = "33% off with code NEWYEAR, applied at checkout until January 31 at midnight Eastern"
+HOLIDAY = "$53.50 once through December 31"
+NEWYEAR = "$71.69 once through January 31"
 TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -36,14 +43,14 @@ TURKEY_FAQ_ENTRY = (
     b'"text": "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."}}'
 )
 PARAGRAPHS = re.compile(r"<p\b[^>]*>.*?</p>", re.S)
-PRICE_SPAN = re.compile(r"<span( data-pbox-regular)? data-bundle-price>([^<]*)</span>")
+PRICE_SPAN = re.compile(r"<span(?: data-pbox-regular)? data-bundle-price>([^<]*)</span>")
 SALE_TABLE = re.compile(r"\bvar SALES\s*=\s*(\[.*?\]);", re.S)
 BANNED = re.compile(
-    r"%|\.\s*\.|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|"
+    r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|"
     r"only\s+\w+\s+left|hurry)\b",
     re.I,
 )
-APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
+BUNDLE_PUNCTUATION = re.compile(r":\s*:|\.\s*\.|:\s*Get the bundle")
 STRIKE = re.compile(r"</?(?:s|del|strike)(?=[\s/>])|line-through", re.I)
 
 HARNESS = r"""
@@ -79,19 +86,25 @@ def visible(markup):
 
 
 class BundleSalePrice(unittest.TestCase):
+    def test_holiday_total(self):
+        total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
+        self.assertEqual(HOLIDAY.split()[0], f"${total:.2f}")
+
     def test_bundle_prices(self):
         node = shutil.which("node")
         self.assertIsNotNone(node, "Node.js is required to test the bundle sale price")
         master = KIT_MASTER if KIT_MASTER.is_file() else ROOT / "sale-bar.js"
         master_table, = SALE_TABLE.findall(master.read_text(encoding="utf-8"))
-        for page, count in PAGES.items():
+        for page, lines in PAGES.items():
             with self.subTest(page=page):
-                self.check_page(page, count, node, master_table)
+                self.check_page(page, lines, node, master_table)
 
-    def check_page(self, page, count, node, master_table):
+    def check_page(self, page, lines, node, master_table):
         base = subprocess.check_output(["git", "show", f"{BASE}:{page}"], cwd=ROOT)
         raw = (ROOT / page).read_bytes()
         expected_links = LINKS.findall(base)
+        index, = [i for i, link in enumerate(expected_links) if b"/buy/bundle?" in link]
+        expected_links[index] = expected_links[index].replace(b">the bundle</a>", b">Get the bundle</a>")
         url = live_installer_url(ROOT / RECORD)
         if url is not None:
             index, = [i for i, link in enumerate(expected_links) if b'class="pbox-dl"' in link]
@@ -113,19 +126,14 @@ class BundleSalePrice(unittest.TestCase):
         self.assertNotIn("innerHTML", script)
         page_table, = SALE_TABLE.findall(script)
 
-        original = [p for p in PARAGRAPHS.findall(base.decode("utf-8")) if REGULAR in visible(p)]
         paragraphs = [p for p in PARAGRAPHS.findall(markup) if " data-bundle-price>" in p]
-        self.assertEqual(len(original), count)
-        self.assertEqual(len(paragraphs), count)
+        self.assertEqual(len(paragraphs), len(lines))
         fragments = []
-        for paragraph, old in zip(paragraphs, original):
+        for paragraph in paragraphs:
             match, = PRICE_SPAN.finditer(paragraph)
-            attrs, price = match.groups()
+            price = match[1]
             self.assertEqual(price, REGULAR)
             before, after = paragraph[:match.start()], paragraph[match.end():]
-            unmarked = f"<span{attrs}>{price}</span>" if attrs else price
-            self.assertEqual(before + unmarked + after, old, "Bundle paragraph changed beyond marking the price")
-            self.assertNotRegex(visible(paragraph), BANNED)
             fragments.append([visible(before), price, visible(after)])
 
         result = subprocess.run(
@@ -142,9 +150,10 @@ class BundleSalePrice(unittest.TestCase):
         self.assertEqual(len(output["rendered"]), len(TIMES))
         for (time, price), sentences in zip(TIMES.items(), output["rendered"]):
             with self.subTest(time=time):
-                self.assertEqual(sentences, [visible(p).replace(REGULAR, price) for p in original])
                 for sentence in sentences:
-                    self.assertNotRegex(APPROVED_DISCOUNT.sub("", sentence, count=1), BANNED)
+                    self.assertNotRegex(sentence, BUNDLE_PUNCTUATION)
+                    self.assertNotRegex(sentence, BANNED)
+                self.assertEqual(sentences, [line.format(price=price) for line in lines])
 
 
 if __name__ == "__main__":

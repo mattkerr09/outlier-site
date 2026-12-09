@@ -146,7 +146,7 @@
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
 <p class="pbox-price">Outlier Pro: $39 once</p>
-<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO: <span data-bundle-price>$79 once</span>: <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-download-bundle" rel="nofollow">the bundle</a>.</p>
+<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, <span data-bundle-price>$79 once</span>. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-download-bundle" rel="nofollow">Get the bundle</a>.</p>
 <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=download-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-page" rel="nofollow">Buy Pro</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
@@ -196,8 +196,12 @@
   var now = Date.now();
   var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
   if (!sale) return;
-  var text = (sale.bp / 100) + "% off with code " + sale.code +
-    ", applied at checkout until " + sale.endsText;
+  // Match affiliate-hub checkout by rounding each app's discount in cents.
+  var cents = [2900, 3900, 3900].reduce(function (total, price) {
+    return total + (price - Math.round(price * sale.bp / 10000));
+  }, 0);
+  if (cents >= 7900) return;
+  var text = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
   document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
     price.textContent = text;
   });
