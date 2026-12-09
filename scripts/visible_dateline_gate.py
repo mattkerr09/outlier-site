@@ -52,6 +52,7 @@ import sys
 BASELINE = os.path.join(os.path.dirname(__file__), "visible_dateline_baseline.json")
 #: Shared with jsonld_dateline_gate — same question, same corpus, one rule.
 from dateline_policy import GRACE_DAYS, MIN_PAGES, is_stale   # noqa: F401
+from sitemap_lastmod_from_content import VISIBLE_DATELINE, main_text
 
 MONTHS = {m.lower()[:3]: i + 1 for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July",
@@ -215,6 +216,15 @@ def _prose(text: str | None) -> str:
     return _PUNCT.sub(" ", text or "").lower().strip()
 
 
+def _history_text(raw: str | None) -> str:
+    """Apply the sitemap's text rule within the gate's article scope."""
+    raw = raw or ""
+    article = _ARTICLE_RE.search(raw)
+    region = article.group(1) if article else raw
+    # Strip ISO datelines before masking dates and version strings as usual.
+    return main_text(_norm_churn(VISIBLE_DATELINE.sub(r"\1", region)))
+
+
 #: Sitewide-sweep threshold, shared with the sitemap's lastmod rule (2026-11-07).
 SWEEP_FILES = 40
 _SIZE_CACHE: dict = {}
@@ -229,35 +239,33 @@ def _commit_size(h: str) -> int:
 
 
 def last_body_change(path: str):
-    #: 2026-09-29: the look-back was 8 commits. Every release moves ~240 pages' Download
-    #: href (invisible here, correctly), and 09-28 alone added a counting-link wrap and two
-    #: version bumps — so after the 1.11.860 bump most pages had no visible change in their
-    #: last 8 commits, dropped out of the survey (10 left), and the vacuity guard failed on
-    #: every push. 40 commits surveys 165 pages again (94 s locally); each release costs one.
-    #: 2026-10-08: and still each release cost one: ten version bumps in two days (879-888) pushed pages' last real
-    #: change past the 40, the survey fell to 48 and the vacuity guard failed 1.11.889's site bump. A release's
-    #: pointer commit ("site: point every Download button at …") moves only hrefs, never visible text, so it is
-    #: skipped here and no longer spends the look-back.
-    log = subprocess.run(["git", "log", "-40", "--invert-grep", "--grep=^site: point every Download button at",
-                          "--format=%H %ad", "--date=short", "--", path],
-                         capture_output=True, text=True).stdout.split("\n")
-    for line in log:
-        if not line.strip():
-            continue
-        h, d = line.split()[0], line.split()[1]
-        #: 2026-11-07 (Bing clean-up, CEO decision (a)): a commit that touches SWEEP_FILES or more files is a sitewide sweep,
-        #: not an edit to this page (the 266-file "runs on Apple Silicon Macs" line by every Download button dated 33 pages
-        #: 2026-11-04 whose last real edit was weeks earlier, and a page factory is what a reviewer reads into 125 pages with
-        #: one date). The same rule dates the sitemap and the pages' own datelines.
+    log = subprocess.run(
+        ["git", "log", "--follow", "--name-status", "-z", "--invert-grep",
+         "--grep=^site: point every Download button at", "--format=%x1e%H%x00%ad",
+         "--date=short", "--", path], capture_output=True, text=True,
+    ).stdout
+    rel = subprocess.run(["git", "ls-files", "--full-name", "-z", path],
+                         capture_output=True, text=True).stdout.rstrip("\0") or path
+    rejected = False
+    for index, record in enumerate(log.split("\x1e")[1:]):
+        h, d, *change = record.rstrip("\0").split("\0")
+        status, *names = change or [""]
+        after_path = names[-1] if names else rel
+        before_path = names[0] if status.startswith("\nR") else after_path
+        # Keep the existing look-back unless the shared rule discarded a date
+        # the gate would have used. Its replacement can predate a site move.
+        if not rejected and (index >= 40 or after_path != rel):
+            break
         if _commit_size(h) >= SWEEP_FILES:
             continue
-        #: Compare the page's VISIBLE TEXT at this commit and its parent, rather than
-        #: scanning diff lines. See changed_body_text's docstring: line-scanning counts
-        #: a CSS edit as a body change and mis-dated 132 pages to one stylesheet sweep.
-        rel = subprocess.run(["git", "ls-files", "--full-name", path],
-                             capture_output=True, text=True).stdout.strip() or path
-        if compare_visible(_at(h + "^", rel), _at(h, rel)):
+        before, after = _at(h + "^", before_path), _at(h, after_path)
+        # Retain the gate's existing comparison as an eligibility check, then
+        # require a main-text change so the shared rule can only discard dates.
+        if not compare_visible(before if before_path == after_path else None, after):
+            continue
+        if _history_text(before) != _history_text(after):
             return datetime.date.fromisoformat(d)
+        rejected = True
     return None
 
 
