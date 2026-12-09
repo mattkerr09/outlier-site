@@ -57,6 +57,10 @@ def check(page):
     )
 
 
-if __name__ == "__main__":
+def test_home_hero_fills_its_columns():
     check(HOME.read_bytes())
+
+
+if __name__ == "__main__":
+    test_home_hero_fills_its_columns()
     print("PASS: the desktop hero puts the price card on the right and Why pay across both columns")
