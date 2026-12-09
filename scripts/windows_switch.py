@@ -29,8 +29,7 @@ MAC_LINK_HELPER = """<script>
 })();
 </script>"""
 
-HOME_WAITLIST_NOTE = """      <!-- 10 Nov (CEO, Show HN prep): 40+ visitors a week arrive on Windows. Shown only when the browser says Windows; no date
-           promised (the waiting list below deliberately names none). -->
+HOME_WAITLIST_NOTE = """      <!-- Show the waiting list link only on Windows and leave out a release date. -->
       <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>"""
 HOME_WAITLIST = """<!-- Windows waiting list. Renders into this div; the script does nothing if it
      is absent, so placement is a decision made here rather than guessed. -->

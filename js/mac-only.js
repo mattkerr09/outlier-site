@@ -1,17 +1,5 @@
-/* Outlier runs on Apple Silicon Macs only. 73% of outlier.host visitors are not on a Mac (11-04), so a visitor who is
-   clearly NOT on a Mac gets a way to reach their Mac under each Download button. Nothing is blocked: the page reads the
-   same and the Download and Buy buttons keep their place and their look.
-   - Shown only when the browser is clearly not a Mac: iPhone, iPad (iPadOS says "Macintosh" but has touch points),
-     Android, Windows, ChromeOS, Linux. Anything unsure shows nothing, so a Mac visitor never reads "not for you".
-   - Phones and tablets (CEO, 23 Nov 2026, under RULES 71): a full-width OUTLINE button right under Download and Buy,
-     "Email yourself the Mac download link", then the plain requirement line. Not filled, so it never outranks Buy (21 Nov
-     call: a key bought on a phone works on the Mac). It opens a new email with the link in it, addressed to nobody, so the
-     visitor sends it to themselves: the site sends no mail, hence "yourself", not "me".
-   - Windows, ChromeOS and Linux keep the one plain line with an underlined "Send yourself the Mac link." (share sheet,
-     else an email to themselves).
-   - Plausible: "Download non-Mac" when such a visitor presses a Download button (props: platform, page), and
-     "Send Mac Link" (props: from = phone-button | mac-only-note, platform) when they send the link. Neither carries
-     anything personal. The phone funnel is read on 7 Dec (SALES-LEARNINGS). */
+/* Give visitors on other devices a way to send themselves the Mac link without blocking downloads.
+   Plausible events: "Download non-Mac" with platform and page, and "Send Mac Link" with platform and from, set to "phone-button" or "mac-only-note". */
 (function () {
   var ua = navigator.userAgent || '';
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';

@@ -103,7 +103,7 @@ plausible.init()
 
   <script>
   // Purchase (Plausible revenue), fired ONLY when the page carries a succeeded payment.
-  // 2026-11-06: the Meta pixel is gone from this site (Matthew: "Remove it"); Plausible is the only analytics.
+  // Plausible is the only analytics service on this page.
   //
   // Three things this deliberately does NOT do:
   //
@@ -143,18 +143,13 @@ plausible.init()
         // founders code, so the homepage records "founding" or "regular" in
         // localStorage at the click (no personal data). Missing or older than a day:
         // assume the full price. The exact paid amount comes from /paid, below.
-        // 2026-11-13, Matthew's sale order: match the price shown at the Buy click.
         var _value = 39.00;
         try {
           var _o = JSON.parse(localStorage.getItem('outlier_offer') || 'null');
           if (_o && _o.offer === 'founding' && (Date.now() - (_o.t || 0)) < 864e5) _value = 16.99;
           localStorage.removeItem('outlier_offer');
         } catch (e2) {}
-        // 2026-09-29 (CEO): the REAL amount, from the payment itself. /paid answers
-        // {"amount":124.5,"currency":"USD","app":"outlier"} for a succeeded payment of the
-        // last 72 hours and a plain 404 for anything else — nothing about the buyer; CORS
-        // is open to outlier.host only. The guess above stays the fallback (3 s, or any
-        // failure), and Purchase fires ONCE either way.
+        // Use the paid amount when it arrives in time and send one Purchase event either way.
         var _fired = false;
         var _fire = function (value) {
           if (_fired) return;
@@ -231,10 +226,7 @@ plausible.init()
       <strong>30 days, no questions asked</strong>: the same terms as on the
       <a href="/terms.html">terms page</a>.</p>
 
-    <!-- 2026-11-23 (CEO's kit-to-site order; Article Studio's map, ops launch/app-bar/outlier/kit-to-site-2026-11-23.md): the
-         kit's found-question component (ops kit/site-starter/components/found-question.html, from Check Engine's /thank-you/),
-         in Outlier's own words. One optional tap; it POSTs only the fixed answer to the hub's /found/outlier, which adds it to a
-         daily count with the country Cloudflare reports (privacy.html says so). Nothing from the address bar goes with it. -->
+    <!-- Send only the chosen answer so the address bar stays private. -->
     <section class="found" data-found-box data-done="Thanks. Noted.">
       <h2>Where did you hear about Outlier?</h2>
       <p class="dim">One tap, and only the answer you pick is sent. Skip it if you like.</p>
@@ -267,10 +259,7 @@ plausible.init()
     })();
     </script>
 
-    <!-- 2026-11-06 (Matthew: "our other apps and bundle should be offered at some point in the checkout as well").
-         This block reads the hub's /owner answer for this payment. The plain prices stay when there is no answer.
-         2026-11-07 (sales audit, CEO): no bundle here. It includes Outlier, which this buyer has just bought, so it charged them
-         for Outlier twice: only the other two apps are offered. -->
+    <!-- Offer the other apps on their own to avoid charging for Outlier twice. -->
     <div class="xsell" aria-labelledby="xsell-h">
       <h2 id="xsell-h">Also from Kerr &amp; Company</h2>
       <p><strong>Crisp Video</strong>: restores and upscales old video to 4K on your own Mac or PC. <span data-pbox-regular>$29 once</span>.
