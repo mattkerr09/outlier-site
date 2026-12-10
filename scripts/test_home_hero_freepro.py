@@ -3,7 +3,10 @@
 from pathlib import Path
 import re
 
+from sitemap_lastmod_from_content import sitemap_entries
 from test_home_first_screen_1207 import hero, home, visible_text
+from test_home_says_the_price_early import REGULAR_PRICE
+from test_page_dates_not_after_last_text_change import declared_dates
 
 ROOT = Path(__file__).resolve().parents[1]
 MEASUREMENT = "/data/outlier-tier-benchmarks-2026-08/"
@@ -16,7 +19,8 @@ def check(page, pricing, measurement):
                         markup, re.S)
     assert details, "expected both lines directly after the hero buttons"
     plans, proof = details.groups()
-    assert re.findall(r'<a href="([^"]+)">', plans) == ["/pricing/"]
+    price = re.search(REGULAR_PRICE, markup)
+    assert price and price[1] == "$39 once", "missing the regular price below the hero buttons"
 
     free = re.search(r'<h2>Free: ([^<]+)</h2>(.*?)<h2>Pro:', pricing, re.S)
     pro = re.search(r'<h2>Pro:[^<]+</h2>(.*?)<h2>', pricing, re.S)
@@ -32,10 +36,11 @@ def check(page, pricing, measurement):
         size = re.search(rf'<div class="tname">Outlier {tier}</div><div class="tbase">[^<]*?-(\d+B)\b', page)
         assert size, f"missing {tier} model size on the home page"
         model_sizes.append(size[1])
-    assert visible_text(plans) == (
-        f"Free: {free[1]}, {free_context[1]} context. Pro: the {model_sizes[0]} and {model_sizes[1]} models, "
-        f"the coding agent, {pro_context[1]} context."
-    )
+    assert plans == (
+        f'<a href="/pricing/">Free: {free[1]}, {free_context[1]} context. '
+        f'Pro, <span data-pbox-regular>{price[1]}</span>: the {model_sizes[0]} and {model_sizes[1]} models, '
+        f'the coding agent, {pro_context[1]} context.</a>'
+    ), "expected one regular price in the plans link to /pricing/"
 
     replay = re.search(r'<span class="rm-net">([^<]+)</span>', markup)
     sample = re.search(r'<p id="home-sample">(.*?)</p>', measurement, re.S)
@@ -53,3 +58,11 @@ def check(page, pricing, measurement):
 def test_home_hero_freepro():
     check(home(), (ROOT / "pricing/index.html").read_text(encoding="utf-8"),
           (ROOT / MEASUREMENT.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+
+
+def test_home_dates_match_sitemap():
+    entries = sitemap_entries((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+    date = entries["https://outlier.host/"]
+    assert date and sorted(declared_dates(home())) == [
+        ("JSON-LD dateModified", date), ("meta last-modified", date), ("visible", date),
+    ]
