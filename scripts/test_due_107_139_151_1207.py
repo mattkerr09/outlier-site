@@ -4,13 +4,14 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import re
 
 from honesty_claim_gate import NOTHING_UPLOADED, scan
 
 ROOT = Path(__file__).resolve().parents[1]
-CAVEAT = "unless you turn on web search, Research or a cloud model"
+CAVEAT = "unless you use web search, Research or a cloud model"
 TITLES = {
     "developers/index.html": "Outlier for developers: a private OpenAI-compatible API",
     "vs/m1-vs-m4-for-local-ai/index.html": "M1 vs M4 memory bandwidth for local AI (Pro and Max too)",
@@ -131,7 +132,9 @@ def check_sale_bar_space(root, rel, js, want):
     assert bar and "position: absolute !important;" in bar[1], rel
     assert "min-height: var(--sale-bar-space);" in bar[1], rel
     tags = Tags(raw)
-    assert [a.get("src") for a in tags.get("script") if a.get("src") == "/sale-bar.js"] == ["/sale-bar.js"], rel
+    version = hashlib.sha256((root / "sale-bar.js").read_bytes()).hexdigest()[:8]
+    sale_src = f"/sale-bar.js?v={version}"
+    assert [a.get("src") for a in tags.get("script") if "sale-bar.js" in (a.get("src") or "")] == [sale_src], rel
     assert raw.count("sale-bar.js") == 1, f"{rel}: expected one sale-bar.js reference"
     static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
     assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"

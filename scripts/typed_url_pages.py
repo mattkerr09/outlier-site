@@ -14,6 +14,7 @@ import json
 import pathlib
 import re
 import sys
+from textwrap import indent
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -21,9 +22,9 @@ import product_box  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
+from stamp_sale_bar_version import SALE_BAR_TAG_PATTERN, sale_bar_tag  # noqa: E402
 
 OFFER_BAR = '<div data-founding '
-SALE_BAR = '<script src="/sale-bar.js" data-app="outlier" defer></script>\n'
 SALE_BAR_SOURCE = ROOT / "sale-bar.js"
 WINDOWS_RELEASE = ROOT / windows_switch.RECORD
 BUNDLE_PRICE = '<span data-bundle-price>$79 once</span>'
@@ -93,7 +94,7 @@ HOLIDAY_LINE_SCRIPT = '''<script data-hero-sale-script>
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": "2026-12-09",
+                "updated": "2026-12-10",
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
                  "updated": "2026-12-09",
@@ -178,13 +179,24 @@ def pricing_content() -> str:
 """
 
 
-def pricing_faq() -> str:
+def pricing_privacy_box() -> tuple[str, str]:
+    home = (ROOT / "index.html").read_text(encoding="utf-8")
+    box = re.search(r'^  <div id="home-stays-leaves" class="nosub">\n.*?^  </div>\n', home, re.M | re.S)
+    css = re.search(r'^    \.nosub\{.*?^    @media \(max-width:560px\)\{\.nosub\{[^\n]*\n', home, re.M | re.S)
+    if not box or not css:
+        raise ValueError("Missing home privacy box or its styles")
+    markup = box[0].replace('id="home-stays-leaves"', 'id="pricing-stays-leaves"', 1)
+    markup = markup.replace('class="btn btn-ghost btn-sm" href="/privacy.html"', 'href="/privacy.html"', 1)
+    return indent(markup, "  "), css[0]
+
+
+def pricing_faq(privacy_box: str) -> str:
     return ("    <h2>Mac requirements and refunds</h2>\n"
             "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>\n"
             "    <p>Refund window: 30 days, no questions asked. To get a refund, email "
             '<a href="mailto:matt@outlier.host?subject=Refund%20request">matt@outlier.host</a>. '
             'Read the <a href="/terms.html">terms</a> for the licence details.</p>\n'
-            "    <h2>Pricing FAQ</h2>\n" + "".join(
+            + privacy_box + "    <h2>Pricing FAQ</h2>\n" + "".join(
                 "    <h3>" + html.escape(q) + "</h3>\n    <p>"
                 + html.escape(a).replace("$79 once", BUNDLE_PRICE) + "</p>\n"
                 for q, a in FAQ))
@@ -233,7 +245,7 @@ def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
-    head = head.replace(SALE_BAR, "")
+    head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", head)
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
     tail_start = s.find(OFFER_BAR)
@@ -241,7 +253,7 @@ def _shell() -> tuple[str, str, str, str]:
     return head, nav, footer, tail
 
 
-def _page_head(head: str, slug: str, meta: dict) -> str:
+def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
     url = f"https://outlier.host/{slug}/"
     h = re.sub(r"(?s)\s*<script type=\"application/ld\+json\">.*?</script>", "", head)
     h = re.sub(r'\s*<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]*>', "", h)
@@ -250,11 +262,14 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
     h = re.sub(r'<meta name="description" content="[^"]*">',
                f'<meta name="description" content="{meta["description"]}">', h, count=1)
     h = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">', h, count=1)
+    if slug == "pricing":
+        h = h.replace('  <link rel="canonical"',
+                      f'  <meta name="last-modified" content="{meta["updated"]}">\n  <link rel="canonical"', 1)
     if slug in HELP_PAGES:
         h += '  <meta name="robots" content="noindex">\n'
     if slug in {"pricing", "download"}:
         h = h.replace("  <style>", SALE_SPACE_SCRIPT + "  <style>", 1)
-        h = h.replace("  </style>", SALE_SPACE_CSS + OFFER_CSS + "  </style>", 1)
+        h = h.replace("  </style>", SALE_SPACE_CSS + OFFER_CSS + extra_css + "  </style>", 1)
         faq = FAQ if slug == "pricing" else DOWNLOAD_FAQ
         schema = [
             {"@context": "https://schema.org", "@type": "WebPage", "name": meta["title"],
@@ -264,7 +279,7 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
                 for q, a in faq]},
         ]
         h += "".join('<script type="application/ld+json">' + json.dumps(v) + '</script>\n' for v in schema)
-    return h + product_box.STYLE + SALE_BAR
+    return h + product_box.STYLE + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
 
 
 def build(slug: str) -> str:
@@ -311,13 +326,15 @@ def build(slug: str) -> str:
                  r'\1\3Buy Outlier Pro</a> \2Download for Mac</a></p>',
                  box, count=1)
     box = box.replace('</div>\n', bundle + '</div>\n', 1)
+    extra_css = ""
     if slug == "pricing":
         box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_PAYMENT}</p>", 1)
-        content = pricing_content() + pricing_faq() + product_box.end_box("pricing", version, requirements=False)
+        privacy_box, extra_css = pricing_privacy_box()
+        content = pricing_content() + pricing_faq(privacy_box) + product_box.end_box("pricing", version, requirements=False)
     else:
         content = download_content(version) + download_details()
     page = (
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta) + "</head>\n<body>\n"
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta, extra_css) + "</head>\n<body>\n"
         + nav + "\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"

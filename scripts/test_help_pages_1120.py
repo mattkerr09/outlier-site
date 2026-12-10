@@ -20,6 +20,7 @@ SAFETY = {"support": "contact", "faq": "faq", "docs": "install",
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases"
 GUIDES = ("fix-local-ai-wont-load-mac", "how-much-ram-for-local-ai",
           "free-up-disk-space-for-ai-models", "speed-up-local-ai-mac")
+EDIT_DATE = "2026-12-10"
 
 
 class Node:
@@ -96,6 +97,7 @@ def read(path):
 
 
 def write_generator_fixture(root):
+    (root / "index.html").write_text(read("index.html"), encoding="utf-8")
     about = read("about/index.html")
     target = root / "about/index.html"
     target.parent.mkdir()
@@ -139,11 +141,11 @@ def check_help(raw, sitemap, home):
         assert sum(node.attrs.get("id") == anchor and bool(node.text())
                    for node in article.find("h2")) == 1, f"missing visible anchor: {anchor}"
     assert "By Matthew Kerr" in article.text(), "missing visible author"
-    assert "Last updated 2026-11-20" in article.text(), "missing visible updated date"
+    assert f"Last updated {EDIT_DATE}" in article.text(), "missing visible updated date"
     schemas = [json.loads(node.text(visible=False)) for node in page.root.find("script")
                if node.attrs.get("type") == "application/ld+json"]
     web = [s for s in schemas if s.get("@type") == "WebPage"]
-    assert len(web) == 1 and web[0].get("dateModified") == "2026-11-20", "schema date differs"
+    assert len(web) == 1 and web[0].get("dateModified") == EDIT_DATE, "schema date differs"
     assert web[0].get("author", {}).get("name") == "Matthew Kerr", "schema author differs"
     faqs = [s for s in schemas if s.get("@type") == "FAQPage"]
     assert len(faqs) == 1 and 3 <= len(faqs[0]["mainEntity"]) <= 5, "expected 3-5 FAQ questions"

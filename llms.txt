@@ -22,8 +22,8 @@ Refund window: 30 days, no questions asked. One payment, no subscription.
 ## Does Outlier use a data center?
 Not unless you choose one. Outlier runs the AI model on your Mac's own chip, so your chats never need a data center,
 and they work with the Wi-Fi off.
-Your words leave the Mac only through features you turn on: web search (off by default), Research (it needs web search
-on), or a cloud model you pick with your own API key, which sends those chats to that provider.
+Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key.
+Web search is off by default. Research needs web search on. The cloud provider you choose gets those chats.
 The app also goes online by itself to download a model tier from Hugging Face the first time you use it, to check for
 updates and to check a Pro licence. None of those sends your chats.
 The models themselves were trained by their makers before you download them.
@@ -72,9 +72,9 @@ Check a specific Mac and model: https://outlier.host/will-it-run/ and https://ou
 
 ## What can leave your Mac (summary of https://outlier.host/privacy.html)
 The model runs on the Mac and answers with the network off. Chats, memory and files stay on the Mac's disk.
-- Three checks run on their own: the app update check (a GET to a public GitHub URL; updates are signed with minisign and verified before install), the licence re-check (at startup and once a day; if it can't reach the server, Pro keeps working), and the price check when you open an upgrade window (it names the site and nothing else).
-- Only when you use the feature: model downloads from Hugging Face (the first time you use each tier), web search (your search query goes to DuckDuckGo, Mojeek and Wikipedia), Research (it needs web search on), a cloud model with your own API key, an MCP server or anything else you connect yourself, and licence activation (the key goes to the vendor that issued it).
-- With web off, the agent has no web search, web pages or web-connected tools, and a command that downloads or installs from the internet asks you first, every time.
+- Two checks can run on their own: the app update check (a GET to a public GitHub URL; updates are signed with minisign and verified before install) and the licence re-check (at startup and once a day; if it can't reach the server, Pro keeps working). Until 3 December 2026, Outlier went online for the price when you opened an upgrade window. The request named only the site.
+- Only when you use the feature: model downloads from Hugging Face (the first time you use each tier), web search (your search query goes to DuckDuckGo, Mojeek and Wikipedia), Research (it needs web search on), a cloud model with your own API key, an MCP server or anything else you connect yourself, and licence activation (Dodo or Polar gets the key and a label with Mac and a short install ID).
+- A command that goes online can send the inputs you give it. With web search off, Outlier asks first when it recognises a command that goes online.
 
 ## Measured benchmarks (our runs on a 64 GB Mac Studio M1 Ultra, with dates)
 - Nano decode: 92.6 tokens a second on Outlier 1.11.1020, three timed runs on 22 November 2026, with a peak of 5.5 to 5.8 GB of memory (https://outlier.host/data/local-ai-benchmarks-mac-2026/). The earlier round measured 71.7 (2026-04-29).
@@ -97,7 +97,7 @@ The model runs on the Mac and answers with the network off. Chats, memory and fi
 - Run on an Intel Mac, on Windows or Linux, or on a phone. It needs Apple silicon (M1 or newer) and macOS 15 or later. A Windows version is in testing, with no date promised.
 - Match the best cloud coding agents today (see the benchmark link above).
 - Answer fast on the largest tier: Plus (397B) runs at about 2 tokens a second on a 64 GB Mac (measured 2026-06-24, build 1.11.593). It is for depth, not speed.
-- Look anything up with web search off: web search, Research and web-connected tools need it on, and it is off by default.
+- Run Research with web search off. Web search is off by default.
 - Use more than 8K tokens of context on the free tiers (Pro: up to 128K).
 
 ## Frequently asked questions (the home page's FAQ, word for word)
@@ -115,10 +115,10 @@ Nano and Lite, the lightweight local tiers. Meant to be genuinely useful, not a 
 One payment. Everything: all six tiers and every feature itemised in the pricing cards above, on-device fine-tuning included. Local generation is never metered or charged per token. Core 27B is the daily driver. There is no middle tier. Lifetime is the Outlier Lifetime Licence: pay once, keep everything Pro has including future model releases.
 
 ### Does my data stay private?
-Inference runs on your Mac; chat history and memory stay on your disk. Web search, web pages, web-connected tools and external API keys can send requests out; Research runs only with web search on. With web off, an agent command that downloads from the internet asks first.
+Inference runs on your Mac; chat history and memory stay on your disk. Web search, web pages, web-connected tools and external API keys can send requests out; Research runs only with web search on. With web search off, Outlier asks first when it recognises a command that goes online.
 
 ### Do I need an internet connection?
-Not to use it. The model runs on your Mac and answers with the network off: that is the whole point of the product, not a fallback mode. You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you turn web on or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. On its own it checks for updates, and when you open an upgrade window it fetches the price to show you; neither carries anything you wrote. The license check runs at startup and once a day after that. If it cannot reach us it keeps your Pro features working rather than locking you out: an unreachable server is treated as no answer, not as a refusal. Only an explicit revocation from the payment provider ever changes anything.
+Not to use it. The model runs on your Mac and answers with the network off: that is the whole point of the product, not a fallback mode. You need a connection three times: to download a tier the first time (once per tier, then it is yours on disk), to activate your license, and if you use web search or approve an agent command that downloads something, which are things you choose to do rather than something it does on its own. It checks for updates on its own without sending anything you wrote. Until 3 December 2026, Outlier went online for the price when you opened an upgrade window. The license check runs at startup and once a day after that. If it cannot reach us it keeps your Pro features working rather than locking you out: an unreachable server is treated as no answer, not as a refusal. Only an explicit revocation from the payment provider ever changes anything.
 
 ### What Mac do I need?
 Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Nano needs 6 GB and Lite 12 GB, so both fit a 16 GB MacBook Air; Quick needs 16 GB and wants 24; Core and Vision need 24 GB; On a 64 GB Mac, Plus streams from the SSD: about 2 tokens a second (a word or so), and 79 seconds before the first one (measured on an M1 Ultra with 64 GB, build 1.11.593, 2026-06-24). It needs 209 GB of free disk. Only a 256 GB Mac holds it all in memory. For everyday speed, use Core. Intel Macs are not supported.

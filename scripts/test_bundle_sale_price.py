@@ -115,10 +115,14 @@ class BundleSalePrice(unittest.TestCase):
         url = live_installer_url(ROOT / RECORD)
         windows = [windows_button(page, url).encode("utf-8")] if url is not None else []
         expected_links[index:index + 3] = [buy, mac, *windows, bundle]
+        if page == "pricing/index.html":
+            terms, = [i for i, link in enumerate(expected_links) if b'href="/terms.html"' in link]
+            expected_links.insert(terms + 1, b'<a href="/privacy.html">Read the privacy policy</a>')
         self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
         old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
-        expected_schema[0] = expected_schema[0].replace(old_date, b"2026-12-09")
+        new_date = b"2026-12-10" if page == "pricing/index.html" else b"2026-12-09"
+        expected_schema[0] = expected_schema[0].replace(old_date, new_date)
         if page == "pricing/index.html":
             webpage, faq = expected_schema
             suffix = b']}</script>'

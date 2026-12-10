@@ -28,6 +28,7 @@ from typing import NamedTuple
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_seo_build" / "scripts"))
 from render import WORKING_SET_GB  # noqa: E402
+from stamp_sale_bar_version import sale_bar_tag  # noqa: E402
 
 OUT = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
 URL = "https://outlier.host/tools/can-my-mac-run-it/"
@@ -222,7 +223,7 @@ def main(date):
   <script type="application/ld+json">
   {json.dumps(ld_crumb)}
   </script>
-{snippet}<script src="/sale-bar.js" data-app="outlier" defer></script>
+{snippet}{sale_bar_tag(ROOT / "sale-bar.js")}
 </head>
 <body>
 {nav}<article>

@@ -198,13 +198,13 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
 def test_live_home_privacy_copy_covers_both_platforms(live_site):
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
     claim = ("Local AI for Mac and Windows. Chats stay on your computer unless "
-             "you turn on web search, Research or a cloud model.")
+             "you use web search, Research or a cloud model.")
     assert homepage.count(claim) == 4
     assert "Chats stay on your Mac" not in homepage
     hero = homepage.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
     assert "Private and offline on Mac and Windows.</span></h1>" in hero
     assert ("Outlier runs the model on your computer, so your code and chats stay there unless "
-            "you turn on web search, Research or a cloud model.") in hero
+            "you use web search, Research or a cloud model.") in hero
     assert "on your Mac" not in hero and "on your&nbsp;Mac" not in hero
 
 

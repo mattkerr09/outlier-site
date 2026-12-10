@@ -9,6 +9,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from stamp_sale_bar_version import sale_bar_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-12-02"
@@ -17,6 +18,7 @@ PORT, BANDWIDTH, AIR = PAGES = (
     "learn/apple-silicon-memory-bandwidth/index.html",
     "learn/is-the-macbook-air-good-for-on-device-ai/index.html",
 )
+EDIT_DATES = {AIR: "2026-12-10"}
 NEWSROOM = "https://www.apple.com/newsroom/"
 M1_PRO_MAX = NEWSROOM + "2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/"
 M1_ULTRA = NEWSROOM + "2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/"
@@ -125,7 +127,7 @@ def check_page(raw, rel):
     assert 2 <= len(re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer)) <= 4, \
         "expected two to four answer sentences"
     assert article_words(raw) > 300, "article needs more than 300 words"
-    page = visible(raw)
+    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1))
     all_text = (page.text + " " + unescape(raw)).replace("’", "'").casefold()
     for phrase in BANNED:
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
@@ -143,13 +145,14 @@ def check_page(raw, rel):
         paths = {urlsplit(href).path for href in page.anchors}
         assert {"/download/", "/privacy.html"} <= paths, "missing download/privacy link"
         assert "What I did not test" in page.text, "missing test limits"
-    assert f"Last updated {DATE}" in page.text, "missing visible update date"
-    assert f'name="last-modified" content="{DATE}"' in raw, "missing meta date"
+    edit_date = EDIT_DATES.get(rel, DATE)
+    assert f"Last updated {edit_date}" in page.text, "missing visible update date"
+    assert f'name="last-modified" content="{edit_date}"' in raw, "missing meta date"
     schemas = [json.loads(s) for s in SCHEMA.findall(raw)]
     articles = [s for s in schemas if s.get("@type") == "Article"]
     assert len(articles) == 1, "expected Article schema"
     schema = articles[0]
-    assert schema["dateModified"] == DATE, "schema date mismatch"
+    assert schema["dateModified"] == edit_date, "schema date mismatch"
     assert rel == PORT or schema["datePublished"] == DATE, "publication date mismatch"
     assert schema["author"] == {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, \
         "author must match existing form"
@@ -240,7 +243,8 @@ class QuestionPages(unittest.TestCase):
                     check(moved)
                 short = re.sub(r"<p>.*?</p>", "<p>Yes.</p>", quick, count=1, flags=re.S)
                 self.check_control(check, raw, quick, short, "two to four")
-                self.check_control(check, raw, f'"dateModified": "{DATE}"', '"dateModified": "2026-12-01"',
+                edit_date = EDIT_DATES.get(rel, DATE)
+                self.check_control(check, raw, f'"dateModified": "{edit_date}"', '"dateModified": "2026-12-01"',
                                    "schema date mismatch")
                 self.check_control(lambda s: check_rates(s, rel), raw, "</article>",
                                    "<p>999 GB/s.</p></article>", "unknown bandwidth figure")

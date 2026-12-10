@@ -9,6 +9,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from stamp_sale_bar_version import sale_bar_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = (
@@ -16,6 +17,12 @@ PAGES = (
     "learn/can-chrome-extensions-read-chatgpt-chats/index.html",
     "learn/is-local-ai-safe-from-prompt-injection/index.html",
 )
+PUBLISH_DATE = "2026-11-20"
+EDIT_DATES = {
+    "learn/paste-passwords-or-api-keys-into-chatgpt/index.html": "2026-12-10",
+    "learn/can-chrome-extensions-read-chatgpt-chats/index.html": "2026-12-10",
+    "learn/is-local-ai-safe-from-prompt-injection/index.html": "2026-12-10",
+}
 SOURCES = {
     "https://thehackernews.com/2026/01/two-chrome-extensions-caught-stealing.html",
     "https://www.bleepingcomputer.com/news/security/notion-says-fireworks-breach-exposed-customer-ai-chat-transcripts/",
@@ -78,7 +85,7 @@ def check_page(raw, rel):
         "expected two to four answer sentences"
     article = re.search(r"<article>.*?</article>", raw, re.S)
     assert article and len(visible(article.group()).text.split()) > 300, "article needs substance"
-    page = visible(raw)
+    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1))
     # Include metadata and structured data as well as visible prose.
     all_text = (page.text + " " + unescape(raw)).replace("’", "'").casefold()
     for phrase in BANNED:
@@ -95,13 +102,15 @@ def check_page(raw, rel):
                 "external source needs reviewer read date"
     paths = {urlsplit(href).path for href in page.links}
     assert {"/download/", "/privacy.html"} <= paths, "missing download/privacy link"
-    assert "Last updated 2026-11-20" in page.text, "missing visible update date"
-    assert 'name="last-modified" content="2026-11-20"' in raw, "missing meta date"
+    edit_date = EDIT_DATES.get(rel, PUBLISH_DATE)
+    assert f"Last updated {edit_date}" in page.text, "missing visible update date"
+    assert f'name="last-modified" content="{edit_date}"' in raw, "missing meta date"
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     articles = [s for s in schemas if s.get("@type") == "Article"]
     assert len(articles) == 1, "expected Article schema"
     schema = articles[0]
-    assert schema["dateModified"] == schema["datePublished"] == "2026-11-20", "schema date mismatch"
+    assert schema["dateModified"] == edit_date, "schema date mismatch"
+    assert schema["datePublished"] == PUBLISH_DATE, "publication date mismatch"
     assert schema["author"] == {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, \
         "author must match existing form"
     title = visible(re.search(r"<h1>(.*?)</h1>", raw, re.S).group(1)).text
@@ -163,7 +172,8 @@ class PrivateAIPages2(unittest.TestCase):
                 short = re.sub(r"<p>.*?</p>", "<p>Yes.</p>", quick, flags=re.S)
                 with self.assertRaisesRegex(AssertionError, "two to four"):
                     check_page(raw.replace(quick, short, 1), rel)
-                wrong_date = raw.replace('"dateModified": "2026-11-20"', '"dateModified": "2026-11-19"')
+                edit_date = EDIT_DATES.get(rel, PUBLISH_DATE)
+                wrong_date = raw.replace(f'"dateModified": "{edit_date}"', '"dateModified": "2026-11-19"')
                 self.assertNotEqual(raw, wrong_date, "date control did not land")
                 with self.assertRaisesRegex(AssertionError, "schema date mismatch"):
                     check_page(wrong_date, rel)

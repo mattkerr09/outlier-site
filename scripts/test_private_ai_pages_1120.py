@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from stamp_sale_bar_version import sale_bar_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = (
@@ -15,6 +16,8 @@ PAGES = (
     "learn/ai-chatbots-share-chats-with-trackers/index.html",
     "learn/check-an-ai-app-is-offline-on-mac/index.html",
 )
+PUBLISH_DATE = "2026-11-20"
+EDIT_DATE = "2026-12-10"
 # Four of the supplied URLs. The optional press comparison is not used.
 SOURCES = {
     "https://www.bleepingcomputer.com/news/security/notion-says-fireworks-breach-exposed-customer-ai-chat-transcripts/",
@@ -26,7 +29,9 @@ BANNED = ("can't leak", "cannot leak", "unhackable", "100% secure",
           "completely secure", "immune to prompt injection", "HIPAA",
           "GDPR compliant", "cloud AI leaks")
 SENTENCE = "Your chats are never on our servers, because we never receive them."
-HOME_ANCHOR = "Your prompts, files, code, and chat history stay on your disk, under your control."
+HOME_ANCHOR = ("With a local model in Chat or Code and optional online tools off, your chats, answers, "
+               "attached files and saved memory stay on your Mac.")
+HOME_SENTENCE = "We do not receive those chats."
 COMMAND = "lsof -a -p $(pgrep -x outlier-cli) -i -n -P"
 QUICK = re.compile(r'<div class="quick-answer">.*?</div>', re.S)
 CAPTURE = re.compile(r'<div class="receipts" id="capture">.*?</div>', re.S)
@@ -94,7 +99,7 @@ def check_capture(raw, home):
     assert COMMAND in visible(raw).text, "missing exact lsof command"
 
 
-def check_page(raw, home):
+def check_page(raw, home, rel):
     matches = list(QUICK.finditer(raw))
     assert len(matches) == 1, "expected one quick answer"
     quick = matches[0]
@@ -114,7 +119,7 @@ def check_page(raw, home):
     all_text = text + " " + unescape(raw).replace("’", "'").casefold()
     for phrase in BANNED:
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
-    page = visible(raw)
+    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1))
     for href in page.links:
         url = urlsplit(href)
         assert not url.query, f"link has query parameters: {href}"
@@ -123,13 +128,14 @@ def check_page(raw, home):
                 f"unknown external URL: {href}"
     paths = {urlsplit(href).path for href in page.links}
     assert {"/download/", "/privacy.html"} <= paths, "missing download/privacy link"
-    assert "Last updated 2026-11-20" in page.text, "missing visible update date"
-    assert 'name="last-modified" content="2026-11-20"' in raw, "missing meta date"
+    assert f"Last updated {EDIT_DATE}" in page.text, "missing visible update date"
+    assert f'name="last-modified" content="{EDIT_DATE}"' in raw, "missing meta date"
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     articles = [s for s in schemas if s.get("@type") == "Article"]
     assert len(articles) == 1, "expected Article schema"
     article = articles[0]
-    assert article["dateModified"] == article["datePublished"] == "2026-11-20", "schema date mismatch"
+    assert article["dateModified"] == EDIT_DATE, "schema date mismatch"
+    assert article["datePublished"] == PUBLISH_DATE, "publication date mismatch"
     assert article["author"] == {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, \
         "author must match existing form"
     assert any(s.get("@type") == "BreadcrumbList" for s in schemas), "missing breadcrumbs"
@@ -141,8 +147,8 @@ def check_home(raw):
     section = re.search(r'<section id="why">.*?</section>', raw, re.S)
     assert section, "missing Private by default section"
     text = visible(section.group()).text
-    assert text.count(SENTENCE) == 1, "missing home server sentence"
-    assert HOME_ANCHOR + " " + SENTENCE in text, "sentence must follow privacy statement"
+    assert text.count(HOME_SENTENCE) == 1, "missing home server sentence"
+    assert HOME_ANCHOR + " " + HOME_SENTENCE in text, "sentence must follow privacy statement"
 
 
 class PrivateAIPages(unittest.TestCase):
@@ -150,7 +156,7 @@ class PrivateAIPages(unittest.TestCase):
         home = (ROOT / "index.html").read_text()
         for rel in PAGES:
             with self.subTest(page=rel):
-                check_page((ROOT / rel).read_text(), home)
+                check_page((ROOT / rel).read_text(), home, rel)
                 print(f"{rel}: answer, sources, dates and capture pass", flush=True)
 
     def test_controls(self):
@@ -158,6 +164,7 @@ class PrivateAIPages(unittest.TestCase):
         for rel in PAGES:
             with self.subTest(page=rel):
                 raw = (ROOT / rel).read_text()
+                sale_tag = sale_bar_tag(ROOT / "sale-bar.js")
                 for plant, error in (
                     ("<p>This can't leak.</p>", "forbidden phrase"),
                     ('<a href="https://example.invalid/unknown">Unknown source</a>', "unknown external URL"),
@@ -165,18 +172,21 @@ class PrivateAIPages(unittest.TestCase):
                     planted = raw.replace("</article>", plant + "</article>", 1)
                     self.assertNotEqual(raw, planted, "control plant did not land")
                     with self.assertRaisesRegex(AssertionError, error):
-                        check_page(planted, home)
+                        check_page(planted, home, rel)
+                self.assertIn(sale_tag, raw)
+                with self.assertRaisesRegex(AssertionError, "query parameters"):
+                    check_page(raw.replace(sale_tag, sale_tag.replace('?v=', '?tracking='), 1), home, rel)
                 quick = QUICK.search(raw).group()
                 moved = raw.replace(quick, "", 1).replace("</article>", quick + "</article>", 1)
                 with self.assertRaisesRegex(AssertionError, "precede the first h2"):
-                    check_page(moved, home)
+                    check_page(moved, home, rel)
                 for original, wrong in (("2026-11-04", "2026-11-05"), ("1.11.992", "1.11.993"),
                                         ("sampled 22 times", "sampled 23 times"),
                                         ("24s answer", "25s answer"),
                                         ("Sockets leaving this Mac: 0.", "Sockets leaving this Mac: 1.")):
                     self.assertIn(original, raw)
                     with self.assertRaisesRegex(AssertionError, "capture (date/version|counts)"):
-                        check_page(raw.replace(original, wrong), home)
+                        check_page(raw.replace(original, wrong), home, rel)
                 print(f"CONTROLS {rel}: banned claim, unknown URL, moved answer and five altered capture facts fail", flush=True)
 
     def test_home_sentence_and_control(self):
@@ -184,7 +194,7 @@ class PrivateAIPages(unittest.TestCase):
         check_home(raw)
         # Unrelated home copy is allowed; removing this job's sentence is not.
         check_home(raw.replace("</body>", "<p>Extra copy.</p></body>"))
-        planted = raw.replace(SENTENCE, "", 1)
+        planted = raw.replace(HOME_SENTENCE, "", 1)
         self.assertNotEqual(raw, planted, "CONTROL plant did not land")
         with self.assertRaisesRegex(AssertionError, "home server sentence"):
             check_home(planted)

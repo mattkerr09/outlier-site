@@ -16,6 +16,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
+EDIT_DATE = '2026-12-10'
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",
@@ -135,10 +136,9 @@ def check(html):
                for s in blocks(html, 'script') if 'application/ld+json' in s]
     structured_article = next(s for s in schemas if s.get('@type') == 'Article')
     assert structured_article['headline'] == h1
-    # 2026-11-24: the page changed again (Nano 92.6 tok/s at the data source, RED row 26).
-    assert structured_article['dateModified'] == '2026-11-24'
-    assert 'Last updated 2026-11-24' in html
-    assert current.meta['last-modified'] == '2026-11-24'
+    assert structured_article['dateModified'] == EDIT_DATE
+    assert f'Last updated {EDIT_DATE}' in html
+    assert current.meta['last-modified'] == EDIT_DATE
     assert 'claim set above, dated 2026-11-20' in article
     faq = next(s for s in schemas if s.get('@type') == 'FAQPage')['mainEntity']
     assert [q['name'] for q in faq] == ORIGINAL_FAQS + [NEW_FAQ]

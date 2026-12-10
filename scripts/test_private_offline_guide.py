@@ -2,7 +2,7 @@
 """Offline content checks. Never run the app, load a model or change networking.
 
 Use --page /tmp/base.html to run a control against saved old text.
-Protected hashes are from c03fa1f98, before this job's edits.
+Protected hashes are from c03fa1f98 with re-pins noted below.
 """
 import argparse
 import hashlib
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "how-to/keep-prompts-private-on-mac/index.html"
 PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/how-to/keep-prompts-private-on-mac/"
-EDIT_DATE = "2026-11-15"
+EDIT_DATE = "2026-12-10"
 
 
 class Visible(HTMLParser):
@@ -91,7 +91,7 @@ class PrivateOfflineGuide(unittest.TestCase):
         quick = block(r'<div class="qa">.*?</div>', self.body)
         answer = text(quick)
         for phrase in ("Outlier", "private AI chat on a Mac", "local model",
-                       "web search off", "prompts, chat history or files",
+                       "no online tools", "prompts, chat history or files",
                        "model files live on your disk", "computed on Apple silicon",
                        "Download the app and a model while connected first",
                        "local chat works with Wi-Fi off",
@@ -108,7 +108,7 @@ class PrivateOfflineGuide(unittest.TestCase):
         for phrase in ("Install while connected", "Applications", "Download & start",
                        "download finish before going offline", "model already on disk",
                        "Settings > Models", "green check", "Switch to that tier in chat",
-                       "web search switch off", "local model", "1.11.1004",
+                       "web search switch off", "avoid asking for a search", "local model", "1.11.1004",
                        "Settings > Advanced > Update automatically", "Earlier versions",
                        "Wi-Fi off", "ask a new question", "Ethernet",
                        "These are steps for you to try"):
@@ -124,18 +124,23 @@ class PrivateOfflineGuide(unittest.TestCase):
                                 r'<h2>Check where requests go</h2>', self.body))
         for phrase in ("Hugging Face", "IP address", "repository",
                        "no prompts, chats or model output", "own API key",
-                       "prompts and conversation history", "search query",
-                       "GitHub", "unless you turn it off", "upgrade window",
+                       "prompts and conversation history",
+                       "Search words go to search sites when web search is on or you ask for a search directly.",
+                       "GitHub", "unless you turn it off",
+                       "Until 3 December 2026, Outlier went online for the price when you opened an upgrade window.",
                        "no licence key, device ID or text you typed",
-                       "Activate a Pro key while connected", "device name",
+                       "Activate a Pro key while connected",
+                       "Pro activation sends your licence key and a label with Mac and a short install ID to Dodo or Polar.",
                        "at startup and once a day", "Pro keeps working",
                        "MCP server", "Google Custom Search", "Gist import",
-                       "asks you first, every time", "Approving it",
+                       "With web search off, Outlier asks first when it recognises a command that goes online.",
+                       "A command that goes online can send the inputs you give it.",
                        "desktop app has no analytics SDK or inference telemetry"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, exceptions)
         privacy = text((ROOT / "privacy.html").read_text())
-        for phrase in ("HuggingFace sees your IP", "conversation history",
+        for phrase in ("Hugging Face sees your IP address", "conversation history",
+                       "Anthropic can get your key, task, instructions, file text and command output",
                        "at startup and once a day", "Pro keeps working",
                        "MCP server", "asks you first, every time"):
             self.assertIn(phrase, privacy)
@@ -199,12 +204,17 @@ class PrivateOfflineGuide(unittest.TestCase):
              "ccee6c35f715af115dea091254d870a8182eba9e15c2a6b6784bd85510fc18f1",
              "29fdfe391c2e23f3b6d243a4512d122f4b592b7ccc1f3fc30a75e9077f004758"),
             # re-pinned 2026-11-20 with the sale-wording and no-former-price changes (2fa7aa899, f5a7902b2)
+            # re-pinned 2026-12-10: footer wording corrected for privacy accuracy.
             (r'<a class="cta".*',
-             "bf3eed46a57829e887c11eb03676799039546d7127c522bbd1a35dfd02f3e647",  # 23 Nov: mac-only.js phone button update
-             "57f34e9b1feee1ad12d0ca95d4eb42d285422649ea33748849a9a42ade642913"),
+             "e9fb5ad8e769961b1ee87e17ffe3db68d921d648189af16fb622628b98d959ff",
+             "01d06a4a769c398fea0b19131600d52627314d45005d69c8d93c16b3de787811"),
             (r'<p>The chat path calls only .*?</p>',
              "0a5dc7e6a4df08f0c90e44428481c732df32e4854617878124bd4fc908bb2b39", None),
         )
+        old_footer = "Cloud models and online tools send requests only when you turn them on."
+        new_footer = "Cloud models and online tools send requests when you use them."
+        self.assertEqual(self.raw.count(new_footer), 1)
+        self.assertNotIn(old_footer, self.raw)
         stripped = strip_page(PAGE_PATH, self.raw)
         for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):

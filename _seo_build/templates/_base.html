@@ -101,8 +101,10 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 </div>
 
 <div class="foot">
-<p>Local models run on your Mac. Cloud models and online tools send requests only when you turn them on. macOS 15+ on Apple Silicon (arm64). Apache 2.0 model weights. <a href="/">Back to home</a>.</p>
-<p>Made by <a href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">Kerr &amp; Company</a></p>
+{# Preserve the home link and spacing on these two hand-owned articles. -#}
+{% set site_name_link = page_tag in ("seo-learn-self-healing-builds-explained", "seo-learn-why-local-models-mis-indent-code") -%}
+<p>Local models run on your Mac. Cloud models and online tools send requests when you use them. macOS 15+ on Apple Silicon (arm64). Apache 2.0 model weights. <a href="/">{{ "outlier.host" if site_name_link else "Back to home" }}</a>{{ "" if site_name_link else "." }}</p>
+{{ "\n" if site_name_link else "" }}<p>Made by <a href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">Kerr &amp; Company</a></p>
 </div>
 </div>
 <script>

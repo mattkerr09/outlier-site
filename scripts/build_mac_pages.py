@@ -15,6 +15,7 @@ from build_mac_checker import FIT_LABELS, PLUS_FULL_RAM, WORKING_SET_GB, fit_det
 from mac_pages_copy import BUYING_CHECKS, CHIP_NOTES, MAC_NOTES, RAM_NOTES, TIER_NOTES
 from product_box import box, current_version, page_tag
 from sitemap_lastmod_from_content import main_text, sitemap_entries
+from stamp_sale_bar_version import SALE_BAR_TAG_PATTERN, sale_bar_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "https://outlier.host"
@@ -596,8 +597,7 @@ def jsonld(data):
 
 def render(page, day, version):
     source = SHELL.read_text(encoding="utf-8")
-    head, sale_tag = source.split("</head>", 1)[0].rstrip().rsplit("\n", 1)
-    head += "\n"
+    head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", source.split("</head>", 1)[0])
     head = re.sub(r"<title>.*?</title>", f"<title>{escape(page.title)}</title>", head)
     head = re.sub(r'(<meta name="description" content=").*?(">)',
                   lambda match: match[1] + escape(page.description) + match[2], head)
@@ -633,7 +633,7 @@ def render(page, day, version):
         '  </div>\n'
     )
     return (
-        f"{head}{sale_tag}\n</head>\n<body>\n{header}\n<article><div class=\"wrap\">\n"
+        f'{head}{sale_bar_tag(ROOT / "sale-bar.js")}\n</head>\n<body>\n{header}\n<article><div class="wrap">\n'
         f"  <h1>{escape(page.title)}</h1>\n"
         f'  <p class="byline">Outlier · Figures as of <time datetime="{day}">{date_label}</time></p>\n'
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'

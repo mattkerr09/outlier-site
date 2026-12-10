@@ -15,7 +15,7 @@ CAVEAT_PAGES = ("index.html", "for/index.html", "for/lawyers/index.html")
 QUESTION = "Can I pay from Turkey?"
 ANSWER = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
 CAVEAT = (
-    "Your words go online only through features you turn on, such as web search and Research, "
+    "Your words go online only through features you use, such as web search and Research, "
     "or a cloud model you pick with your own API key."
 )
 
