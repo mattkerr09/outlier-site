@@ -2,7 +2,6 @@
 
 from pathlib import Path
 import re
-from urllib.parse import parse_qs, urlsplit
 
 from test_home_first_screen_1207 import hero, home, visible_text
 
@@ -17,13 +16,7 @@ def check(page, pricing, measurement):
                         markup, re.S)
     assert details, "expected both lines directly after the hero buttons"
     plans, proof = details.groups()
-    for line, destination in ((plans, "/pricing/"), (proof, MEASUREMENT)):
-        links = re.findall(r'<a href="([^"]+)">', line)
-        assert len(links) == 1, "each hero line needs a tracked link"
-        url = urlsplit(links[0])
-        assert (url.scheme, url.netloc, url.path) == ("", "", destination)
-        assert parse_qs(url.query) == {"src": ["home-hero-freepro"]}
-        assert url.fragment == ("home-sample" if destination == MEASUREMENT else "")
+    assert re.findall(r'<a href="([^"]+)">', plans) == ["/pricing/"]
 
     free = re.search(r'<h2>Free: ([^<]+)</h2>(.*?)<h2>Pro:', pricing, re.S)
     pro = re.search(r'<h2>Pro:[^<]+</h2>(.*?)<h2>', pricing, re.S)
@@ -46,8 +39,15 @@ def check(page, pricing, measurement):
 
     replay = re.search(r'<span class="rm-net">([^<]+)</span>', markup)
     sample = re.search(r'<p id="home-sample">(.*?)</p>', measurement, re.S)
-    assert replay and sample and replay[1] in visible_text(sample[1]), "proof must match the recorded home sample"
-    assert visible_text(proof) == f"Turn Wi-Fi off and it still answers. In our test, {replay[1]}."
+    assert replay and sample, "missing the recorded home sample"
+    sample_text = visible_text(sample[1])
+    assert "recorded 2026-08-18," in sample_text and replay[1] in sample_text
+    offline = "work with the Wi-Fi off."
+    assert f"Local models {offline}" in visible_text(page)
+    assert f"chats {offline}" in visible_text(measurement)
+    assert proof == (
+        f'Chats {offline} <a href="{MEASUREMENT}#home-sample">On 18 Aug 2026, {replay[1]}.</a>'
+    )
 
 
 def test_home_hero_freepro():
