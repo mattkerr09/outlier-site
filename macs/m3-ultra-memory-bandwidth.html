@@ -109,18 +109,19 @@
     </tbody></table>
   </div>
   <h2>Outlier writing speeds on M3 Ultra</h2>
-  <p>To estimate tokens per second, we take each measured M1 Ultra rate and multiply it by this chip&#x27;s bandwidth divided by the M1 Ultra&#x27;s 800 GB/s from our Mac catalog. Tokens are pieces of text the model writes. The estimate applies after it starts writing. The RAM floor is the larger of the model catalog&#x27;s minimum and its recorded peak RAM, rounded up.</p>
-  <p>The Plus memory floor is for starting the model. Check the Mac guide for when Plus reads weights from disk. Disk reads can change writing speed.</p>
+  <p>To estimate tokens per second, we take each measured M1 Ultra rate and multiply it by this chip&#x27;s bandwidth divided by the M1 Ultra&#x27;s 800 GB/s from our Mac catalog. Tokens are pieces of text the model writes. The estimate applies after it starts writing.</p>
+  <p>The <a href="/tools/can-my-mac-run-it/">Mac checker</a> uses the model download size plus a 4 GB working set to check what fits in memory. The catalog minimum is where the app lets you try the model. Swap uses disk space when memory runs short. Peak memory is a measurement from one run.</p>
+  <p>Plus reads experts from the SSD on supported Macs below 256 GB. Disk reads can change writing speed.</p>
   <div class="table-scroll" role="region" aria-label="Writing speeds by Outlier model" tabindex="0">
     <table><caption>Writing speeds by Outlier model</caption>
-    <thead><tr><th scope="col">Outlier model</th><th scope="col">RAM floor</th><th scope="col">Writing speed</th><th scope="col">Source</th></tr></thead>
+    <thead><tr><th scope="col">Outlier model</th><th scope="col">Catalog minimum</th><th scope="col">Writing speed</th><th scope="col">Source</th><th scope="col">96 GB</th><th scope="col">256 GB</th><th scope="col">512 GB</th></tr></thead>
     <tbody>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-nano/">Outlier Nano</a></th><td>6 GB</td><td>Bandwidth estimate: 94.8 tokens/s</td><td>M1 Ultra run, 2026-11-22. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-lite/">Outlier Lite</a></th><td>12 GB</td><td>Bandwidth estimate: 54.7 tokens/s</td><td>M1 Ultra run, 2026-04-29. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-quick/">Outlier Quick</a></th><td>16 GB</td><td>Bandwidth estimate: 44.6 tokens/s</td><td>M1 Ultra run, 2026-08-24. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-core/">Outlier Core</a></th><td>24 GB</td><td>Bandwidth estimate: 21.2 tokens/s</td><td>M1 Ultra run, 2026-04-29. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-plus/">Outlier Plus</a></th><td>64 GB</td><td>Bandwidth estimate: 2 tokens/s</td><td>M1 Ultra run, 2026-06-24. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
-    <tr data-source-row><th scope="row"><a href="/macs/outlier-vision-3-8/">Outlier Vision 3.8</a></th><td>24 GB</td><td>Bandwidth estimate: 17.6 tokens/s</td><td>M1 Ultra run, 2026-08-19. Scaled by 819 GB/s ÷ 800 GB/s.</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-nano/">Outlier Nano</a></th><td>6 GB</td><td>Bandwidth estimate: 94.8 tokens/s</td><td>M1 Ultra run, 2026-11-22. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs</td><td>Runs</td><td>Runs</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-lite/">Outlier Lite</a></th><td>12 GB</td><td>Bandwidth estimate: 54.7 tokens/s</td><td>M1 Ultra run, 2026-04-29. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs</td><td>Runs</td><td>Runs</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-quick/">Outlier Quick</a></th><td>16 GB</td><td>Bandwidth estimate: 44.6 tokens/s</td><td>M1 Ultra run, 2026-08-24. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs</td><td>Runs</td><td>Runs</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-core/">Outlier Core</a></th><td>24 GB</td><td>Bandwidth estimate: 21.2 tokens/s</td><td>M1 Ultra run, 2026-04-29. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs</td><td>Runs</td><td>Runs</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-plus/">Outlier Plus</a></th><td>64 GB</td><td>Bandwidth estimate: 2 tokens/s</td><td>M1 Ultra run, 2026-06-24. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs<br>Runs by streaming experts from the SSD (its 209 GB of weights fit fully in memory only on a 256 GB Mac). Slow by design.</td><td>Runs<br>Its 209 GB of weights fit fully in memory.</td><td>Runs<br>Its 209 GB of weights fit fully in memory.</td></tr>
+    <tr data-source-row><th scope="row"><a href="/macs/outlier-vision-3-8/">Outlier Vision 3.8</a></th><td>24 GB</td><td>Bandwidth estimate: 17.6 tokens/s</td><td>M1 Ultra run, 2026-08-19. Scaled by 819 GB/s ÷ 800 GB/s.</td><td>Runs</td><td>Runs</td><td>Runs</td></tr>
     </tbody></table>
   </div>
   <h2>Keep comparing</h2>

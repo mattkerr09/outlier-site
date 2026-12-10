@@ -25,7 +25,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_seo_build" / "scripts"))
-import render  # noqa: E402  — WORKING_SET_GB and the version the site advertises
+from render import WORKING_SET_GB  # noqa: E402
 
 OUT = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
 URL = "https://outlier.host/tools/can-my-mac-run-it/"
@@ -33,6 +33,13 @@ URL = "https://outlier.host/tools/can-my-mac-run-it/"
 #: markup differs, so the shell is now this page's own last build: it carries every sitewide change made since (phone
 #: link, sale line), and a rebuild changes only what the data changes.
 SHELL = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
+PLUS_FULL_RAM = 256
+FIT_LABELS = {
+    "no": "Not on this memory",
+    "partial": "Loads, expect it to swap",
+    "tight": "Runs, no memory to spare",
+    "yes": "Runs",
+}
 
 
 def rows(name):
@@ -47,17 +54,17 @@ def bw_range(s):
 
 def verdict(tier, m, ram):
     """render.py's rule, applied to the memory the visitor picked rather than the base model's."""
-    need, disk, ws = int(m["min_ram_gb"]), float(m["disk_gb"]), render.WORKING_SET_GB
+    need, disk, ws = int(m["min_ram_gb"]), float(m["disk_gb"]), WORKING_SET_GB
     if tier == "plus":
         if ram < need:
             return "no", f"needs at least {need} GB"
-        if ram >= 256:
+        if ram >= PLUS_FULL_RAM:
             return "yes", f"its {m['disk_gb']} GB of weights fit fully in memory"
         if ram == need:
             return "tight", (f"runs at its {need} GB minimum by streaming experts from the SSD, with no memory to spare; "
                              f"slow by design")
         return "yes", (f"runs by streaming experts from the SSD (its {m['disk_gb']} GB of weights fit fully in memory only "
-                       f"on a 256 GB Mac); slow by design")
+                       f"on a {PLUS_FULL_RAM} GB Mac); slow by design")
     if ram == need and ram >= disk + ws:
         return "tight", f"runs, but {ram} GB is exactly its minimum, so there is no memory to spare"
     if ram >= disk + ws:
@@ -147,6 +154,7 @@ def main(date):
     m1u_rows = "".join(
         f"<tr><td>{html.escape(tiers[t]['display_name'])}</td><td>{tiers[t]['params']}</td><td>{tiers[t]['min_ram_gb']} GB</td>"
         f"<td>{tiers[t]['disk_gb']} GB</td><td>{tiers[t]['m1_ultra_toks']} tok/s</td></tr>" for t in order)
+    labels = ", ".join(f"{status}: {FIT_LABELS[status]!r}" for status in ("yes", "tight", "partial", "no"))
 
     page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -227,7 +235,7 @@ def main(date):
 
 {box("answer")}
     <h2>How to read the answer</h2>
-    <p><strong>Fits comfortably</strong> means the model's weights plus a {render.WORKING_SET_GB:g} GB working set fit in
+    <p><strong>Fits comfortably</strong> means the model's weights plus a {WORKING_SET_GB:g} GB working set fit in
     memory, the same test the app uses when it recommends a model. <strong>No memory to spare</strong> means your memory
     is exactly the model's minimum: it runs, but other apps will push it into swap. <strong>Loads, expect it to swap</strong>
     means the app lets you try it, but it will be slow until you close other apps. Outlier Plus is different: it streams
@@ -253,7 +261,7 @@ def main(date):
   var D = JSON.parse(document.getElementById('chk-data').textContent);
   var mac = document.getElementById('chk-mac'), ram = document.getElementById('chk-ram');
   var body = document.getElementById('chk-body'), note = document.getElementById('chk-note');
-  var LABEL = {{ yes: 'Runs', tight: 'Runs, no memory to spare', partial: 'Loads, expect it to swap', no: 'Not on this memory' }};
+  var LABEL = {{ {labels} }};
   D.macs.forEach(function (m, i) {{ var o = document.createElement('option'); o.value = i; o.textContent = m.name + ' (' + m.year + ')'; mac.appendChild(o); }});
   function fillRam() {{
     var m = D.macs[+mac.value]; ram.innerHTML = '';

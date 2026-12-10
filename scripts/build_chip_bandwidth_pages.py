@@ -4,10 +4,11 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import re
 
+from build_mac_checker import PLUS_FULL_RAM
 from build_mac_pages import (
     BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, ROOT, SECTION_TITLE,
     Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path, estimate_source,
-    gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
+    fit_cell, fit_explanation, gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
 )
 from chip_bandwidth_copy import NOTES
 from product_box import current_version
@@ -60,21 +61,21 @@ def comparisons(chip, groups):
     ]
 
 
-def rate_rows(macs, tiers, baseline):
-    largest_ram = max(max(mac.ram) for mac in macs)
+def rate_rows(macs, tiers, baseline, capacities):
     for tier in tiers:
-        if tier.floor > largest_ram:
+        if tier.status(capacities[-1]) == "no":
             rate = "No supported configuration"
             evidence = "Outlier model catalog memory floor"
         else:
             rate = speed(macs[0], tier, baseline)
             evidence = estimate_source(macs[0], tier, baseline)
-        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence
+        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *(fit_cell(tier, ram) for ram in capacities)
 
 
 def bandwidth_page(chip, macs, groups, tiers, baseline):
     answer, comparison, use = NOTES[chip]
     mac = macs[0]
+    capacities = sorted({ram for item in macs for ram in item.ram})
     measured = mac.chip == BASELINE_CHIP
     value = catalog_bandwidth(mac)
     title = f"{chip} memory bandwidth and local AI speed"
@@ -86,16 +87,13 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
     if measured:
         method = (
             "Tokens are the small pieces of text a model writes. The rates here count the tokens written "
-            "each second after the answer starts. Time spent reading a prompt comes before that. "
-            "The memory floor uses the larger of the model catalog's minimum and its recorded peak RAM, "
-            "rounded up to a whole GB."
+            "each second after the answer starts. Time spent reading a prompt comes before that."
         )
     else:
         method = (
             "To estimate tokens per second, we take each measured M1 Ultra rate and multiply it by this "
             f"chip's bandwidth divided by the M1 Ultra's {baseline:g} GB/s from our Mac catalog. Tokens are "
-            "pieces of text the model writes. The estimate applies after it starts writing. "
-            "The RAM floor is the larger of the model catalog's minimum and its recorded peak RAM, rounded up."
+            "pieces of text the model writes. The estimate applies after it starts writing."
         )
     family = generation(chip)
     links = [
@@ -108,9 +106,10 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         links.insert(0, (chip_path(mac.chip), "Local AI on M4 Pro Macs"))
     if chip == "M1":
         links.append((COMPARISON, "How the base M1 bandwidth was estimated"))
-    if any(max(mac.ram) >= tier.floor for tier in tiers if tier.key == "plus"):
-        storage = p("The Plus memory floor is for starting the model. Check the Mac guide for when Plus reads "
-                    "weights from disk. Disk reads can change writing speed.")
+    plus = next(tier for tier in tiers if tier.key == "plus")
+    if plus.status(capacities[-1]) != "no":
+        storage = p(f"Plus reads experts from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
+                    "Disk reads can change writing speed.")
     else:
         storage = ""
     body = (
@@ -123,9 +122,9 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         + table("Unified memory options in the Outlier Mac catalog", ["Mac guide", "Memory options"],
                 [(a(item.path, item.name), gb(item.ram)) for item in macs])
         + h(f"Outlier writing speeds on {chip}")
-        + p(method) + storage
-        + table("Writing speeds by Outlier model", ["Outlier model", "RAM floor", "Writing speed", "Source"],
-                rate_rows(macs, tiers, baseline))
+        + p(method) + fit_explanation() + storage
+        + table("Writing speeds by Outlier model", ["Outlier model", "Catalog minimum", "Writing speed", "Source",
+                *(f"{ram} GB" for ram in capacities)], rate_rows(macs, tiers, baseline, capacities))
         + related(links)
     )
     return Page("Bandwidth", guide_path(chip), title, description, f"{chip} memory bandwidth", lead, body)

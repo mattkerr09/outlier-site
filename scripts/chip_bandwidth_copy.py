@@ -9,8 +9,8 @@ NOTES = {
         "Moving from the Air to the mini does not raise this estimate. The M1 Pro is the first step up in this family, "
         "so compare that chip if writing speed is the reason you are looking beyond the base M1.",
         "If you are looking at a used M1, ask for the memory size before comparing the Air, mini, and iMac. "
-        "Nano is the starting point on the smaller memory option. The larger option gives you a shot at Lite "
-        "and Quick, with less room for other apps when you are at the memory floor. Keep the test short at first "
+        "Nano is the starting point on the smaller memory option. On the 16 GB option, Lite fits and Quick "
+        "loads with swap. Keep the test short at first "
         "so you can see how writing feels before trying a long chat.",
     ),
     "M1 Pro": (
@@ -48,8 +48,8 @@ NOTES = {
         "bandwidth and another memory option. If you already have an M2, use your current RAM and model as the starting "
         "point for that comparison.",
         "The Mac catalog gives the base M2 Air, mini, and Pro the same RAM choices. If you are picking one for Core, "
-        "read the memory field on the listing. Several configurations share the name M2, and Core is only at the "
-        "catalog floor even on the highest one. If you keep large documents and other apps open, leave some room "
+        "read the memory field on the listing. Several configurations share the name M2, and Core runs with no "
+        "memory to spare even on the highest one. If you keep large documents and other apps open, leave some room "
         "or start with a lighter tier.",
     ),
     "M2 Pro": (
@@ -59,15 +59,15 @@ NOTES = {
         "comparing a MacBook Pro listing with a base M2 Mac.",
         "If you are choosing between Core and Quick on the larger M2 Pro build, both clear the catalog floor. "
         "Run the same short job on each when deciding which to use. The faster writing rate helps when you need a "
-        "long reply. The answer itself tells you whether the model is a good match for the task. On the smaller build, "
-        "Quick is already at its memory floor.",
+        "long reply. The answer itself tells you whether the model is a good match for the task. On the 16 GB build, "
+        "Quick loads with swap.",
     ),
     "M2 Max": (
         "Its bandwidth helps predict writing speed once a model fits, and the RAM option can change which models start.",
         "The M2 Max and M1 Max have the same bandwidth in the catalog. The newer Max goes higher on RAM in the MacBook Pro "
         "listings here. M2 Pro has a lower bandwidth figure, and M2 Ultra moves more data per second in the Mac Studio.",
-        "The middle and top M2 Max memory choices both clear the Outlier Plus start floor. They also sit below the catalog "
-        "guide's cutoff for holding all Plus weights in RAM, so allow for SSD reads. If your work stays on Quick or Core, "
+        "The middle and top M2 Max memory choices both run Outlier Plus by streaming experts from the SSD. "
+        "If your work stays on Quick or Core, "
         "the lighter memory choices are worth a look. The bandwidth estimate for a tier stays the same on those choices "
         "once that tier has enough room.",
     ),
@@ -96,8 +96,8 @@ NOTES = {
         "above it on bandwidth has a lower RAM ceiling in our catalog. Within M3, the base chip is below it and "
         "M3 Max is higher even at the low end of its listed range.",
         "If the choice is between an M2 Pro and an M3 Pro, check how much memory is in each listing. "
-        "An M3 Pro on its larger option has space for Core and Vision. The smaller option can start Quick, "
-        "though a long chat or other apps can use up the spare room. Compare the two laptops with whichever "
+        "An M3 Pro on its larger option has space for Core and Vision. On the 18 GB option, Quick loads with swap. "
+        "Compare the two laptops with whichever "
         "model you actually want to use.",
     ),
     "M3 Max": (
@@ -126,8 +126,8 @@ NOTES = {
         "and a mini with the base M4 start from the same figure here, so compare their memory options and the "
         "kind of work you do before paying for a different machine.",
         "The base M4 has enough memory options in the catalog to make the RAM check worth doing even if the "
-        "chip is settled. Core and Vision clear their floor on the larger builds. Quick is already at its floor "
-        "on the smallest build. If you are using local AI while you work in other apps, leave room for those "
+        "chip is settled. Core and Vision run at 24 GB with no memory to spare and fit comfortably at 32 GB. "
+        "Quick loads with swap at 16 GB. If you are using local AI while you work in other apps, leave room for those "
         "before counting on the speed in the table.",
     ),
     "M4 Pro": (

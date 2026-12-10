@@ -8,10 +8,10 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from html import escape
 import json
-import math
 from pathlib import Path
 import re
 
+from build_mac_checker import FIT_LABELS, PLUS_FULL_RAM, WORKING_SET_GB, verdict
 from mac_pages_copy import BUYING_CHECKS, CHIP_NOTES, MAC_NOTES, RAM_NOTES, TIER_NOTES
 from product_box import box, current_version, page_tag
 from sitemap_lastmod_from_content import main_text, sitemap_entries
@@ -23,11 +23,8 @@ CHECKER = "/tools/can-my-mac-run-it/"
 REFERENCE = "/data/mac-ram-to-model-size/"
 BENCH = "/data/local-ai-benchmarks-mac-2026/"
 BASELINE_CHIP = "Apple M1 Ultra"
-# The Mac checker uses this capacity for the full-weight path, separately from model peak.
-PLUS_FULL_RAM = 256
 EXISTING_RAM = {ram: f"/will-it-run/mac-{ram}gb/" for ram in (8, 16, 24)}
-# These capacities have one model each, with the same tier list and memory mode
-# as another size on that Mac. The individual Mac guides cover them.
+# These capacities have one Mac each. Its individual guide covers the memory choice.
 RAM_ON_MAC_GUIDE = {18, 192, 512}
 AIR_PAIRS = {"m3-macbook-air-13": "m3-macbook-air-15", "m4-air-13": "m4-air-15"}
 MAC_ROUTES = {
@@ -99,11 +96,17 @@ class Tier:
 
     @property
     def floor(self):
-        return max(self.minimum, math.ceil(float(self.peak)))
+        return self.minimum
 
     @property
     def short_name(self):
         return self.name.removeprefix("Outlier ")
+
+    def fit(self, ram):
+        return verdict(self.key, {"min_ram_gb": self.minimum, "disk_gb": self.disk}, ram)
+
+    def status(self, ram):
+        return self.fit(ram)[0]
 
 
 @dataclass(frozen=True)
@@ -212,36 +215,51 @@ def estimate_source(mac, tier, baseline):
             f"Scaled by {bandwidth(mac.bandwidth)} ÷ {baseline:g} GB/s.")
 
 
-def fit(tier, ram):
-    if ram < tier.floor:
-        return "Below memory floor"
-    result = "At memory floor" if ram == tier.floor else "Runs"
-    if tier.key == "plus":
-        result += ", SSD streaming" if ram < PLUS_FULL_RAM else ", weights fit in RAM"
-    return result
+def fit_cell(tier, ram):
+    status, reason = tier.fit(ram)
+    label = FIT_LABELS[status]
+    if status == "partial" or (tier.key == "plus" and status != "no"):
+        detail = reason[0].upper() + reason[1:]
+        return f"{label}<br>{escape(detail.replace('; slow by design', '. Slow by design'))}."
+    return label
 
 
-def tiers_at(tiers, ram):
-    return join(tier.short_name for tier in tiers if ram >= tier.floor)
+def fit_summary(tiers, ram):
+    ready = join(tier.short_name for tier in tiers if tier.status(ram) == "yes")
+    tight = join(tier.short_name for tier in tiers if tier.status(ram) == "tight")
+    swap = join(tier.short_name for tier in tiers if tier.status(ram) == "partial")
+    summary = f"At {ram} GB, {ready} can run."
+    if tight:
+        summary += f" {tight} can run with no memory to spare."
+    if swap:
+        summary += f" Expect swap if you load {swap}."
+    return summary
 
 
 def fit_explanation():
-    return p("The floor is the larger of the catalog minimum and the reported peak, rounded up to a whole GB. "
-             "At the floor, expect little room for other apps. Peak memory describes one run. A longer chat "
-             "or other apps can raise the memory your Mac needs. Keep the download size separate. "
-             "It tells you what to clear on disk before the model can even start.")
+    return (f'  <p>The {a(CHECKER, "Mac checker")} uses the model download size plus a '
+            f'{WORKING_SET_GB:g} GB working set to check what fits in memory. '
+            'The catalog minimum is where the app lets you try the model. '
+            'Swap uses disk space when memory runs short. Peak memory is a measurement from one run.</p>\n')
+
+
+def checker_example(tiers):
+    quick = next(tier for tier in tiers if tier.key == "quick")
+    status, reason = quick.fit(18)
+    return (f'For Quick at 18 GB, the {a(CHECKER, "Mac checker")} says <q>{FIT_LABELS[status]}</q>. '
+            f'Quick {escape(reason)}.')
 
 
 def chip_path(chip):
     return f"{HUB}chip-{chip.removeprefix('Apple ').lower().replace(' ', '-')}/"
 
 
-def hardware_rows(macs, tiers):
+def hardware_rows(macs):
     return [
         (a(mac.path, mac.name), escape(mac.chip), gb(mac.ram), bandwidth(mac.bandwidth),
          mac.year, "Sold new" if mac.sold_new else "Older listing",
          f"{mac.cooling.title()} cooling" if mac.cooling == "active" else "Fanless",
-         tiers_at(tiers, max(mac.ram)), "Apple specifications in the Mac catalog")
+         "Apple specifications in the Mac catalog")
         for mac in macs
     ]
 
@@ -250,11 +268,7 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
     pair = next((other for other in all_macs if other.slug == AIR_PAIRS.get(mac.slug)), None)
     name = f"MacBook Air {mac.chip.split()[-1]}" if pair else mac.name
     label = f"{name}, both screen sizes" if pair else name
-    below = [tier for tier in tiers if tier.floor > max(mac.ram)]
-    lead = (
-        f"Yes, the {name} runs local AI. In Outlier's catalog, {gb(mac.ram[:1])} can start "
-        f"{tiers_at(tiers, mac.ram[0])}, and {gb(mac.ram[-1:])} can start {tiers_at(tiers, mac.ram[-1])}."
-    )
+    lead = f"Yes, the {name} runs local AI. {fit_summary(tiers, mac.ram[0])} {fit_summary(tiers, mac.ram[-1])}"
     details = MAC_NOTES[mac.slug]
     mac_data = (
         f"Apple specifications in our Mac catalog list the {mac.year} {label} with {mac.chip}, "
@@ -269,19 +283,19 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
     )
     guide_rows = []
     for tier in tiers:
-        options = [value for value in mac.ram if value >= tier.floor]
+        options = [value for value in mac.ram if tier.status(value) in {"yes", "tight"}]
         lower = "See options at left"
         if not options:
-            other = next(other for other in comparison if max(other.ram) >= tier.floor)
-            first = next(value for value in other.ram if value >= tier.floor)
+            other = next(other for other in comparison if tier.status(max(other.ram)) in {"yes", "tight"})
+            first = next(value for value in other.ram if tier.status(value) in {"yes", "tight"})
             lower = f'{a(other.path, other.name)}, {first} GB'
         guide_rows.append((
             a(tier.path, tier.name), f"{tier.minimum} GB min. {tier.peak} GB peak.",
-            *(fit(tier, ram) for ram in mac.ram), lower, "Apple specs + Outlier catalog"
+            *(fit_cell(tier, ram) for ram in mac.ram), lower, "Apple specs + Outlier catalog"
         ))
     rates = [
         (a(tier.path, tier.name), f"{tier.disk} GB, catalog",
-         speed(mac, tier, baseline) if tier not in below else "No supported configuration")
+         speed(mac, tier, baseline) if tier.status(max(mac.ram)) != "no" else "No supported configuration")
         for tier in tiers
     ]
     notes = (
@@ -293,7 +307,7 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
         f"multiply each M1 Ultra rate by {bandwidth(mac.bandwidth)} ÷ {baseline:g} GB/s. "
         "This estimates writing speed once an answer starts."
     )
-    if max(mac.ram) >= next(tier.floor for tier in tiers if tier.key == "plus"):
+    if next(tier for tier in tiers if tier.key == "plus").status(max(mac.ram)) != "no":
         notes += " For Plus, this method leaves out the effect of SSD streaming or keeping all the weights in memory."
     links = [
         (HUB, SECTION_TITLE),
@@ -311,8 +325,10 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
         h(f"Which {name} should you look for?") + p(mac_data) + p(details[0])
         + table(f"Outlier tiers on {label}", ["Outlier tier", "Catalog memory",
                 *(f"{ram} GB" for ram in mac.ram), "What to look for", "Source"], guide_rows)
-        + p(f"Fit uses the larger of the catalog minimum and the rounded-up peak. "
-            f"At the floor on the {name}, try shorter prompts to leave room for other apps.") + p(details[1])
+        + (f'  <p>{a(CHECKER, f"Check model fit on the {name}")}. The checker allows '
+           f'{WORKING_SET_GB:g} GB for the model to work, on top of its download size. '
+           f'If the {name} needs to swap, it uses disk space when memory runs short.</p>\n')
+        + p(details[1])
         + h("How fast it writes") + p(notes)
         + table(f"Download and writing speed for {name}", ["Outlier tier", "Download", "Writing speed"], rates)
         + f'  <p>Read the {a(BENCH, "M1 Ultra measurements")} behind the writing rates.</p>\n'
@@ -326,26 +342,19 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
 
 
 def tier_page(tier, macs, tiers, baseline):
-    supported = [mac for mac in macs if max(mac.ram) >= tier.floor]
-    first_config = min(ram for mac in supported for ram in mac.ram if ram >= tier.floor)
-    lead = (
-        f"{tier.name} needs at least {tier.minimum} GB of unified memory, according to Outlier's tier catalog. "
-        f"The smallest qualifying configurations in the Mac catalog have {first_config} GB."
-    )
+    capacities = sorted({ram for mac in macs for ram in mac.ram})
+    first_config = next(ram for ram in capacities if tier.status(ram) in {"yes", "tight"})
+    lead = f"{tier.name} needs at least {tier.minimum} GB of unified memory to load. "
+    first_load = next(ram for ram in capacities if tier.status(ram) != "no")
+    if first_load != first_config or tier.status(first_config) == "tight":
+        reason = tier.fit(first_load)[1].replace("; slow by design", ". It is slow by design")
+        lead += f"At {first_load} GB it {reason}."
+    else:
+        lead += f"The smallest option in the Mac catalog that fits comfortably has {first_config} GB."
     examples = []
     for mac in macs:
-        below = [ram for ram in mac.ram if ram < tier.floor]
-        exact = [ram for ram in mac.ram if ram == tier.floor]
-        above = [ram for ram in mac.ram if ram > tier.floor]
-        evidence = f"Apple specs + {tier.short_name} floor"
-        if tier.key == "plus":
-            full = [ram for ram in above if ram >= PLUS_FULL_RAM]
-            above = [ram for ram in above if ram < PLUS_FULL_RAM]
-            extra = [gb(full) or "None"]
-        else:
-            extra = []
-        examples.append((a(mac.path, mac.name), gb(below) or "None", gb(exact) or "None",
-                         gb(above) or "None", *extra, evidence))
+        by_status = [gb(ram for ram in mac.ram if tier.status(ram) == status) or "None" for status in FIT_LABELS]
+        examples.append((a(mac.path, mac.name), *by_status, f"Apple specs + {tier.short_name} catalog entry"))
     speed_note = speed(next(mac for mac in macs if mac.chip == BASELINE_CHIP), tier, baseline)
     other = next(other for other in tiers if other.key == {
         "nano": "lite", "lite": "nano", "quick": "lite", "compact": "vision38",
@@ -360,22 +369,23 @@ def tier_page(tier, macs, tiers, baseline):
     ]
     if tier.key in TIER_SETUP:
         links.insert(1, TIER_SETUP[tier.key])
-    cols = ["Mac", "Below the floor", "At the floor", "Above the floor"]
     if tier.key == "plus":
-        cols[2:4] = ["At the floor, SSD", "Above the floor, SSD"]
-        cols.append("Weights in memory")
+        method = p(f"Plus streams experts from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
+                   f"At {PLUS_FULL_RAM} GB, {tier.fit(PLUS_FULL_RAM)[1]}.")
+    else:
+        method = fit_explanation()
     notes = TIER_NOTES[tier.key]
     body = (
         h(f"Before you download {tier.short_name}") + p(notes[0])
         + p(f"The tier catalog lists {tier.model} as the base model. Its reported peak is {tier.peak} GB "
             f"of memory and its download is {tier.disk} GB. {speed_note}.")
         + h("Check the memory on the listing")
-        + fit_explanation()
-        + table(f"Qualifying memory options for {tier.name}", [*cols, "Sources"], examples)
+        + method
+        + table(f"Qualifying memory options for {tier.name}", ["Mac", *FIT_LABELS.values(), "Sources"], examples)
         + h("If your Mac has too little room") + p(notes[1]) + related(links)
     )
     return Page("Tier", tier.path, f"Which Macs can run {tier.name}?",
-                f"See which Mac models and memory options reach the {tier.minimum} GB floor for {tier.name}, with disk size and an M1 Ultra speed measurement.",
+                f"See how {tier.name} fits each Mac and memory option, with the {tier.minimum} GB minimum, disk size and an M1 Ultra speed measurement.",
                 tier.name, lead, body)
 
 
@@ -383,29 +393,27 @@ def chip_page(chip, macs, tiers, baseline):
     ram = sorted({value for mac in macs for value in mac.ram})
     high = max(macs, key=lambda mac: max(mac.ram))
     short = chip.removeprefix("Apple ")
-    lead = (
-        f"{short} Macs run local AI, with {tiers_at(tiers, ram[0])} available at {ram[0]} GB in Outlier's catalog. "
-        f"At {ram[-1]} GB, the supported tiers are {tiers_at(tiers, ram[-1])}."
-    )
+    lead = f"{short} Macs run local AI. {fit_summary(tiers, ram[0])} {fit_summary(tiers, ram[-1])}"
     variants = [
         (f"{value} GB", join(mac.name for mac in macs if value in mac.ram),
-         tiers_at(tiers, value), join(tier.short_name for tier in tiers if tier.floor == value) or "None",
-         "Apple memory options checked against Outlier tier floors")
+         *(join(tier.short_name for tier in tiers if tier.status(value) == status) or "None" for status in FIT_LABELS),
+         "Apple memory options checked against the Outlier catalog")
         for value in ram
     ]
     rates = [
         (a(tier.path, tier.name), f"{tier.disk} GB in the Outlier catalog",
          speed(high, tier, baseline), estimate_source(high, tier, baseline))
-        for tier in tiers if tier.floor <= max(ram)
+        for tier in tiers if tier.status(max(ram)) != "no"
     ]
     notes = CHIP_NOTES[chip]
     body = (
         h(f"Which Macs have the {short} chip?") + p(notes[0])
         + table(f"Macs with {short}", ["Mac", "Chip", "Memory options", "Bandwidth", "Model year",
-                "Listing status", "Cooling", "Tiers at top memory", "Source"], hardware_rows(macs, tiers))
+                "Listing status", "Cooling", "Source"], hardware_rows(macs))
         + h("Start with the memory choice") + p(notes[1])
         + table(f"Outlier model choices on {short}", ["Unified memory", "Macs with this option",
-                "Tiers that can start", "Tiers right on the floor", "Method"], variants)
+                *FIT_LABELS.values(), "Method"], variants)
+        + fit_explanation()
         + h("What the bandwidth tells you")
         + p(f"Apple's Mac specifications give this group {bandwidth(high.bandwidth)}. The speed estimate is the "
             f"M1 Ultra measurement scaled by that bandwidth against the M1 Ultra's {baseline:g} GB/s. "
@@ -435,21 +443,21 @@ def ram_path(ram):
 
 def ram_page(ram, macs, tiers, baseline):
     here = [mac for mac in macs if ram in mac.ram]
-    above = [tier for tier in tiers if ram < tier.floor]
     all_sizes = sorted({value for mac in macs for value in mac.ram})
     next_ram = next((size for size in all_sizes if size > ram), None)
     prior = max(size for size in all_sizes if size < ram)
-    extra = f"{join(tier.short_name for tier in above)} needs more memory." if above else (
-        "Plus holds its weights in memory at this capacity." if ram >= PLUS_FULL_RAM else
-        "Plus still streams experts from disk at this capacity."
-    )
-    lead = f"A {ram} GB Mac can start {tiers_at(tiers, ram)} under Outlier's catalog rules. {extra}"
+    plus = next(tier for tier in tiers if tier.key == "plus")
+    lead = fit_summary(tiers, ram)
+    if plus.status(ram) == "no":
+        lead += " Plus needs more memory."
+    elif ram < PLUS_FULL_RAM:
+        lead += " Plus streams experts from the SSD."
+    else:
+        lead += " Plus holds its weights in memory."
     by_tier = []
     for tier in tiers:
-        margin = ram - tier.floor
-        check = f"{margin} GB above the floor" if margin >= 0 else f"{-margin} GB below the floor"
-        by_tier.append((a(tier.path, tier.name), fit(tier, ram), f"{tier.minimum} GB", f"{tier.peak} GB", check,
-                        f"{tier.disk} GB", "Outlier catalog. Memory minus the larger of minimum and rounded peak."))
+        by_tier.append((a(tier.path, tier.name), fit_cell(tier, ram), f"{tier.minimum} GB", f"{tier.peak} GB",
+                        f"{tier.disk} GB", "Outlier catalog and Mac checker"))
     by_mac = []
     nano = tiers[0]
     for mac in here:
@@ -461,10 +469,9 @@ def ram_page(ram, macs, tiers, baseline):
     body = (
         h(f"What {ram} GB gives you") + p(notes[0])
         + table(f"Outlier tiers at {ram} GB of unified memory", ["Outlier tier", "Fit", "Minimum", "Reported peak",
-                "Memory above or below floor", "Download", "Source and calculation"], by_tier)
-        + p("The room shown is the difference from the model floor. It is not a measurement of free memory with "
-            "your apps open. Compare against the disk column separately. A machine can pass the memory check "
-            "and still lack space to keep the download.")
+                "Download", "Source"], by_tier)
+        + fit_explanation()
+        + p(f"Before you set up a {ram} GB Mac, check the download size against its free storage.")
         + h(f"Which Macs came with {ram} GB?") + p(notes[1])
         + table(f"Mac configurations at {ram} GB", ["Mac", "Chip", "Memory bandwidth", f"{nano.short_name} writing speed",
                 "Next memory option on this Mac", "Sources"], by_mac)
@@ -485,14 +492,15 @@ def groups(pages):
     return {series: [page for page in pages if page.series == series] for series in SOURCES}
 
 
-def hub_page(pages, single_chip, mac_pages):
+def hub_page(pages, single_chip, mac_pages, tiers):
     body = (
         h("Start with what you know about your Mac")
         + p("If you already own the Mac, open About This Mac to find the chip and memory. Search for the Mac's name "
             "below to see its memory choices and estimated writing speeds. If you are shopping, start with the tier "
-            "you want. Its table shows which configurations reach the floor.")
-        + p("Memory tells you which tiers you can start. Memory bandwidth helps estimate how fast they write. "
-            "The Mac guides use Apple's specs and Outlier's catalog. Speed is measured on the M1 Ultra and "
+            "you want. Its table shows which configurations have enough memory to run it.")
+        + f"  <p>{checker_example(tiers)}</p>\n"
+        + p("Memory bandwidth helps estimate how fast models write. These pages use Apple's specs and "
+            "Outlier's catalog. Speed is measured on the M1 Ultra and "
             "estimated from bandwidth on the other Macs. Use the disk size separately when planning a download.")
     )
     for series, entries in groups(pages).items():
@@ -538,7 +546,7 @@ def plan():
                  for chip in chips if chip in chip_pages)
     pages.extend(ram_page(ram, macs, tiers, baseline)
                  for ram in sizes if ram not in EXISTING_RAM and ram not in RAM_ON_MAC_GUIDE)
-    return [hub_page(pages, [mac for mac in macs if chips[mac.chip] == 1], mac_pages), *pages]
+    return [hub_page(pages, [mac for mac in macs if chips[mac.chip] == 1], mac_pages, tiers), *pages]
 
 
 def local_path(route):
@@ -618,13 +626,14 @@ def bandwidth_anchor(route):
     return h(heading)
 
 
-def update_index(page, raw, pages, day):
+def update_index(page, raw, pages, day, tiers):
     marker, series = INDEX_LINKS[page]
     indent = "    "
     block = (
         f'{indent}<!-- mac-pages:start -->\n'
         f'{indent}<h2>{SECTION_TITLE}</h2>\n'
         f'{indent}<p>Open the {a(HUB, "Mac guides")} to see which Outlier models fit and how fast they may write.</p>\n'
+        f'{indent}<p>{checker_example(tiers)}</p>\n'
         + "".join(
             f'{indent}<details><summary>{SOURCES[series_name]}</summary><p>\n{indent}  '
             + f"\n{indent}  ".join(a(item.path, item.label) + (" ·" if i < len(entries) - 1 else "")
@@ -646,6 +655,9 @@ def update_index(page, raw, pages, day):
         if raw.count(anchor) != 1:
             raise ValueError(f"Expected one section marker in {page}")
         new = raw.replace(anchor, "\n" + block + "\n" + anchor, 1)
+    if page == "/run/":
+        # Remove the standalone hero line introduced by the first Mac guide build.
+        new = re.sub(r"(?m)^    <p>Last updated \d{4}-\d{2}-\d{2}</p>\n", "", new, count=1)
     if main_text(raw) == main_text(new):
         return new
     new = re.sub(r'(<meta name="last-modified" content=")[^"]+', rf'\g<1>{day}', new)
@@ -654,11 +666,8 @@ def update_index(page, raw, pages, day):
     else:
         new = new.replace('"@type":"CollectionPage",',
                           f'"@type":"CollectionPage","dateModified":"{day}",', 1)
-    if "Last updated " in new:
-        new = re.sub(r"(Last updated )\d{4}-\d{2}-\d{2}", rf"\g<1>{day}", new, count=1)
-    else:
-        new = new.replace("</h1>\n", f"</h1>\n    <p>Last updated {day}</p>\n", 1)
-    return new
+    return re.sub(r'(<span class="updated-pill">Last updated )\d{4}-\d{2}-\d{2}',
+                  rf"\g<1>{day}", new, count=1)
 
 
 def update_sitemap(raw, pages, day):
@@ -682,6 +691,7 @@ def update_llms(raw, pages):
 
 def build():
     pages = plan()
+    _, tiers = catalogs()
     today = datetime.now(timezone.utc).date().isoformat()
     version = current_version()
     sitemap = ROOT / "sitemap.xml"
@@ -693,7 +703,7 @@ def build():
     }
     for index in INDEX_LINKS:
         path = local_path(index)
-        output[path] = update_index(index, path.read_text(encoding="utf-8"), pages, today)
+        output[path] = update_index(index, path.read_text(encoding="utf-8"), pages, today, tiers)
     for page in pages:
         path = local_path(page.path)
         old = path.read_text(encoding="utf-8") if path.exists() else None
