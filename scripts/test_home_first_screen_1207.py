@@ -47,9 +47,10 @@ def test_hero_price():
     page = home()
     markup = hero(page)
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
-    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*<p class="([^"]+)">(.*?)</p>',
+    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*'
+                      r'(?:<div class="hero-details">.*?</div>\s*)?<p class="([^"]+)">(.*?)</p>',
                       markup, re.S)
-    assert price and price[1] == "hero-price", "price must follow the row in normal text"
+    assert price and price[1] == "hero-price", "price must appear below the buttons in normal text"
     assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
     style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
     assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"

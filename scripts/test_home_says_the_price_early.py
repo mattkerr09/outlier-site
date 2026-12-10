@@ -34,6 +34,7 @@ def check(page):
     assert hero, "hero section missing"
     price_area = re.search(
         r'<div class="cta-row hero-top-cta">.*?</div>\s*'
+        r'(?:<div class="hero-details">.*?</div>\s*)?'
         r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*'
         r'<p class="trust">[^<]*</p>\s*<p class="phone-link">',
         hero[1],
