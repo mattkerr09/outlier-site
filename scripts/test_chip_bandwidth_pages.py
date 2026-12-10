@@ -1,15 +1,16 @@
-"""Check chip bandwidth guides, including the coverage and dates of flat URLs."""
+"""Check chip bandwidth guides, including folder URLs and dates."""
 from datetime import date
 from html import unescape
 from itertools import combinations
 import re
 
 from build_chip_bandwidth_pages import (
-    COMPARISON, HOST, ROOT, catalog_bandwidth, index_groups, local_path, plan, update_links,
+    COMPARISON, HOST, ROOT, index_groups, local_path, plan, update_links,
 )
-from build_mac_pages import BANDWIDTH_LINKS, BASELINE_CHIP, catalogs, gb, render
+from build_mac_pages import BANDWIDTH_LINKS, BASELINE_CHIP, INDEX_LINKS, bandwidth, catalogs, gb, render
 from near_dup_gate import SHINGLE, THRESHOLD, shingles, words
 from product_box import box, current_version, page_tag
+from seo_lint import MIN_WORDS, visible_text
 from sitemap_lastmod_from_content import compute, main_text, sitemap_entries
 from test_mac_pages import Links
 from test_page_dates_not_after_last_text_change import calendar_date, declared_dates
@@ -20,19 +21,21 @@ def test_chip_coverage_links_and_product_box():
     macs, _ = catalogs()
     assert set(pages) == {mac.chip.removeprefix("Apple ") for mac in macs}
     assert {local_path(page.path) for page in pages.values()} == set(
-        (ROOT / "macs").glob("*-memory-bandwidth.html")
+        (ROOT / "macs").glob("*-memory-bandwidth/index.html")
     )
-    indexes = {route: Links(local_path(route).read_text(encoding="utf-8"), route)
-               for route in index_groups(pages)}
+    for route, groups in index_groups(pages).items():
+        links = Links(local_path(route).read_text(encoding="utf-8"), route)
+        assert {page.path for group in groups for page in group} <= links.anchors.keys(), route
     llms = (ROOT / "llms.txt").read_text(encoding="utf-8").split("## Pages by Mac, chip and RAM\n", 1)[1]
     llms = llms.split("\n## ", 1)[0]
     sitemap = sitemap_entries((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
+    old_urls = {page.path.rstrip("/") + ".html" for page in pages.values()}
+    assert not any(HOST + url in sitemap or url in llms or local_path(url).exists() for url in old_urls)
     for page in pages.values():
         raw = local_path(page.path).read_text(encoding="utf-8")
         assert HOST + page.path in sitemap
         assert llms.count(f"({HOST}{page.path})") == 1
         assert f'<link rel="canonical" href="{HOST}{page.path}">' in raw
-        assert sum(page.path in source.anchors for source in indexes.values()) >= 3
         links = Links(raw, page.path)
         assert not links.external, (page.path, links.external)
         assert len(links.anchors.keys() - {"/", "/dl/outlier", "/buy/outlier"}) >= 3
@@ -61,10 +64,10 @@ def test_source_figures_and_word_floor():
         titles.add(title)
         descriptions.add(description)
         prose = main_text(raw)
-        assert len(prose.split()) > 300, page.path
+        assert len(visible_text(raw, body_only=True).split()) >= MIN_WORDS, page.path
         assert "—" not in prose and "–" not in prose, page.path
         models = [mac for mac in macs if mac.chip == f"Apple {chip}"]
-        assert catalog_bandwidth(models[0]) in page.lead, page.path
+        assert bandwidth(models[0].bandwidth) in page.lead, page.path
         for mac in models:
             assert f'href="{mac.path}">{mac.name}</a></th><td>{gb(mac.ram)}</td>' in raw, page.path
         for tier in tiers:
@@ -79,6 +82,20 @@ def test_source_figures_and_word_floor():
     m1 = local_path(plan()["M1"].path).read_text()
     assert "Bandwidth estimate: 7.9 tokens/s" in m1
     assert "Outlier Plus</a></th><td>64 GB</td><td>No supported configuration</td>" in m1
+
+
+def test_mac_pages_rate_units_and_catalog_bandwidth():
+    for path in (ROOT / "macs").rglob("index.html"):
+        raw = path.read_text(encoding="utf-8")
+        assert not re.search(r"(?<![\d.])1(?:\.0+)?\s+tokens\b", raw), path
+        assert not re.search(r"\babout\s+\d+(?:\.\d+)?(?:\s+to\s+\d+(?:\.\d+)?)?\s+GB/s\b", raw), path
+    for chip in ("m1-max", "m2-max"):
+        raw = local_path(f"/macs/{chip}-memory-bandwidth/").read_text(encoding="utf-8")
+        assert "Bandwidth estimate: about 1 token per second" in raw
+    raw = local_path("/macs/m3-max-memory-bandwidth/").read_text(encoding="utf-8")
+    assert "Bandwidth estimate: about 0.8 to 1 token per second" in raw
+    raw = local_path("/macs/m4-max-memory-bandwidth/").read_text(encoding="utf-8")
+    assert "Bandwidth estimate: about 1 to 1.4 tokens per second" in raw
 
 
 def test_bandwidth_overlap():
@@ -113,11 +130,13 @@ def test_bandwidth_dates_and_link_block():
         route = url.removeprefix(HOST)
         raw = local_path(route).read_text(encoding="utf-8")
         declared = declared_dates(raw)
-        if route != COMPARISON:
+        if route != COMPARISON and route not in INDEX_LINKS:
             visible = re.search(r'<time datetime="([^"]+)">([^<]+)</time>', raw)
             assert calendar_date(visible[1]) == calendar_date(visible[2]), route
             declared.append(("visible", visible[2]))
-        assert {source for source, _ in declared} >= {"visible", "JSON-LD dateModified", "meta last-modified"}
+        sources = {source for source, _ in declared}
+        assert sources >= {"JSON-LD dateModified", "meta last-modified"}, route
+        assert ("visible" in sources) == (route != "/run/"), route
         assert {calendar_date(value) for _, value in declared} == {change.date}, route
         assert date.fromisoformat(sitemap[url]) == change.date, url
         if route in indexes:

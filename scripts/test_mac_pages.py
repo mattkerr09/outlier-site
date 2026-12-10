@@ -7,7 +7,7 @@ from itertools import combinations
 import re
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
-from build_chip_bandwidth_pages import COMPARISON
+from build_chip_bandwidth_pages import COMPARISON, plan as plan_bandwidth
 from build_mac_pages import HOST, HUB, INDEX_LINKS, REFERENCE, ROOT, catalogs, local_path, plan
 from near_dup_gate import THRESHOLD, shingles, words
 from seo_lint import visible_text
@@ -53,7 +53,9 @@ def test_mac_page_counts_and_direct_links():
     assert counts == {"Mac": 25, "Tier": 6, "Chip": 5, "RAM": 7, "Hub": 1}, counts
     actual = {"/" + path.parent.relative_to(ROOT).as_posix() + "/"
               for path in (ROOT / "macs").rglob("index.html")}
-    assert set(guides) == actual
+    bandwidth_guides = {page.path for page in plan_bandwidth().values()}
+    assert len(actual) == 59
+    assert actual == guides.keys() | bandwidth_guides
     assert len(guides) == sum(counts.values())
 
     indexes = {path: Links(local_path(path).read_text(encoding="utf-8"), path)
@@ -102,7 +104,7 @@ def test_mac_page_copy_and_number_sources():
             if re.search(r"\d", row):
                 sources = r"catalog|Apple specs|Apple memory options|memory floor|M1 Ultra|Bandwidth estimate"
                 assert re.search(sources, row), (path, row)
-            if re.search(r"\d tokens/s", row):
+            if re.search(r"\d tokens?(?:/s| per second)", row):
                 assert re.search(r"Bandwidth estimate|Measured on M1 Ultra, \d{4}-\d{2}-\d{2}", row), (path, row)
                 if "Bandwidth estimate" in row:
                     assert "scaled by" in body.lower() or "scales the" in body.lower(), path

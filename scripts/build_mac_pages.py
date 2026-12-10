@@ -200,11 +200,15 @@ def related(links):
 
 def speed(mac, tier, baseline):
     if mac.chip == BASELINE_CHIP:
-        return f"Measured on M1 Ultra, {tier.measured_date}: {tier.speed} tokens/s"
+        value = "1 token per second" if float(tier.speed) == 1 else f"{tier.speed} tokens/s"
+        return f"Measured on M1 Ultra, {tier.measured_date}: {value}"
     lo, hi = bw_range(mac.bandwidth)
     # Same one-decimal projection as build_mac_checker.py.
     rates = [round(float(tier.speed) * bound / baseline, 1) for bound in (lo, hi)]
     value = f"{rates[0]:g}" if rates[0] == rates[1] else f"{rates[0]:g} to {rates[1]:g}"
+    if rates[0] < 1.5:
+        unit = "token" if rates[1] == 1 else "tokens"
+        return f"Bandwidth estimate: about {value} {unit} per second"
     return f"Bandwidth estimate: {value} tokens/s"
 
 

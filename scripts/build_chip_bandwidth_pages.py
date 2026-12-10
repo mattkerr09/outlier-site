@@ -4,13 +4,13 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import re
 
-from build_mac_checker import PLUS_FULL_RAM
+from build_mac_checker import FIT_LABELS, PLUS_FULL_RAM, WORKING_SET_GB
 from build_mac_pages import (
-    BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, ROOT, SECTION_TITLE,
-    Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path, estimate_source,
-    fit_cell, fit_explanation, gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
+    BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, INDEX_LINKS, ROOT, SECTION_TITLE,
+    Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path,
+    gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
 )
-from chip_bandwidth_copy import NOTES
+from chip_bandwidth_copy import METHOD_NOTES, NOTES, READING_NOTES
 from product_box import current_version
 from sitemap_lastmod_from_content import main_text, sitemap_entries
 
@@ -32,14 +32,7 @@ def chip_order(chip):
 
 
 def guide_path(chip):
-    # A separate series of flat articles keeps the directory-based Mac buying
-    # guides and their existing count intact.
-    return f"{HUB}{chip.lower().replace(' ', '-')}-memory-bandwidth.html"
-
-
-def catalog_bandwidth(mac):
-    value = bandwidth(mac.bandwidth)
-    return f"about {value}" if mac.chip == "Apple M1" else value
+    return f"{HUB}{chip.lower().replace(' ', '-')}-memory-bandwidth/"
 
 
 def comparisons(chip, groups):
@@ -56,28 +49,31 @@ def comparisons(chip, groups):
         if following in groups:
             peers.append((following, "Next generation"))
     return [
-        (a(guide_path(other), other), catalog_bandwidth(groups[other][0]), relation)
+        (a(guide_path(other), other), bandwidth(groups[other][0].bandwidth), relation)
         for other, relation in peers
     ]
 
 
-def rate_rows(macs, tiers, baseline, capacities):
+def rate_rows(mac, tiers, baseline, capacities):
     for tier in tiers:
         if tier.status(capacities[-1]) == "no":
             rate = "No supported configuration"
-            evidence = "Outlier model catalog memory floor"
+            evidence = "None"
         else:
-            rate = speed(macs[0], tier, baseline)
-            evidence = estimate_source(macs[0], tier, baseline)
-        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *(fit_cell(tier, ram) for ram in capacities)
+            rate = speed(mac, tier, baseline)
+            evidence = a(BENCH, tier.measured_date)
+        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *(
+            FIT_LABELS[tier.status(ram)] for ram in capacities
+        )
 
 
 def bandwidth_page(chip, macs, groups, tiers, baseline):
     answer, comparison, use = NOTES[chip]
+    question, first, second = READING_NOTES[chip]
     mac = macs[0]
     capacities = sorted({ram for item in macs for ram in item.ram})
     measured = mac.chip == BASELINE_CHIP
-    value = catalog_bandwidth(mac)
+    value = bandwidth(mac.bandwidth)
     title = f"{chip} memory bandwidth and local AI speed"
     description = (
         f"{chip} memory bandwidth in our Mac catalog is {value}. Compare RAM options, nearby chips, "
@@ -91,10 +87,14 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         )
     else:
         method = (
-            "To estimate tokens per second, we take each measured M1 Ultra rate and multiply it by this "
-            f"chip's bandwidth divided by the M1 Ultra's {baseline:g} GB/s from our Mac catalog. Tokens are "
-            "pieces of text the model writes. The estimate applies after it starts writing."
+            f"Each estimate scales the linked M1 Ultra test by the ratio of {value} to {baseline:g} GB/s. "
+            "It applies once the model starts writing."
         )
+    fit = (f"For models that run in RAM, the fit check allows {WORKING_SET_GB:g} GB beyond the download size. "
+           "Swap means some of the work spills onto the SSD.")
+    method_text = p(method) + p(fit)
+    if chip in METHOD_NOTES:
+        method_text = p(METHOD_NOTES[chip].format(bandwidth=value, baseline=baseline, working_set=WORKING_SET_GB))
     family = generation(chip)
     links = [
         (chip_path(f"Apple {family}"), f"Local AI on {family} Macs"),
@@ -108,8 +108,8 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         links.append((COMPARISON, "How the base M1 bandwidth was estimated"))
     plus = next(tier for tier in tiers if tier.key == "plus")
     if plus.status(capacities[-1]) != "no":
-        storage = p(f"Plus reads experts from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
-                    "Disk reads can change writing speed.")
+        storage = p(f"Plus runs from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
+                    "That can change the writing speed.")
     else:
         storage = ""
     body = (
@@ -122,9 +122,10 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         + table("Unified memory options in the Outlier Mac catalog", ["Mac guide", "Memory options"],
                 [(a(item.path, item.name), gb(item.ram)) for item in macs])
         + h(f"Outlier writing speeds on {chip}")
-        + p(method) + fit_explanation() + storage
-        + table("Writing speeds by Outlier model", ["Outlier model", "Catalog minimum", "Writing speed", "Source",
-                *(f"{ram} GB" for ram in capacities)], rate_rows(macs, tiers, baseline, capacities))
+        + method_text + storage
+        + table("Writing speeds by Outlier model", ["Outlier model", "Catalog minimum", "Writing speed",
+                "M1 Ultra test date", *(f"{ram} GB" for ram in capacities)], rate_rows(mac, tiers, baseline, capacities))
+        + h(question) + p(first) + p(second)
         + related(links)
     )
     return Page("Bandwidth", guide_path(chip), title, description, f"{chip} memory bandwidth", lead, body)
@@ -150,15 +151,21 @@ def index_groups(pages):
     editions = {chip_path(f"Apple {family}"): [group] for family, group in families.items()}
     editions[chip_path("Apple M4 Pro")] = [families["M4"]]
     return {
-        HUB: list(families.values()),
         **editions,
-        COMPARISON: list(families.values()),
+        **dict.fromkeys((HUB, COMPARISON, *INDEX_LINKS), list(families.values())),
     }
 
 
 def update_links(route, raw, groups, day):
-    indent = "    " if route == COMPARISON else "  "
-    anchor = f"{indent}<h2>What each configuration actually fits</h2>\n" if route == COMPARISON else bandwidth_anchor(route)
+    indent = "  "
+    if route in INDEX_LINKS:
+        indent = "    "
+        anchor = f"{indent}<!-- mac-pages:end -->\n"
+    elif route == COMPARISON:
+        indent = "    "
+        anchor = f"{indent}<h2>What each configuration actually fits</h2>\n"
+    else:
+        anchor = bandwidth_anchor(route)
     block = (
         f"{indent}<!-- chip-bandwidth:start -->\n"
         f"{indent}<h2>{TITLE}</h2>\n"
@@ -171,13 +178,17 @@ def update_links(route, raw, groups, day):
     else:
         if raw.count(anchor) != 1:
             raise ValueError(f"Expected one link section anchor in {route}")
-        updated = raw.replace(anchor, block + anchor, 1)
+        if route in INDEX_LINKS:
+            updated = raw.replace(anchor, anchor + "\n" + block, 1)
+        else:
+            updated = raw.replace(anchor, block + anchor, 1)
     if main_text(raw) == main_text(updated):
         return updated
     updated = re.sub(r'(<meta name="last-modified" content=")\d{4}-\d{2}-\d{2}', rf"\g<1>{day}", updated, count=1)
     updated = re.sub(r'("dateModified"\s*:\s*")\d{4}-\d{2}-\d{2}', rf"\g<1>{day}", updated, count=1)
-    if route == COMPARISON:
-        return re.sub(r'(<span class="updated-pill">Updated )\d{4}-\d{2}-\d{2}', rf"\g<1>{day}", updated, count=1)
+    if route == COMPARISON or route in INDEX_LINKS:
+        return re.sub(r'(<span class="updated-pill">(?:Last updated|Updated) )\d{4}-\d{2}-\d{2}',
+                      rf"\g<1>{day}", updated, count=1)
     date_label = datetime.fromisoformat(day).strftime("%-d %B %Y")
     return re.sub(r'<time datetime="[^"]+">[^<]+</time>',
                   f'<time datetime="{day}">{date_label}</time>', updated, count=1)
@@ -216,6 +227,7 @@ def build():
     for path, content in output.items():
         if path.exists() and path.read_text(encoding="utf-8") == content:
             continue
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
         changed += 1
     print(f"{len(pages)} chip bandwidth guides. Sitemap: {len(sitemap_entries(original_map))} "
