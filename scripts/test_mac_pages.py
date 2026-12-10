@@ -7,7 +7,8 @@ from itertools import combinations
 import re
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
-from build_mac_pages import HOST, HUB, INDEX_LINKS, ROOT, catalogs, local_path, plan
+from build_chip_bandwidth_pages import COMPARISON
+from build_mac_pages import HOST, HUB, INDEX_LINKS, REFERENCE, ROOT, catalogs, local_path, plan
 from near_dup_gate import THRESHOLD, shingles, words
 from seo_lint import visible_text
 from sitemap_lastmod_from_content import compute, main_text, sitemap_entries
@@ -145,7 +146,9 @@ def test_mac_page_overlap():
 
 def test_mac_page_dates_follow_text():
     guides = new_guides()
-    urls = [HOST + path for path in (*guides, *INDEX_LINKS)]
+    # These hub indexes showed a dateline at the live base, c47c212e7.
+    visible_indexes = {"/will-it-run/", REFERENCE, COMPARISON}
+    urls = [HOST + path for path in (*guides, *INDEX_LINKS, COMPARISON)]
     sitemap = sitemap_entries((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
     changes = compute(ROOT, urls)
     for url, change in changes.items():
@@ -159,7 +162,9 @@ def test_mac_page_dates_follow_text():
             published = re.search(r'"datePublished": "(\d{4}-\d{2}-\d{2})"', raw)[1]
             assert date.fromisoformat(published) <= calendar_date(figures[2]), path
             dates.append(("visible", figures[2]))
-        assert {name for name, _ in dates} >= {"visible", "JSON-LD dateModified", "meta last-modified"}, path
+        sources = {name for name, _ in dates}
+        assert sources >= {"JSON-LD dateModified", "meta last-modified"}, path
+        assert ("visible" in sources) == (path in guides or path in visible_indexes), (path, dates)
         for source, value in dates:
             assert calendar_date(value) <= change.date, (url, source, value, change.date)
         assert date.fromisoformat(sitemap[url]) == change.date, url
