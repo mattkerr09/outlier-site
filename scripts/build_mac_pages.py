@@ -59,7 +59,7 @@ INDEX_LINKS = {
 }
 SECTION_TITLE = "Pages by Mac, chip and RAM"
 SHELL = ROOT / "will-it-run/mac-16gb/index.html"
-BANDWIDTH_LINKS = re.compile(r"(?ms)^ *<!-- chip-bandwidth:start -->\n.*?^ *<!-- chip-bandwidth:end -->\n\n")
+BANDWIDTH_LINKS = re.compile(r"(?ms)^ *<!-- chip-bandwidth:start -->\n.*?^ *<!-- chip-bandwidth:end -->\n\n+")
 MEMORY_LABELS = {"ssd": "Streams from the SSD", "full": "Weights in memory"}
 
 

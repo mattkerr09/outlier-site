@@ -1,13 +1,14 @@
 """Check chip bandwidth guides, including folder URLs and dates."""
+from dataclasses import replace
 from datetime import date
 from html import unescape
 from itertools import combinations
 import re
 
 from build_chip_bandwidth_pages import (
-    COMPARISON, HOST, ROOT, index_groups, local_path, plan, update_links,
+    COMPARISON, HOST, ROOT, benchmark_has_measurement, index_groups, local_path, plan, update_links,
 )
-from build_mac_pages import BANDWIDTH_LINKS, BASELINE_CHIP, INDEX_LINKS, bandwidth, catalogs, gb, render
+from build_mac_pages import BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, INDEX_LINKS, bandwidth, catalogs, gb, render
 from near_dup_gate import SHINGLE, THRESHOLD, shingles, words
 from product_box import box, current_version, page_tag
 from seo_lint import MIN_WORDS, visible_text
@@ -84,6 +85,79 @@ def test_source_figures_and_word_floor():
     assert "Outlier Plus</a></th><td>64 GB</td><td>No supported configuration</td>" in m1
 
 
+def guide_rates():
+    for page in plan().values():
+        raw = local_path(page.path).read_text(encoding="utf-8")
+        table = raw.split("<caption>Writing speeds by Outlier model</caption>", 1)[1].split("</table>", 1)[0]
+        for row in re.findall(r"<tr data-source-row>(.*?)</tr>", table):
+            tier = re.search(r'<th scope="row"><a href="([^"]+)"', row)[1]
+            yield page.path, tier, re.findall(r"<td>(.*?)</td>", row)
+
+
+def test_linked_dates_have_benchmark_receipts():
+    # Lite and Core share the April date credited below the M1 Ultra lineup table.
+    published = {"nano": "2026-11-22", "lite": "2026-04-29", "quick": "2026-08-24",
+                 "compact": "2026-04-29", "plus": "2026-06-24"}
+    _, tiers = catalogs()
+    benchmark = local_path(BENCH).read_text(encoding="utf-8")
+    receipts = {}
+    for tier in tiers:
+        date = published.get(tier.key)
+        assert benchmark_has_measurement(benchmark, tier) == (date == tier.measured_date), tier.key
+        receipts[tier.path] = f'<a href="{BENCH}">{date}</a>' if date else tier.measured_date
+    failures = []
+    for page, tier, cells in guide_rates():
+        if cells[2] != receipts[tier]:
+            failures.append((page, tier, cells[2]))
+    assert not failures, failures
+
+
+def test_benchmark_matches_the_date_and_rate_for_the_same_tier():
+    _, tiers = catalogs()
+    nano = next(tier for tier in tiers if tier.key == "nano")
+    lite = next(tier for tier in tiers if tier.key == "lite")
+    vision = next(tier for tier in tiers if tier.key == "vision38")
+    benchmark = local_path(BENCH).read_text(encoding="utf-8")
+    assert not benchmark_has_measurement(benchmark, replace(nano, measured_date="2026-04-29"))
+    assert not benchmark_has_measurement(benchmark, replace(lite, measured_date=nano.measured_date))
+    published = benchmark.replace(
+        "</tbody>",
+        f'<tr><td>{vision.short_name}</td><td>{vision.speed} on {vision.measured_date}</td></tr></tbody>',
+        1,
+    )
+    assert benchmark_has_measurement(published, vision)
+
+
+def test_all_rate_rows_show_the_catalog_test_date():
+    _, tiers = catalogs()
+    dates = {tier.path: tier.measured_date for tier in tiers}
+    for page, tier, cells in guide_rates():
+        assert visible_text(cells[2]) == dates[tier], (page, tier, cells[2])
+        if cells[1] == "No supported configuration":
+            assert set(cells[3:]) == {"Not on this memory"}, (page, tier, cells[3:])
+
+
+def test_speed_method_links_to_mac_checker():
+    for page in plan().values():
+        raw = local_path(page.path).read_text(encoding="utf-8")
+        method = raw.split("<h2>Outlier writing speeds on ", 1)[1].split("<table>", 1)[0]
+        assert len(re.findall(rf'<p>[^\n]*<a href="{re.escape(CHECKER)}">', method)) == 1, page.path
+        assert "Peak memory describes one run." in method, page.path
+
+
+def test_swap_reason_and_plus_streaming():
+    rows = {(page, tier): cells[3:] for page, tier, cells in guide_rates()}
+    for chip in ("m1-pro", "m3-pro"):  # The smaller options are 16 GB and 18 GB, respectively.
+        assert rows[f"/macs/{chip}-memory-bandwidth/", "/macs/outlier-quick/"] == [
+            "Loads, expect it to swap<br>Needs 20 GB to avoid swap.", "Runs",
+        ]
+    route = "/macs/m3-ultra-memory-bandwidth/"
+    assert rows[route, "/macs/outlier-plus/"] == [
+        "Runs<br>Streams from the SSD", "Runs<br>Weights in memory", "Runs<br>Weights in memory",
+    ]
+    assert "Plus streams experts from the SSD to fit." in local_path(route).read_text(encoding="utf-8")
+
+
 def test_mac_pages_rate_units_and_catalog_bandwidth():
     for path in (ROOT / "macs").rglob("index.html"):
         raw = path.read_text(encoding="utf-8")
@@ -142,6 +216,8 @@ def test_bandwidth_dates_and_link_block():
         if route in indexes:
             assert len(BANDWIDTH_LINKS.findall(raw)) == 1, route
             assert update_links(route, raw, indexes[route], sitemap[url]) == raw, route
+            if route in INDEX_LINKS:
+                assert "<!-- chip-bandwidth:end -->\n\n\n" not in raw, route
         else:
             published = re.search(r'"datePublished": "([^"]+)"', raw)[1]
             assert calendar_date(published) <= change.date, route

@@ -40,7 +40,7 @@ NOTES = {
         "The rates below come from Outlier's M1 Ultra runs listed in its model catalog. Read the dates alongside "
         "the rates. The rows come from different tests, and the prompts and run lengths vary. If you are comparing "
         "a short Nano reply with a long Plus session, the table gives you a starting point. The benchmark notes "
-        "explain the tests, including which Plus settings were used.",
+        "give the settings for the Plus run.",
     ),
     "M2": (
         "That helps set writing speed on the M2 Air, mini, and MacBook Pro once your model is in memory.",
@@ -195,8 +195,10 @@ READING_NOTES = {
     ),
     "M1 Ultra": (
         "How to read the test dates",
-        "Pick a row and follow its date to the benchmark notes. For Nano, the notes describe multiple runs through "
-        "the app. For Vision, they describe a short writing test. The figures can help you choose a model to try "
+        "Linked dates lead to the benchmark notes. Nano's notes describe three timed runs in the app. "
+        "A date without a link comes from Outlier's own test on one M1 Ultra, as listed in the model catalog. "
+        "That is the source for the short Vision 3.8 run. "
+        "The figures can help you choose a model to try "
         "first, but the rows do not give timings for the same task. If you want to use Vision to read a photo, "
         "time the whole request yourself and check that the answer picks up the details you care about. That "
         "gives you a result for the job you actually need done.",
@@ -250,7 +252,7 @@ READING_NOTES = {
     "M2 Ultra": (
         "Using the M1 Ultra tests to compare Studios",
         "When reading a test from the older Studio, match the model tier to the one you plan to use. If you "
-        "want short summaries, follow the Nano row's date and look at what the test timed. A test of written "
+        "want short summaries, check how many tokens Nano wrote in the timed test. A test of written "
         "output starts after the model has read its input. Your summary job may spend more time at the start "
         "if you feed it a longer document. Test with a document of the size you usually read so that first "
         "wait is part of the result you compare.",
@@ -361,19 +363,19 @@ METHOD_NOTES = {
     "M2": (
         "Start with the reading from the Studio test for the model you want. The base M2 gets a fraction of that "
         "writing rate. Divide its {bandwidth} by the Studio's {baseline:g} GB/s to get the fraction. Start in the "
-        "column for the memory on your Mac. To check if a model stays in RAM, the fit check leaves another "
+        "column for the memory on your Mac. To check if a model stays in RAM, the Mac checker leaves another "
         "{working_set:g} GB on top of the download size. If it says to expect swap, some of the work lands on the drive."
     ),
     "M2 Pro": (
         "To estimate writing speed on M2 Pro, multiply the Studio's recorded rate by the ratio of {bandwidth} to "
-        "{baseline:g} GB/s. The test dates take you to the measurements. The table uses a separate rule to check "
-        "memory. It adds {working_set:g} GB to the download size when checking how much space a model needs to stay "
+        "{baseline:g} GB/s. Each date identifies the Studio test used for that model. The Mac checker adds "
+        "{working_set:g} GB to the download size when checking how much space a model needs to stay "
         "in RAM. Quick can open on the smaller M2 Pro but still use the SSD as extra space."
     ),
     "M2 Max": (
         "The M2 Max estimate starts with a dated M1 Ultra test for each model. Divide {bandwidth} by "
         "{baseline:g} GB/s and multiply the test result by that fraction. This compares the part of a reply when "
         "words are appearing on screen. Use the memory columns to find a build that fits first. For tiers that stay "
-        "in RAM, the checker accounts for the download size plus {working_set:g} GB of working space."
+        "in RAM, the Mac checker accounts for the download size plus {working_set:g} GB of working space."
     ),
 }

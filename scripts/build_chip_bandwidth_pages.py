@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import re
 
-from build_mac_checker import PLUS_FULL_RAM, WORKING_SET_GB
+from build_mac_checker import PLUS_FULL_RAM, WORKING_SET_GB, full_memory_ram
 from build_mac_pages import (
     BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, INDEX_LINKS, ROOT, SECTION_TITLE,
     Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path,
@@ -13,6 +13,7 @@ from build_mac_pages import (
 from chip_bandwidth_copy import METHOD_NOTES, NOTES, READING_NOTES
 from product_box import current_version
 from sitemap_lastmod_from_content import main_text, sitemap_entries
+from visible_dateline_gate import visible_text_of
 
 TITLE = "Memory bandwidth by chip"
 COMPARISON = "/vs/m1-vs-m4-for-local-ai/"
@@ -54,23 +55,49 @@ def comparisons(chip, groups):
     ]
 
 
-def rate_rows(mac, tiers, baseline, capacities):
+def benchmark_has_measurement(raw, tier):
+    """Check the M1 Ultra lineup and its source note for this date and rate."""
+    section = re.search(r"<h2>Outlier lineup:[^<]*\bM1 Ultra\b[^<]*</h2>(.*?)(?=<h2\b|\Z)", raw, re.S)
+    if not section:
+        return False
+    table, _, notes = section[1].partition("</table>")
+    date = re.escape(tier.measured_date)
+    round_date = re.search(rf"The M1 Ultra Mac tok/s bench ran {date}\b", visible_text_of(notes))
+    rate = rf"(?<![\d.]){re.escape(tier.speed)}\b"
+    dated_rate = rf"{rate}(?:\s+\([^)]*\))?\s*(?:on\s+|:\s*measured\s+){date}\b"
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.S):
+        cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)
+        if not cells:
+            continue
+        name = visible_text_of(cells[0]).partition(":")[0]
+        if name != tier.short_name and not name.startswith(tier.short_name + " "):
+            continue
+        result = visible_text_of(cells[-1])
+        # A bare rate uses the shared date credited below the lineup table.
+        if re.search(dated_rate, result) or (result == tier.speed and round_date):
+            return True
+    return False
+
+
+def rate_rows(mac, tiers, baseline, capacities, linked_tiers):
     for tier in tiers:
         if tier.status(capacities[-1]) == "no":
             rate = "No supported configuration"
-            evidence = "None"
         else:
             rate = speed(mac, tier, baseline)
-            evidence = a(BENCH, tier.measured_date)
+        date = a(BENCH, tier.measured_date) if tier.key in linked_tiers else tier.measured_date
         labels = []
         for ram in capacities:
             fit = tier.fit(ram)
             memory = fit.memory if tier.key == "plus" or fit.memory == "ssd" else None
-            labels.append(fit_label(fit.status, memory).replace("\n", "<br>"))
-        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *labels
+            label = fit_label(fit.status, memory).replace("\n", "<br>")
+            if fit.memory == "swap":
+                label += f"<br>Needs {full_memory_ram(tier.disk)} GB to avoid swap."
+            labels.append(label)
+        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, date, *labels
 
 
-def bandwidth_page(chip, macs, groups, tiers, baseline):
+def bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers):
     answer, comparison, use = NOTES[chip]
     question, first, second = READING_NOTES[chip]
     mac = macs[0]
@@ -83,26 +110,26 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         f"and {'measured' if measured else 'estimated'} Outlier writing speeds."
     )
     lead = f"Outlier's Mac catalog puts {chip} memory bandwidth at {value}. {answer}"
-    if measured:
-        method = (
+    fit = (f"For models that run in RAM, the Mac checker allows {WORKING_SET_GB:g} GB beyond the download size. "
+           "Swap means some of the work spills onto the SSD.")
+    if chip in METHOD_NOTES:
+        fit = METHOD_NOTES[chip].format(bandwidth=value, baseline=baseline, working_set=WORKING_SET_GB)
+        method_text = ""
+    elif measured:
+        method_text = p(
             "Tokens are the small pieces of text a model writes. The rates here count the tokens written "
             "each second after the answer starts. Time spent reading a prompt comes before that."
         )
     else:
-        method = (
-            f"Each estimate scales the linked M1 Ultra test by the ratio of {value} to {baseline:g} GB/s. "
+        method_text = p(
+            f"Each estimate scales the recorded M1 Ultra rate by the ratio of {value} to {baseline:g} GB/s. "
             "It applies once the model starts writing."
         )
-    fit = (f"For models that run in RAM, the fit check allows {WORKING_SET_GB:g} GB beyond the download size. "
-           "Swap means some of the work spills onto the SSD.")
-    method_text = p(method) + p(fit)
-    if chip in METHOD_NOTES:
-        method_text = p(METHOD_NOTES[chip].format(bandwidth=value, baseline=baseline, working_set=WORKING_SET_GB))
+    method_text += p(fit + " Peak memory describes one run.").replace("Mac checker", a(CHECKER, "Mac checker"), 1)
     family = generation(chip)
     links = [
         (chip_path(f"Apple {family}"), f"Local AI on {family} Macs"),
         (HUB, SECTION_TITLE),
-        (CHECKER, "Check the RAM in your Mac"),
         (BENCH, "Read the M1 Ultra benchmark notes"),
     ]
     if chip == "M4 Pro":
@@ -110,9 +137,9 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
     if chip == "M1":
         links.append((COMPARISON, "How the base M1 bandwidth was estimated"))
     plus = next(tier for tier in tiers if tier.key == "plus")
-    if plus.status(capacities[-1]) != "no":
-        storage = p(f"Plus runs from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
-                    "That can change the writing speed.")
+    if any(plus.fit(ram).memory == "ssd" for ram in capacities):
+        storage = p(f"On supported Macs below {PLUS_FULL_RAM} GB, Plus streams experts from the SSD to fit. "
+                    "Disk reads can slow replies.")
     else:
         storage = ""
     body = (
@@ -127,7 +154,8 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
         + h(f"Outlier writing speeds on {chip}")
         + method_text + storage
         + table("Writing speeds by Outlier model", ["Outlier model", "Catalog minimum", "Writing speed",
-                "M1 Ultra test date", *(f"{ram} GB" for ram in capacities)], rate_rows(mac, tiers, baseline, capacities))
+                "M1 Ultra test date", *(f"{ram} GB" for ram in capacities)],
+                rate_rows(mac, tiers, baseline, capacities, linked_tiers))
         + h(question) + p(first) + p(second)
         + related(links)
     )
@@ -136,6 +164,8 @@ def bandwidth_page(chip, macs, groups, tiers, baseline):
 
 def plan():
     macs, tiers = catalogs()
+    benchmarks = local_path(BENCH).read_text(encoding="utf-8")
+    linked_tiers = {tier.key for tier in tiers if benchmark_has_measurement(benchmarks, tier)}
     groups = defaultdict(list)
     for mac in macs:
         groups[mac.chip.removeprefix("Apple ")].append(mac)
@@ -144,7 +174,7 @@ def plan():
         if len({entry.bandwidth for entry in entries}) != 1:
             raise ValueError(f"Review the bandwidth variants for {chip}")
     baseline = bw_range(groups[BASELINE_CHIP.removeprefix("Apple ")][0].bandwidth)[0]
-    return {chip: bandwidth_page(chip, macs, groups, tiers, baseline) for chip, macs in groups.items()}
+    return {chip: bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers) for chip, macs in groups.items()}
 
 
 def index_groups(pages):
@@ -182,7 +212,7 @@ def update_links(route, raw, groups, day):
         if raw.count(anchor) != 1:
             raise ValueError(f"Expected one link section anchor in {route}")
         if route in INDEX_LINKS:
-            updated = raw.replace(anchor, anchor + "\n" + block, 1)
+            updated = re.sub(re.escape(anchor) + r"\n*", lambda _: anchor + "\n" + block, raw, count=1)
         else:
             updated = raw.replace(anchor, block + anchor, 1)
     if main_text(raw) == main_text(updated):
