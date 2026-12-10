@@ -121,7 +121,7 @@
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "How much RAM do you need for local AI on a Mac?", "item": "https://outlier.host/how-to/how-much-ram-for-local-ai/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I run local AI on 8 GB?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, a small model can run on an 8 GB Mac. Start with Nano and leave room for macOS. Consider 16 GB if you want to run Lite with other apps open."}}, {"@type": "Question", "name": "Do I really need 64 GB for a 397B model?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for Plus 397B. Outlier streams most of the model's experts from SSD so it doesn't need 200+ GB, but it still needs 64 GB of unified memory (128 GB recommended) to hold the active set and the cache comfortably."}}, {"@type": "Question", "name": "Does more RAM make it faster?", "acceptedAnswer": {"@type": "Answer", "text": "More RAM mainly lets you run bigger models, not run a given model faster. Speed depends more on the chip generation and the model size. More RAM also helps with longer conversations and context."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I run local AI on 8 GB?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. On an 8 GB Mac, Nano is the only Outlier tier that fits. Lite needs at least 12 GB of unified memory."}}, {"@type": "Question", "name": "Do I really need 64 GB for a 397B model?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Plus 397B needs at least 64 GB of unified memory. Outlier reads parts of the model from the SSD as needed."}}, {"@type": "Question", "name": "Does more RAM make it faster?", "acceptedAnswer": {"@type": "Answer", "text": "More RAM mainly lets you run bigger models, not run a given model faster. Speed depends more on the chip generation and the model size. More RAM also helps with longer conversations and context."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
@@ -176,18 +176,18 @@
     <p class="lead">A model has to share memory with the apps you keep open. Before buying more RAM, try the longest kind of chat you expect to use. A model that fits for a short question may slow down when you add a long file.</p>
 
     <h2>The rule of thumb</h2>
-    <p>Start with the size of the downloaded model. Leave memory for the chat history, the app, and the rest of macOS. The download size alone can make a model look like it fits. Check the minimum memory for the app you will use.</p>
-    <p>If a model loads with a short prompt but bogs down on a long one, try a smaller model or shorten the input before you buy a Mac.</p>
-    <h2>What each RAM size runs</h2>
-    <table><thead><tr><th>RAM</th><th>Mac</th><th>Models you can run</th></tr></thead><tbody>
-      <tr><td>16 GB</td><td>MacBook Air</td><td>Nano 4B, Lite 9B</td></tr>
-      <tr><td>24–32 GB</td><td>MacBook Pro</td><td>+ Core 27B, Vision 3.8 27B; Quick 26B is comfortable (16 GB minimum)</td></tr>
-      <tr><td>64 GB</td><td>Mac Studio / MBP</td><td>All tiers. The Plus download uses 209&nbsp;GB of disk space. In the <a href="/data/mac-ram-to-model-size/">June 24, 2026 test</a> on an M1 Ultra, it wrote about 2 tokens a second.</td></tr>
-      <tr><td>256 GB</td><td>Mac Studio</td><td>Plus 397B held fully in memory</td></tr>
+    <p>Check the model's minimum RAM first. Beyond the file size, the model and the app need room in memory to run and hold your chat. Leave room for macOS and your other apps, too.</p>
+    <table><thead><tr><th>Mac memory</th><th>Outlier tiers that fit</th></tr></thead><tbody>
+      <tr><td>8 GB</td><td>Nano</td></tr>
+      <tr><td>16 GB</td><td>Nano, Lite, Quick</td></tr>
+      <tr><td>24 GB</td><td>Nano, Lite, Quick, Core, Vision 3.8</td></tr>
+      <tr><td>32 GB</td><td>Nano, Lite, Quick, Core, Vision 3.8</td></tr>
+      <tr><td>64 GB or more</td><td>Nano, Lite, Quick, Core, Vision 3.8, Plus</td></tr>
     </tbody></table>
-    <p>(The coding-grade Core / Vision models won't load under about 24 GB. In practice 32 GB is the bucket you actually want.)</p>
+    <p>If a model loads with a short prompt but bogs down on a long one, try a smaller model or shorten the input before you buy a Mac.</p>
     <h2>How Outlier stretches your RAM</h2>
     <p>Plus is the special case in the table. It reads parts of its model from the SSD as needed. That is why a model file larger than your RAM can still run and why you need to check free disk space as well as RAM. See <a href="/learn/what-is-paged-moe-inference/">how Outlier reads model parts from disk</a>.</p>
+    <p>The Plus download uses 209&nbsp;GB of disk space. In the <a href="/data/mac-ram-to-model-size/">June 24, 2026 test</a> on an M1 Ultra, it wrote about 2 tokens a second.</p>
     <h2>Which to buy for AI work</h2>
     <ul>
       <li><strong>16 GB</strong> is fine if you mostly chat, write, and do the occasional bit of code on the free tiers.</li>
@@ -199,11 +199,11 @@
     <div class="faq">
       <div class="faq-item">
         <h3>Can I run local AI on 8 GB?</h3>
-        <p>Yes, a small model can run on an 8 GB Mac. Start with Nano and leave room for macOS. Consider 16 GB if you want to run Lite with other apps open.</p>
+        <p>Yes. On an 8 GB Mac, Nano is the only Outlier tier that fits. Lite needs at least 12 GB of unified memory.</p>
       </div>
       <div class="faq-item">
         <h3>Do I really need 64 GB for a 397B model?</h3>
-        <p>Yes, for Plus 397B. Outlier streams most of the model's experts from SSD so it doesn't need 200+ GB, but it still needs 64 GB of unified memory (128 GB recommended) to hold the active set and the cache comfortably.</p>
+        <p>Yes. Plus 397B needs at least 64 GB of unified memory. Outlier reads parts of the model from the SSD as needed.</p>
       </div>
       <div class="faq-item">
         <h3>Does more RAM make it faster?</h3>

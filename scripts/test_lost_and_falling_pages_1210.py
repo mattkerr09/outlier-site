@@ -1,4 +1,5 @@
 """Pin the December 10 search fixes and the related links that lead to them."""
+import csv
 from pathlib import Path
 import re
 from urllib.parse import urljoin, urlsplit
@@ -7,11 +8,19 @@ import pytest
 
 from serp_length_gate import DESC_MAX, TITLE_MAX
 from test_due_107_139_151_1207 import schema
-from test_help_pages_1120 import Page, SITE, sitemap_urls
+from test_help_pages_1120 import Node, Page, SITE, sitemap_urls
 
 ROOT = Path(__file__).resolve().parents[1]
 UPDATED = "2026-12-10"
 FOOTER = "Cloud models and online tools send requests when you use them."
+RAM_PAGE = "how-to/how-much-ram-for-local-ai"
+ABSOLUTE_PRIVACY = re.compile(
+    r"\b(?:nothing(?: you (?:type|write|paste))?(?: ever)? (?:leaves|leaving)"
+    r"|no data(?: ever)? (?:leaves|leaving)|never leaves?"
+    r"|stays? on (?:your|the) (?:Mac|device|machine)"
+    r"|(?:fully|completely) private|no uploads?|cloud privacy questions don't apply)\b",
+    re.IGNORECASE,
+)
 
 ANSWERS = {
     "learn/run-ai-without-gpu": "Yes. A small AI model can run on a CPU alone.",
@@ -30,7 +39,7 @@ ANSWERS = {
     ),
     "vs/outlier-vs-continue-dev": "Continue.dev works inside your editor with a model you set up.",
     "vs/outlier-vs-qwen-chat": "Qwen Chat runs Alibaba's hosted models. Outlier runs downloaded Qwen models on your Mac.",
-    "how-to/how-much-ram-for-local-ai": "Start with 16 GB of unified memory for small local AI models on a Mac.",
+    RAM_PAGE: "Start with 16 GB of unified memory for small local AI models on a Mac.",
     "vs/outlier-vs-cline": "Cline can work from your editor with a model you choose, including a local model.",
     "vs/outlier-vs-poe": "Poe gives you access to several hosted AI models and charges for use in compute points.",
 }
@@ -157,6 +166,15 @@ def sitemap():
 
 
 @pytest.fixture(scope="module")
+def tier_minimums():
+    with (ROOT / "seo/_data/models.csv").open(encoding="utf-8", newline="") as file:
+        return {
+            row["display_name"].removeprefix("Outlier "): int(row["min_ram_gb"])
+            for row in csv.DictReader(file)
+        }
+
+
+@pytest.fixture(scope="module")
 def inbound_pages():
     sources = {target: set() for target in BASE_INBOUND_PAGES}
     host = urlsplit(SITE).netloc
@@ -194,12 +212,14 @@ def test_revised_page(slug, expected, sitemap):
     description, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("name") == "description"]
     assert 0 < len(title.text(visible=False)) <= TITLE_MAX
     assert 0 < len(description.strip()) <= DESC_MAX
-    assert len(sitemap) >= 290
+    assert len(sitemap) == 290
     assert f"{SITE}/{slug}" in sitemap
     assert not page.noindex
 
     if slug in ANSWERS:
         assert visible_date[1] == UPDATED
+        assert [node.attrs["content"] for node in head.find("meta")
+                if node.attrs.get("name") == "last-modified"] == [UPDATED]
         assert "By Matthew Kerr" in article.text()
         assert structured[0]["headline"] == article.find("h1")[0].text()
         assert structured[0]["description"] == description
@@ -219,6 +239,7 @@ def test_related_link_sentences(source, links, sitemap):
         assert href.rstrip("/") in sitemap
         expected = Page(sentence.replace("<a>", f'<a href="{href}">')).root
         assert expected.text() in related.text(), f"/{source}/: missing related sentence for /{target}/"
+        assert not ABSOLUTE_PRIVACY.search(expected.text())
         anchor_text = expected.find("a")[0].text()
         assert [link.text() for link in related.find("a") if link.attrs.get("href") == href] == [anchor_text]
 
@@ -229,11 +250,7 @@ def test_restored_inbound_links(target, base_sources, inbound_pages):
     assert len(sources) >= len(base_sources), f"{target}: {len(sources)} inbound pages, expected at least {len(base_sources)}"
 
 
-@pytest.mark.parametrize("slug", (
-    "vs/outlier-vs-poe",
-    "vs/outlier-vs-qwen-chat",
-    "learn/ai-without-usage-limits",
-))
+@pytest.mark.parametrize("slug", ANSWERS)
 def test_titles_match_article_heading(slug):
     page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
     heading, = page.root.find("h1")
@@ -263,3 +280,82 @@ def test_cody_drops_the_continue_recommendation():
     raw = (ROOT / "vs/outlier-vs-sourcegraph-cody/index.html").read_text(encoding="utf-8")
     article, = Page(raw).root.find("article")
     assert "see what happened to Continue.dev" not in article.text()
+
+
+@pytest.mark.parametrize("surface", ("visible", "JSON-LD"))
+def test_eight_gb_faq_identifies_which_tiers_fit(surface, tier_minimums):
+    raw = (ROOT / RAM_PAGE / "index.html").read_text(encoding="utf-8")
+    question = "Can I run local AI on 8 GB?"
+    if surface == "visible":
+        heading, = [node for node in Page(raw).root.find("h3") if node.text() == question]
+        answer, = heading.parent.find("p")
+        text = answer.text()
+    else:
+        faq, = schema(raw, "FAQPage")
+        entry, = [item for item in faq["mainEntity"] if item["name"] == question]
+        text = entry["acceptedAnswer"]["text"]
+
+    sentences = text.split(". ")
+    lite_minimum = tier_minimums["Lite"]
+    assert any(f"Lite needs at least {lite_minimum} GB" in sentence for sentence in sentences)
+    for sentence in sentences:
+        if "Lite" in sentence:
+            assert all(int(gb) >= lite_minimum for gb in re.findall(r"\b(\d+)\s*GB\b", sentence))
+    nano, = [tier for tier, minimum in tier_minimums.items() if minimum <= 8]
+    assert f"{nano} is the only Outlier tier that fits" in text
+
+
+@pytest.mark.parametrize("slug", ANSWERS)
+def test_no_absolute_privacy_claims(slug):
+    page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
+    texts = [page.root.text()]
+    texts.extend(node.text(visible=False) for node in page.root.find("script")
+                 if node.attrs.get("type") == "application/ld+json")
+    texts.extend(node.attrs["content"] for node in page.root.find("meta")
+                 if "description" in (node.attrs.get("name") or node.attrs.get("property") or ""))
+    for text in texts:
+        match = ABSOLUTE_PRIVACY.search(text)
+        assert match is None, f"/{slug}/: {match.group() if match else ''}"
+
+
+def test_rule_of_thumb_lists_tiers_by_mac_memory(tier_minimums):
+    page = Page((ROOT / RAM_PAGE / "index.html").read_text(encoding="utf-8"))
+    heading, = [node for node in page.root.find("h2") if node.text() == "The rule of thumb"]
+    siblings = [node for node in heading.parent.children if isinstance(node, Node)]
+    section = []
+    for node in siblings[siblings.index(heading) + 1:]:
+        if node.tag == "h2":
+            break
+        section.append(node)
+    tables = [node for node in section if node.tag == "table"]
+    assert len(tables) == 1, "The rule of thumb needs a RAM table"
+    rows = [row.find("td") for row in tables[0].find("tr") if row.find("td")]
+    memory_sizes = ("8 GB", "16 GB", "24 GB", "32 GB", "64 GB or more")
+    assert [memory.text() for memory, _ in rows] == list(memory_sizes)
+    for memory, tiers in rows:
+        mac_ram = int(memory.text().split()[0])
+        assert set(tiers.text().split(", ")) == {
+            tier for tier, minimum in tier_minimums.items() if minimum <= mac_ram
+        }
+    assert any("the model and the app need room in memory" in node.text() for node in section)
+
+
+def test_cline_provider_list_and_dated_counts():
+    article, = Page((ROOT / "vs/outlier-vs-cline/index.html").read_text(encoding="utf-8")).root.find("article")
+    paragraphs = article.find("p")
+    assert any("2026-11-24" in p.text() and "72,000 stars" in p.text()
+               and "6.03 million installs" in p.text()
+               and "https://github.com/cline/cline" in [link.attrs.get("href") for link in p.find("a")]
+               for p in paragraphs)
+    providers = "Anthropic, OpenAI, Google, OpenRouter, Bedrock, Vertex, Groq"
+    assert any(providers in p.text() and "Ollama and LM Studio" in p.text() for p in paragraphs)
+
+
+def test_poe_dated_point_renewals_and_savings():
+    article, = Page((ROOT / "vs/outlier-vs-poe/index.html").read_text(encoding="utf-8")).root.find("article")
+    assert any("checked 2026-12-04" in p.text()
+               and "the cheapest paid plan renews points daily" in p.text()
+               and "Higher paid plans renew points monthly" in p.text()
+               and "https://poe.com/subscription_plans" in [link.attrs.get("href") for link in p.find("a")]
+               for p in article.find("p"))
+    assert "17% saving against monthly billing" in article.text()

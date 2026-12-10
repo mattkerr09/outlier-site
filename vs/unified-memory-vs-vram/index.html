@@ -8,13 +8,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-  <title>Unified memory vs VRAM for local AI | Outlier</title>
+  <title>Unified memory vs VRAM for local AI</title>
   <meta name="description" content="Unified memory is shared with the whole Mac. A graphics card has its own VRAM. Compare how much a model needs to fit and what affects its speed.">
   <meta name="theme-color" content="#07060b">
   <meta name="last-modified" content="2026-12-10">
   <link rel="canonical" href="https://outlier.host/vs/unified-memory-vs-vram/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Unified memory vs VRAM for local AI | Outlier">
+  <meta property="og:title" content="Unified memory vs VRAM for local AI">
   <meta property="og:description" content="Unified memory is shared with the whole Mac. A graphics card has its own VRAM. Compare how much a model needs to fit and what affects its speed.">
   <meta property="og:url" content="https://outlier.host/vs/unified-memory-vs-vram/">
   <meta property="og:site_name" content="Outlier">
@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Unified memory vs VRAM for local AI | Outlier">
+  <meta name="twitter:title" content="Unified memory vs VRAM for local AI">
   <meta name="twitter:description" content="Unified memory is shared with the whole Mac. A graphics card has its own VRAM. Compare how much a model needs to fit and what affects its speed.">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <style>
@@ -244,7 +244,7 @@
 
     <p><strong>Pick dedicated VRAM if</strong> your models fit in 32–96GB, time-to-first-token is what you feel most, you're serving multiple users, or you plan to fine-tune.</p>
 
-    <p>Both paths run fully on-device, so cloud privacy questions don't apply to either; the weights' own licenses are the only policy layer. If you land on Apple silicon, prefill is your weak axis: prompt caching and prefix reuse buy more than any spec bump. That's the bet Outlier makes: Apple Silicon only, macOS 15+, no Windows or Linux build.</p>
+    <p>Both paths can run a downloaded model with Wi-Fi off. In Outlier, your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. If you land on Apple silicon, prefill is your weak axis: prompt caching and prefix reuse buy more than any spec bump. That's the bet Outlier makes: Apple Silicon only, macOS 15+, no Windows or Linux build.</p>
 
     <div class="receipts">
       <strong>Sources and receipts:</strong> Bandwidth-bound decode, <a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">NVIDIA's inference guide</a>. Shared memory, the <a href="https://github.com/ml-explore/mlx">MLX README</a>. Apple specs, the <a href="https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/">M3 Ultra</a>, <a href="https://www.apple.com/newsroom/2025/10/apple-unleashes-m5-the-next-big-leap-in-ai-performance-for-apple-silicon/">M5</a> and <a href="https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/">M5 Pro/Max</a> posts plus <a href="https://www.apple.com/mac-studio/specs/">Mac Studio specs</a>, which is the live authority on the ceiling: read 2026-11-24 it lists the M5 Ultra at 96GB, configurable to 256GB or 512GB, at 1.2TB/s, the M5 Max at 36GB, configurable to 128GB, and 480W maximum continuous power; the 600B-parameter claim in the March 2025 post belongs to the M3 Ultra. The $2,499 and $5,499 start prices are from Apple's <a href="https://www.apple.com/shop/buy-mac/mac-studio">Mac Studio buy page</a>, read the same day. The 128GB M5 Max laptop ceiling and the 307/614GB/s bandwidths are from Apple's March 2026 M5 Pro/Max post. NVIDIA specs, the <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">RTX 5090</a> page (575W total graphics power and 1,000W required system power, NVIDIA's figure measured on a Ryzen 9 9950X build; the $1,999 is the Offer price in the page's structured data), <a href="https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/">RTX PRO 6000</a> and <a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/">DGX Spark</a> pages; price change from <a href="https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713">NVIDIA's forum</a>. Throughput, llama.cpp's benchmark threads for <a href="https://github.com/ggml-org/llama.cpp/discussions/4167">Apple silicon</a> and <a href="https://github.com/ggml-org/llama.cpp/discussions/15013">CUDA</a> plus its <a href="https://raw.githubusercontent.com/ggml-org/llama.cpp/master/benches/dgx-spark/dgx-spark.md">DGX Spark file</a>: community-submitted across different commits and machines on a small, dated workload, so directional, not controlled. DRAM forecast, <a href="https://www.trendforce.com/presscenter/news/20260709-13140.html">TrendForce</a>. <strong>Outlier's own measurements, M1 Ultra 64GB:</strong> Plus 397B on the V9 paged engine at about 18GB peak memory and 2.0 tok/s; the 64GB floor comes from the engine's requirement that macOS's <code>iogpu.wired_limit_mb</code> be raised to roughly 56GB for the load burst. Tier download sizes and minimum RAM are the shipping catalog's own values. These are my numbers on one machine, not third-party benchmarks. <strong>Not confirmed at the vendor:</strong> the 5090's memory bandwidth (NVIDIA's page gives the bus width only), any price for the PRO 6000, and the share of RAM that Metal exposes to the GPU (community-reported, not published by Apple). Pricing moves fast, so date any figure you quote.
