@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from html import escape
 import json
@@ -62,6 +62,7 @@ INDEX_LINKS = {
 }
 SECTION_TITLE = "Pages by Mac, chip and RAM"
 SHELL = ROOT / "will-it-run/mac-16gb/index.html"
+BANDWIDTH_LINKS = re.compile(r"(?ms)^ *<!-- chip-bandwidth:start -->\n.*?^ *<!-- chip-bandwidth:end -->\n\n")
 
 
 @dataclass(frozen=True)
@@ -541,7 +542,8 @@ def plan():
 
 
 def local_path(route):
-    return ROOT / route.strip("/") / "index.html"
+    path = ROOT / route.lstrip("/")
+    return path / "index.html" if route.endswith("/") else path
 
 
 def jsonld(data):
@@ -594,6 +596,26 @@ def render(page, day, version):
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"
         f'{page.body}</div></article>\n{footer}\n<script src="/js/mac-only.js?v=20261123" defer></script>\n</body>\n</html>\n'
     )
+
+
+def render_revision(page, today, version, old):
+    current = render(page, today, version)
+    if old is None:
+        return current
+    published = re.search(r'"datePublished": "(\d{4}-\d{2}-\d{2})"', old)
+    if published is None:
+        raise ValueError(f"Refusing to overwrite a page without a publication date: {page.path}")
+    modified = today
+    if main_text(old) == main_text(current):
+        modified = re.search(r'"dateModified": "(\d{4}-\d{2}-\d{2})"', old)[1]
+        if modified != today:
+            current = render(page, modified, version)
+    return current.replace(f'"datePublished": "{modified}"', published[0], 1)
+
+
+def bandwidth_anchor(route):
+    heading = "By unified memory" if route == HUB else "Keep comparing"
+    return h(heading)
 
 
 def update_index(page, raw, pages, day):
@@ -652,7 +674,7 @@ def update_llms(raw, pages):
     section = f"## {SECTION_TITLE}\n" + "".join(
         f"- [{page.label}]({HOST}{page.path})\n" for page in pages
     )
-    pattern = rf"(?ms)^## {SECTION_TITLE}\n.*?(?=\n## |\Z)"
+    pattern = rf"(?ms)^## {SECTION_TITLE}\n.*?(?=\n#{{2,3}} |\Z)"
     if re.search(pattern, raw):
         return re.sub(pattern, lambda _: section, raw)
     return raw.replace("## More guides\n", section + "\n## More guides\n", 1)
@@ -674,17 +696,11 @@ def build():
         output[path] = update_index(index, path.read_text(encoding="utf-8"), pages, today)
     for page in pages:
         path = local_path(page.path)
-        current = render(page, today, version)
-        if path.exists():
-            old = path.read_text(encoding="utf-8")
-            published = re.search(r'"datePublished": "(\d{4}-\d{2}-\d{2})"', old)
-            if published is None:
-                raise ValueError(f"Refusing to overwrite a page without a publication date: {path}")
-            current = current.replace(f'"datePublished": "{today}"', published[0], 1)
-            if main_text(old) == main_text(current):
-                modified = re.search(r'"dateModified": "(\d{4}-\d{2}-\d{2})"', old)[1]
-                current = render(page, modified, version).replace(f'"datePublished": "{modified}"', published[0], 1)
-        output[path] = current
+        old = path.read_text(encoding="utf-8") if path.exists() else None
+        if old is not None and (block := BANDWIDTH_LINKS.search(old)):
+            anchor = bandwidth_anchor(page.path)
+            page = replace(page, body=page.body.replace(anchor, block[0] + anchor, 1))
+        output[path] = render_revision(page, today, version, old)
     changed = 0
     for path, content in output.items():
         if path.exists() and path.read_text(encoding="utf-8") == content:
