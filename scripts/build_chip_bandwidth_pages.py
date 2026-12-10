@@ -4,11 +4,11 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import re
 
-from build_mac_checker import FIT_LABELS, PLUS_FULL_RAM, WORKING_SET_GB
+from build_mac_checker import PLUS_FULL_RAM, WORKING_SET_GB
 from build_mac_pages import (
     BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, INDEX_LINKS, ROOT, SECTION_TITLE,
     Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path,
-    gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
+    fit_label, gb, h, join, local_path, p, related, render_revision, speed, table, update_sitemap,
 )
 from chip_bandwidth_copy import METHOD_NOTES, NOTES, READING_NOTES
 from product_box import current_version
@@ -62,9 +62,12 @@ def rate_rows(mac, tiers, baseline, capacities):
         else:
             rate = speed(mac, tier, baseline)
             evidence = a(BENCH, tier.measured_date)
-        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *(
-            FIT_LABELS[tier.status(ram)] for ram in capacities
-        )
+        labels = []
+        for ram in capacities:
+            fit = tier.fit(ram)
+            memory = fit.memory if tier.key == "plus" or fit.memory == "ssd" else None
+            labels.append(fit_label(fit.status, memory).replace("\n", "<br>"))
+        yield a(tier.path, tier.name), f"{tier.floor} GB", rate, evidence, *labels
 
 
 def bandwidth_page(chip, macs, groups, tiers, baseline):

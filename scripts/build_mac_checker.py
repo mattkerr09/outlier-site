@@ -19,9 +19,11 @@ from __future__ import annotations
 import csv
 import html
 import json
+from math import ceil
 import pathlib
 import re
 import sys
+from typing import NamedTuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_seo_build" / "scripts"))
@@ -42,6 +44,12 @@ FIT_LABELS = {
 }
 
 
+class Fit(NamedTuple):
+    status: str
+    reason: str
+    memory: str
+
+
 def rows(name):
     with (ROOT / "seo" / "_data" / name).open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -52,27 +60,36 @@ def bw_range(s):
     return a[0], a[-1]
 
 
-def verdict(tier, m, ram):
+def full_memory_ram(disk_gb):
+    return ceil(float(disk_gb) + WORKING_SET_GB)
+
+
+def fit_details(tier, m, ram):
     """render.py's rule, applied to the memory the visitor picked rather than the base model's."""
-    need, disk, ws = int(m["min_ram_gb"]), float(m["disk_gb"]), WORKING_SET_GB
+    need, disk = int(m["min_ram_gb"]), m["disk_gb"]
     if tier == "plus":
         if ram < need:
-            return "no", f"needs at least {need} GB"
+            return Fit("no", f"needs at least {need} GB", "no")
         if ram >= PLUS_FULL_RAM:
-            return "yes", f"its {m['disk_gb']} GB of weights fit fully in memory"
+            return Fit("yes", f"its {disk} GB of weights fit fully in memory", "full")
         if ram == need:
-            return "tight", (f"runs at its {need} GB minimum by streaming experts from the SSD, with no memory to spare; "
-                             f"slow by design")
-        return "yes", (f"runs by streaming experts from the SSD (its {m['disk_gb']} GB of weights fit fully in memory only "
-                       f"on a {PLUS_FULL_RAM} GB Mac); slow by design")
-    if ram == need and ram >= disk + ws:
-        return "tight", f"runs, but {ram} GB is exactly its minimum, so there is no memory to spare"
-    if ram >= disk + ws:
-        return "yes", "fits comfortably"
-    if ram >= need:
-        return "partial", (f"loads, but runs fully in memory only from {int(-(-(disk + ws) // 1))} GB; at {ram} GB "
-                           f"expect it to swap")
-    return "no", f"needs at least {need} GB"
+            return Fit("tight", f"runs at its {need} GB minimum by streaming experts from the SSD, "
+                       "with no memory to spare; slow by design", "ssd")
+        return Fit("yes", f"runs by streaming experts from the SSD (its {disk} GB of weights fit fully in memory only "
+                   f"on a {PLUS_FULL_RAM} GB Mac); slow by design", "ssd")
+    full = full_memory_ram(disk)
+    if ram < full:
+        if ram < need:
+            return Fit("no", f"needs at least {need} GB", "no")
+        return Fit("partial", f"loads, but runs fully in memory only from {full} GB; at {ram} GB expect it to swap", "swap")
+    if ram == need:
+        return Fit("tight", f"runs, but {ram} GB is exactly its minimum, so there is no memory to spare", "full")
+    return Fit("yes", "fits comfortably", "full")
+
+
+def verdict(tier, m, ram):
+    fit = fit_details(tier, m, ram)
+    return fit.status, fit.reason
 
 
 def main(date):

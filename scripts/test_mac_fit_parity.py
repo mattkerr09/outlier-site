@@ -1,11 +1,11 @@
 """Compare the published Mac guide tables with the interactive checker."""
 from html import unescape
 from html.parser import HTMLParser
+import json
 import re
 from urllib.parse import unquote, urljoin, urlsplit
 
 from build_chip_bandwidth_pages import COMPARISON, guide_path
-from build_mac_checker import rows, verdict
 from build_mac_pages import HOST, HUB, INDEX_LINKS, ROOT, catalogs, chip_path, local_path, ram_path
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
@@ -16,13 +16,36 @@ def read(route):
     return local_path(route).read_text(encoding="utf-8")
 
 
-def checker_labels():
+def fit_state(name, label, detail):
+    if label == "Not on this memory":
+        return label, "no"
+    if label == "Loads, expect it to swap":
+        return label, "swap"
+    if re.search(r"stream(?:s|ing)? (?:experts )?from the SSD", detail, re.I):
+        return label, "ssd"
+    if name != "Outlier Plus" or re.search(r"weights (?:fit fully )?in memory", detail, re.I):
+        return label, "full"
+    return label, "unspecified"
+
+
+def checker_fit():
     raw = read("/tools/can-my-mac-run-it/")
-    return dict(re.findall(r"(\w+): '([^']+)'", re.search(r"var LABEL = \{(.*?)\}", raw)[1]))
+    labels = dict(re.findall(r"(\w+): '([^']+)'", re.search(r"var LABEL = \{(.*?)\}", raw)[1]))
+    data = json.loads(re.search(r'<script id="chk-data" type="application/json">(.*?)</script>', raw, re.S)[1])
+    names = {tier["id"]: tier["name"] for tier in data["tiers"]}
+    expected = {}
+    for mac in data["macs"]:
+        for ram, tiers in mac["fit"].items():
+            for key, fit in tiers.items():
+                pair = (names[key], int(ram))
+                state = fit_state(names[key], labels[fit["v"]], fit["why"])
+                assert state[1] != "unspecified", (mac["slug"], pair, fit)
+                assert expected.setdefault(pair, state) == state, (mac["slug"], pair, fit)
+    return labels, expected
 
 
 def cells(row):
-    return [unescape(re.sub(r"<[^>]+>", "", cell.split("<br>", 1)[0])).strip()
+    return [unescape(re.sub(r"<[^>]+>", "", cell.replace("<br>", "\n"))).strip()
             for cell in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", row, re.S)]
 
 
@@ -44,38 +67,37 @@ def memory_cells(raw, caption, capacities):
 
 
 def test_mac_fit_parity():
-    labels = checker_labels()
+    labels, expected = checker_fit()
     macs, tiers = catalogs()
-    models = rows("models.csv")
     capacities = sorted({ram for mac in macs for ram in mac.ram})
-    expected = {(model["display_name"], ram): labels[verdict(model["tier_id"], model, ram)[0]]
-                for model in models for ram in capacities}
-    name_by_short = {name.removeprefix("Outlier "): name for name, _ in expected}
+    names = [tier.name for tier in tiers]
+    assert expected.keys() == {(name, ram) for name in names for ram in capacities}
 
     def check(route, shown, names, rams):
         pairs = {(name, ram) for name in names for ram in rams}
         assert shown.keys() == pairs, (route, pairs - shown.keys(), shown.keys() - pairs)
-        for pair, actual in shown.items():
+        for pair, text in shown.items():
+            label, _, detail = text.partition("\n")
+            actual = fit_state(pair[0], label, detail)
             if actual != expected[pair]:
                 failures.append(f"{route} {pair[0]} at {pair[1]} GB: {actual!r}, expected {expected[pair]!r}")
 
     failures = []
-    names = [model["display_name"] for model in models]
-    # Check the known regression first so the failure shows the 18 GB verdict.
-    for mac in sorted(macs, key=lambda mac: 18 not in mac.ram):
+    for mac in macs:
         shown = memory_cells(read(mac.path), "Outlier tiers on ", mac.ram)
         check(mac.path, shown, names, mac.ram)
     assert not failures, "\n".join(failures[:12])
 
     for tier in tiers:
         headers, records = table_rows(read(tier.path), "Qualifying memory options for ")
-        columns = {label: headers.index(label) for label in labels.values()}
+        columns = {index: label for index, label in enumerate(headers) if label.split("\n")[0] in labels.values()}
         assert len(macs) == len(records), tier.path
         for mac, row in zip(macs, records):
             assert row[0] == mac.name
-            shown = {(tier.name, ram): label for label, index in columns.items() for ram in sizes(row[index])}
-            assert sum(len(sizes(row[index])) for index in columns.values()) == len(shown), (tier.path, row)
+            shown = {(tier.name, ram): label for index, label in columns.items() for ram in sizes(row[index])}
+            assert sum(len(sizes(row[index])) for index in columns) == len(shown), (tier.path, row)
             check(tier.path, shown, [tier.name], mac.ram)
+    assert not failures, "\n".join(failures)
 
     for ram in capacities:
         route = ram_path(ram)
@@ -99,19 +121,40 @@ def test_mac_fit_parity():
                     for short in re.split(r", | and ", row[index]):
                         if short == "None":
                             continue
-                        pair = (name_by_short[short], ram)
+                        name, _, detail = short.partition(" ") if short.startswith("Plus ") else (short, "", "")
+                        pair = (f"Outlier {name}", ram)
                         assert pair not in shown, (route, pair)
-                        shown[pair] = label
+                        shown[pair] = f"{label}\n{detail}"
             check(route, shown, names, rams)
     assert not failures, "\n".join(failures)
 
-    quick = next(model for model in models if model["tier_id"] == "quick")
-    status, reason = verdict("quick", quick, 18)
-    for route in (HUB, *INDEX_LINKS):
-        raw = read(route)
-        if route != HUB:
-            raw = raw.split("<!-- mac-pages:start -->", 1)[1].split("<!-- mac-pages:end -->", 1)[0]
-        assert f"<q>{labels[status]}</q>" in raw and reason in unescape(raw), route
+
+def test_quick_answer_and_hub_example():
+    quick_answer = "Quick loads at 16 GB but runs fully in memory only from 20 GB, so expect it to swap."
+    assert f"<p>{quick_answer}</p>" in read("/macs/outlier-quick/")
+
+    _, expected = checker_fit()
+    hub = read(HUB)
+    assert "Macs with 16 GB or 18 GB can load Quick but may need to swap." in hub
+    assert f"<q>{expected['Outlier Quick', 18][0]}</q>" in hub
+    assert "Quick runs fully in memory from 20 GB." in hub
+    for route in INDEX_LINKS:
+        block = read(route).split("<!-- mac-pages:start -->", 1)[1].split("<!-- mac-pages:end -->", 1)[0]
+        assert "For Quick at 18 GB" not in block, route
+
+
+def test_plus_summary_matches_checker():
+    _, expected = checker_fit()
+    macs, _ = catalogs()
+    hub = read(HUB)
+    for mac in macs:
+        lead = re.search(r'<div class="quick-answer" id="answer">.*?<p>(.*?)</p>', read(mac.path), re.S)[1]
+        assert lead in hub, mac.path
+        for ram in {mac.ram[0], mac.ram[-1]}:
+            summary = re.search(rf"At {ram} GB,.*?(?=At \d+ GB,|$)", lead)[0]
+            label, state = expected["Outlier Plus", ram]
+            assert ("Plus" in summary) == (state != "no"), (mac.path, ram, summary)
+            assert fit_state("Outlier Plus", label, summary)[1] == state, (mac.path, ram, summary)
 
 
 def mac_pages():
