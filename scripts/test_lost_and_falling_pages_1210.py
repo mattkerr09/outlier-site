@@ -1,0 +1,180 @@
+"""Pin the December 10 search fixes and the related links that lead to them."""
+from pathlib import Path
+import re
+
+import pytest
+
+from serp_length_gate import DESC_MAX, TITLE_MAX
+from test_due_107_139_151_1207 import schema
+from test_help_pages_1120 import Page, SITE, sitemap_urls
+
+ROOT = Path(__file__).resolve().parents[1]
+UPDATED = "2026-12-10"
+FOOTER = "Cloud models and online tools send requests when you use them."
+
+ANSWERS = {
+    "learn/run-ai-without-gpu": "Yes. A small AI model can run on a CPU alone.",
+    "vs/unified-memory-vs-vram": "On a Mac, the CPU and GPU share unified memory with the apps you have open.",
+    "learn/apple-neural-engine-llm": "The Apple Neural Engine ran part of my language model test.",
+    "learn/ai-without-usage-limits": (
+        "Run a local AI model on your Mac to chat without a cloud message allowance or a fee for each reply."
+    ),
+    "how-to/free-up-disk-space-for-ai-models": (
+        "To free up disk space in Outlier, remove model downloads you no longer use from the model manager."
+    ),
+    "how-to/move-from-chatgpt-to-local-ai": (
+        "To switch from ChatGPT to local AI on your Mac, install a local model and try it on work you already do."
+    ),
+    "vs/outlier-vs-continue-dev": "Continue.dev works inside your editor with a model you set up.",
+    "vs/outlier-vs-qwen-chat": "Qwen Chat runs Alibaba's hosted models. Outlier runs downloaded Qwen models on your Mac.",
+    "how-to/how-much-ram-for-local-ai": "Start with 16 GB of unified memory for small local AI models on a Mac.",
+    "vs/outlier-vs-cline": "Cline can work from your editor with a model you choose, including a local model.",
+    "vs/outlier-vs-poe": "Poe gives you access to several hosted AI models and charges for use in compute points.",
+}
+
+# The existing answers on the pages that carry the new links.
+SOURCE_ANSWERS = {
+    "vs/mac-vs-pc-for-local-ai": "A PC with a discrete GPU is usually faster.",
+    "vs/macbook-air-vs-pro-local-ai": "Does the MacBook Air throttle on local AI?",
+    "vs/apple-intelligence-vs-local-ai": "Apple Intelligence is Apple's built-in AI",
+    "learn/can-ai-run-without-internet": "Yes: AI can run with no internet",
+    "learn/is-chatgpt-worth-the-money": "For most people who use AI daily, $20/month on ChatGPT Plus is reasonable",
+    "how-to/install-local-ai-on-mac": "You need a Mac with Apple silicon",
+    "how-to/run-qwen-locally-mac": "To run Qwen locally on your Apple silicon MacBook, install Outlier",
+    "vs/outlier-vs-chatgpt": "ChatGPT: cloud, account required, usage caps",
+    "vs/local-ai-vs-claude-code": "Local AI keeps your code private",
+    "vs/outlier-vs-sourcegraph-cody": "Sourcegraph Cody is a cloud coding assistant inside VS Code",
+    "vs/outlier-vs-tabnine": "Outlier vs Tabnine: Outlier is a one-time",
+    "vs/deepseek-vs-qwen": "Which should you use? Qwen, if you want a model on your own Mac",
+    "learn/what-is-local-ai": "Local AI is AI that runs entirely on your own device",
+}
+
+# Mark the anchor text so a sentence with the wrong link fails.
+RELATED = {
+    "vs/mac-vs-pc-for-local-ai": (
+        ("learn/run-ai-without-gpu",
+         "See what you can <a>run without a separate GPU</a> before buying a card."),
+        ("vs/unified-memory-vs-vram",
+         "Compare <a>unified memory and dedicated VRAM</a> if the model size is driving your purchase."),
+    ),
+    "vs/macbook-air-vs-pro-local-ai": (
+        ("learn/run-ai-without-gpu",
+         "Find out <a>how a Mac runs models without a graphics card</a> using the GPU already in the chip."),
+        ("vs/unified-memory-vs-vram",
+         "Read <a>what unified memory shares with your apps</a> before choosing how much to buy."),
+        ("learn/apple-neural-engine-llm",
+         "See <a>where Core ML ran a language model</a> when I checked whether it used the Neural Engine."),
+    ),
+    "vs/apple-intelligence-vs-local-ai": (
+        ("learn/apple-neural-engine-llm",
+         "My <a>Apple Neural Engine test</a> shows when Core ML switched a language model graph to the CPU."),
+    ),
+    "learn/can-ai-run-without-internet": (
+        ("learn/ai-without-usage-limits",
+         "Find out <a>which usage limits go away</a> when you do the work offline."),
+        ("how-to/move-from-chatgpt-to-local-ai",
+         "Use the <a>guide to switching from ChatGPT</a> to test which jobs you can move offline."),
+        ("how-to/how-much-ram-for-local-ai",
+         "Check <a>how much RAM you need</a> for the model you want to download."),
+    ),
+    "learn/is-chatgpt-worth-the-money": (
+        ("learn/ai-without-usage-limits",
+         "See <a>how local AI works without a message cap</a> if limits are what make you consider paying."),
+        ("vs/outlier-vs-poe",
+         "If you want several hosted models, <a>compare Poe and Outlier</a> to see how points differ from local use."),
+    ),
+    "how-to/install-local-ai-on-mac": (
+        ("how-to/free-up-disk-space-for-ai-models",
+         "If the download will not fit, <a>clear space by removing an unused AI model</a>."),
+    ),
+    "how-to/run-qwen-locally-mac": (
+        ("how-to/free-up-disk-space-for-ai-models",
+         "Before downloading another Qwen model, see <a>how to clear old model files off your Mac</a>."),
+        ("vs/outlier-vs-qwen-chat",
+         "Check <a>how Qwen Chat differs from a local Qwen download</a> if you use both."),
+    ),
+    "vs/outlier-vs-chatgpt": (
+        ("how-to/move-from-chatgpt-to-local-ai",
+         "Follow the <a>steps to move from ChatGPT to local AI</a> when you are ready to try the switch."),
+        ("vs/outlier-vs-poe",
+         "See <a>how Poe compares with local AI</a> if you use assistants from more than one company."),
+    ),
+    "vs/local-ai-vs-claude-code": (
+        ("vs/outlier-vs-continue-dev",
+         "If your old setup used Continue, see <a>what you need to keep running Continue.dev</a> after the hosted hub closed."),
+        ("vs/outlier-vs-cline",
+         "To keep the agent in your editor, see <a>how Cline works with a local model</a>."),
+    ),
+    "vs/outlier-vs-sourcegraph-cody": (
+        ("vs/outlier-vs-continue-dev",
+         "If you relied on Cody Free or Pro, see <a>what happened to Continue.dev</a> and how its read-only status affects setup."),
+    ),
+    "vs/outlier-vs-tabnine": (
+        ("vs/outlier-vs-cline",
+         "For another editor agent, <a>compare Cline with Outlier</a> and see who runs the model."),
+    ),
+    "vs/deepseek-vs-qwen": (
+        ("vs/outlier-vs-qwen-chat",
+         "See <a>which Qwen models run in the browser and which run on a Mac</a> before you choose where to try Qwen."),
+    ),
+    "learn/what-is-local-ai": (
+        ("how-to/how-much-ram-for-local-ai",
+         "Check <a>how much Mac RAM local AI needs</a> to pick a model your Mac can run."),
+    ),
+}
+
+
+@pytest.fixture(scope="module")
+def sitemap():
+    return set(sitemap_urls((ROOT / "sitemap.xml").read_text(encoding="utf-8")))
+
+
+@pytest.mark.parametrize("slug, expected", {**ANSWERS, **SOURCE_ANSWERS}.items())
+def test_revised_page(slug, expected, sitemap):
+    raw = (ROOT / slug / "index.html").read_text(encoding="utf-8")
+    page = Page(raw)
+    article = page.root.find("article")[0]
+    quick_answer = next(node for node in article.find("div") if node.attrs.get("class") == "quick-answer")
+    opening = quick_answer.text().removeprefix("Quick answer").strip()
+    assert opening.startswith(expected), f"/{slug}/: first answer differs"
+    assert raw.index('class="quick-answer"') < raw.index("<h2", raw.index("<article"))
+
+    updated = [span.text() for span in article.find("span") if span.attrs.get("class") == "updated-pill"]
+    structured = schema(raw, "Article")
+    assert len(updated) == len(structured) == 1
+    visible_date = re.fullmatch(r"(?:Last )?[Uu]pdated (\d{4}-\d{2}-\d{2})", updated[0])
+    assert visible_date and visible_date[1] == structured[0]["dateModified"]
+    assert FOOTER in page.root.find("footer")[0].text()
+
+    head = page.root.find("head")[0]
+    title, = head.find("title")
+    description, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("name") == "description"]
+    assert 0 < len(title.text(visible=False)) <= TITLE_MAX
+    assert 0 < len(description.strip()) <= DESC_MAX
+    assert len(sitemap) >= 290
+    assert f"{SITE}/{slug}" in sitemap
+    assert not page.noindex
+
+    if slug in ANSWERS:
+        assert visible_date[1] == UPDATED
+        assert "By Matthew Kerr" in article.text()
+        assert structured[0]["headline"] == article.find("h1")[0].text()
+        assert structured[0]["description"] == description
+        for faq in schema(raw, "FAQPage"):
+            for entry in faq["mainEntity"]:
+                question = next(node for node in article.find("h3") if node.text() == entry["name"])
+                answer, = question.parent.find("p")
+                assert answer.text() == entry["acceptedAnswer"]["text"]
+
+
+@pytest.mark.parametrize("source, links", RELATED.items())
+def test_related_link_sentences(source, links):
+    raw = (ROOT / source / "index.html").read_text(encoding="utf-8")
+    related = next(node for node in Page(raw).root.find("div") if node.attrs.get("class") == "related")
+    assert set(RELATED) == set(SOURCE_ANSWERS)
+    for target, sentence in links:
+        href = f"{SITE}/{target}/"
+        expected = Page(sentence.replace("<a>", f'<a href="{href}">')).root
+        assert expected.text() in related.text()
+        anchor_text = expected.find("a")[0].text()
+        assert [link.text() for link in related.find("a") if link.attrs.get("href") == href] == [anchor_text]

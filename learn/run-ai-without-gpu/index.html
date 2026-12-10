@@ -8,14 +8,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-  <title>Run AI on a Mac without a discrete GPU: real speeds</title>
-  <meta name="description" content="No graphics card needed: Apple Silicon's GPU cores share unified memory with the CPU. Measured speeds for 4B, 27B and 397B models, and the RAM you need.">
+  <title>Can you run AI without a GPU? What works on Mac</title>
+  <meta name="description" content="You can run AI on a CPU, and Apple silicon Macs can use their built-in GPU. See how to pick a model and why memory matters more than a graphics card.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-11-22">
+  <meta name="last-modified" content="2026-12-10">
   <link rel="canonical" href="https://outlier.host/learn/run-ai-without-gpu/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Run AI on a Mac without a discrete GPU: real speeds">
-  <meta property="og:description" content="No graphics card needed: Apple Silicon's GPU cores share unified memory with the CPU. Measured speeds for 4B, 27B and 397B models, and the RAM you need.">
+  <meta property="og:title" content="Can you run AI without a GPU? What works on Mac">
+  <meta property="og:description" content="You can run AI on a CPU, and Apple silicon Macs can use their built-in GPU. See how to pick a model and why memory matters more than a graphics card.">
   <meta property="og:url" content="https://outlier.host/learn/run-ai-without-gpu/">
   <meta property="og:site_name" content="Outlier">
   <meta property="og:image" content="https://outlier.host/og-card.png">
@@ -23,8 +23,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Run AI on a Mac without a discrete GPU: real speeds">
-  <meta name="twitter:description" content="No discrete GPU? No problem. Here's why your Mac already has everything it needs.">
+  <meta name="twitter:title" content="Can you run AI without a GPU? What works on Mac">
+  <meta name="twitter:description" content="You can run AI on a CPU, and Apple silicon Macs can use their built-in GPU. See how to pick a model and why memory matters more than a graphics card.">
   <style>
     :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
     .subscribe-strip{border-top:1px solid var(--border);padding:2.6rem 0;}
@@ -110,10 +110,10 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"Run AI on a Mac without a discrete GPU: real speeds","description":"No graphics card needed: Apple Silicon's GPU cores share unified memory with the CPU. Measured speeds for 4B, 27B and 397B models, and the RAM you need.","datePublished":"2026-06-18","dateModified":"2026-11-22","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/run-ai-without-gpu/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"Can you run AI without a GPU?","description":"You can run AI on a CPU, and Apple silicon Macs can use their built-in GPU. See how to pick a model and why memory matters more than a graphics card.","datePublished":"2026-06-18","dateModified":"2026-12-10","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/run-ai-without-gpu/"}}
   </script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://outlier.host/learn/"},{"@type":"ListItem","position":3,"name":"Run AI without a GPU","item":"https://outlier.host/learn/run-ai-without-gpu/"}]}
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://outlier.host/learn/"},{"@type":"ListItem","position":3,"name":"Can you run AI without a GPU?","item":"https://outlier.host/learn/run-ai-without-gpu/"}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
@@ -142,16 +142,16 @@
 <article>
   <div class="wrap">
     <div class="crumb"><a href="https://outlier.host/">Outlier</a> &nbsp;›&nbsp; <a href="https://outlier.host/learn/">learn</a></div>
-    <h1>How to run AI on Mac without a discrete GPU</h1>
+    <h1>Can you run AI without a GPU?</h1>
     <div class="byline-row">
-      <span class="byline">Matthew Kerr · Outlier · published 2026-06-18</span>
-      <span class="updated-pill">Updated November 22, 2026</span>
+      <span class="byline">By Matthew Kerr · Outlier · published 2026-06-18</span>
+      <span class="updated-pill">Updated 2026-12-10</span>
       <span class="byline" data-claims-checked="2026-11-24" data-claims-set="Apple and NVIDIA">Apple and NVIDIA prices and plans checked 2026-11-24</span>
     </div>
 
     <div class="quick-answer">
       <span class="qa-label">Quick answer</span>
-      <p>Yes: Apple Silicon Macs have GPU cores built directly into the chip, sharing unified memory with the CPU. You don't need a separate graphics card. Even an M4 MacBook Air ran Outlier's 4B Nano at an estimated 32 tokens per second in one unlogged single-prompt run (2026-05-04).</p>
+      <p>Yes. A small AI model can run on a CPU alone. An Apple silicon Mac can also use the GPU built into its chip, so you don't need a graphics card. Start with a model that fits the memory you have.</p>
     </div>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
@@ -161,11 +161,11 @@
 </div>
 
 
-    <p class="lead">If you've looked into running AI locally on a PC, you've probably run into the GPU wall: most guides assume you have an NVIDIA card with dedicated VRAM. The Mac story is different, and it comes down to how Apple Silicon is physically built.</p>
+    <p class="lead">Check what the app sees before you shop for hardware. An Apple silicon Mac already has the GPU that MLX and Metal use. On a CPU-only machine, choose a runner with CPU support and try a small model first.</p>
 
     <h2>Why AI usually needs a GPU</h2>
 
-    <p>On a typical Windows or Linux desktop, the CPU and GPU are separate chips connected by a PCIe bus. The GPU has its own pool of dedicated video RAM (VRAM): 8 GB, 16 GB, 24 GB depending on the card. LLM inference is essentially a huge sequence of matrix multiplications, and GPUs are built to execute those in parallel across thousands of cores.</p>
+    <p>A language model can run on a CPU alone if it fits in system memory and the software supports that path. A GPU can do more of the work at the same time. When a guide lists a graphics card as a requirement, check whether it means the model needs GPU acceleration or that the guide uses software built for that card.</p>
 
     <p>The catch: a model has to fit inside that dedicated VRAM. An RTX 4090 has 24 GB. A 70B-parameter model in 4-bit quantization needs roughly 35 GB. It won't fit in 24 GB of graphics memory; with enough system memory it runs, but slowly. You're either paying for multiple high-end cards or you're stuck with smaller models.</p>
 
@@ -192,14 +192,14 @@
 
     <h2>What this means for local AI performance</h2>
 
-    <p>The practical result is that a Mac without any discrete GPU can run local AI at speeds that would have required a dedicated workstation GPU a couple of years ago.</p>
+    <p>The benchmarks here are for the GPU built into an Apple silicon Mac. They show what you can run without a separate card. You would need a CPU-only run of the same model on the same machine to measure the trade.</p>
 
-    <p>Measured on real hardware with Outlier:</p>
+    <p>These Outlier speeds are from the <a href="/data/local-ai-benchmarks-mac-2026/">Mac benchmark notes</a>.</p>
 
     <ul>
-      <li><strong>Outlier Nano (4B)</strong> on M4 MacBook Air: ~32 tokens/second (an estimate: one unlogged prompt)</li>
-      <li><strong>Outlier Core (27B)</strong> on M1 Ultra: ~20 tokens/second</li>
-      <li><strong>Outlier Plus (397B)</strong> on M1 Ultra via paged MoE inference: ~2.0 tokens/second</li>
+      <li><strong>Outlier Nano 4B</strong> on an M4 MacBook Air, about 32 tokens per second from one unlogged prompt on May 4, 2026.</li>
+      <li><strong>Outlier Core 27B</strong> on an M1 Ultra, about 20 tokens per second in the April 29, 2026 benchmark.</li>
+      <li><strong>Outlier Plus 397B</strong> on an M1 Ultra, about 2 tokens per second in the June 24, 2026 test that streamed parts of the model from the SSD.</li>
     </ul>
 
     <p>Memory bandwidth is the real limiting factor for LLM inference: more so than raw GPU core count. The GPU has to read model weights on every forward pass, and how fast it can do that determines throughput. The M2 Ultra delivers 800 GB/s of memory bandwidth. The M4 Max delivers 546 GB/s. An RTX 4090 carries 24 GB of GDDR6X on a 384-bit bus. NVIDIA&rsquo;s own spec page gives no bandwidth figure, but the size is the limit that matters here. Once your model exceeds that 24 GB, the entire setup breaks down; on Apple Silicon, larger models just use more of the shared pool.</p>
@@ -312,7 +312,7 @@
 
 <footer>
   <div class="wrap">
-    <span>&copy; 2026 Outlier. Local AI for Mac.</span>
+    <span>&copy; 2026 Outlier. Local AI for Mac. Cloud models and online tools send requests when you use them.</span>
     <span>
       <a href="https://outlier.host/learn/">Learn</a> &nbsp;&middot;&nbsp;
       <a href="https://outlier.host/privacy.html">Privacy</a> &nbsp;&middot;&nbsp;

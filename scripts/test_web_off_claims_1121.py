@@ -200,23 +200,14 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                                          'sends search queries out.',
                                          '<strong>Outlier Pro</strong> ships web research and Deep Research, '
                                          'which sends search queries out and runs only with web search on.'],
- 'vs/outlier-vs-poe/index.html': ['Outlier runs models on your own Mac: no account, no caps, works with '
-                                  "Wi-Fi off, and your words stay local unless you use web search or Pro's "
-                                  'Research mode, or a cloud model with your own API key.',
-                                  'What it does have is the whole model running on your machine: no account, '
-                                  'no usage cap, and your words stay local unless you use web search or '
-                                  "Pro's Research mode, or cloud escalation with your own API key.",
+ 'vs/outlier-vs-poe/index.html': ['Your words go online only through features you use, such as web search '
+                                  'and Research, or a cloud model you pick with your own API key.',
                                   "Web search, Pro's Research and cloud escalation with your own API key can "
                                   'send data out.',
                                   'Use a local model in Chat or Code mode without online tools to keep your words '
-                                  'local; Auto never starts Research with web search off.',
-                                  "Nothing you type leaves your Mac unless you use web search or Pro's "
-                                  'Research mode, or pick a cloud model with your own API key.'],
- 'vs/outlier-vs-qwen-chat/index.html': ['Outlier runs <em>published</em> open weights on your own Apple '
-                                        "Silicon Mac; web search, Pro's Research mode or a cloud model with "
-                                        "your own API key can send your words out: Qwen's for five of its "
-                                        "six tiers and Google's Gemma 4 for Quick, no account on the free "
-                                        'tiers, no caps, works with Wi-Fi off for all six tiers.'],
+                                  'local; Auto never starts Research with web search off.'],
+ 'vs/outlier-vs-qwen-chat/index.html': ['Your words go online only through features you use, such as web search '
+                                        'and Research, or a cloud model you pick with your own API key.'],
  'vs/qwen-vs-llama/index.html': ["That's what I built Outlier for: Apple Silicon only, no account, no usage "
                                  "caps, and your words stay local unless you use web search or Pro's "
                                  'Research mode, or a cloud model with your own API key.'],
