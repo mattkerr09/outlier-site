@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 UPDATED = "2026-12-10"
 FOOTER = "Cloud models and online tools send requests when you use them."
 RAM_PAGE = "how-to/how-much-ram-for-local-ai"
+ANE_PAGE = "learn/apple-neural-engine-llm"
+FREE_PRIVACY = "Your words go online only through features you use, such as a cloud model you pick with your own API key."
+PRO_PRIVACY = (
+    "Your words go online only through features you use, such as web search and Research, "
+    "or a cloud model you pick with your own API key."
+)
 ABSOLUTE_PRIVACY = re.compile(
     r"\b(?:nothing(?: you (?:type|write|paste))?(?: ever)? (?:leaves|leaving)"
     r"|no data(?: ever)? (?:leaves|leaving)|never leaves?"
@@ -25,7 +31,7 @@ ABSOLUTE_PRIVACY = re.compile(
 ANSWERS = {
     "learn/run-ai-without-gpu": "Yes. A small AI model can run on a CPU alone.",
     "vs/unified-memory-vs-vram": "On a Mac, the CPU and GPU share unified memory with the apps you have open.",
-    "learn/apple-neural-engine-llm": (
+    ANE_PAGE: (
         "No, the Neural Engine did not help at full model depth in my M1 Ultra test."
     ),
     "learn/ai-without-usage-limits": (
@@ -39,7 +45,10 @@ ANSWERS = {
     ),
     "vs/outlier-vs-continue-dev": "Continue.dev works inside your editor with a model you set up.",
     "vs/outlier-vs-qwen-chat": "Qwen Chat runs Alibaba's hosted models. Outlier runs downloaded Qwen models on your Mac.",
-    RAM_PAGE: "Start with 16 GB of unified memory for small local AI models on a Mac.",
+    RAM_PAGE: (
+        "On a Mac with 8 GB of unified memory, only Nano fits. "
+        "At 12 GB, Lite also fits, and 16 GB is a comfortable start for small local AI models."
+    ),
     "vs/outlier-vs-cline": "Cline can work from your editor with a model you choose, including a local model.",
     "vs/outlier-vs-poe": "Poe gives you access to several hosted AI models and charges for use in compute points.",
 }
@@ -221,7 +230,6 @@ def test_revised_page(slug, expected, sitemap):
         assert [node.attrs["content"] for node in head.find("meta")
                 if node.attrs.get("name") == "last-modified"] == [UPDATED]
         assert "By Matthew Kerr" in article.text()
-        assert structured[0]["headline"] == article.find("h1")[0].text()
         assert structured[0]["description"] == description
         for faq in schema(raw, "FAQPage"):
             for entry in faq["mainEntity"]:
@@ -248,17 +256,45 @@ def test_related_link_sentences(source, links, sitemap):
 def test_restored_inbound_links(target, base_sources, inbound_pages):
     sources = inbound_pages[target]
     assert len(sources) >= len(base_sources), f"{target}: {len(sources)} inbound pages, expected at least {len(base_sources)}"
+    assert "how-to/move-from-chatgpt-to-local-ai/index.html" in sources, f"{target}: missing link from the switching guide"
 
 
 @pytest.mark.parametrize("slug", ANSWERS)
 def test_titles_match_article_heading(slug):
-    page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
+    raw = (ROOT / slug / "index.html").read_text(encoding="utf-8")
+    page = Page(raw)
     heading, = page.root.find("h1")
     head, = page.root.find("head")
     title, = head.find("title")
     og, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("property") == "og:title"]
     twitter, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("name") == "twitter:title"]
-    assert title.text(visible=False) == og == twitter == heading.text()
+    article, = schema(raw, "Article")
+    assert title.text(visible=False) == og == twitter == heading.text() == article["headline"]
+
+
+@pytest.mark.parametrize("slug", ("vs/outlier-vs-qwen-chat", "vs/outlier-vs-poe"))
+def test_comparison_data_uploads_match_the_tier(slug):
+    page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
+    row, = [row for row in page.root.find("tr")
+            if row.find("td") and row.find("td")[0].text() == "Data uploaded"]
+    free, pro = row.find("td")[-2:]
+    assert free.text() == FREE_PRIVACY
+    assert pro.text() == PRO_PRIVACY
+
+
+def test_ane_measurement_and_publication_dates_match():
+    raw = (ROOT / ANE_PAGE / "index.html").read_text(encoding="utf-8")
+    article, = schema(raw, "Article")
+    # The original article in cacff8559 gives these dates in its receipts and Article schema.
+    assert article["datePublished"] == "2026-07-23"
+    page = Page(raw)
+    for class_name in ("byline", "quick-answer", "receipts"):
+        node, = [node for node in page.root.find("span" if class_name == "byline" else "div")
+                 if node.attrs.get("class") == class_name]
+        assert re.findall(r"\b(measured|published) (\d{4}-\d{2}-\d{2})", node.text()) == [
+            ("measured", "2026-06-22"),
+            ("published", article["datePublished"]),
+        ], class_name
 
 
 def test_unlimited_cloud_faq_answers_the_question():

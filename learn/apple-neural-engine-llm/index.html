@@ -144,13 +144,13 @@
     <div class="crumb"><a href="https://outlier.host/">Outlier</a> &nbsp;›&nbsp; <a href="https://outlier.host/learn/">Learn</a> &nbsp;›&nbsp; Apple Neural Engine and LLMs</div>
     <h1>Can the Apple Neural Engine run an LLM?</h1>
     <div class="byline-row">
-      <span class="byline">By Matthew Kerr · measured on an M1 Ultra · 2026-07-23</span>
+      <span class="byline">By Matthew Kerr · measured 2026-06-22, published 2026-07-23</span>
       <span class="updated-pill">Updated 2026-12-10</span>
     </div>
 
     <div class="quick-answer">
       <span class="qa-label">Quick answer</span>
-      <p>No, the Neural Engine did not help at full model depth in my M1 Ultra test. In the test published July 23, 2026, Core ML ran the shallow 8-layer graph on the Neural Engine and sent the whole 16-layer graph to the CPU.</p>
+      <p>No, the Neural Engine did not help at full model depth in my M1 Ultra test. In that test, measured 2026-06-22, published 2026-07-23, Core ML ran the shallow 8-layer graph on the Neural Engine and sent the whole 16-layer graph to the CPU.</p>
     </div>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
@@ -210,7 +210,7 @@
     </ul>
     <p>Neither is true today on the hardware and software I tested. If either becomes true, the arithmetic changes and I'll re-run this.</p>
 
-    <div class="receipts"><strong>Receipts and limits:</strong> measured 2026-06-22 on an Apple M1 Ultra, 64 GB, 20 cores (16 performance, 4 efficiency), 16-core ANE, macOS 26.3.1, coremltools 9.0, torch 2.11.0. Latencies are medians of 40–200 runs after warmup. Device assignment comes from Core ML's <code>MLComputePlan</code> per-op map, not from power measurement: I couldn't get <code>powermetrics</code> wattage in this environment, though the op-device map is the stronger signal anyway. <strong>Important caveats:</strong> this used a representative dense-matmul workload, not a fully converted production model with KV cache, RoPE, GQA and a vocabulary head. Those additions are ANE-hostile and would push <em>more</em> to the CPU, so a real model's picture is at least this bad rather than better. The 8-to-16-layer threshold is specific to this graph shape, precision, OS version and coremltools version; a different partitioning strategy might keep more resident, and the numbers may well differ on M3 and M4-family chips: I've only measured M1 Ultra, and re-running on newer silicon would make this stronger.</div>
+    <div class="receipts"><strong>Receipts and limits:</strong> measured 2026-06-22, published 2026-07-23. The test ran on an Apple M1 Ultra with 64 GB, 20 cores (16 performance, 4 efficiency), 16-core ANE, macOS 26.3.1, coremltools 9.0, torch 2.11.0. Latencies are medians of 40–200 runs after warmup. Device assignment comes from Core ML's <code>MLComputePlan</code> per-op map, not from power measurement: I couldn't get <code>powermetrics</code> wattage in this environment, though the op-device map is the stronger signal anyway. <strong>Important caveats:</strong> this used a representative dense-matmul workload, not a fully converted production model with KV cache, RoPE, GQA and a vocabulary head. Those additions are ANE-hostile and would push <em>more</em> to the CPU, so a real model's picture is at least this bad rather than better. The 8-to-16-layer threshold is specific to this graph shape, precision, OS version and coremltools version; a different partitioning strategy might keep more resident, and the numbers may well differ on M3 and M4-family chips: I've only measured M1 Ultra, and re-running on newer silicon would make this stronger.</div>
 
     <div class="cta">
       <h3>Try Outlier free</h3>
