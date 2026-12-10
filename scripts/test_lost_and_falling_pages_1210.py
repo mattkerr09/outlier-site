@@ -1,6 +1,7 @@
 """Pin the December 10 search fixes and the related links that lead to them."""
 from pathlib import Path
 import re
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 
@@ -15,7 +16,9 @@ FOOTER = "Cloud models and online tools send requests when you use them."
 ANSWERS = {
     "learn/run-ai-without-gpu": "Yes. A small AI model can run on a CPU alone.",
     "vs/unified-memory-vs-vram": "On a Mac, the CPU and GPU share unified memory with the apps you have open.",
-    "learn/apple-neural-engine-llm": "The Apple Neural Engine ran part of my language model test.",
+    "learn/apple-neural-engine-llm": (
+        "No, the Neural Engine did not help at full model depth in my M1 Ultra test."
+    ),
     "learn/ai-without-usage-limits": (
         "Run a local AI model on your Mac to chat without a cloud message allowance or a fee for each reply."
     ),
@@ -106,8 +109,8 @@ RELATED = {
          "To keep the agent in your editor, see <a>how Cline works with a local model</a>."),
     ),
     "vs/outlier-vs-sourcegraph-cody": (
-        ("vs/outlier-vs-continue-dev",
-         "If you relied on Cody Free or Pro, see <a>what happened to Continue.dev</a> and how its read-only status affects setup."),
+        ("vs/outlier-vs-cline",
+         "If you used Cody Free or Pro, see <a>how Cline works with a local model</a>."),
     ),
     "vs/outlier-vs-tabnine": (
         ("vs/outlier-vs-cline",
@@ -123,10 +126,50 @@ RELATED = {
     ),
 }
 
+# Visible anchor sources verified with git show c2d1aa3ae:<path>.
+BASE_INBOUND_PAGES = {
+    "/learn/where-chatgpt-conversations-go": (
+        "how-to/cancel-ai-subscriptions/index.html",
+        "how-to/move-from-chatgpt-to-local-ai/index.html",
+        "how-to/stop-chatgpt-training-on-your-data/index.html",
+        "how-to/use-ai-for-meeting-notes-offline/index.html",
+        "how-to/use-ai-in-incognito-mac/index.html",
+        "learn/ai-privacy-policies-explained/index.html",
+        "learn/ai-tools-that-train-on-your-data/index.html",
+        "learn/does-chatgpt-use-a-data-center/index.html",
+        "learn/index.html",
+    ),
+    "/learn/ai-subscription-stacking": (
+        "how-to/cancel-ai-subscriptions/index.html",
+        "how-to/move-from-chatgpt-to-local-ai/index.html",
+        "learn/ai-subscriptions-time-bomb/index.html",
+        "learn/index.html",
+        "learn/is-chatgpt-worth-the-money/index.html",
+        "learn/own-your-ai/index.html",
+        "learn/when-ai-models-get-retired/index.html",
+    ),
+}
+
 
 @pytest.fixture(scope="module")
 def sitemap():
     return set(sitemap_urls((ROOT / "sitemap.xml").read_text(encoding="utf-8")))
+
+
+@pytest.fixture(scope="module")
+def inbound_pages():
+    sources = {target: set() for target in BASE_INBOUND_PAGES}
+    host = urlsplit(SITE).netloc
+    for path in ROOT.rglob("*.html"):
+        relative_path = path.relative_to(ROOT).as_posix()
+        source_url = f"{SITE}/{relative_path.removesuffix('index.html')}"
+        source_path = urlsplit(source_url).path.rstrip("/")
+        for href in Page(path.read_text(encoding="utf-8")).links:
+            url = urlsplit(urljoin(source_url, href))
+            target = url.path.rstrip("/")
+            if url.netloc == host and target in sources and target != source_path:
+                sources[target].add(relative_path)
+    return sources
 
 
 @pytest.mark.parametrize("slug, expected", {**ANSWERS, **SOURCE_ANSWERS}.items())
@@ -168,13 +211,55 @@ def test_revised_page(slug, expected, sitemap):
 
 
 @pytest.mark.parametrize("source, links", RELATED.items())
-def test_related_link_sentences(source, links):
+def test_related_link_sentences(source, links, sitemap):
     raw = (ROOT / source / "index.html").read_text(encoding="utf-8")
     related = next(node for node in Page(raw).root.find("div") if node.attrs.get("class") == "related")
-    assert set(RELATED) == set(SOURCE_ANSWERS)
     for target, sentence in links:
         href = f"{SITE}/{target}/"
+        assert href.rstrip("/") in sitemap
         expected = Page(sentence.replace("<a>", f'<a href="{href}">')).root
-        assert expected.text() in related.text()
+        assert expected.text() in related.text(), f"/{source}/: missing related sentence for /{target}/"
         anchor_text = expected.find("a")[0].text()
         assert [link.text() for link in related.find("a") if link.attrs.get("href") == href] == [anchor_text]
+
+
+@pytest.mark.parametrize("target, base_sources", BASE_INBOUND_PAGES.items(), ids=BASE_INBOUND_PAGES)
+def test_restored_inbound_links(target, base_sources, inbound_pages):
+    sources = inbound_pages[target]
+    assert len(sources) >= len(base_sources), f"{target}: {len(sources)} inbound pages, expected at least {len(base_sources)}"
+
+
+@pytest.mark.parametrize("slug", (
+    "vs/outlier-vs-poe",
+    "vs/outlier-vs-qwen-chat",
+    "learn/ai-without-usage-limits",
+))
+def test_titles_match_article_heading(slug):
+    page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
+    heading, = page.root.find("h1")
+    head, = page.root.find("head")
+    title, = head.find("title")
+    og, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("property") == "og:title"]
+    twitter, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("name") == "twitter:title"]
+    assert title.text(visible=False) == og == twitter == heading.text()
+
+
+def test_unlimited_cloud_faq_answers_the_question():
+    raw = (ROOT / "learn/ai-without-usage-limits/index.html").read_text(encoding="utf-8")
+    question = "Is there any truly unlimited cloud AI plan?"
+    heading, = [node for node in Page(raw).root.find("h3") if node.text() == question]
+    visible, = heading.parent.find("p")
+    faq, = schema(raw, "FAQPage")
+    entry, = [item for item in faq["mainEntity"] if item["name"] == question]
+    expected = (
+        "It depends on the plan. Cloud plans differ and can change, so read the terms of the exact plan. "
+        "Even a plan sold as unlimited can slow or cap your use under fair-use rules or rate limits. "
+        "A local model has no provider allowance. How much it can do depends on your Mac's memory and speed."
+    )
+    assert visible.text() == entry["acceptedAnswer"]["text"] == expected
+
+
+def test_cody_drops_the_continue_recommendation():
+    raw = (ROOT / "vs/outlier-vs-sourcegraph-cody/index.html").read_text(encoding="utf-8")
+    article, = Page(raw).root.find("article")
+    assert "see what happened to Continue.dev" not in article.text()
