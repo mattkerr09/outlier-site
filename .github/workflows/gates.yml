@@ -201,7 +201,10 @@ jobs:
       - name: Page tests (scripts/test_*.py)
         run: |
           set -e
-          python3 -m pip install --quiet "pytest==8.4.2"
+          # 2026-12-10 (Outlier): the Mac-guide tests import the generators, which import _seo_build/scripts/render.py, which needs
+          # jinja2 (the first push of those tests failed collection here with "No module named 'jinja2'"). Same versions the local
+          # gate's Python 3.11 runs.
+          python3 -m pip install --quiet "pytest==8.4.2" "jinja2==3.1.6" "markupsafe==3.0.3"
           python3 -m pytest -q -p no:cacheprovider $(ls scripts/test_*.py | grep -v test_install_page_upgrade_1120.py)
           python3 scripts/test_install_page_upgrade_1120.py
           # 2026-11-21 (Outlier): script-style page tests (a main() under __name__ == '__main__') collect 0 pytest tests, so they
