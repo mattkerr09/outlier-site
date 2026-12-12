@@ -279,7 +279,8 @@ def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
                 for q, a in faq]},
         ]
         h += "".join('<script type="application/ld+json">' + json.dumps(v) + '</script>\n' for v in schema)
-    return h + product_box.STYLE + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
+    price_script = '<script src="/js/offer-price.js" defer></script>\n' if slug in {"pricing", "download"} else ""
+    return h + product_box.STYLE + price_script + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
 
 
 def build(slug: str) -> str:
