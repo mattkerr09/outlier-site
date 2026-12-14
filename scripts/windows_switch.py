@@ -108,6 +108,12 @@ EDITS = {
          "Both plans run local AI on your own device."),
         ("<p>Pro adds Quick, Core, Vision and Plus to Nano and Lite.",
          "<p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
+        # 14 Dec (CEO): what Pro gives a Windows buyer, from the Windows build itself (main.js hides the plus and
+        # vision38 tiers and computer use on Windows; docs/plans/WINDOWS_PLAN_2026-11-07.md "Not in the first release").
+        ("<p>The licence activates on up to 3 Macs at a time.",
+         "<p>On Windows, Pro adds Quick and Core when your PC passes the hardware check, and the coding agent, "
+         "which asks before every command it runs. Plus, Vision, voice, computer use and fine-tuning are Mac only for now.</p>\n"
+         "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"
          "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>",
          "<h2>System requirements and refunds</h2>\n"

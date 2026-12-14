@@ -14,6 +14,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = "2026-12-10"
+WINDOWS_DATE = "2026-12-14"  # the home and pricing pages changed when Windows went live (14 Dec, CEO)
 STAYS = ("local-work", "local-models", "local-reports")
 LEAVES = (
     "app-updates", "licence", "model-downloads", "web-search",
@@ -105,9 +106,9 @@ def test_pricing_box_datelines():
     pricing = read("pricing/index.html")
     sitemap = sitemap_entries(read("sitemap.xml"))
     assert sorted(declared_dates(pricing)) == [
-        ("JSON-LD dateModified", DATE), ("meta last-modified", DATE), ("visible", DATE),
+        ("JSON-LD dateModified", WINDOWS_DATE), ("meta last-modified", WINDOWS_DATE), ("visible", WINDOWS_DATE),
     ]
-    assert sitemap["https://outlier.host/pricing/"] == DATE
+    assert sitemap["https://outlier.host/pricing/"] == WINDOWS_DATE
 
 
 def test_policy_restores_cloud_disclosure():
@@ -207,9 +208,11 @@ def test_hero_and_datelines():
     home = read("index.html")
     markup = hero(home)
     title = block(r"<h1\b[^>]*>(.*?)</h1>", markup)
-    assert [visible_text(line) for line in title.split("<br>")] == [
-        "AI without the data center.", "Private and offline, on your Mac.",
-    ]
+    # 14 Dec (CEO): windows_switch.py rewrites the second line once data/windows_release.json is live.
+    from windows_switch import RECORD, live_installer_url
+    second = ("Private and offline on Mac and Windows." if live_installer_url(ROOT / RECORD)
+              else "Private and offline, on your Mac.")
+    assert [visible_text(line) for line in title.split("<br>")] == ["AI without the data center.", second]
     details = block(r'<div class="hero-details">(.*?)</div>', markup)
     assert re.findall(r"<p>(.*?)</p>", details, re.S)[1] == (
         'Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">'
@@ -217,8 +220,8 @@ def test_hero_and_datelines():
     )
 
     sitemap = sitemap_entries(read("sitemap.xml"))
-    for path, raw in (("/", home), ("/privacy.html", read("privacy.html"))):
+    for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), DATE)):
         assert sorted(declared_dates(raw)) == sorted([
-            ("visible", DATE), ("JSON-LD dateModified", DATE), ("meta last-modified", DATE),
+            ("visible", date), ("JSON-LD dateModified", date), ("meta last-modified", date),
         ]), path
-        assert sitemap["https://outlier.host" + path] == DATE, path
+        assert sitemap["https://outlier.host" + path] == date, path

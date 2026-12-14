@@ -94,10 +94,10 @@ HOLIDAY_LINE_SCRIPT = '''<script data-hero-sale-script>
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": "2026-12-10",
+                "updated": "2026-12-14",  # Windows went live
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
-                 "updated": "2026-12-09",
+                 "updated": "2026-12-14",  # Windows went live
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
