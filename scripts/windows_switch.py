@@ -44,6 +44,10 @@ HOME_COMPARE_WINDOWS = '<td class="y us" data-label="Outlier {tier}">Windows</td
 PBOX = (
     (MAC_NOTE, MAC_LINK_HELPER),
     ("Outlier · local AI for Mac ·", "Outlier · local AI for Mac and Windows ·"),
+    # 14 Dec (CEO): the line under Download for Mac and Download for Windows named only the Mac, which told a
+    # Windows buyer the button beside it was not for them.
+    ("Free to start (Nano and Lite). macOS 15+, Apple silicon. ",
+     "Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2. "),
 )
 EDITS = {
     "index.html": (
