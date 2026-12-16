@@ -242,6 +242,7 @@
 
     <p>So prefill is the part that punishes you for long prompts, and prefill is exactly the part prefix caching eliminates. In a chat app the prompt grows every turn while the genuinely new content stays tiny. Without reuse you pay for the whole history again on every message. With reuse you pay only for what changed.</p>
 
+    <p>To see which numbers get smaller, read <a href="/learn/kv-cache-quantization-vs-model-quantization/">how KV cache quantization differs from weight quantization</a>.</p>
     <h2>The rule: exact token match, from position zero</h2>
     <p>If a new prompt begins with the same tokens as one you already processed, the KV entries for that shared span are still valid. Nothing about those positions changed, so their keys and values didn't either. You keep them and prefill only the suffix.</p>
     <p>The requirement is strict and it's the whole story: identical token ids, in order, starting at position zero. Not similar. Not semantically equivalent. Not "the same system prompt with today's date swapped in." A single differing token at position 5 poisons every position after it, because each of those positions attended to the token you changed. That's why prefix caching is fragile. It needs token-level stability from template code nobody thinks of as performance-critical.</p>

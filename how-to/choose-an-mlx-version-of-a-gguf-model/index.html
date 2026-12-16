@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to choose an MLX version of a GGUF model</title>
+  <meta name="description" content="Match the GGUF model&#x27;s release, size and chat edition to a ready-made MLX copy, or start from the original compatible weights with MLX LM.">
+  <meta name="theme-color" content="#07060b">
+  <meta name="last-modified" content="2026-12-10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="canonical" href="https://outlier.host/how-to/choose-an-mlx-version-of-a-gguf-model/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to choose an MLX version of a GGUF model">
+  <meta property="og:description" content="Match the GGUF model&#x27;s release, size and chat edition to a ready-made MLX copy, or start from the original compatible weights with MLX LM.">
+  <meta property="og:url" content="https://outlier.host/how-to/choose-an-mlx-version-of-a-gguf-model/">
+  <meta property="og:site_name" content="Outlier">
+  <meta property="og:image" content="https://outlier.host/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to choose an MLX version of a GGUF model">
+  <meta name="twitter:description" content="Match the GGUF model&#x27;s release, size and chat edition to a ready-made MLX copy, or start from the original compatible weights with MLX LM.">
+  <meta name="twitter:image" content="https://outlier.host/og-card.png">
+  <style>
+    :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--text); text-decoration: underline; }
+    .wrap { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(7,6,11,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text); font-size: 1.05rem; letter-spacing: -0.01em; }
+    .nav-brand:hover { color: var(--accent-light); text-decoration: none; }
+    .nav-logo { width: 26px; height: 26px; display: block; border-radius: 6px; }
+    .nav-links { display: flex; gap: 1.2rem; list-style: none; font-size: 0.92rem; }
+    .nav-links a { color: var(--text-mid); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    article { padding: 3rem 0 4rem; }
+    .crumb { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+    .crumb a { color: var(--text-dim); }
+    .crumb a:hover { color: var(--accent-light); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 1rem; font-weight: 700; }
+    .byline-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+    .byline { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); }
+    .updated-pill { font-family: var(--mono); font-size: 0.875rem; font-weight: 500; color: var(--green-light); padding: 0.2rem 0.6rem; border: 1px solid rgba(52,211,153,0.25); border-radius: 100px; background: rgba(52,211,153,0.06); display: inline-flex; align-items: center; }
+    .quick-answer { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+    .quick-answer .qa-label { display: block; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
+    .quick-answer p { margin-bottom: 0; }
+    article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
+    article p { margin-bottom: 1.1rem; }
+    article p strong { font-weight: 600; }
+    article ul, article ol { margin: 0.8rem 0 1.2rem 1.4rem; }
+    article li { margin-bottom: 0.4rem; }
+    article code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 4px; color: var(--accent-light); }
+    @media (max-width:640px){article :not(pre) > code{overflow-wrap:anywhere}}
+    article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: 0.92rem; }
+    @media (max-width:640px){article table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;background-image:linear-gradient(to right,var(--bg),rgba(7,6,11,0)),linear-gradient(to left,var(--bg),rgba(7,6,11,0)),linear-gradient(to right,rgba(255,255,255,.14),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.14),rgba(255,255,255,0));background-position:0 0,100% 0,0 0,100% 0;background-repeat:no-repeat;background-size:26px 100%,26px 100%,18px 100%,18px 100%;background-attachment:local,local,scroll,scroll}}
+    article th, article td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    article th[scope=row] { white-space: nowrap; }
+    article th[scope=col] { color: var(--text-mid); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--text-dim); font-size: 0.86rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+    footer a { color: var(--text-dim); }
+    footer a:hover { color: var(--accent-light); text-decoration: none; }
+    @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+</style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "How to choose an MLX version of a GGUF model", "description": "Match the GGUF model's release, size and chat edition to a ready-made MLX copy, or start from the original compatible weights with MLX LM.", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/how-to/choose-an-mlx-version-of-a-gguf-model/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "How-to guides", "item": "https://outlier.host/how-to/"}, {"@type": "ListItem", "position": 3, "name": "How to choose an MLX version of a GGUF model", "item": "https://outlier.host/how-to/choose-an-mlx-version-of-a-gguf-model/"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I rename a GGUF to make an MLX model?", "acceptedAnswer": {"@type": "Answer", "text": "No. Use a matching MLX copy or convert the original compatible weights with MLX LM."}}, {"@type": "Question", "name": "Which part of the name matters most for chat?", "acceptedAnswer": {"@type": "Answer", "text": "Match the release, size and chat or instruct edition, then check that the files come with the template for that edition."}}]}
+  </script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
+<script src="/sale-bar.js?v=aa2c0ea2" data-app="outlier" defer></script>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="https://outlier.host/"><img src="/logo.png" alt="" class="nav-logo" width="26" height="26">Outlier</a>
+    <ul class="nav-links">
+      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/#app">App</a></li>
+    </ul>
+  </div>
+</nav>
+<main>
+<article>
+  <div class="wrap">
+    <div class="crumb"><a href="/">Outlier</a> &nbsp;&rsaquo;&nbsp; <a href="/how-to/">How-to guides</a></div>
+    <h1>How to choose an MLX version of a GGUF model</h1>
+    <div class="byline-row">
+      <span class="byline"><a href="/about/">Matthew Kerr</a> &middot; Outlier &middot; published 2026-12-10</span>
+      <span class="updated-pill">Last updated <time datetime="2026-12-10">2026-12-10</time></span>
+    </div>
+    <div class="quick-answer">
+      <span class="qa-label">Quick answer</span>
+      <p>Look for an MLX copy made from the same model release as the GGUF you found. Match the size and edition before you download. If there is no suitable copy, convert the original compatible weights with MLX LM or keep the GGUF and use a runner that supports it.</p>
+    </div>
+<div class="pbox" data-pbox="answer">
+<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p class="pbox-price">Outlier Pro: $39 once</p>
+<p class="pbox-btns"><a class="pbox-dl" href="/download/" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+    <h2>Find out what your GGUF was made from</h2>
+    <p>Start at the page where you found the GGUF. Look for a link to the original model and write down the full release name. A file name may tell you how the weights were packed, while the model page can tell you where they came from. If there is a fine-tune or a revision listed, write that down too. Searching for only the family name can turn up a different release that looks close at a glance.</p>
+    <ol>
+      <li><strong>Match the size.</strong> Compare the parameter size in the original model name with the one on the MLX page. Two sizes from one family are different models even when the rest of the name matches.</li>
+      <li><strong>Match the edition.</strong> Look for the same chat or instruct edition if you plan to ask questions. A base edition can keep writing in the style of the text you gave it when you expected a reply.</li>
+      <li><strong>Check the source and licence.</strong> Look for the original release in the description of the MLX copy. Read the model licence for your planned use. If you cannot trace the copy back to the edition you wanted, keep looking.</li>
+    </ol>
+    <h2>Check the MLX files as a set</h2>
+    <p>The <a href="https://huggingface.co/mlx-community">MLX Community catalog</a> is one place to look for a ready-made copy. A GGUF can carry its weights and model information in one file. An MLX model normally comes as a set of files with weights, a config and tokenizer files. The config describes how to load the model, and the tokenizer tells it how to break text into pieces it can use. Keep the files from the same release together.</p>
+    <p>Check that the app you plan to use supports the model and that your Mac has enough memory to load it. Look at the listed download size too. The label on a GGUF describes how its weights are stored. Even when an MLX copy uses the same bit count, its packaging and the way it stores the weights can differ.</p>
+    <h2>Choose a route when a matching copy is missing</h2>
+    <p>If you have the original compatible weights, MLX LM supplies a converter. Start with that release so you can trace the result back to the model and edition you chose. If you have only the GGUF, a runner such as llama.cpp is the direct route to using that file. Renaming it leaves the contents as they were. The format guide below explains why reading a GGUF file into MLX can also lose the memory savings of some types of compressed weights.</p>
+    <h2>Try one short chat before relying on it</h2>
+    <p>Use a fresh chat and ask for a short answer with a format you can check, such as a one-sentence rewrite. If the model echoes the request or carries on where your prompt ends, check the edition and the chat template. A chat template shows the model which part is your message and where its reply should begin.</p>
+    <h2>What I did not test</h2>
+    <p>I did not convert a model or verify which files a particular app will accept for this guide. Use the source release and your app's compatibility notes to check the copy you choose.</p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>Can I rename a GGUF to make an MLX model?</h3>
+    <p>No. Use a matching MLX copy or convert the original compatible weights with MLX LM.</p>
+    <h3>Which part of the name matters most for chat?</h3>
+    <p>Match the release, size and chat or instruct edition, then check that the files come with the template for that edition.</p>
+
+<div class="pbox" data-pbox="end">
+<p class="pbox-price">Outlier Pro: $39 once</p>
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+    <section aria-labelledby="related">
+      <h3 id="related">Related pages</h3>
+      <ul>
+        <li><a href="/vs/gguf-vs-mlx-model-formats/">How GGUF and MLX files differ</a></li>
+        <li><a href="/how-to/import-your-own-model-into-a-mac-ai-app/">Check a custom model and its chat template</a></li>
+        <li><a href="/vs/mlx-vs-llama-cpp/">Compare MLX and llama.cpp</a></li>
+        <li><a href="/learn/open-weights-vs-open-source/">What an open-weights licence can mean</a></li>
+      </ul>
+    </section>
+  </div>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Outlier</span>
+    <span>Cloud models and online tools send requests when you use them.</span>
+    <span><a href="/privacy.html">Privacy</a> &middot; <a href="/learn/">Learn</a> &middot; <a href="https://outlier.host/">outlier.host</a></span>
+  </div>
+</footer>
+</body>
+</html>

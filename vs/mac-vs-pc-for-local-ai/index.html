@@ -213,6 +213,7 @@
     <h2>One architectural difference drives everything else</h2>
     <p>A discrete GPU has its own memory: a fixed pool of VRAM on a very wide bus. Apple Silicon has one pool shared by CPU and GPU. MLX, Apple's framework, notes that its arrays live in shared memory and run on either device without a copy. On the PC the model has to fit in VRAM. Spill into system RAM over PCIe and generation collapses. On the Mac, "VRAM" is whatever you bought, minus what macOS is using. So there is no wall at 32 GB, but there is no 1,792 GB/s bus either.</p>
 
+    <p>If the Mac on your desk is an iMac, <a href="/how-to/check-an-imac-for-local-ai/">check whether it has an Intel processor or Apple silicon</a> before choosing a runner.</p>
     <h2>What actually fits</h2>
     <p>Weights are the floor, not the total. You also need the KV cache, which grows with context, plus the runtime and the OS. Apple's ML research team measured footprints on a 24 GB MacBook Pro: Qwen 8B is 17.46 GB at BF16 and 5.61 GB at 4-bit, Qwen 14B 4-bit is 9.16 GB, GPT-OSS 20B at MXFP4 is 12.08 GB, and a Qwen 30B MoE 4-bit is 17.31 GB.</p>
 

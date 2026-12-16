@@ -217,6 +217,7 @@
 
     <p>Neither ships model weights, neither has a pricing page, and both are fully local, the only network traffic in the default path is pulling weights from Hugging Face. Neither documents telemetry or publishes a privacy policy, so that's absence of evidence, not a promise.</p>
 
+    <p>Before choosing distributed inference, <a href="/learn/when-to-run-local-ai-across-multiple-macs/">check whether you need separate chats, a host or one split run</a>.</p>
     <h2>The mechanism: unified memory, and where the time goes</h2>
     <p>MLX's central design decision is that arrays live in unified memory shared by CPU and GPU. There's no host-to-device copy step, and device placement is per operation rather than a whole-model commitment. On a Mac, where both already share one pool, that matches the hardware instead of emulating a discrete GPU that isn't there.</p>
 

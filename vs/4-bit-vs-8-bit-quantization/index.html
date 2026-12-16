@@ -237,6 +237,7 @@
 
     <p>Not all 4-bit is the same 4-bit. K-quants spend more bits on the most sensitive tensors, GPTQ minimizes per-layer output error, AWQ protects salient channels using activation statistics, and QLoRA's NF4 is described as information-theoretically optimal for normally distributed weights. On Apple silicon, MLX supports 2, 3, 4 (the default), 5, 6 and 8 bits, plus fixed-width mxfp4 and nvfp4.</p>
 
+    <p>For long chats, it helps to know <a href="/learn/kv-cache-quantization-vs-model-quantization/">how cache precision differs from the bits used for weights</a>.</p>
     <h2>4-bit is faster than 8-bit, not just smaller</h2>
 
     <p>This is the part people get backwards. Generation is memory-bandwidth-bound: every token streams the whole weight set through the compute units, so fewer bits means fewer bytes moved. llama.cpp's Llama-3.1-8B run, generation at 128 tokens: <strong>Q4_K_M 71.93 t/s, Q6_K 58.67 t/s, Q8_0 50.93 t/s, F16 29.17 t/s.</strong> Same hardware, same weights: a 1.4x edge over 8-bit, 2.5x over fp16.</p>

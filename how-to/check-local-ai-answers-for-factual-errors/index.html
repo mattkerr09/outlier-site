@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to check local AI answers for factual errors</title>
+  <meta name="description" content="Write an answer key, ask the same questions in a fresh chat with different wording, and mark facts as right, wrong or missing.">
+  <meta name="theme-color" content="#07060b">
+  <meta name="last-modified" content="2026-12-10">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="canonical" href="https://outlier.host/how-to/check-local-ai-answers-for-factual-errors/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to check local AI answers for factual errors">
+  <meta property="og:description" content="Write an answer key, ask the same questions in a fresh chat with different wording, and mark facts as right, wrong or missing.">
+  <meta property="og:url" content="https://outlier.host/how-to/check-local-ai-answers-for-factual-errors/">
+  <meta property="og:site_name" content="Outlier">
+  <meta property="og:image" content="https://outlier.host/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to check local AI answers for factual errors">
+  <meta name="twitter:description" content="Write an answer key, ask the same questions in a fresh chat with different wording, and mark facts as right, wrong or missing.">
+  <meta name="twitter:image" content="https://outlier.host/og-card.png">
+  <style>
+    :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--text); text-decoration: underline; }
+    .wrap { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(7,6,11,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text); font-size: 1.05rem; letter-spacing: -0.01em; }
+    .nav-brand:hover { color: var(--accent-light); text-decoration: none; }
+    .nav-logo { width: 26px; height: 26px; display: block; border-radius: 6px; }
+    .nav-links { display: flex; gap: 1.2rem; list-style: none; font-size: 0.92rem; }
+    .nav-links a { color: var(--text-mid); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    article { padding: 3rem 0 4rem; }
+    .crumb { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+    .crumb a { color: var(--text-dim); }
+    .crumb a:hover { color: var(--accent-light); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 1rem; font-weight: 700; }
+    .byline-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+    .byline { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); }
+    .updated-pill { font-family: var(--mono); font-size: 0.875rem; font-weight: 500; color: var(--green-light); padding: 0.2rem 0.6rem; border: 1px solid rgba(52,211,153,0.25); border-radius: 100px; background: rgba(52,211,153,0.06); display: inline-flex; align-items: center; }
+    .quick-answer { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+    .quick-answer .qa-label { display: block; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
+    .quick-answer p { margin-bottom: 0; }
+    article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
+    article p { margin-bottom: 1.1rem; }
+    article p strong { font-weight: 600; }
+    article ul, article ol { margin: 0.8rem 0 1.2rem 1.4rem; }
+    article li { margin-bottom: 0.4rem; }
+    article code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 4px; color: var(--accent-light); }
+    @media (max-width:640px){article :not(pre) > code{overflow-wrap:anywhere}}
+    article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: 0.92rem; }
+    @media (max-width:640px){article table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;background-image:linear-gradient(to right,var(--bg),rgba(7,6,11,0)),linear-gradient(to left,var(--bg),rgba(7,6,11,0)),linear-gradient(to right,rgba(255,255,255,.14),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.14),rgba(255,255,255,0));background-position:0 0,100% 0,0 0,100% 0;background-repeat:no-repeat;background-size:26px 100%,26px 100%,18px 100%,18px 100%;background-attachment:local,local,scroll,scroll}}
+    article th, article td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    article th[scope=row] { white-space: nowrap; }
+    article th[scope=col] { color: var(--text-mid); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--text-dim); font-size: 0.86rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+    footer a { color: var(--text-dim); }
+    footer a:hover { color: var(--accent-light); text-decoration: none; }
+    @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+</style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "How to check local AI answers for factual errors", "description": "Write an answer key, ask the same questions in a fresh chat with different wording, and mark facts as right, wrong or missing.", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/how-to/check-local-ai-answers-for-factual-errors/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "How-to guides", "item": "https://outlier.host/how-to/"}, {"@type": "ListItem", "position": 3, "name": "How to check local AI answers for factual errors", "item": "https://outlier.host/how-to/check-local-ai-answers-for-factual-errors/"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I score an answer that sounds certain but guesses a missing fact?", "acceptedAnswer": {"@type": "Answer", "text": "Mark the guess wrong for a question about what the source says. The right answer says the source leaves the fact out."}}, {"@type": "Question", "name": "Should I fix the answer before I score it?", "acceptedAnswer": {"@type": "Answer", "text": "Save and score the reply as written. Keep your corrected version in a separate note if you need it for work."}}]}
+  </script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
+<script src="/sale-bar.js?v=aa2c0ea2" data-app="outlier" defer></script>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="https://outlier.host/"><img src="/logo.png" alt="" class="nav-logo" width="26" height="26">Outlier</a>
+    <ul class="nav-links">
+      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/#app">App</a></li>
+    </ul>
+  </div>
+</nav>
+<main>
+<article>
+  <div class="wrap">
+    <div class="crumb"><a href="/">Outlier</a> &nbsp;&rsaquo;&nbsp; <a href="/how-to/">How-to guides</a></div>
+    <h1>How to check local AI answers for factual errors</h1>
+    <div class="byline-row">
+      <span class="byline"><a href="/about/">Matthew Kerr</a> &middot; Outlier &middot; published 2026-12-10</span>
+      <span class="updated-pill">Last updated <time datetime="2026-12-10">2026-12-10</time></span>
+    </div>
+    <div class="quick-answer">
+      <span class="qa-label">Quick answer</span>
+      <p>Write an answer key from a source you trust before you ask the model. Ask the same questions in two fresh chats, with different wording each time. Compare each fact with the source and mark what the model got right, got wrong or left out.</p>
+    </div>
+<div class="pbox" data-pbox="answer">
+<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p class="pbox-price">Outlier Pro: $39 once</p>
+<p class="pbox-btns"><a class="pbox-dl" href="/download/" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+    <h2>Make an answer key before opening the chat</h2>
+    <p>Use a short memo or file you can read on your own. Choose facts you would care about if the answer went into a real task. A memo might name the owner of a job and give the day it is due. Copy those facts and their source lines into your notes. Add a question about something the memo leaves open, like the budget. In your key, write that the source gives no budget.</p>
+    <p>Make one row for each fact, even if a single question asks for several facts. This helps when an answer keeps the deadline but gives it to the wrong person. If which source to trust is unclear, resolve that in your notes first. You need to know what counts as right before the model offers its own account.</p>
+    <h2>Change the wording and keep the task steady</h2>
+    <ol>
+      <li><strong>Ask directly.</strong> In a fresh chat with your local model, supply the memo. Ask who owns the job, when it is due and what the budget is. Ask the model to point to the lines it used and say when the source leaves a fact out.</li>
+      <li><strong>Ask in a different way.</strong> Try a request for a short handoff that gives the owner, due date and expected cost. Start a fresh chat with the same memo, model and settings. Keep both replies with the wording you used.</li>
+      <li><strong>Score one fact at a time.</strong> Mark a fact right if it agrees with the source, wrong if it contradicts the source or adds a guess, and missing if the reply skips it. For the budget question, saying the memo leaves it open is the right answer.</li>
+    </ol>
+    <h2>Check the evidence as well as the answer</h2>
+    <p>Find each quoted line in the source and read the sentence around it. A correct name may belong to a different task. Look for qualifiers like proposed, approved or due after sign-off. If a date changes meaning when one of those words disappears, record the mistake even when the date itself matches.</p>
+    <p>Keep the questions that found an error. If you later change the prompt or model, run those questions again with the same answer key. Use the notes to decide which facts you need to review by hand before using an answer. Give new source files their own answer keys.</p>
+    <h2>What I did not test</h2>
+    <p>I did not grade any replies for this guide. The memo is a practice example, and a check on your own memo tells you how those replies held up on that task.</p>
+
+    <h2>Frequently asked questions</h2>
+    <h3>How do I score an answer that sounds certain but guesses a missing fact?</h3>
+    <p>Mark the guess wrong for a question about what the source says. The right answer says the source leaves the fact out.</p>
+    <h3>Should I fix the answer before I score it?</h3>
+    <p>Save and score the reply as written. Keep your corrected version in a separate note if you need it for work.</p>
+
+<div class="pbox" data-pbox="end">
+<p class="pbox-price">Outlier Pro: $39 once</p>
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+    <section aria-labelledby="related">
+      <h3 id="related">Related pages</h3>
+      <ul>
+        <li><a href="/how-to/chat-with-a-pdf-or-csv-offline-on-mac/">Give a local chat a file to read</a></li>
+        <li><a href="/how-to/compare-ai-models-side-by-side-mac/">Compare models with your own prompts</a></li>
+        <li><a href="/data/local-ai-same-answer-every-time-mac/">How repeated local AI replies were checked</a></li>
+      </ul>
+    </section>
+  </div>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Outlier</span>
+    <span>Cloud models and online tools send requests when you use them.</span>
+    <span><a href="/privacy.html">Privacy</a> &middot; <a href="/learn/">Learn</a> &middot; <a href="https://outlier.host/">outlier.host</a></span>
+  </div>
+</footer>
+</body>
+</html>
