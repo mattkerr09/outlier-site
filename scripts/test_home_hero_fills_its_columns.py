@@ -29,10 +29,15 @@ def check(page):
         "expected two desktop hero columns"
     )
     assert "grid-column:1" in rule(css, ".hero .wrap > .hero-intro"), "intro belongs on the left"
-    assert {"grid-column:2", "grid-row:4"} <= set(rule(css, ".hero .wrap > [data-price-card]")), (
+    # 16 Dec (CEO sales to-do): the real first-launch screenshot takes the top of the right column, so every row below it
+    # moved down one: shot row 2, future line row 3, description row 4, price card row 5, Why pay row 6.
+    assert {"grid-column:2", "grid-row:2"} <= set(rule(css, ".hero .wrap > .hero-shot")), (
+        "the real screenshot belongs at the top of the right column, above the fold"
+    )
+    assert {"grid-column:2", "grid-row:5"} <= set(rule(css, ".hero .wrap > [data-price-card]")), (
         "keep the price card under the right-column description"
     )
-    assert {"grid-column:1/-1", "grid-row:5"} <= set(rule(css, ".hero .wrap > .nosub.whypay")), (
+    assert {"grid-column:1/-1", "grid-row:6"} <= set(rule(css, ".hero .wrap > .nosub.whypay")), (
         "the Why pay card must span both columns in the next row"
     )
     assert "grid-template-columns:repeat(3,minmax(0,1fr))" in rule(css, ".whypay .whypay-list"), (

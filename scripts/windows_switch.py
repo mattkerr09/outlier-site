@@ -54,8 +54,9 @@ EDITS = {
     "index.html": (
         ("One payment buys Pro. On Mac it includes all six models and every feature.",
          "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),
+        # 16 Dec (CEO sales to-do): the title and the WebPage name lead with what it is, in the words a buyer types.
         ("AI without the data center, local on your Mac",
-         "AI without the data center for Mac and Windows", 2),
+         "Private local AI for Mac and Windows", 2),
         ('AI without the data center, private on your Mac">', 'Private local AI for Mac and Windows">', 2),
         ("AI without the data center. Chats stay on your Mac unless",
          "Local AI for Mac and Windows. Chats stay on your computer unless", 4),
@@ -86,6 +87,11 @@ EDITS = {
         (HOME_COMPARE_MAC.format(tier="Pro"), HOME_COMPARE_WINDOWS.format(tier="Pro")),
         ("[data-buy], a[href*", "[data-buy], [data-windows-download], a[href*"),
         (MAC_NOTE, MAC_LINK_HELPER),
+        # 16 Dec (CEO sales to-do): the who-is-it-for lines name Windows only while the Windows download is live.
+        ("For people who want AI chat and a coding assistant on their own Mac, and to keep client files or code on their own disk.",
+         "For people who want AI chat on a Mac or Windows PC and a coding assistant on a Mac, and to keep client files or code on their own disk."),
+        ("People who want AI chat and a coding assistant on their own Mac: writers, students, developers, and anyone who keeps client files or code on their own disk. It needs Apple Silicon (M1 or newer) and macOS 15 or later. It is not as good as the best cloud coding agents yet.",
+         "People who want AI chat on their own Mac or Windows PC, a coding assistant on their Mac, or both: writers, students, developers, and anyone who keeps client files or code on their own disk. On Mac it needs Apple Silicon (M1 or newer) and macOS 15 or later. On Windows it needs Windows 10 22H2 or 11, 64-bit with AVX2, and offers Nano and Lite. It is not as good as the best cloud coding agents yet.", 2),
     ),
     "download/index.html": PBOX + (
         ("<title>Download Outlier | Outlier</title>", "<title>Download Outlier for Mac and Windows</title>"),
