@@ -100,6 +100,7 @@ def check_discovery(raw, slug, entries, hub, hosts):
     url = f"/{slug}/"
     dates = DATE_LINE.search(raw)
     assert dates and dates.groups() == (DATE, DATE), "missing or incorrect visible update date"
+    assert f"published {DATE}" in raw, "byline must show the first live date"
     assert HOST + url in entries, "new page missing from sitemap"
     assert entries[HOST + url] == dates[2], "sitemap lastmod must match visible date"
     assert url in anchor_paths(hub), "new page missing from hub"
@@ -300,6 +301,8 @@ class Route2Pages(unittest.TestCase):
         self.assert_control(sitemap_entries, sitemap, entry, entry * 2, "duplicate sitemap URL")
         self.assert_control(lambda src: check_discovery(src, slug, entries, hub, hosts),
                             raw, 'Last updated <time', 'Updated <time', "visible update date")
+        self.assert_control(lambda src: check_discovery(src, slug, entries, hub, hosts),
+                            raw, f"published {DATE}", "published 2026-12-09", "byline must show the first live date")
         for new_entries, error in (
             ({key: value for key, value in entries.items() if key != HOST + url}, "missing from sitemap"),
             ({**entries, HOST + url: "2026-12-09"}, "sitemap lastmod must match"),
