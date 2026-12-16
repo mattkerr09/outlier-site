@@ -163,6 +163,10 @@ class BestPagesUnranked(unittest.TestCase):
         for path in PAGES:
             with self.subTest(page=path):
                 before, after = base_text(path), (ROOT / path).read_text()
+                # 2026-12-16 re-read of Ollama, LM Studio, Jan and GPT4All prices and licences (ops wall/facts/G1.md)
+                before = before.replace(
+                    'data-claims-checked="2026-11-20" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-11-20',
+                    'data-claims-checked="2026-12-16" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-12-16')
                 self.assertEqual(CLAIMS.findall(before), CLAIMS.findall(after))
                 for byline in re.findall(r'<span class="byline">.*?</span>', before):
                     self.assertIn(byline, after)
@@ -265,6 +269,10 @@ class BestPagesUnranked(unittest.TestCase):
             ("best/best-ai-assistant-mac-2026/index.html", "h3", r'Jan|LM Studio|Ollama|Apple Intelligence|ChatGPT|Claude|Copilot|Google AI Plus'),
         ):
             before, after = base_text(path), (ROOT / path).read_text()
+            # 2026-12-16 re-read: Ollama made MLX its default on Apple silicon in 0.40.0 (github.com/ollama/ollama/releases/tag/v0.40.0)
+            before = before.replace(
+                "Cross-platform, runs GGUF models via llama.cpp, and has one of the largest model libraries around",
+                "Cross-platform, runs GGUF models via llama.cpp (and, since version 0.40.0, runs supported models on MLX by default on Apple silicon), and has one of the largest model libraries around")
             blocks = re.findall(r'<'+tag+r'>(?:'+rival+r')</'+tag+r'>(.*?)(?=<h[23]>|\Z)', before, re.S)
             self.assertTrue(blocks)
             for block in blocks:

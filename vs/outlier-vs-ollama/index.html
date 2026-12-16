@@ -196,8 +196,8 @@
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-05-19</span>
       <span class="updated-pill">Last updated 2026-12-16</span>
-      <span class="byline" data-claims-checked="2026-11-23" data-claims-set="Ollama">Ollama prices and plans checked 2026-11-23</span>
-      <span class="byline" data-claims-checked="2026-11-22" data-claims-set="LM Studio, Jan and Msty Studio">LM Studio, Jan and Msty Studio prices and requirements checked 2026-11-22</span>
+      <span class="byline" data-claims-checked="2026-12-16" data-claims-set="Ollama">Ollama prices and plans checked 2026-12-16</span>
+      <span class="byline" data-claims-checked="2026-12-16" data-claims-set="LM Studio, Jan and Msty Studio">LM Studio, Jan and Msty Studio prices and requirements checked 2026-12-16</span>
     </div>
 
 <div class="pbox" data-pbox="top">
@@ -219,16 +219,16 @@
 </div>
 
 
-    <p class="lead">Ollama is the most popular way to run a model on your own machine. It's free to run locally, it's open source, and the GGUF library is enormous. It is also no longer only local: Ollama now sells <a href="https://ollama.com/pricing">cloud inference</a>, hosted primarily in the United States, with some capacity routed to Europe. Outlier runs no cloud at all. There is no server of ours for your prompt to reach. Outlier picks a narrower fight. Its Mac app uses MLX, and its paged-MoE engine runs Plus 397B on a 64 GB Mac. Two very different design centers. Below is where each one actually wins.</p>
+    <p class="lead">Ollama says more than 10 million developers use it every month (<a href="https://ollama.com/">ollama.com</a>). It's free to run locally, it's open source, and the GGUF library is enormous. It is also no longer only local: Ollama now sells <a href="https://ollama.com/pricing">cloud inference</a>, hosted primarily in the United States, with some capacity routed to Europe. Outlier runs no cloud at all. There is no server of ours for your prompt to reach. Outlier picks a narrower fight. Its Mac app uses MLX, and its paged-MoE engine runs Plus 397B on a 64 GB Mac. Two very different design centers. Below is where each one actually wins.</p>
 
     <h2>What each one is</h2>
       <ul>
-        <li>Ollama runs everywhere and is open source; it uses GGUF models, and since version 0.19 (March 2026) it also runs on MLX on Apple silicon, in preview for some models. Outlier uses MLX on Mac.</li>
+        <li>Ollama runs everywhere and is open source; it uses GGUF models, and since version 0.19 (March 2026) it also runs on MLX on Apple silicon, which became its default there for supported models in version 0.40.0 (September 2026). Outlier uses MLX on Mac.</li>
         <li>Outlier's trick: <strong>paged MoE streaming runs Plus 397B on 64 GB</strong>. Ollama can't.</li>
         <li>Pick Ollama if you need cross-platform support or the biggest open-source catalog.</li>
         <li>Pick Outlier for the built-in agent loop and project memory (both Pro), and oversized MoE models.</li>
       </ul>
-    <p><strong>Ollama</strong> is a command-line runtime and HTTP server for local models. You get a model registry and a chat REPL, plus an OpenAI-compatible API. Its backend grew out of llama.cpp and its library is GGUF; since version 0.19 (30 March 2026) it also runs on Apple&rsquo;s MLX on Apple silicon, announced as a preview for some models (<a href="https://ollama.com/blog/mlx">Ollama&rsquo;s post</a>). It runs on macOS, Linux, and Windows, and it's free and open source under the <a href="https://github.com/ollama/ollama">MIT license</a>. Honestly, the "ollama pull" then "ollama run" loop is about as clean as local-LLM setup gets.</p>
+    <p><strong>Ollama</strong> is a command-line runtime and HTTP server for local models. You get a model registry and a chat REPL, plus an OpenAI-compatible API. Its backend grew out of llama.cpp and its library is GGUF; since version 0.19 (30 March 2026) it also runs on Apple&rsquo;s MLX on Apple silicon, announced as a preview for some models (<a href="https://ollama.com/blog/mlx">Ollama&rsquo;s post</a>), and since version 0.40.0 (25 September 2026) models the MLX runtime supports run on it by default on Apple silicon (<a href="https://github.com/ollama/ollama/releases/tag/v0.40.0">release notes</a>). It runs on macOS, Linux, and Windows, and it's free and open source under the <a href="https://github.com/ollama/ollama">MIT license</a>. Honestly, the "ollama pull" then "ollama run" loop is about as clean as local-LLM setup gets.</p>
     <p><strong>Outlier</strong> is a Mac desktop app. There's a chat UI, an agent loop wired to MCP tools, a project memory layer, and an inference backend built on Apple's MLX framework. On Apple silicon the models are MLX-native and 4-bit quantized. The free tier covers Nano and Lite and it's genuinely usable, while Pro opens up the bigger models, the agent, project memory and vision.</p>
 
     <h2>Where Ollama wins</h2>
@@ -243,7 +243,7 @@
     <h2>Where Outlier wins</h2>
     <ul>
       <li><strong>Running models bigger than your RAM.</strong> On a 64 GB Mac, Ollama is comfortable up to about 50 GB of model once you account for OS overhead. Plus 397B weighs 209 GB. llama.cpp can memory-map a file that big, but it would reread weights from disk on nearly every token and crawl. The V9 paged engine runs the whole 397B model at roughly 18 GB peak OS RSS, streaming individual expert tensors off the SSD as they're needed. This is the thing Outlier was built to do.</li>
-      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama now has an MLX backend too (in preview since March 2026). Against its llama.cpp engine we measured both on one M1 Ultra, running the same base model, Qwen3.5-4B, in three timed runs each. Outlier decoded about 8% faster, at 92.6 tokens a second to Ollama&rsquo;s 85.8. Ollama showed its first word about 1.9 seconds sooner, 3.39 s to Outlier&rsquo;s 5.25 s, on a 4,100-token prompt. The model files differ (Outlier&rsquo;s MLX 4-bit build, Ollama&rsquo;s Q4_K_M), so read this as one machine and one model size.</li>
+      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama has an MLX backend too: a preview from March 2026, and the default on Apple silicon for supported models since version 0.40.0 (September 2026). In our test Ollama ran its Q4_K_M GGUF build on its llama.cpp engine, not that MLX path. We measured both on one M1 Ultra, running the same base model, Qwen3.5-4B, in three timed runs each. Outlier decoded about 8% faster, at 92.6 tokens a second to Ollama&rsquo;s 85.8. Ollama showed its first word about 1.9 seconds sooner, 3.39 s to Outlier&rsquo;s 5.25 s, on a 4,100-token prompt. The model files differ (Outlier&rsquo;s MLX 4-bit build, Ollama&rsquo;s Q4_K_M), so read this as one machine and one model size.</li>
       <li><strong>Bundled UX.</strong> Chat is free; agent mode, project memory, file editing and vision come with Pro. It's all one app. Nothing to wire up.</li>
       <li><strong>Models tuned for the lineup.</strong> Core 27B scored 0.951 on HumanEval pass@1 in <a href="/data/outlier-tier-benchmarks-2026-08/">our August run</a>, and every tier is calibrated so the experience stays coherent across all 6.</li>
     </ul>
@@ -254,7 +254,7 @@
       <tbody>
         <tr><td>Platforms</td><td>Mac, Linux, Windows</td><td>Apple Silicon Macs and Windows PCs</td></tr>
         <tr><td>License</td><td>MIT (OSS)</td><td>Proprietary app, free Nano+Lite tier</td></tr>
-        <tr><td>Format</td><td>GGUF; MLX on Apple silicon in preview since 0.19</td><td>MLX 4-bit</td></tr>
+        <tr><td>Format</td><td>GGUF; MLX on Apple silicon, the default for supported models since 0.40.0</td><td>MLX 4-bit</td></tr>
         <tr><td>Models &gt; available RAM</td><td>Not designed for it (llama.cpp can memory-map one, very slowly)</td><td>On Mac, Plus 397B via the V9 paged engine (~2.0 tok/s on an M1 Ultra)</td></tr>
         <tr><td>Max model on 64 GB Mac</td><td>~50 GB (e.g., Qwen 70B 4-bit)</td><td>397B via streaming</td></tr>
         <tr><td>Speed, Qwen3.5-4B on an M1 Ultra (our test, three timed runs)</td><td>Ollama 0.40.17, Q4_K_M: 85.8 tok/s; first token 3.39 s</td><td>Nano, MLX 4-bit (1.11.1020): 92.6 tok/s; first token 5.25 s</td></tr>
@@ -269,7 +269,7 @@
     <p>Need cross-platform, want open source, and your hardware can already load the model you need at full size? Ollama is your answer. On a Mac, want the polished all-in-one app, and want the option to run MoE models bigger than your RAM should allow? That's Outlier. And you don't have to choose. Plenty of developers keep Ollama running as a scripting backend and use Outlier as the app they actually sit in front of all day.</p>
 
     <h2>Other Ollama alternatives with a Mac app</h2>
-    <p>If what you want from an Ollama alternative is a nicer app to chat in, four are worth a look on a Mac, mine included. Here is what each one's own site said on 22 November 2026:</p>
+    <p>If what you want from an Ollama alternative is a nicer app to chat in, four are worth a look on a Mac, mine included. Here is what each one's own site said on 16 December 2026:</p>
     <table>
       <thead><tr><th>App</th><th>Price to run models on your Mac</th><th>Mac it needs</th><th>What its site says about memory</th></tr></thead>
       <tbody>

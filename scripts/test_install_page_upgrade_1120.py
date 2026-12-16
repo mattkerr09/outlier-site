@@ -43,7 +43,7 @@ for block in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</scrip
 check(ld == vis_faq, "FAQ JSON-LD differs from the visible FAQ")
 check("Can a 16 GB Mac run local AI?" in vis_faq and len(vis_faq) == 6, "16 GB FAQ missing or FAQ count wrong")
 
-check('<meta name="last-modified" content="2026-11-20">' in PAGE and "Last updated 2026-11-20" in PAGE and '"dateModified": "2026-11-20"' in PAGE, "install dates not 20 November 2026")
+check('<meta name="last-modified" content="2026-12-16">' in PAGE and "Last updated 2026-12-16" in PAGE and '"dateModified": "2026-12-16"' in PAGE, "install dates not 16 December 2026 (re-read of LM Studio, Ollama and Msty Studio versions)")
 body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", PAGE, flags=re.S)
 check(not re.search("[–—]", body), "em or en dash in the page")
 for word in [" best ", "fastest", "#1", "unlike ", "only app"]:
