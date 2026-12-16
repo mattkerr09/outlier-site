@@ -41,7 +41,8 @@ FACTS = (
     "14 July 2026", "50 megawatts or more", "At least 120 communities", "More than 300 local moratoriums",
     "150-day pause", "18 October 2027", "3 to 2", "120-day pause", "13 January 2026", "through the end of 2028",
     "100 million dollars", "about 20 gigawatts", "about 1,525 megawatts", "S. 4214", "25 March 2026",
-    "seven days ahead", "60 days or less",
+    "seven days ahead", "60 days or less", "imminent and substantial threat", "G.S. 160D-601", "were continued",
+    "current and expected utility demand", "Hutch Post reported", "Often not, but it depends on the wording",
 )
 CONFIRMED_BY = {  # which fetched page carries each number, so a reviewer can re-read it
     "S. 5889": "govinfo BILLS-119s5889is", "20 megawatts or more": "govinfo BILLS-119s5889is, Sec. 2",
@@ -157,6 +158,9 @@ class MoratoriumPage(unittest.TestCase):
         faq = schema(raw, "FAQPage")["mainEntity"][0]
         for old, new, error in (
             ("S. 5889", "S. 5890", "missing fact: S. 5889"),
+            ("imminent and substantial threat", "imminent threat", "missing fact: imminent and substantial threat"),
+            ("G.S. 160D-601", "G.S. 160D-602", "missing fact: G.S. 160D-601"),
+            ("were continued", "were dropped", "missing fact: were continued"),
             ("20 megawatts or more", "50 megawatts or more", "missing fact: 20 megawatts or more"),
             ("At least 120 communities", "At least 220 communities", "missing fact: At least 120 communities"),
             ("through the end of 2028", "through the end of 2027", "missing fact: through the end of 2028"),
