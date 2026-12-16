@@ -36,7 +36,9 @@ REPO = "Outlier-host/outlier-app-releases"
 
 #: Every way the site states the CURRENT download size. Group "mb" is the figure.
 SHAPES = [
-    re.compile(r"Download free \((?P<mb>\d{2,4}) MB\)"),
+    # A button that names its platform ("Download for Mac (277 MB)") is the same claim as "Download free (277 MB)":
+    # the top-strip work relabels the box buttons on pages that also offer Windows, and the size must follow either label.
+    re.compile(r"Download (?:free|for Mac|Outlier for Mac) \((?P<mb>\d{2,4}) MB\)"),
     re.compile(r"\(free update\) (?:&middot;|·) (?P<mb>\d{2,4}) MB"),
     re.compile(r"The DMG itself is about (?P<mb>\d{2,4}) MB"),
     re.compile(r"<code>\.dmg</code> \(about (?P<mb>\d{2,4}) MB\)"),

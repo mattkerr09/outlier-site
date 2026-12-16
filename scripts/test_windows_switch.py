@@ -15,6 +15,7 @@ import pytest
 
 import bump_site_version
 import home_faq_jsonld
+import top_download
 import windows_switch
 
 
@@ -107,7 +108,10 @@ def build_live_site(site):
     switch(site)
     after = hashes(site)
     assert after.keys() == before.keys()
-    assert {name for name in before if before[name] != after[name]} == set(PAGES)
+    # The Download strip above the Quick answer (top_download) follows the same switch, so its pages change too.
+    strip_pages = set(top_download.pages(site))
+    assert strip_pages, "no answer page carries the Download strip"
+    assert {name for name in before if before[name] != after[name]} == set(PAGES) | strip_pages
     return site
 
 

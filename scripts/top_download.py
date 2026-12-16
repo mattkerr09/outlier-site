@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Put Download for Mac and Download for Windows above the fold on every answer page.
+
+    python3 scripts/top_download.py [--check]     # write, or only report what would change
+
+WHY (CEO order, 2026-12-16). Over 28 days Google
+sent outlier.host 630 visitors (88% bounce). 52% of them were on a Mac or Windows PC, 23% on Windows. The ten pages
+Google sends most visitors to keep their Download (when they have one at all) 650 to 1,570 px down: below the first
+screen at 1280 x 800 on 7 of 9 article pages and on all 9 at 375 x 812. Only 3 of the 9 offered a Windows Download in
+the page's box. The home page, which has a Download for Mac above the fold, kept 5 of its 40 Google visitors as
+downloads (12.5%), 10 times the rate of the article pages (about 13 downloads from about 456 visitors, 2.9% at most).
+
+WHAT. A small strip right under the headline block and before the Quick answer: one line saying the app is free to
+start, the two Download buttons, and the requirements. It reuses the page's own `.pbox` look and button colours (no
+new CSS), carries no price (so the sale and the price carriers are untouched) and has its own counting tags
+(`<page>-top`, `<page>-top-windows`) so the hub shows how many downloads start there.
+
+PHONES GET NO STRIP (CEO, "go B"). A phone or tablet cannot install either build, and the strip would push the Quick
+answer down the screen. A one-line inline script at the end of the strip removes it before it paints (PHONE_OFF); the
+same test is in js/mac-only.js, which also removes it if that script did not run, so the email button keeps its old
+place under the answer box's own Download link.
+
+HOW IT STAYS HONEST
+- The Windows button follows data/windows_release.json like every other Windows button: windows_switch calls
+  `remove` before it normalises a page and `add` after, so `windows_switch.py --off` takes the Windows button AND the
+  Windows wording out of the strip, and a later run puts both back.
+- The Mac link is the page's own answer-box Download link with only the tag changed, so the release bump (which
+  re-points every Mac installer link) and the download gates see one more ordinary link.
+- A page that shows a Download for Windows must name the platform on every other installer button, or a Windows
+  visitor reaching the box lower down takes the Mac installer from a button that only says "Download free"
+  (test_download_links_release_facts_1216 refuses such a page). So with Windows on, the box's Mac buttons read
+  "Download for Mac" (and "Download Outlier for Mac"); with Windows off they read as they did before. Pages in
+  windows_switch.BUTTONS already name both platforms and are left alone.
+- Idempotent: a page that has the strip is rewritten to the same bytes.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from wrap_counting_links import DL_WORKER  # noqa: E402
+
+#: The hub keeps 60 characters of a tag (product_box.SRC_MAX); the page part is shortened, never the suffix.
+SRC_MAX = 60
+MARK = 'data-pbox="top"'
+QUICK = '<div class="quick-answer">'
+ANSWER = 'data-pbox="answer"'
+#: One block: the strip starts at its opening div and ends at the first closing div (it holds no nested div).
+BLOCK = re.compile(r'<div class="pbox" data-pbox="top">\n.*?\n</div>\n\n?', re.S)
+MAC_LINK = re.compile(
+    r'<a class="pbox-dl" href="' + re.escape(DL_WORKER) + r'\?src=[a-z0-9-]+&amp;to='
+    r'(https://github\.com/Outlier-host/outlier-app-releases/releases/download/v[^/"]+/Outlier-[^/"]+-arm64\.dmg)"'
+)
+WIN_ONLY_REQ = "Free to start (Nano and Lite). macOS 15+, Apple silicon."
+#: A phone or tablet can install neither build, and the strip would push the Quick answer down a screen on a page whose
+#: visitors mostly leave at once (CEO, 2026-12-16, "go B"): they get no strip. It goes before it paints. The test is the
+#: one js/mac-only.js uses for "phone" (an iPhone, an iPad, an Android device, or a Mac-looking device with a touch screen).
+PHONE_OFF = (
+    "(function(){var u=navigator.userAgent||'';"
+    "if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){"
+    "var e=document.currentScript.parentNode;e.parentNode.removeChild(e);}})();"
+)
+
+
+def page_tag(rel: str) -> str:
+    rel = re.sub(r"/index\.html$", "", rel)
+    rel = re.sub(r"\.html$", "", rel)
+    return re.sub(r"[^a-z0-9-]+", "-", rel.lower()).strip("-")[:80] or "page"
+
+
+def src(rel: str, suffix: str) -> str:
+    return page_tag(rel)[:SRC_MAX - len(suffix)].rstrip("-") + suffix
+
+
+def wants_strip(text: str) -> bool:
+    """An answer page: a Quick answer, then the answer box whose Mac Download link the strip copies.
+
+    A page whose box already comes before its Quick answer (the /macs/ chip pages) has its Download high already."""
+    if QUICK not in text or ANSWER not in text or text.index(ANSWER) < text.index(QUICK):
+        return False
+    return MAC_LINK.search(text, text.index(ANSWER)) is not None
+
+
+#: A Mac installer button outside the strip (the strip's own tags end -top / -top-windows).
+OTHER_MAC_BUTTON = (
+    r'(<a\b[^>]*href="' + re.escape(DL_WORKER) + r'\?src=(?![a-z0-9-]*-top(?:-windows)?&amp;)[a-z0-9-]+&amp;to='
+    r'[^"]+\.dmg"[^>]*>)'
+)
+SIZE = r'((?: \([^)<]*\))?)</a>'
+UNNAMED = re.compile(OTHER_MAC_BUTTON + r'Download (free|Outlier)' + SIZE)
+NAMED = re.compile(OTHER_MAC_BUTTON + r'Download (for Mac|Outlier for Mac)' + SIZE)
+
+
+def relabel(text: str, rel: str, windows_on: bool) -> str:
+    """Name the platform on the box's own Mac buttons while the page also offers Windows, and undo it when it does not."""
+    from windows_switch import BUTTONS  # lazy: windows_switch imports this module
+
+    if rel in BUTTONS:
+        return text
+    if windows_on:
+        return UNNAMED.sub(lambda m: m.group(1) + ("Download for Mac" if m.group(2) == "free" else "Download Outlier for Mac")
+                           + m.group(3) + "</a>", text)
+    return NAMED.sub(lambda m: m.group(1) + ("Download free" if m.group(2) == "for Mac" else "Download Outlier")
+                     + m.group(3) + "</a>", text)
+
+
+def remove(text: str) -> str:
+    return BLOCK.sub("", text)
+
+
+def mac_installer(text: str) -> str:
+    match = MAC_LINK.search(text, text.index(ANSWER))
+    if not match:
+        raise ValueError("no Mac Download link in the answer box")
+    return match.group(1)
+
+
+def strip(rel: str, dmg: str, windows_url: str | None) -> str:
+    from windows_switch import PBOX  # lazy: windows_switch imports this module
+
+    mac = f'<a class="pbox-dl" href="{DL_WORKER}?src={src(rel, "-top")}&amp;to={dmg}" rel="nofollow">Download for Mac</a>'
+    if windows_url is None:
+        label, buttons, req = "Free to start on Mac", mac, WIN_ONLY_REQ
+    else:
+        href = f"{DL_WORKER}?src={src(rel, '-top-windows')}&amp;to={quote(windows_url, safe=':/')}"
+        win = (f'<a class="pbox-dl" data-windows-download href="{href}" rel="nofollow">Download for Windows</a>')
+        label, buttons = "Free to start on Mac and Windows", f"{mac} {win}"
+        req = PBOX[2][1].strip()      # "Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, ..."
+    return (
+        '<div class="pbox" data-pbox="top">\n'
+        f'<p class="pbox-price">{label}</p>\n'
+        f'<p class="pbox-btns">{buttons}</p>\n'
+        f'<p class="pbox-req">{req}</p>\n'
+        f'<script>{PHONE_OFF}</script>\n'
+        '</div>\n\n'
+    )
+
+
+def add(text: str, rel: str, windows_url: str | None) -> str:
+    """The page with its strip (re)written: before the Quick answer, after the headline block."""
+    if not wants_strip(text):
+        return remove(text)
+    text = relabel(remove(text), rel, windows_url is not None)
+    at = text.index(QUICK)
+    at = text.rfind("\n", 0, at) + 1           # the start of the Quick answer's line
+    return text[:at] + strip(rel, mac_installer(text), windows_url) + text[at:]
+
+
+def html_pages(root: Path) -> list[str]:
+    """The tracked pages; a staged copy of the site with no .git is read from the folder."""
+    try:
+        names = subprocess.check_output(["git", "ls-files", "-z", "--", "*.html"], cwd=root,
+                                        stderr=subprocess.DEVNULL).decode().split("\0")
+    except (subprocess.CalledProcessError, OSError):
+        names = [str(path.relative_to(root)) for path in sorted(root.rglob("*.html"))]
+    return [name for name in names if name]
+
+
+def pages(root: Path = ROOT) -> list[str]:
+    found = []
+    for name in html_pages(root):
+        text = (root / name).read_text(encoding="utf-8")
+        if wants_strip(text) or MARK in text:
+            found.append(name)
+    return found
+
+
+def apply(root: Path = ROOT, *, check: bool = False) -> list[str]:
+    from windows_switch import RECORD, live_installer_url
+
+    url = live_installer_url(root / RECORD)
+    changed = []
+    for rel in pages(root):
+        path = root / rel
+        before = path.read_text(encoding="utf-8")
+        after = add(before, rel, url)
+        if after != before:
+            changed.append(rel)
+            if not check:
+                path.write_text(after, encoding="utf-8")
+    return changed
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="write nothing; exit 1 if a page would change")
+    args = parser.parse_args()
+    try:
+        changed = apply(check=args.check)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"top_download: {error}\n")
+    print(f"top_download: {len(changed)} page(s) " + ("would change" if args.check else "written"))
+    return 1 if args.check and changed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

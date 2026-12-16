@@ -13,10 +13,23 @@
     : null;
   if (!kind) return;                                   // a Mac, or not sure: show nothing
   var phone = kind === 'iPhone' || kind === 'iPad' || kind === 'Android';
+  // Whether the page offers Windows its own installer (read before the top strip goes, which carries one such button).
+  var win = !!document.querySelector('a[data-windows-download]');
+  // A phone or tablet can install neither, so it gets no Download strip (the strip's own inline script removes it
+  // before it paints; this is the same removal for a page whose inline script did not run). The email button then
+  // sits under the answer box's Download, where it always was.
+  if (phone) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pbox="top"]'), function (e) {
+      if (e.parentNode) e.parentNode.removeChild(e);
+    });
+  }
   // An attributed hub URL ends in &ls=... or &ct=1, after the installer.
   var mac = 'a[href$=".dmg"], a[href*=".dmg&"]';
   var links = document.querySelectorAll(mac);
   if (!links.length) return;
+  // What the note says the app runs on: the Mac, and Windows too wherever the page offers a Windows installer.
+  var RUNS = win ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'
+    : 'Outlier runs on Apple Silicon Macs (macOS 15+).';
 
   // Legacy pages without the offer loader also use this helper.
   var after = document.afterOutlierClick || function (e, fn) {
@@ -27,6 +40,17 @@
   function track(name, props) {
     if (window.plausible) { try { window.plausible(name, { props: props }); } catch (e) {} }
   }
+  // A click on a Mac installer from a device that is not a Mac is counted, whether or not the note below is shown.
+  function watchMacClicks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest(mac) : null;
+      if (a && a.href) after(e, function () {
+        track('Download non-Mac', { platform: kind, page: location.pathname });
+      });
+    }, true);
+  }
+  // A page that offers Windows its own installer says nothing about "Mac only" to a Windows visitor.
+  if (kind === 'Windows' && win) { watchMacClicks(); return; }
   function macUrl() {
     var url = 'https://outlier.host/?utm_source=phone-share&utm_medium=share';
     if (typeof window.kcCarry === 'function') { try { url = window.kcCarry(url); } catch (e) {} }
@@ -102,11 +126,11 @@
       note.appendChild(b);
       var req = document.createElement('span');
       req.className = 'mac-only-req';
-      req.textContent = 'Outlier runs on Apple Silicon Macs (macOS 15+).';
+      req.textContent = RUNS;
       note.appendChild(req);
     } else {
       note.className = 'mac-only-note';
-      note.appendChild(document.createTextNode('Outlier runs on Apple Silicon Macs (macOS 15+). Not at your Mac? '));
+      note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
       b.className = 'mac-link-line';
       b.textContent = 'Send yourself the Mac link.';
       b.addEventListener('click', function (e) { after(e, sendLink); });
@@ -115,10 +139,5 @@
     box.parentNode.insertBefore(note, box.nextSibling);
   });
 
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest(mac) : null;
-    if (a && a.href) after(e, function () {
-      track('Download non-Mac', { platform: kind, page: location.pathname });
-    });
-  }, true);
+  watchMacClicks();
 })();

@@ -7,6 +7,7 @@ import re
 import subprocess
 from urllib.parse import parse_qs, urlsplit
 
+import top_download
 from windows_switch import ARTICLE_EDITS, ARTICLE_REQ, RECORD, live_installer_url
 from product_box import OS_REQ, REFUND, STYLE, TAX
 from test_due_107_139_151_1207 import TITLES as PINNED_TITLES, schema
@@ -75,10 +76,12 @@ def check_box(path, raw):
     buy_query = parse_qs(urlsplit(buy).query)
     assert download_query.get("src") == buy_query.get("src") == [expected_src], path
     box = raw[start:end]
-    live = f"{path}/index.html" in ARTICLE_EDITS and live_installer_url(ROOT / RECORD)
+    windows = live_installer_url(ROOT / RECORD)
+    live = f"{path}/index.html" in ARTICLE_EDITS and windows
     if live:
         assert 'data-windows-download' in box and '>Download for Windows</a>' in box, path
-    label = "Download for Mac" if live else "Download free"
+    # With Windows on, the Download strip above the answer offers it, so the box names its Mac button too.
+    label = "Download for Mac" if live or (windows and top_download.MARK in raw) else "Download free"
     assert re.search(rf'<a class="pbox-dl" href="[^"]+" rel="nofollow">{label}</a>', box), path
     assert re.search(r'<a class="pbox-buy" [^>]*rel="nofollow">Buy Pro</a>', box), path
     requirements = ARTICLE_REQ[1] if live else f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. "

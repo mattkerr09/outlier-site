@@ -105,7 +105,9 @@ def check(html):
     article = blocks(html, 'article')[0]
     hrefs = Markup(article).hrefs
     assert not KEPT_HREFS - Counter(hrefs), 'Original article href lost'
-    downloads = [urlsplit(h) for h in hrefs if urlsplit(h).path == '/dl/outlier']
+    # The Download strip above the quick answer (top_download, tags ...-top and ...-top-windows) is counted on its own.
+    downloads = [urlsplit(h) for h in hrefs if urlsplit(h).path == '/dl/outlier'
+                 and not re.search(r'-top(?:-windows)?$', parse_qs(urlsplit(h).query).get('src', [''])[0])]
     assert len(downloads) == 3
     windows = parse_qs(downloads.pop(1).query)
     release = json.loads((ROOT / 'data/windows_release.json').read_bytes())

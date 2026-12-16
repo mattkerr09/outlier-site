@@ -81,3 +81,21 @@ def test_byline_check_reaches_prose_before_a_site_move(tmp_path, monkeypatch):
     change = compute(tmp_path, ["https://outlier.host/lesson/"])["https://outlier.host/lesson/"]
     assert change.commit == first
     assert visible.last_body_change(path) == change.date == date(2026, 9, 1)
+
+
+def test_the_download_strip_between_the_dateline_and_the_quick_answer_keeps_the_page_surveyed(tmp_path):
+    # top_download puts a product strip there. Left as visible text it stopped DATELINE matching ("Updated <date>"
+    # must come right before "Quick answer") and 46 dated pages dropped out of the survey on 2026-12-16.
+    page = tmp_path / "lesson" / "index.html"
+    page.parent.mkdir()
+    base = ('<article><p>Last updated 2026-08-26</p>{strip}<div class="quick-answer"><span>Quick answer</span>'
+            '<p>The answer.</p></div></article>')
+    strip = ('<div class="pbox" data-pbox="top">\n<p class="pbox-price">Free to start on Mac and Windows</p>\n'
+             '<p class="pbox-btns"><a class="pbox-dl" href="/dl/outlier">Download for Mac</a></p>\n</div>\n')
+    for body in (base.format(strip=""), base.format(strip=strip)):
+        page.write_text(body, encoding="utf-8")
+        found = visible.DATELINE.search(visible.visible_text(str(page)))
+        assert found and found.group(1) == "2026-08-26", body[:120]
+    # The strip hides only itself: another product box in the same place is still visible text.
+    page.write_text(base.format(strip=strip.replace('data-pbox="top"', 'data-pbox="other"')), encoding="utf-8")
+    assert not visible.DATELINE.search(visible.visible_text(str(page)))

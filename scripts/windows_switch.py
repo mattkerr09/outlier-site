@@ -9,6 +9,7 @@ import re
 from urllib.parse import quote, unquote
 
 from wrap_counting_links import DL_WORKER
+import top_download
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,13 +19,13 @@ MAC_REQ = (
     "Apple Silicon only, M1 or newer, on macOS 15 or later "
     "(a free update). Intel Macs are not supported."
 )
-MAC_NOTE = '<script src="/js/mac-only.js?v=20261123" defer></script>'
+MAC_NOTE = '<script src="/js/mac-only.js?v=20261216" defer></script>'
 MAC_LINK_HELPER = """<script>
 (function () {
   var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   if (/Win/i.test(platform) || /Windows/.test(navigator.userAgent || '')) return;
   var script = document.createElement('script');
-  script.src = '/js/mac-only.js?v=20261123';
+  script.src = '/js/mac-only.js?v=20261216';
   document.head.appendChild(script);
 })();
 </script>"""
@@ -299,6 +300,12 @@ def replace(text: str, before: str, after: str, count: int = 1) -> str:
 
 
 def render(text: str, page: str, url: str | None) -> str:
+    """The page switched on (a `url`) or off, with the strip above the Quick answer following the switch."""
+    text = top_download.remove(text)
+    return top_download.add(_render(text, page, url), page, url)
+
+
+def _render(text: str, page: str, url: str | None) -> str:
     # Normalize a previously generated page so a rerun can update the URL or undo the switch.
     if page in BUTTONS:
         text, applied = WINDOWS_BUTTON.subn("", text)
@@ -349,6 +356,15 @@ def apply(root: Path, *, off: bool = False) -> list[str]:
             after = render(before.decode("utf-8"), page, url).encode("utf-8")
         except ValueError as error:
             raise ValueError(f"{page}: {error}") from error
+        if before != after:
+            changes[page] = after
+    # The strip is on pages that need no other Windows edit: it follows the same switch.
+    for page in top_download.pages(root):
+        if page in EDITS:
+            continue
+        path = root / page
+        before = path.read_bytes()
+        after = top_download.add(before.decode("utf-8"), page, url).encode("utf-8")
         if before != after:
             changes[page] = after
     for page, after in changes.items():

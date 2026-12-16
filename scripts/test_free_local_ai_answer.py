@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
 
+import top_download
 from typed_url_pages import strip_page
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +40,8 @@ def block(pattern, raw):
 
 # Keep the protected-block pins across release URL updates and the company footer's rel change.
 RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:\.\d+)+(-arm64\.dmg)")
+# The pins were taken with the mac-only.js stamp of 23 Nov; a later stamp (the script changed 16 Dec) is not a change to the block.
+MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)\d{8}")
 
 
 def release_neutral(raw):
@@ -49,7 +52,8 @@ def release_neutral(raw):
                       '<span data-pbox-regular>: $39 once</span>')
     raw = raw.replace('href="https://kerrandcompanyholdings.com/" rel="nofollow noopener"',
                       'href="https://kerrandcompanyholdings.com/"')
-    return RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)
+    raw = RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)
+    return MAC_ONLY_STAMP.sub(r"\g<1>20261123", raw)
 
 
 class FreeLocalAIAnswer(unittest.TestCase):
@@ -164,13 +168,20 @@ class FreeLocalAIAnswer(unittest.TestCase):
              "9fdb588f4057eb516ab7f8e9093a957a184fc13a7106f95b8a4edaffec4cc0bb", None),
         )
         stripped = strip_page(PAGE_PATH, self.raw)
+
+        def neutral(markup):
+            # The Windows switch names the Mac button ("Download for Mac") while the Download strip offers Windows
+            # and says "Download free" when it does not (top_download.relabel). Pin the block in the old, platform-
+            # neutral form, so the pins do not move every time the switch flips.
+            return release_neutral(top_download.relabel(markup, PAGE_PATH, False))
+
         for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):
                 after_pin = after_pin or sale_pin
                 if stripped != self.raw:
-                    self.assertEqual(hashlib.sha256(release_neutral(block(pattern, self.raw)).encode()).hexdigest(),
+                    self.assertEqual(hashlib.sha256(neutral(block(pattern, self.raw)).encode()).hexdigest(),
                                      sale_pin)
-                self.assertEqual(hashlib.sha256(release_neutral(block(pattern, stripped)).encode()).hexdigest(),
+                self.assertEqual(hashlib.sha256(neutral(block(pattern, stripped)).encode()).hexdigest(),
                                  after_pin)
 
     def test_article_word_floor_and_no_new_external_links(self):

@@ -46,6 +46,9 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         classes = (attrs.get("class") or "").split()
         if tag == "div":
+            if attrs.get("data-pbox") == "top":
+                # The Download strip above the quick answer (top_download) is not a product box under it.
+                classes = ["download-strip"]
             self.divs.append((self.source_offset(), classes))
         elif tag == "h2" and self.first_h2 is None:
             self.first_h2 = self.source_offset()

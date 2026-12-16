@@ -81,7 +81,10 @@ def check_answer(raw, required_sources=()):
     assert raw.index("<h1") < quick.start() < quick.end() < raw.index("<h2"), \
         "quick answer must precede the first h2"
     assert quick.end() < raw.index('data-pbox="answer"'), "answer must precede the product box"
-    assert len(visible(raw[raw.index("<article>"):quick.start()]).text.split()) < 70, \
+    # The Download strip above the answer (data-pbox="top") is product chrome, not prose a reader must get through.
+    before_answer = re.sub(r'<div class="pbox" data-pbox="top">.*?</div>', "",
+                           raw[raw.index("<article>"):quick.start()], flags=re.S)
+    assert len(visible(before_answer).text.split()) < 70, \
         "too much prose before the answer"
     paragraphs = re.findall(r"<p>(.*?)</p>", quick.group(), re.S)
     assert len(paragraphs) == 1, "expected one short answer paragraph"

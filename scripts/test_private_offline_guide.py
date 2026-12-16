@@ -71,6 +71,8 @@ def block(pattern, raw):
 
 # Keep the protected-block pins across release URL updates and the company footer's rel change.
 RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:\.\d+)+(-arm64\.dmg)")
+# The pins were taken with the mac-only.js stamp of 23 Nov; a later stamp (the script changed 16 Dec) is not a change to the block.
+MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)\d{8}")
 
 
 def release_neutral(raw):
@@ -87,7 +89,8 @@ def release_neutral(raw):
                       '<span data-pbox-regular>: $39 once</span>')
     raw = raw.replace('href="https://kerrandcompanyholdings.com/" rel="nofollow noopener"',
                       'href="https://kerrandcompanyholdings.com/"')
-    return RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)
+    raw = RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)
+    return MAC_ONLY_STAMP.sub(r"\g<1>20261123", raw)
 
 
 class PrivateOfflineGuide(unittest.TestCase):

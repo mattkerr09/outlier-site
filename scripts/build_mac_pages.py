@@ -642,7 +642,7 @@ def render(page, day, version):
         f'  <p class="byline">Outlier · Figures as of <time datetime="{day}">{date_label}</time></p>\n'
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"
-        f'{page.body}</div></article>\n{footer}\n<script src="/js/mac-only.js?v=20261123" defer></script>\n</body>\n</html>\n'
+        f'{page.body}</div></article>\n{footer}\n<script src="/js/mac-only.js?v=20261216" defer></script>\n</body>\n</html>\n'
     )
 
 

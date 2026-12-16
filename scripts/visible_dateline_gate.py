@@ -150,8 +150,15 @@ def has_article(s: str) -> bool:
     return _ARTICLE_RE.search(s) is not None
 
 
+#: The Download strip between the dateline and the Quick answer (scripts/top_download.py) is product chrome, like the
+#: product box below the answer. Left in, it would sit between "Last updated ..." and "Quick answer" and the page-level
+#: dateline would stop matching, which dropped 46 dated pages out of the survey on 2026-12-16.
+_DOWNLOAD_STRIP = re.compile(r'<div class="pbox" data-pbox="top">.*?</div>', re.S)
+
+
 def visible_text(path: str) -> str:
-    return visible_text_of(open(path, encoding="utf-8", errors="replace").read())
+    raw = open(path, encoding="utf-8", errors="replace").read()
+    return visible_text_of(_DOWNLOAD_STRIP.sub("", raw))
 
 
 def changed_body_text(diff: str) -> bool:
