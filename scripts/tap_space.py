@@ -1,14 +1,15 @@
 """Shared first-paint markup for the pages carrying an Outlier offer."""
 import re
 
-# The sale window test checks the inclusive endpoints against the shipped kit.
+# The sale window test checks the windows against sale-bar.js. A sale stays on through its last second: now < end + 1000
+# (RULES 101), the same edge as sale-bar.js, js/offer-price.js and the static writer.
 SALE_SPACE_SCRIPT = '''  <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
                    ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();
-        var sale = sales.find(function (s) { return s[1] <= now && now <= s[2]; });
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2] + 1000; });
         return sale ? sale[0] : "";
       };
       document.outlierShowSale = function () {

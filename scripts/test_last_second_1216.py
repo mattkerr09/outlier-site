@@ -79,19 +79,47 @@ def test_no_check_still_ends_a_sale_early():
         assert text.count(line) == 1, line
 
 
+END_INSTANT = re.compile(r"Date\.UTC\(\s*20\d\d,\s*\d+,\s*\d+,\s*4,\s*59,\s*59\s*\)")
+OLD_EDGE = re.compile(r"<=\s*\(?\s*(?:\w+\.)?ends\b|<=\s*\(?\s*s\[2\]|\bends\b[\]\)'\"]*\s*>=|\bs\[2\]\s*>=|\[['\"]ends['\"]\]\s*>=")
+
+
 def test_no_page_or_script_keeps_its_own_inclusive_end_check():
-    """thank-you.html carries its own copy of the sales table; a copy that still said now <= ends showed the
-    regular wording for up to 999 ms before each boundary (Opus review, 2026-12-16)."""
-    holders = []
-    for path in [*ROOT.glob("*.html"), *ROOT.glob("*/*.html"), *ROOT.glob("js/*.js"), *ROOT.glob("scripts/*.py")]:
-        if path.name.startswith("test_") or path.name == "verify_live_offer.py":
+    """Every tracked page and script that holds a sale end (Date.UTC(..., 4, 59, 59)) must end the sale at
+    end + 1000 and must not compare with <= end. thank-you.html and the tap-space block on 218 pages carried their
+    own copies of the table (Opus reviews, 2026-12-16)."""
+    tracked = subprocess.run(["git", "ls-files", "*.html", "*.js", "*.py"], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.split()
+    holders = {}
+    for name in tracked:
+        if name.startswith("scripts/test_") or name == "scripts/verify_live_offer.py":
             continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        if re.search(r"\bends\s*:\s*Date\.UTC", text) or "SALES" in text and "ends" in text:
-            holders.append(path)
-            assert not re.search(r"<=\s*[\w\[\]\.]*\bends\b", text), path
-    assert ROOT / "thank-you.html" in holders
-    assert "now < s.ends + 1000" in (ROOT / "thank-you.html").read_text(encoding="utf-8")
+        text = (ROOT / name).read_text(encoding="utf-8", errors="ignore")
+        if END_INSTANT.search(text):
+            holders[name] = text
+    assert {"sale-bar.js", "thank-you.html", "index.html", "scripts/tap_space.py"} <= set(holders), sorted(holders)[:8]
+    assert len(holders) >= 200, len(holders)
+    for name, text in holders.items():
+        assert not OLD_EDGE.search(text), f"{name}: still ends a sale early"
+        assert "+ 1000" in text or "endEdge" in text, f"{name}: no last-second edge"
+
+
+def test_the_tap_space_script_keeps_the_sale_through_its_last_second():
+    """The script copied into 218 pages decides whether to reserve room for the sale bar. If it says no while
+    sale-bar.js says yes, the page jumps under a tap (the defect tap safety exists to stop)."""
+    import tap_space
+    body = re.search(r"<script>(.*)</script>", tap_space.SALE_SPACE_SCRIPT, re.S)[1]
+    program = ("const stamps = JSON.parse(process.argv[1]); const out = [];"
+               "for (const t of stamps) { const document = { documentElement: { classList: { add() {} } } };"
+               " Date.now = () => t; (new Function('document', 'sessionStorage', " + json.dumps(body) + "))"
+               "(document, { getItem() { return null; } }); out.push(document.outlierSaleCode()); }"
+               "console.log(JSON.stringify(out));")
+    stamps = {"2026-12-06T08:16:43.999Z": "", "2026-12-06T08:16:44.000Z": "HOLIDAY",
+              "2027-01-01T04:59:59.000Z": "HOLIDAY", "2027-01-01T04:59:59.500Z": "HOLIDAY",
+              "2027-01-01T04:59:59.999Z": "HOLIDAY", "2027-01-01T05:00:00.000Z": "NEWYEAR",
+              "2027-02-01T04:59:59.999Z": "NEWYEAR", "2027-02-01T05:00:00.000Z": ""}
+    reply = subprocess.run(["node", "-e", program, json.dumps([iso_ms(t) for t in stamps])], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60, check=True)
+    assert dict(zip(stamps, json.loads(reply.stdout))) == stamps
 
 
 def test_the_end_edge_lines_match_the_kit_master():

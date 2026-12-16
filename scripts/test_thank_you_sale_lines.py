@@ -138,6 +138,7 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
         for now, offers in (
             (None, LIST_PRICES),
             ("2026-12-06T08:16:43Z", LIST_PRICES),
+            ("2026-12-06T08:16:43.999Z", LIST_PRICES),
             ("2026-12-06T08:16:44Z", HOLIDAY_LINES),
             ("2026-12-06T09:00:00Z", HOLIDAY_LINES),
             ("2027-01-01T04:59:59Z", HOLIDAY_LINES),
