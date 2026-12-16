@@ -191,7 +191,7 @@ def has_jobs(page):
     nav = re.search(r'<nav class="hero-jobs" aria-label="[^"]+">(.*?)</nav>', hero(page), re.S)
     found = re.findall(r'<a class="hero-job" data-job="([^"]+)" href="([^"]+)">([^<]+)</a>', nav[1]) if nav else []
     return bool(tuple(found) == JOBS and all((ROOT / path.strip("/") / "index.html").is_file() for _, path, _ in found)
-                and "data-job" in page.split("document.addEventListener('click'")[-1]
+                and re.search(r"closest\?\.\('[^']*\[data-job\]'\)", page)
                 and "'Job Click'" in page and re.search(r"\.hero-job\{[^}]*min-height:44px", page)
                 and re.search(r"\.hero-jobs\{flex:0 0 100%;", page))
 
@@ -201,6 +201,8 @@ def test_three_job_chips_go_to_their_own_pages_and_are_counted():
     assert not has_jobs(HOME.replace('data-job="no-data-centers"', 'data-job="x"', 1))
     assert not has_jobs(HOME.replace('href="/run/offline-ai-coding-apple-silicon/"', 'href="/run/nowhere/"', 1))
     assert not has_jobs(HOME.replace("'Job Click'", "'Download'", 1))
+    # Opus review 16 Dec: dropping [data-job] from the click selector made chip clicks uncounted and the old check still passed.
+    assert not has_jobs(HOME.replace(', [data-job]\')', '\')', 1))
     assert not has_jobs(HOME.replace("min-height:44px;padding:.45rem 1rem", "min-height:30px;padding:.45rem 1rem", 1))
     assert not has_jobs(HOME.replace(".hero-jobs{flex:0 0 100%;", ".hero-jobs{", 1))
 

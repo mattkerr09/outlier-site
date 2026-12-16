@@ -204,7 +204,7 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
 
 def test_live_home_privacy_copy_covers_both_platforms(live_site):
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
-    claim = ("The anti-data-center AI runs on your computer. Chats stay there unless "
+    claim = ("The anti-data-center AI. Chats stay on your computer unless "
              "you use web search, Research or a cloud model.")
     assert homepage.count(claim) == 4
     assert "Chats stay on your Mac" not in homepage
