@@ -213,7 +213,7 @@
     <p class="lead">Disclosure first: I build <a href="https://outlier.host/">Outlier</a>, a Mac app that runs models on-device, so I'm an interested party. I've kept this to numbers you can check, and said where the hosted API wins.</p>
 
     <h2>What each one actually does</h2>
-    <p>A local runtime is a process on your machine that loads a quantized weights file into memory, runs the forward pass on whatever accelerator you have, and keeps the KV cache in your own RAM. <strong>llama.cpp</strong> is the substrate most of the ecosystem sits on: Metal on Apple Silicon, plus CUDA, HIP, SYCL, Vulkan and CPU paths, at quantizations from 1.5-bit to 8-bit. <strong>Ollama</strong> wraps it in a CLI and a local REST API; <strong>LM Studio</strong> is a desktop app running GGUF and MLX models behind OpenAI-compatible REST, with offline document RAG. <strong>MLX</strong> is Apple's array framework built on unified memory, and <strong>vLLM</strong> is the server-shaped one: PagedAttention and continuous batching for throughput.</p>
+    <p>A local runtime is a process on your machine that loads a quantized weights file into memory, runs the forward pass on whatever accelerator you have, and keeps the KV cache in your own RAM. <strong>llama.cpp</strong> is the substrate most of the ecosystem sits on: Metal on Apple Silicon, plus CUDA, HIP, SYCL, Vulkan and CPU paths, running quantized GGUF models. <strong>Ollama</strong> wraps it in a CLI and a local REST API; <strong>LM Studio</strong> is a desktop app running GGUF and MLX models behind OpenAI-compatible REST, with offline document RAG. <strong>MLX</strong> is Apple's array framework built on unified memory, and <strong>vLLM</strong> is the server-shaped one: PagedAttention and continuous batching for throughput.</p>
 
     <p>A hosted API is an HTTPS request: you send tokens, a vendor runs a model you can't inspect on hardware you don't own, and bills you per million tokens each way.</p>
 
@@ -272,7 +272,7 @@
     <ul>
       <li><strong>Marginal cost is the constraint.</strong> Agent loops, corpus reprocessing and heavy best-of-N are metered by electricity, not an invoice and a spend cap.</li>
       <li><strong>The data genuinely cannot leave.</strong> Air-gapped or regulated work: "the process never sees a network" is a stronger guarantee than any retention policy.</li>
-      <li><strong>You want the whole stack.</strong> Any open-weight model, any quantization from 1.5-bit to 8-bit, custom fine-tunes and LoRAs, your own sampling.</li>
+      <li><strong>You want the whole stack.</strong> Any open-weight model, any quantization, custom fine-tunes and LoRAs, your own sampling.</li>
       <li><strong>You need to redistribute.</strong> MIT/Apache runtimes plus Apache-2.0 weights means shipping commercially with no vendor relationship.</li>
       <li><strong>Local isn't one desktop.</strong> The same weights serve a team from a Linux box under vLLM, on NVIDIA, AMD or Intel hardware.</li>
     </ul>
