@@ -16,10 +16,10 @@ MEASUREMENT = "/data/outlier-tier-benchmarks-2026-08/"
 def check(page, pricing, measurement):
     markup = hero(page)
     details = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*'
-                        r'<div class="hero-details">\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*</div>',
+                        r'<div class="hero-details">\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*</div>',
                         markup, re.S)
-    assert details, "expected both lines directly after the hero buttons"
-    plans, proof = details.groups()
+    assert details, "expected the three lines directly after the hero buttons"
+    plans, proof, movement = details.groups()
     price = re.search(REGULAR_PRICE, markup)
     assert price and price[1] == current().once, "missing the current price below the hero buttons"
 
@@ -53,6 +53,11 @@ def check(page, pricing, measurement):
     assert f"chats {offline}" in visible_text(measurement)
     assert proof == (
         f'Chats {offline} <a href="{MEASUREMENT}#home-sample">On 18 Aug 2026, {replay[1]}.</a>'
+    )
+    # Matthew Kerr's line, 2026-12-16. The link goes to the page that says what one Mac does and does not change.
+    assert movement == (
+        'Join the movement: fight data centers, data-centerless AI. '
+        '<a href="/learn/fighting-data-centers/">What one Mac changes, and what it doesn\'t.</a>'
     )
 
 
