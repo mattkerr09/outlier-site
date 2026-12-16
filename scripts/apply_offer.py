@@ -5,8 +5,8 @@ At each sale start or expiry run python3 scripts/apply_offer.py --write
 then python3 scripts/sitemap_lastmod_from_content.py --write and both --check
 commands. Review the diff and rerun gates before the release owner publishes.
 Check the live HTML with scripts off too. Only the release owner can update
-cached or script-free HTML. This pass covers the assigned index pages and
-llms.txt. Report other price pages separately for their owners.
+cached or script-free HTML. This pass covers the site index pages, legal
+documents, 404 and llms.txt. Receipt cross-sells belong to other products.
 """
 from __future__ import annotations
 
@@ -48,8 +48,9 @@ def pages():
 
 def assigned(name):
     p = Path(name)
-    return p.name == "index.html" and len(p.parts) <= 3 and p.parts[0] not in {
-        "macs", "data", "_seo_build", "css", "fonts", ".github"}
+    if name in {"privacy.html", "terms.html", "404.html"}:
+        return True
+    return p.name == "index.html" and p.parts[0] not in {"_seo_build", "css", "fonts", ".github"}
 
 
 def unmarked(name, text):
@@ -59,6 +60,11 @@ def unmarked(name, text):
     if name == "vs/outlier-vs-github-copilot/index.html":
         for phrase in COPILOT:
             text = text.replace(phrase, '', 1)
+    if name == "data/local-ai-math-word-problems-mac/index.html":
+        # The model counted only two children. Preserve both the wrong answer
+        # and its explanation, without exempting any other amount on the page.
+        text = text.replace("2 adults and 3 children</td><td>$46.50</td><td>$39</td>", "", 1)
+        text = text.replace("The ticket answer, $39, is what 2 adults and 2 children would pay.", "", 1)
     visible = unescape(re.sub(r'<[^>]*>', '', text))
     return KNOWN.findall(visible) + [m[1] for m in BARE.finditer(visible) if m[1] not in AMOUNTS]
 
@@ -106,7 +112,8 @@ def dated(text, day):
                   f'Last updated <time datetime="{day}">{day}</time>', text)
     text = re.sub(r'(?:Last updated |(?<=class="updated-pill">)Updated )'
                   r'(?:\d{4}-\d\d-\d\d|(?:\d+ )?\w+ \d{4})', "Last updated " + day, text)
-    if 'Last updated ' not in text:
+    text = re.sub(r'Last updated: \d{4}-\d\d-\d\d', 'Last updated: ' + day, text)
+    if not re.search(r'Last updated:? (?:<time |\d{4}-)', text):
         footer = 'outlier.host</a></span>'
         if footer not in text:
             raise ValueError('Add a visible Last updated dateline to this page')
@@ -164,13 +171,16 @@ def main():
         if path.read_text() != new:
             changes[path] = new
     print(f'{offer.price}, bundle {offer.bundle}: {carriers} display carriers on {count} assigned pages. '
-          f'{len(outside)} price pages outside scope (macs, data, root documents).')
+          f'{len(outside)} price pages outside scope.')
+    if outside:
+        print('Review:', *outside)
+        return 1
     if args.write:
         for path, new in changes.items():
             path.write_text(new)
         print(f'Wrote {len(changes)} files')
     elif changes:
-        print(f'{len(changes)} stale files:', *(p.relative_to(ROOT) for p in list(changes)[:5]))
+        print(f'{len(changes)} stale files:', *(p.relative_to(ROOT) for p in changes))
         print('Run python3 scripts/apply_offer.py --write')
         return 1
     return 0

@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-from offer_source import current
+from offer_source import current, offer_date
 import re
 import subprocess
 import sys
@@ -27,7 +27,7 @@ PRICE_ANSWER = "The Black Friday sale ends. From December 3, Outlier is $39 once
 HOME_PRICE_COMMENT = "the current $39 regular price and $16.99 sale price"
 HOME_BNPL_COMMENT = "$39 and $16.99 are under Dodo's $50.01"
 RECEIPT_FALLBACK = "if (_o && _o.offer === 'founding' && (Date.now() - (_o.t || 0)) < 864e5) _value = 16.99;"
-TERMS_UPDATED = ('<p class="updated">Last updated: 2026-11-04 (one licence, one price, up to 3 Macs at a time; '
+TERMS_UPDATED = (f'<p class="updated">Last updated: {offer_date()} (one licence, one price, up to 3 Macs at a time; '
                  '2026-11-02: a lost or dead Mac, we release its seat) · Kerr &amp; Company LLC, Grand Rapids, MI</p>')
 TERMS_CHANGED = ('<p class="updated">Changed 2026-11-04: "lifetime" means the same for every Outlier lifetime licence, '
                  'the current licence and the earlier Founding 200 and Founders 500 tiers: the lifetime of the '
@@ -117,12 +117,16 @@ def check_pricing(raw):
         assert q["name"] in text and q["acceptedAnswer"]["text"] in text, "FAQ does not match visible copy"
 
 
+def correction_sentence():
+    return swap_text(CORRECTION).replace("$39", f'<span data-pro>{current().price}</span>')
+
+
 def check_correction(raw):
     if typed_url_pages.is_sale("data/local-ai-benchmarks-mac-2026/index.html", raw):
         sentence = CORRECTION
     else:
         check_no_sale_copy(raw)
-        sentence = swap_text(CORRECTION)
+        sentence = correction_sentence()
     text = visible(raw)
     assert visible(sentence) in text, "benchmark correction is stale"
     assert "$49 once" not in text, "benchmark still says $49 once"
@@ -214,9 +218,11 @@ class AuditFixes(unittest.TestCase):
     def test_2_benchmark_correction_only(self):
         rel = "data/local-ai-benchmarks-mac-2026/index.html"
         raw = read(rel)
-        self.control(check_correction, raw, raw.replace('paid once: <strong>$39 once</strong>',
-                     'paid once: <strong>$49 once</strong>'), "benchmark $49 once")
-        sentence = CORRECTION if typed_url_pages.is_sale(rel, raw) else swap_text(CORRECTION)
+        sale = typed_url_pages.is_sale(rel, raw)
+        sentence = CORRECTION if sale else correction_sentence()
+        price = "$39" if sale else current().price
+        self.control(check_correction, raw, raw.replace(sentence, sentence.replace(price, "$49")),
+                     "benchmark $49 once")
         self.control(check_correction, raw, raw.replace(sentence,
                      'Both removed; <strong>$49 once</strong> is the only Outlier price.'),
             "restored old benchmark correction")

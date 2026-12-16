@@ -14,7 +14,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATE = "2026-12-10"
+PRIVACY_DATE = offer_date()
 WINDOWS_DATE = offer_date()
 PRICING_DATE = offer_date()
 STAYS = ("local-work", "local-models", "local-reports")
@@ -222,7 +222,7 @@ def test_hero_and_datelines():
     )
 
     sitemap = sitemap_entries(read("sitemap.xml"))
-    for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), DATE)):
+    for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), PRIVACY_DATE)):
         assert sorted(declared_dates(raw)) == sorted([
             ("visible", date), ("JSON-LD dateModified", date), ("meta last-modified", date),
         ]), path

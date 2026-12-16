@@ -598,11 +598,10 @@ def jsonld(data):
 def render(page, day, version):
     source = SHELL.read_text(encoding="utf-8")
     head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", source.split("</head>", 1)[0])
-    # The shared shell loads a price correction specific to marked pages.
-    # Legacy Mac boxes have no price markers.
+    # The shared shell carries the tap-space block for offer pages; Mac guides do not. They keep the
+    # shell's price correction script, because their boxes now carry price markers.
     from tap_space import BLOCK
     head = head.replace(BLOCK, "")
-    head = head.replace('<script src="/js/offer-price.js" defer></script>\n', '')
     head = re.sub(r"<title>.*?</title>", f"<title>{escape(page.title)}</title>", head)
     head = re.sub(r'(<meta name="description" content=").*?(">)',
                   lambda match: match[1] + escape(page.description) + match[2], head)

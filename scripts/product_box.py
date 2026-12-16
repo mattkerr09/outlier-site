@@ -15,7 +15,7 @@ and again at the end.
 HOW IT STAYS HONEST
 - The founders line is NOT hard-coded as available: it is a hidden mount filled by one small
   script that asks the same /founding endpoint the site's bar uses and shows the line only
-  while seats remain (soldOut hides it). The static price is the regular one.
+  while seats remain (soldOut hides it). After that campaign, boxes carry the current offer.
 - class="pbox" is chrome to visible_dateline_gate and seo_lint (like "cta" and "related"),
   so adding it never makes a page claim new content.
 - Idempotent: a page that already has a box (data-pbox) is left alone; --check writes nothing.
@@ -45,7 +45,7 @@ import re
 import sys
 from zoneinfo import ZoneInfo
 
-from offer_source import STANDARD
+from offer_source import STANDARD, offer_at
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
@@ -164,9 +164,10 @@ def price_spans(regular: str, sale: str) -> str:
 
 
 def _box_price() -> str:
-    # Shared with legacy Mac guides. On marked pages apply_offer.py owns
-    # the final amount and loader, including boxes added by this generator.
-    price = price_spans(": " + STANDARD.once, f" &middot; {launch_line()}.")
+    if AFTER_SALE:
+        price = f'<span data-pbox-regular>: {offer_at(_now).once}</span>'
+    else:
+        price = price_spans(": " + STANDARD.once, f" &middot; {launch_line()}.")
     return f'<p class="pbox-price">Outlier Pro{price}</p>\n'
 
 

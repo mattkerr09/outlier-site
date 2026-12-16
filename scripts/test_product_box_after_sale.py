@@ -104,13 +104,17 @@ def check_fragments():
     for (name, old), base_hash in zip(before_fragments.items(), BASE_HASHES):
         assert hashlib.sha256(old.encode("utf-8")).hexdigest() == base_hash, name
         new = after_fragments[name]
-        assert not any(token in new for token in FORBIDDEN), name
+        # At the December 3 deadline the list amount still applies. Every
+        # product box now keeps exactly its price carrier for future offers.
+        line = '<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>'
+        assert new.count(line) == old.count('<p class="pbox-price">'), name
+        assert not any(token in new.replace(line, "") for token in FORBIDDEN), name
         if name.startswith("launch_line"):
             # Check the sale line in the hidden element that contains it on a page.
             old = f"<span data-pbox-founding hidden>{old}</span>"
         stripped = strip_html(old)
-        if REGULAR_SPAN.search(stripped):
-            # The stripper keeps the regular wrapper. The generator omits it after the sale.
+        if '<p class="pbox-price">' not in stripped:
+            # Other legacy fragments still drop the wrapper after the sale.
             stripped = REGULAR_SPAN.sub(r"\1", stripped)
         assert stripped == new, f"{name}: stripped {stripped!r}, generated {new!r}"
         print(f"ok   {name}")

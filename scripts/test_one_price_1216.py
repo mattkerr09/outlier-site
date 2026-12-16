@@ -28,11 +28,20 @@ TIMES = {
 }
 
 
+# Include these documents even if a generator drops a marker or the writer
+# stops claiming a directory. The five scenarios must exercise the same set.
+ROOT_PRICES = {"privacy.html": 2, "terms.html": 3, "404.html": 1}
+
+
+def rest(name):
+    return name in ROOT_PRICES or name.startswith(("macs/", "data/"))
+
+
 def documents():
     for name in pages():
-        if assigned(name):
+        if assigned(name) or rest(name):
             s = (ROOT / name).read_text()
-            if re.search(r'\$(?:39\b|19\.50|26\.13)|data-pbox-regular|data-pro>|pbox-price">|data-sale-offer', s):
+            if rest(name) or re.search(r'\$(?:39\b|19\.50|26\.13)|data-pbox-regular|data-pro>|pbox-price">|data-sale-offer', s):
                 yield name, s
 
 
@@ -47,10 +56,30 @@ def test_static_inventory():
         if missed or render(raw, offer) != raw or raw.count(TAG) != 1:
             bad[name] = len(missed) + sum(offer.price not in m[0] for m in PRODUCT.finditer(raw))
     assert not bad, f"{len(bad)} pages, {sum(bad.values())} unmarked or stale Pro amounts: {list(bad)[:5]}"
-    assert count >= 218 and total >= 550
+    assert count >= 291 and total >= 639
     js = (ROOT / 'js/offer-price.js').read_text()
     assert js == javascript() and len(js.encode()) < 2000
     assert 'setInterval' not in js and 'fetch(' not in js
+
+
+def test_rest_inventory():
+    docs = {name: raw for name, raw in documents() if rest(name)}
+    assert len([n for n in docs if n.startswith("macs/")]) == 59
+    assert len([n for n in docs if n.startswith("data/")]) == 11
+    assert ROOT_PRICES.keys() <= docs.keys()
+    bad = {}
+    for name, raw in docs.items():
+        expected = ROOT_PRICES.get(name, 1 if name.startswith("macs/") else 2)
+        if name in {"data/index.html", "data/mac-ram-to-model-size/index.html"}:
+            expected = 1
+        elif name == "data/local-ai-benchmarks-mac-2026/index.html":
+            expected = 5
+        elif name == "data/v11-streaming-engine-benchmarks/index.html":
+            expected = 3
+        prices = [m[0] for m in PRODUCT.finditer(raw)]
+        if not assigned(name) or len(prices) != expected or any(not p.endswith(current().price) for p in prices):
+            bad[name] = prices
+    assert not bad, f"{len(bad)} missing or stale pages: {list(bad)[:5]}"
 
 
 def test_reject_mixed_copy():
@@ -79,6 +108,7 @@ def test_no_javascript():
         assert (offer.price, offer.hero, offer.bundle) == expected
         for name, raw in docs:
             page = render(raw, offer)
+            assert PRODUCT.search(page), name
             assert all(m[0].endswith(offer.price) for m in PRODUCT.finditer(page)), name
             assert not unmarked(name, page), name
             for m in LINE.finditer(page):
@@ -107,7 +137,7 @@ def test_browser(tmp_path):
     # Inject only the two production scripts under a controlled clock.
     fixtures = {}
     for name, raw in documents():
-        assert '<head>\n' + TAG in raw, name
+        assert raw.count(TAG) == 1 and '<head>\n' + TAG in raw, name
         fixtures[name] = re.sub(r'<script(?! type="application/ld\+json")[^>]*>.*?</script>'
                                 r'|<style[^>]*>.*?</style>', '', raw, flags=re.S)
     payload = json.dumps([fixtures, TIMES, (ROOT / 'js/offer-price.js').read_text(),
