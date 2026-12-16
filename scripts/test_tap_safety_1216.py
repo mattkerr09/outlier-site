@@ -1,0 +1,258 @@
+"""Offline real clicks, late scripts, and hit tests. No checkout or installer is fetched."""
+from pathlib import Path
+from urllib.parse import urlsplit
+import mimetypes
+import os
+import re
+import shutil
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WIDTHS = (320, 375, 390, 430)
+BUY = '[data-buy="hero"]'
+MAC = '.hero-top-cta a[href*="/dl/"]'
+# Reproduce the hub's capture-time stamp, even if a later handler cancels.
+STAMP = """document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || !e.isTrusted) return;
+  const u = new URL(a.href);
+  u.searchParams.set('ct', '1');
+  a.href = u.href;
+}, true);"""
+
+
+@pytest.fixture(scope="module")
+def browser():
+    pw = pytest.importorskip("playwright.sync_api")
+    chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
+    if not chrome:
+        chrome = next((Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"), None)
+    if not chrome:
+        pytest.skip("Chrome Headless Shell unavailable")
+    with pw.sync_playwright() as driver:
+        b = driver.chromium.launch(executable_path=chrome, args=[
+            "--single-process", "--in-process-gpu", "--disable-gpu", "--mute-audio",
+            "--disable-background-networking"])
+        context = b.new_context(offline=True, service_workers="block", has_touch=True, is_mobile=True,
+                                user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")
+        yield context
+        b.close()
+
+
+@pytest.fixture
+def load(browser):
+    page = browser.new_page()
+    page.set_default_timeout(4000)
+    nav = []
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("""Date.now = () => Date.parse('2026-12-16T15:20:00Z');
+        window.events = [];
+        window.plausible = (name, opts) => events.push([name, opts?.props]);
+        window.shares = [];
+        Object.defineProperty(navigator, 'share', {value: async data => { shares.push(data) }});""")
+
+    def open_page(path="/", width=375, dismissed=False, delay=False, helper=True):
+        def route(r):
+            u = urlsplit(r.request.url)
+            if r.request.is_navigation_request() and u.path.startswith(("/dl/", "/buy/")):
+                nav.append(u.path)
+                return r.fulfill(status=204, body="")
+            if u.hostname == "kerr-affiliate-hub.kerrco.workers.dev" and u.path == "/snippet.js":
+                return r.fulfill(content_type="text/javascript", body=STAMP)
+            if u.hostname != "outlier.host":
+                return r.abort()
+            if u.path == path:
+                return r.fulfill(content_type="text/html", body=(ROOT / path.strip("/") / "index.html").read_bytes())
+            if not helper and u.path == "/js/mac-only.js":
+                return r.abort()
+            if delay and u.path == "/sale-bar.js":
+                return r.abort()
+            asset = ROOT / u.path.lstrip("/")
+            if asset.suffix in (".woff2", ".css", ".js") and asset.is_file():
+                return r.fulfill(content_type=mimetypes.guess_type(u.path)[0], body=asset.read_bytes())
+            return r.abort()
+
+        page.route("**/*", route)
+        page.set_viewport_size({"width": width, "height": 667})
+        page.add_init_script(f"""localStorage.clear(); sessionStorage.clear();
+            if ({int(dismissed)}) sessionStorage.setItem('kc-sale-hidden-HOLIDAY','1');""")
+        page.goto("https://outlier.host" + path + "?utm_source=google")
+        page.evaluate("document.fonts.ready")
+        return page, nav
+
+    yield open_page
+    page.close()
+    assert not errors
+
+
+def result(p):
+    p.wait_for_timeout(60)
+    return p.evaluate("""[events, localStorage.getItem('outlier_offer'),
+        document.querySelectorAll('a[href*="ct=1"]').length, shares.length]""")
+
+
+@pytest.mark.parametrize("selector", [BUY, MAC, "[data-windows-download]"])
+@pytest.mark.parametrize("cancel", ["late", "pointercancel", "touchcancel", "untrusted"])
+def test_cancelled(load, selector, cancel):
+    p, nav = load()
+    link = p.locator(selector).first
+    if cancel == "untrusted":
+        # Let the offline 204 catch any native navigation independently of the recorder.
+        link.evaluate("n => n.click()")
+    else:
+        if cancel == "late":
+            p.evaluate("window.addEventListener('click', e => e.preventDefault())")
+        else:
+            p.evaluate("""type => document.addEventListener('pointerdown', e =>
+                e.target.dispatchEvent(new Event(type, {bubbles:true})), {once:true})""", cancel)
+        link.tap()
+    assert result(p) == [[], None, 0, 0]
+    if cancel != "untrusted":
+        assert nav == []
+
+
+@pytest.mark.parametrize("selector", [BUY, MAC, "[data-windows-download]"])
+def test_completed_once(load, selector):
+    p, nav = load()
+    link = p.locator(selector).first
+    placement = link.evaluate("n => n.dataset.buy || n.closest('[id]').id")
+    link.tap()
+    events, stored, stamps, shares = result(p)
+    want = [["Buy Click" if selector == BUY else "Download", {"placement": placement}]]
+    if selector == MAC:
+        want.append(["Download non-Mac", {"platform": "iPhone", "page": "/"}])
+    assert events == want
+    assert bool(stored) == (selector == BUY)
+    assert stamps == shares == 0
+    assert nav == ["/buy/outlier" if selector == BUY else "/dl/outlier"]
+
+
+@pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
+def test_boundary_requires_second_tap(load, path):
+    p, nav = load(path)
+    link = p.locator('a[href*="/buy/outlier?"]').first
+    p.evaluate("""document.addEventListener('pointerdown', e => {
+        Date.now = () => Date.parse('2027-02-01T05:00:00Z');
+        document.dispatchEvent(new Event('visibilitychange'));
+    }, {once:true})""")
+    link.tap()
+    assert result(p) == [[], None, 0, 0] and nav == []
+    link.tap()
+    events, stored, stamps, shares = result(p)
+    assert nav == ["/buy/outlier"]
+    if path == "/":
+        assert stored and events == [["Buy Click", {"placement": "hero"}]]
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_first_download_hits_all_edges(load, width):
+    p, _ = load(width=width)
+    first = p.locator('a[href*="/dl/"]:visible').first
+    assert first.evaluate("n => new URL(n.href).searchParams.get('src')") == "home-top"
+    first.evaluate("n => n.scrollIntoView({block:'center',behavior:'instant'})")
+    assert first.evaluate("""n => {
+        const r=n.getBoundingClientRect(), x=Math.round(r.left+r.width/2);
+        return [Math.ceil(r.top+5), Math.round(r.top+r.height/2), Math.floor(r.bottom-5)]
+          .every(y => n.contains(document.elementFromPoint(x,y)));
+    }""")
+    assert p.locator(".hero-intro .mac-link-btn").is_visible()
+    p.locator(".nav-toggle").tap()
+    p.wait_for_timeout(380)
+    assert p.locator('.nav-links a[href*="/dl/"]').is_visible()
+
+
+@pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
+@pytest.mark.parametrize("dismissed", [False, True])
+def test_late_bar(load, path, dismissed):
+    p, _ = load(path, dismissed=dismissed, delay=True)
+    measure = """() => ['buy','dl'].map(action => {
+        const n = [...document.links].find(a => a.pathname.startsWith('/'+action+'/')
+          && getComputedStyle(a).visibility === 'visible' && a.getClientRects().length);
+        const r = n.getBoundingClientRect();
+        return [r.x,r.y,r.width,r.height,n.innerText];
+    })"""
+    def positions():
+        rows = []
+        for w in WIDTHS:
+            p.set_viewport_size({"width": w, "height": 667})
+            rows.append(p.evaluate(measure))
+            banner = p.locator("body > .kc-sale")
+            assert banner.count() == int(not dismissed)
+            if not dismissed:
+                assert "$19.50" in banner.inner_text()
+                assert banner.evaluate("n => n.offsetHeight === parseInt(getComputedStyle(document.body).paddingTop)")
+        return rows
+    before = positions()
+    p.evaluate("""code => {
+        const s = document.createElement('script');
+        s.dataset.app='outlier'; s.textContent=code; document.head.append(s);
+    }""", (ROOT / "sale-bar.js").read_text())
+    assert positions() == before
+    if not dismissed:
+        assert p.locator('.kc-sale-left').count() == 1
+        p.get_by_label("Hide the sale bar").click()
+        assert p.locator('.kc-sale').count() == 0
+
+
+@pytest.mark.parametrize("path", ["index.html", "pricing/index.html", "download/index.html"])
+def test_static_reservations(path):
+    raw = (ROOT / path).read_text()
+    head, body = raw.split("</head>")
+    assert head.index("kc-sale-space") < head.index("/js/tap-safety.js") < head.index("/snippet.js")
+    assert "padding-top: var(--sale-bar-space)" in head
+    assert re.search(r'<(?:span data-sale-offer|p data-hero-sale)[^>]*>', body)
+    assert re.search(r'<a [^>]*data-windows-download [^>]*>Download for Windows</a>', body)
+    assert re.search(r'/v[\d.]+/Outlier-[\d.]+-arm64.dmg', body)
+    if path != "pricing/index.html":
+        assert re.search(r'(?:class="trust">|Current version: )v[\d.]+', body)
+
+
+@pytest.mark.parametrize("path", ["/", "/pricing/", "/download/"])
+@pytest.mark.parametrize("width", WIDTHS)
+def test_sale_expiry_does_not_move_pressed_button(load, path, width):
+    p, _ = load(path, width)
+    link = p.locator('a[href*="/buy/outlier?"]').first
+    link.evaluate("""a => {
+        const rect = () => { const r=a.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
+        window.before = rect();
+        a.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true}));
+        Date.now = () => Date.parse('2027-02-01T05:00:00Z');
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.after = rect();
+    }""")
+    assert p.evaluate("after") == p.evaluate("before")
+
+
+def test_cancelled_email(load):
+    p, nav = load()
+    p.evaluate("window.addEventListener('click', e => e.preventDefault())")
+    p.locator(".hero-intro .mac-link-btn").tap()
+    assert result(p) == [[], None, 0, 0] and nav == []
+
+
+@pytest.mark.parametrize("path", ["/", "/vs/outlier-vs-ollama/"])
+def test_send_without_helper(load, path):
+    p, nav = load(path, helper=False)
+    button = p.locator("[data-send-mac-link]").first
+    p.evaluate("window.addEventListener('click', e => e.preventDefault(), {once:true})")
+    button.tap()
+    assert result(p) == [[], None, 0, 0]
+    button.tap()
+    assert result(p) == [[["Send Mac Link", None]], None, 0, 1]
+    assert nav == []
+
+
+def test_price_text_change_without_clock_jump(load):
+    p, nav = load()
+    link = p.locator(BUY)
+    link.evaluate("""a => a.addEventListener('pointerdown', () => {
+        a.querySelector('[data-sale-offer]').firstChild.data = ', $99';
+    }, {once:true})""")
+    link.tap()
+    assert result(p) == [[], None, 0, 0] and nav == []
+    link.tap()
+    assert result(p)[0] == [['Buy Click', {'placement':'hero'}]]
+    assert nav == ["/buy/outlier"]

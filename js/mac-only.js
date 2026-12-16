@@ -13,9 +13,15 @@
     : null;
   if (!kind) return;                                   // a Mac, or not sure: show nothing
   var phone = kind === 'iPhone' || kind === 'iPad' || kind === 'Android';
-  var links = document.querySelectorAll('a[href$=".dmg"]');
+  // An attributed hub URL ends in &ls=... or &ct=1, after the installer.
+  var mac = 'a[href$=".dmg"], a[href*=".dmg&"]';
+  var links = document.querySelectorAll(mac);
   if (!links.length) return;
 
+  // Legacy pages without the offer loader also use this helper.
+  var after = document.afterOutlierClick || function (e, fn) {
+    if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) fn(); }, 0);
+  };
   var TEXT = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
   var SUBJECT = 'Outlier for Mac: download link';
   function track(name, props) {
@@ -92,7 +98,7 @@
       b.className = 'mac-link-btn';
       b.setAttribute('data-kc-cta', '');               // the shared "Ask a question" pill steps aside from it
       b.textContent = 'Email yourself the Mac download link';
-      b.addEventListener('click', emailLink);
+      b.addEventListener('click', function (e) { after(e, emailLink); });
       note.appendChild(b);
       var req = document.createElement('span');
       req.className = 'mac-only-req';
@@ -103,14 +109,16 @@
       note.appendChild(document.createTextNode('Outlier runs on Apple Silicon Macs (macOS 15+). Not at your Mac? '));
       b.className = 'mac-link-line';
       b.textContent = 'Send yourself the Mac link.';
-      b.addEventListener('click', sendLink);
+      b.addEventListener('click', function (e) { after(e, sendLink); });
       note.appendChild(b);
     }
     box.parentNode.insertBefore(note, box.nextSibling);
   });
 
   document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href$=".dmg"]') : null;
-    if (a) track('Download non-Mac', { platform: kind, page: location.pathname });
+    var a = e.target && e.target.closest ? e.target.closest(mac) : null;
+    if (a && a.href) after(e, function () {
+      track('Download non-Mac', { platform: kind, page: location.pathname });
+    });
   }, true);
 })();

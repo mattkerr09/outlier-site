@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 
+from tap_space import add_space
 from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at
 from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
@@ -90,7 +91,7 @@ def render(text, offer):
     text = LINE.sub(sale_line(offer), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
-    text = text.replace(TAG, "")
+    text = add_space(text.replace(TAG, ""))
     return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
 
 

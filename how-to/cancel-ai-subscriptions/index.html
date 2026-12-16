@@ -8,6 +8,42 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Outlier tap space -->
+  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
+                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now <= s[2]; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+  <style>
+    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    .kc-sale-preview { display: grid; place-items: center; background: #111827; color: white;
+      text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
+    .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
+      border: 0; color: white; cursor: pointer; font-size: 18px; }
+    @media (max-width: 1120px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+  </style>
+  <script src="/js/tap-safety.js"></script>
+<!-- End Outlier tap space -->
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
   <title>How to cancel your AI subscriptions without losing work</title>
   <meta name="description" content="Cancelling ChatGPT, Claude, Cursor, Copilot and Perplexity saves about $97/mo. Add up the bill, move daily work on-device, keep one cloud sub if needed.">
@@ -262,7 +298,7 @@
 /* Send the Mac link to yourself: the link carries the visitor's source and any affiliate id (kcCarry). */
 function kcCarry(url){try{var s=JSON.parse(localStorage.getItem('kc_aff')||'null');var v=(s&&s.exp>Date.now()&&s.v)||{};var q=[];var r=v.ref||v.landing_source;if(r)q.push('ref='+encodeURIComponent(r));['via','rekomi_ref','affonso_referral','awc','cjevent','irclickid'].forEach(function(k){if(v[k])q.push(k+'='+encodeURIComponent(v[k]));});return q.length?url+'&'+q.join('&'):url;}catch(e){return url;}}
 document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
-  b.addEventListener('click', function () {
+  document.onOutlierSend(b, function () {
     var url = kcCarry('https://outlier.host/?utm_source=phone-share&utm_medium=share&utm_campaign=how-to-cancel-ai-subscriptions');
     var text = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
     if (window.plausible) { try { window.plausible('Send Mac Link'); } catch (e) {} }

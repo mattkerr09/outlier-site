@@ -1,0 +1,49 @@
+"""Shared first-paint markup for the pages carrying an Outlier offer."""
+import re
+
+# The sale window test checks the inclusive endpoints against the shipped kit.
+SALE_SPACE_SCRIPT = '''  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
+                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now <= s[2]; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+'''
+SALE_SPACE_CSS = '''    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    .kc-sale-preview { display: grid; place-items: center; background: #111827; color: white;
+      text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
+    .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
+      border: 0; color: white; cursor: pointer; font-size: 18px; }
+    @media (max-width: 1120px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+'''
+
+BLOCK = ("<!-- Outlier tap space -->\n" + SALE_SPACE_SCRIPT + "  <style>\n" + SALE_SPACE_CSS +
+         '  </style>\n  <script src="/js/tap-safety.js"></script>\n<!-- End Outlier tap space -->\n')
+
+
+def add_space(text):
+    text = re.sub(r"<!-- Outlier tap space -->.*?<!-- End Outlier tap space -->\n", "", text, flags=re.S)
+    # Older article templates attach the share action directly on click.
+    if "document.querySelectorAll('[data-send-mac-link]')" in text:
+        text = text.replace("b.addEventListener('click', function () {\n    var url = kcCarry(",
+                            "document.onOutlierSend(b, function () {\n    var url = kcCarry(")
+    return re.sub(r'(<meta name="viewport"[^>]*>\n)', r'\1' + BLOCK, text, count=1)

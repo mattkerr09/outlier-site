@@ -74,6 +74,12 @@ RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:
 
 
 def release_neutral(raw):
+    # The CTA pin extends through the phone script. Require the guarded
+    # binding, then compare every other byte against the original pins.
+    if raw.startswith('<a class="cta"'):
+        binding = "  document.onOutlierSend(b, function () {"
+        assert raw.count(binding) == 1
+        raw = raw.replace(binding, "  b.addEventListener('click', function () {")
     # Verify the live amount before comparing the original protected bytes.
     for price in re.findall(r'<span data-pbox-regular>: ([^<]+)</span>', raw):
         assert price == current().once

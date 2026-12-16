@@ -30,6 +30,7 @@ class Element {
       add: name => { if (!self.classList.contains(name)) self.className = `${self.className} ${name}`.trim(); }
     };
   }
+  get href() { return this.attributes.href; }
   get className() { return this.attributes.class || ''; }
   set className(value) { this.attributes.class = value; }
   get textContent() { return this.children.map(child => child.textContent).join(''); }
@@ -52,6 +53,8 @@ class Element {
     return child;
   }
   matches(selector) {
+    if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
+    if (selector === 'a[href*=".dmg&"]') return this.tagName === 'A' && this.href.includes('.dmg&');
     if (selector.startsWith('.')) return this.classList.contains(selector.slice(1));
     if (selector === 'a[href$=".dmg"]') return this.tagName === 'A' && (this.attributes.href || '').endsWith('.dmg');
     assert.match(selector, /^[a-z]+$/, `selector the fixture does not model: ${selector}`);
@@ -119,7 +122,7 @@ function fixture(navigator) {
   const window = { plausible: (name, options) => events.push({ name, ...options }) };
   const location = { pathname: '/phone-test/', href: 'https://outlier.host/phone-test/' };
   const before = links.map(a => ({ ...a.attributes }));
-  runInNewContext(source, { document, navigator, window, location });
+  runInNewContext(source, { document, navigator, window, location, setTimeout });
   return { document, skipped, expect, links, before, events, window, location };
 }
 
@@ -187,7 +190,8 @@ for (const test of cases) {
     let shared = null;
     const s = fixture({ ...test.navigator, share: data => { shared = data; return Promise.resolve(); } });
     s.window.kcCarry = url => url + '&carried=1';
-    s.document.querySelectorAll('.mac-only-note')[0].querySelectorAll('button')[0].listeners.click.handler();
+    s.document.querySelectorAll('.mac-only-note')[0].querySelectorAll('button')[0].listeners.click.handler({ isTrusted: true });
+    await new Promise(r => setTimeout(r, 5));
     const from = test.phone ? 'phone-button' : 'mac-only-note';
     if (test.phone) {
       assert.equal(shared, null, 'the "Email" button never opens the share sheet');
@@ -195,14 +199,16 @@ for (const test of cases) {
     } else {
       assert.equal(JSON.stringify(shared), JSON.stringify({ title: 'Outlier for Mac',
         text: 'Outlier for Mac is free to start. Open this on your Mac to download it.', url: SHARE_URL + '&carried=1' }));
-      notes[0].querySelectorAll('button')[0].listeners.click.handler();     // no share sheet: an email
+      notes[0].querySelectorAll('button')[0].listeners.click.handler({ isTrusted: true });
+      await new Promise(r => setTimeout(r, 5));     // no share sheet: an email
       assert.equal(f.location.href, mailto(SHARE_URL));
     }
     assert.equal(JSON.stringify(s.events), JSON.stringify([{ name: 'Send Mac Link', props: { from, platform: kind } }]));
 
     assert.equal(f.document.listeners.click.capture, true);
     const hero = f.links[0];
-    f.document.listeners.click.handler({ target: hero.appendChild(new Element('svg')) });
+    f.document.listeners.click.handler({ isTrusted: true, target: hero.appendChild(new Element('svg')) });
+    await new Promise(r => setTimeout(r, 5));
     assert.equal(JSON.stringify(f.events.at(-1)), JSON.stringify({ name: 'Download non-Mac', props: { platform: kind, page: '/phone-test/' } }));
     console.log(`PASS ${test.name}`);
   } catch (error) {

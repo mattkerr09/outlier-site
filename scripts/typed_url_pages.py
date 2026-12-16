@@ -19,6 +19,7 @@ from textwrap import indent
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
+from tap_space import BLOCK  # noqa: E402
 from apply_offer import TAG, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
 import download_size  # noqa: E402
@@ -32,41 +33,6 @@ WINDOWS_RELEASE = ROOT / windows_switch.RECORD
 OFFER = current()
 BUNDLE_PRICE = f'<span data-bundle-price>{OFFER.bundle}</span>'
 TURKEY_PAYMENT = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
-
-# Match the home page's first-paint script and CSS on both generated sales pages.
-SALE_SPACE_SCRIPT = '''  <script>
-  /* Reserve the sale bar's space before first paint, only while the sale bar script will show it: a sale is on
-     and the bar was not closed this session. The windows are that script's SALES; the page test checks
-     they match. Closing the bar, or no bar by page load, gives the space back. No sale text here. */
-  (function () {
-    try {
-      var root = document.documentElement, now = Date.now();
-      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
-                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
-      for (var i = 0; i < sales.length; i++) {
-        if (now >= sales[i][1] && now <= sales[i][2] && !sessionStorage.getItem("kc-sale-hidden-" + sales[i][0])) {
-          root.classList.add("kc-sale-space");
-        }
-      }
-      var free = function () { root.classList.remove("kc-sale-space"); };
-      document.addEventListener("click", function (e) {
-        if (e.target.closest && e.target.closest('.kc-sale [aria-label="Hide the sale bar"]')) { free(); }
-      });
-      window.addEventListener("load", function () { if (!document.querySelector("body > .kc-sale")) { free(); } });
-    } catch (e) {}
-  })();
-  </script>
-'''
-SALE_SPACE_CSS = '''    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
-       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
-    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
-    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
-    @media (max-width: 1120px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
-    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
-    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
-    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
-    @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
-'''
 
 OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
     .pbox[data-pbox="answer"] .pbox-buy { background: #0071e3; border-color: transparent; color: #fff; }
@@ -208,7 +174,7 @@ def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
-    head = head.replace(TAG, "")
+    head = head.replace(TAG, "").replace(BLOCK, "")
     head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", head)
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
@@ -232,8 +198,7 @@ def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
     if slug in HELP_PAGES:
         h += '  <meta name="robots" content="noindex">\n'
     if slug in {"pricing", "download"}:
-        h = h.replace("  <style>", SALE_SPACE_SCRIPT + "  <style>", 1)
-        h = h.replace("  </style>", SALE_SPACE_CSS + OFFER_CSS + extra_css + "  </style>", 1)
+        h = h.replace("  </style>", OFFER_CSS + extra_css + "  </style>", 1)
         faq = FAQ if slug == "pricing" else DOWNLOAD_FAQ
         schema = [
             {"@context": "https://schema.org", "@type": "WebPage", "name": meta["title"],

@@ -19,8 +19,10 @@
       let k=n.tagName=='META'?'content':'textContent';
       set(n,k,n[k].replace(/@COPY@/g,(_,x)=>x+p).replace(/@PAID@/g,(_,x)=>x+p.slice(1)).replace(/@BUNDLE@/g,(_,x)=>x+b))
     });
-    each('body>.kc-sale',n=>{if(!h||!n.textContent.includes(p+' until '))n.remove()})
+    each('body>.kc-sale',n=>{if(!h||!n.textContent.includes(p+' until '))n.remove()});
+    d.outlierSale?.(h)
   }
+  d.refreshOffer=update;
   update();
   addEventListener('load',update);
   let hero=d.querySelector('[data-sale-offer]');

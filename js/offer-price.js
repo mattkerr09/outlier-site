@@ -19,8 +19,10 @@ each('meta[content*="$"],script[type="application/ld+json"]',n=>{
 let k=n.tagName=='META'?'content':'textContent';
 set(n,k,n[k].replace(/(Lifetime Licence (?:at |\()|paying me |Outlier is (?:a one-time )?|Outlier Pro is a one-time purchase: |lifetime Pro is a one-time |Free to start\. Pro is |Plus tiers for |The (?=\$[\d.]+ lifetime licence))\$\d+(?:\.\d\d)?/g,(_,x)=>x+p).replace(/("name":\s*"Outlier Lifetime Licence",\s*"price":\s*")\d+(?:\.\d\d)?/g,(_,x)=>x+p.slice(1)).replace(/(the bundle is )\$\d+(?:\.\d\d)? once(?: through [A-Za-z]+ \d+)?/g,(_,x)=>x+b))
 });
-each('body>.kc-sale',n=>{if(!h||!n.textContent.includes(p+' until '))n.remove()})
+each('body>.kc-sale',n=>{if(!h||!n.textContent.includes(p+' until '))n.remove()});
+d.outlierSale?.(h)
 }
+d.refreshOffer=update;
 update();
 addEventListener('load',update);
 let hero=d.querySelector('[data-sale-offer]');

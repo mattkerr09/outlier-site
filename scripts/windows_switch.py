@@ -83,7 +83,7 @@ EDITS = {
          f'    <p class="hw-foot reveal"><strong>Windows</strong> · {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>'),
         (HOME_COMPARE_MAC.format(tier="Free"), HOME_COMPARE_WINDOWS.format(tier="Free")),
         (HOME_COMPARE_MAC.format(tier="Pro"), HOME_COMPARE_WINDOWS.format(tier="Pro")),
-        ("[data-buy], a[href$", "[data-buy], [data-windows-download], a[href$"),
+        ("[data-buy], a[href*", "[data-buy], [data-windows-download], a[href*"),
         (MAC_NOTE, MAC_LINK_HELPER),
     ),
     "download/index.html": PBOX + (

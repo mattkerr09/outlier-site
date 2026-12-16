@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUY_TEXT = "Buy Outlier Pro"
 BUY_TAG = ('<a class="btn btn-primary" data-buy="hero" '
            'href="https://outlier.host/buy/outlier?src=home-hero" '
-           'target="_blank" rel="noopener noreferrer nofollow">')
+           'rel="noopener noreferrer nofollow">')
 BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
 HOLIDAY = ", 50% off, $19.50 until December 31"
 NEW_YEAR = ", 33% off, $26.13 until January 31"

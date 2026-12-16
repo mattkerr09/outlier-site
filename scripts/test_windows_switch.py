@@ -375,7 +375,7 @@ const calls = [];
 let listener;
 const window = {{plausible: (...args) => calls.push(args)}};
 const document = {{
-  querySelector: () => null,
+  afterOutlierClick: (event, fn) => {{ if (event.isTrusted && !event.defaultPrevented) fn(); }},
   addEventListener: (name, handler) => {{
     assert.equal(name, 'click');
     listener = handler;
@@ -383,13 +383,14 @@ const document = {{
 }};
 {listeners[0]}
 const link = {{
+  href: 'https://outlier.host/dl/outlier?src=hardware',
   hasAttribute: name => name === 'data-windows-download',
   getAttribute: () => null,
   closest: () => ({{id: 'hardware'}}),
 }};
-listener({{target: {{closest: selector => selector.includes('[data-windows-download]') ? link : null}}}});
+listener({{isTrusted: true, target: {{closest: selector => selector.includes('[data-windows-download]') ? link : null}}}});
 const macLink = {{...link, hasAttribute: () => false}};
-listener({{target: {{closest: selector => selector.includes('.dmg') ? macLink : null}}}});
+listener({{isTrusted: true, target: {{closest: selector => selector.includes('/dl/outlier?') ? macLink : null}}}});
 const event = ['Download', {{props: {{placement: 'hardware'}}}}];
 assert.deepEqual(calls, [event, event]);
 """)
