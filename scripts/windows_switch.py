@@ -51,6 +51,7 @@ PBOX = (
 )
 EDITS = {
     "index.html": (
+        ("The Mac app includes all six models.", "Windows offers Nano and Lite. The Mac app includes all six models."),
         ("AI without the data center, local on your Mac",
          "AI without the data center for Mac and Windows", 2),
         ('AI without the data center, private on your Mac">', 'Private local AI for Mac and Windows">', 2),
@@ -78,7 +79,7 @@ EDITS = {
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),
         (f'<p class="hw-foot reveal">{MAC_REQ}</p>',
          f'<p class="hw-foot reveal">Mac: {MAC_REQ}</p>\n'
-         f'    <p class="hw-foot reveal"><strong>Windows</strong> · {WINDOWS_REQ}</p>'),
+         f'    <p class="hw-foot reveal"><strong>Windows</strong> · {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>'),
         (HOME_COMPARE_MAC.format(tier="Free"), HOME_COMPARE_WINDOWS.format(tier="Free")),
         (HOME_COMPARE_MAC.format(tier="Pro"), HOME_COMPARE_WINDOWS.format(tier="Pro")),
         ("[data-buy], a[href$", "[data-buy], [data-windows-download], a[href$"),
@@ -92,7 +93,7 @@ EDITS = {
          "Download Outlier for local AI chat on Mac and Windows."),
         (f"<h2>Before you download</h2>\n    <p>{MAC_REQ}</p>",
          f"<h2>Before you download</h2>\n    <p>Mac: {MAC_REQ}</p>\n"
-         f"    <p><strong>Windows</strong> · {WINDOWS_REQ}</p>"),
+         f"    <p><strong>Windows</strong> · {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>"),
         ("<p>Current version:", "<p><strong>Mac.</strong> Current version:"),
         ("<h2>How to install Outlier</h2>", "<h2>How to install Outlier on Mac</h2>"),
         ("Download the DMG using the Download for Mac button above.", "Select Download for Mac above."),
@@ -112,11 +113,11 @@ EDITS = {
          "Both plans run local AI on your own device."),
         ("<p>Pro adds Quick, Core, Vision and Plus to Nano and Lite.",
          "<p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite."),
-        # 14 Dec (CEO): what Pro gives a Windows buyer, from the Windows build itself (main.js hides the plus and
-        # vision38 tiers and computer use on Windows; docs/plans/WINDOWS_PLAN_2026-11-07.md "Not in the first release").
+        # Only Nano and Lite have tested Windows downloads (gguf_pins.py).
+        # A hardware fit alone does not make another tier available.
         ("<p>The licence activates on up to 3 Macs at a time.",
-         "<p>On Windows, Pro adds Quick and Core when your PC passes the hardware check, and the coding agent, "
-         "which asks before every command it runs. Plus, Vision, voice, computer use and fine-tuning are Mac only for now.</p>\n"
+         "<p>On Windows, Nano and Lite are the only models available, even with Pro. "
+         "Quick, Core, Vision 3.8 and Plus require a Mac.</p>\n"
          "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"
          "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>",
@@ -125,6 +126,7 @@ EDITS = {
          f"    <p><strong>Windows</strong> · {WINDOWS_REQ}</p>"),
     ),
     "llms.txt": (
+        ("Nano and Lite are free. No account.", "Nano and Lite are free. No account. On Windows these are the only models, even with Pro."),
         ("> AI without the data center. Outlier runs AI models on your own Mac, so your chats never need a data center.\n"
          "> Under the hood: a Mac-native local AI runtime with a custom paged Mixture-of-Experts inference engine.",
          "> AI without the data center. Outlier runs AI models on Mac and Windows.\n"
@@ -145,6 +147,93 @@ BUTTONS = {
     "download/index.html": ("download-page", "pbox-dl"),
     "pricing/index.html": ("pricing-page", "pbox-dl"),
 }
+
+# These articles compare the Mac app or its tiers. Keep the comparison
+# intact when disabling Windows, including each rival's own platform list.
+PLATFORMS = ("Apple Silicon Macs only", "Apple Silicon Macs and Windows PCs")
+ARTICLE_REQ = (
+    PBOX[2][0],
+    "Nano and Lite are free on Mac and Windows. Windows runs just those two models, even with Pro. "
+    "The larger models require a Mac. For Mac, you need Apple silicon and macOS 15 or later. "
+    "For Windows, you need " + WINDOWS_REQ + " ",
+)
+ARTICLE_EDITS = {
+    "best/best-ai-assistant-mac-2026/index.html": (),
+    "best/local-ai-for-mac/index.html": (),
+    "best/local-llm-for-coding/index.html": (),
+    "best/private-ai-no-cloud/index.html": (),
+    "how-to/run-ai-on-8gb-mac/index.html": (),
+    "learn/who-should-not-use-local-ai/index.html": (PLATFORMS,),
+    "vs/4-bit-vs-8-bit-quantization/index.html": (),
+    "vs/deepseek-vs-qwen/index.html": (),
+    "vs/gemma-vs-llama/index.html": (PLATFORMS,),
+    "vs/gguf-vs-ggml/index.html": (("The Mac app offers six tiers.",
+         "On Windows it uses GGUF for Nano and Lite, the two free models. "
+         "The larger tiers require a Mac. The PC app needs " + WINDOWS_REQ),),
+    "vs/gguf-vs-mlx-model-formats/index.html": (),
+    "vs/grammarly-vs-local-ai/index.html": ((*PLATFORMS, 2),),
+    "vs/index.html": (("Outlier (Mac, bundled models)", "Outlier (Mac and Windows, bundled models)"),
+        ("local AI for Mac) and GPT4All", "local AI for Mac and Windows) and GPT4All"),
+        ("Bench numbers and real tradeoffs, no spin.</p>", ARTICLE_REQ[1].strip() + "</p>"),
+        PBOX[1],),
+    "vs/jan-vs-ollama/index.html": (),
+    "vs/lm-studio-alternative/index.html": ((*PLATFORMS, 2),),
+    "vs/local-ai-vs-api-for-developers/index.html": (PLATFORMS,),
+    "vs/mac-native-ai-comparison/index.html": (PLATFORMS,
+        ("No, Apple silicon required.", "Windows with Nano and Lite. No Linux build."),),
+    "vs/mac-vs-nvidia-gpu-local-ai/index.html": (),
+    "vs/mac-vs-pc-for-local-ai/index.html": (PLATFORMS,),
+    "vs/mlx-vs-llama-cpp/index.html": (),
+    "vs/notion-ai-vs-local-ai/index.html": (PLATFORMS,),
+    "vs/ollama-vs-lm-studio/index.html": (PLATFORMS,),
+    "vs/otter-ai-alternative-local/index.html": (PLATFORMS,),
+    "vs/outlier-vs-aider/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-anythingllm/index.html": ((*PLATFORMS, 2),
+        ("bundles models on Mac.", "bundles models on Mac and Windows."),
+        ("own models on Mac.", "own models on Mac and Windows."),),
+    "vs/outlier-vs-chatgpt/index.html": (PLATFORMS,),
+    "vs/outlier-vs-cline/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-continue-dev/index.html": (PLATFORMS,),
+    "vs/outlier-vs-deepseek-app/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-enchanted/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-gemini/index.html": (PLATFORMS,),
+    "vs/outlier-vs-github-copilot/index.html": (),
+    "vs/outlier-vs-gpt4all/index.html": ((*PLATFORMS, 3),
+        ("Outlier (Mac) vs GPT4All", "Outlier (Mac and Windows) vs GPT4All"),
+        ("local AI for Mac) and GPT4All", "local AI for Mac and Windows) and GPT4All"),),
+    "vs/outlier-vs-grok/index.html": (PLATFORMS,),
+    "vs/outlier-vs-jan/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-koboldcpp/index.html": ((*PLATFORMS, 3),),
+    "vs/outlier-vs-lm-studio/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-meta-ai/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-microsoft-copilot/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-mistral-le-chat/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-msty/index.html": ((*PLATFORMS, 3),
+        ("Outlier (Mac, bundled models)", "Outlier (Mac and Windows, bundled models)", 2),
+        ("own models on Mac.", "own models on Mac and Windows."),),
+    "vs/outlier-vs-notebooklm/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-ollama/index.html": (PLATFORMS,),
+    "vs/outlier-vs-perplexity/index.html": (PLATFORMS,),
+    "vs/outlier-vs-poe/index.html": (PLATFORMS,),
+    "vs/outlier-vs-privategpt/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-sourcegraph-cody/index.html": (),
+    "vs/outlier-vs-tabnine/index.html": (PLATFORMS,),
+    "vs/outlier-vs-text-generation-webui/index.html": ((*PLATFORMS, 3),
+        ("bundles models on Mac.", "bundles models on Mac and Windows."),),
+    "vs/outlier-vs-windsurf/index.html": ((*PLATFORMS, 2),),
+    "vs/outlier-vs-zed-ai/index.html": ((*PLATFORMS, 3),),
+    "vs/qwen-vs-llama/index.html": (),
+    "vs/self-hosted-vs-on-device-ai/index.html": (),
+    "vs/unified-memory-vs-vram/index.html": (),
+}
+DOUBLE_BOX = "vs/lm-studio-alternative/index.html"
+for page, edits in ARTICLE_EDITS.items():
+    if page in ("vs/index.html", "vs/gguf-vs-ggml/index.html"):
+        EDITS[page] = (*edits, PBOX[0])
+    else:
+        EDITS[page] = (PBOX[0], (*ARTICLE_REQ, 2 if page == DOUBLE_BOX else 1), *edits)
+        BUTTONS[page] = (page.removesuffix("/index.html").replace("/", "-") + "-box-answer", "pbox-dl")
+
 WINDOWS_BUTTON = re.compile(
     r' <a class="[^"]+" data-windows-download href="' + re.escape(DL_WORKER)
     + r'\?src=[a-z0-9-]+-windows&amp;to=[^"]+\.exe" rel="nofollow">Download for Windows</a>'
@@ -187,8 +276,10 @@ def live_installer_url(path: Path) -> str | None:
     return installer_url(record)
 
 
-def windows_button(page: str, url: str) -> str:
+def windows_button(page: str, url: str, *, end=False) -> str:
     placement, css_class = BUTTONS[page]
+    if end:
+        placement = placement.removesuffix("-answer") + "-end"
     # Protect + and existing percent escapes from the worker's query decoding.
     href = f"{DL_WORKER}?src={placement}-windows&amp;to={quote(url, safe=':/')}"
     return (f'<a class="{css_class}" data-windows-download href="{href}" '
@@ -205,8 +296,11 @@ def render(text: str, page: str, url: str | None) -> str:
     # Normalize a previously generated page so a rerun can update the URL or undo the switch.
     if page in BUTTONS:
         text, applied = WINDOWS_BUTTON.subn("", text)
-        if applied > 1:
-            raise ValueError("more than one generated Windows download button")
+        expected = 2 if page == DOUBLE_BOX else 1
+        if applied and applied != expected:
+            raise ValueError(f"expected {expected} Windows download button(s)")
+    elif page in ARTICLE_EDITS:
+        applied = EDITS[page][0][1] in text
     else:
         applied = "- Windows: " + WINDOWS_REQ in text
     if applied:
@@ -219,17 +313,26 @@ def render(text: str, page: str, url: str | None) -> str:
         text = replace(text, *edit)
     if page in BUTTONS:
         placement, _ = BUTTONS[page]
-        mac = re.compile(r'<a\b[^>]*href="' + re.escape(DL_WORKER)
+        # Two answer boxes use the same experiment tag. Keep that tag
+        # on the original link and use the article slug for Windows.
+        if page in ("vs/deepseek-vs-qwen/index.html", "vs/mac-vs-pc-for-local-ai/index.html"):
+            placement = "cd-20261206-outlier-first"
+        elif page == DOUBLE_BOX:
+            placement = placement.removesuffix("-answer") + "-(?:answer|end)"
+        mac = re.compile((r'<a class="pbox-dl" ' if page in ARTICLE_EDITS else r'<a\b')
+                         + r'[^>]*href="' + re.escape(DL_WORKER)
                          + r'\?src=' + placement + r'&amp;to=[^"]+\.dmg"[^>]*>Download for Mac</a>')
         matches = mac.findall(text)
-        if len(matches) != 1:
-            raise ValueError(f"expected one Mac download button for {placement}")
-        text = replace(text, matches[0], matches[0] + " " + windows_button(page, url))
+        if len(matches) != expected:
+            raise ValueError(f"expected {expected} Mac download button(s) for {placement}")
+        for link in matches:
+            end = page == DOUBLE_BOX and "-box-end&amp;" in link
+            text = replace(text, link, link + " " + windows_button(page, url, end=end))
     return text
 
 
-def apply(root: Path) -> list[str]:
-    url = live_installer_url(root / RECORD)
+def apply(root: Path, *, off: bool = False) -> list[str]:
+    url = None if off else live_installer_url(root / RECORD)
 
     # Check every page before writing any, so a stale anchor leaves the site alone.
     changes = {}
@@ -250,9 +353,10 @@ def apply(root: Path) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ROOT, help="site directory")
+    parser.add_argument("--off", action="store_true", help="restore the Mac-only pages")
     args = parser.parse_args()
     try:
-        changed = apply(args.root)
+        changed = apply(args.root, off=args.off)
     except (OSError, ValueError) as error:
         parser.exit(1, f"windows_switch: {error}\n")
     print("windows_switch: " + (", ".join(changed) if changed else "no pages changed"))

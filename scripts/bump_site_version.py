@@ -45,10 +45,15 @@ FILES = {"index.html": 0,
          "download/index.html": 0}
 
 
-# 2026-11-04 (1.11.993's bump refused, index.html "14 -> 1"): the home page's lsof receipt names the build it was CAPTURED
-# on ("Captured 2026-11-04 on Outlier 1.11.992 ..."). That is history, like the benchmark notes: it must not move, and it
-# must not count as a pointer left behind. Only this exact phrase is masked before counting; every other leftover still refuses.
-HISTORY_RE = re.compile(r"Captured \d{4}-\d{2}-\d{2} on Outlier 1\.11\.\d+")
+# Only mask dated measurements and the first-use screenshot caption. A new,
+# unrecognised version mention still stops the bump for review.
+HISTORY_RE = re.compile(
+    r"Captured \d{4}-\d{2}-\d{2} on Outlier 1\.11\.\d+"
+    r"|Outlier [\d.]+, measured 22 Nov 2026"
+    r"|Real screens: Outlier [\d.]+ on a clean macOS 15\.7\.7 virtual machine"
+    r"|through the shipped [\d.]+ app on 2026-11-22"
+    r"|Nano&rsquo;s speed is from build [\d.]+, measured on 2026-11-22"
+)
 
 
 def _pointer_count(s: str, version: str) -> int:
@@ -62,6 +67,7 @@ def shapes(old: str, new: str) -> dict[str, str]:
         f'<span class="nav-ver">v{old}</span>': f'<span class="nav-ver">v{new}</span>',
         f"releases/download/v{old}/Outlier-{old}-arm64.dmg":
             f"releases/download/v{new}/Outlier-{new}-arm64.dmg",
+        f'class="trust">v{old} ·': f'class="trust">v{new} ·',
         f"v{old} · notarized": f"v{new} · notarized",
         f"Current version: v{old}.": f"Current version: v{new}.",
     }
@@ -82,14 +88,20 @@ def sweep_download_urls(new: str, skip: set[pathlib.Path], check: bool) -> tuple
     import download_version_gate as _gate  # one definition of "a download URL"
     repl = f"releases/download/v{new}/Outlier-{new}-arm64.dmg"
     planned = []
-    for p in sorted({h[0] for h in _gate.scan(ROOT)}):
+    # Guides can also contain source-only links, which the DMG scan cannot
+    # discover. Repair those alongside the normal URL sweep, retaining each tag.
+    guides = set((ROOT / "will-it-run").glob("*/index.html"))
+    for p in sorted({h[0] for h in _gate.scan(ROOT)} | guides):
         p = p if p.is_absolute() else ROOT / p
         if p in skip:
             continue
         s = p.read_text(encoding="utf-8")
         t = _gate.DL_RE.sub(repl, s)
+        if p in guides:
+            t = re.sub(r'(href="https://outlier\.host/dl/outlier\?src=will-it-run-[a-z0-9-]+)"',
+                       rf'\1&amp;to=https://github.com/Outlier-host/outlier-app-releases/{repl}"', t)
         if t != s:
-            n = len(_gate.DL_RE.findall(s)) - s.count(repl)
+            n = t.count(repl) - s.count(repl)
             print(f"  {p.relative_to(ROOT)}: {n} download URL(s) -> v{new}")
             planned.append((p, t))
     return len(planned), planned

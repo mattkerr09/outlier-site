@@ -20,7 +20,7 @@ import windows_switch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/windows_switch.py"
-PAGES = ("index.html", "download/index.html", "pricing/index.html", "llms.txt")
+PAGES = ("index.html", "download/index.html", "pricing/index.html", "llms.txt", *windows_switch.ARTICLE_EDITS)
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases/download"
 RELEASE = {
     "live": True,

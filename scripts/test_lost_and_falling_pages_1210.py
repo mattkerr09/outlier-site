@@ -226,9 +226,13 @@ def test_revised_page(slug, expected, sitemap):
     assert not page.noindex
 
     if slug in ANSWERS:
-        assert visible_date[1] == UPDATED
+        date = "2026-12-16" if slug in {
+            "vs/unified-memory-vs-vram", "vs/outlier-vs-continue-dev",
+            "vs/outlier-vs-cline", "vs/outlier-vs-poe",
+        } else UPDATED
+        assert visible_date[1] == date
         assert [node.attrs["content"] for node in head.find("meta")
-                if node.attrs.get("name") == "last-modified"] == [UPDATED]
+                if node.attrs.get("name") == "last-modified"] == [date]
         assert "By Matthew Kerr" in article.text()
         assert structured[0]["description"] == description
         for faq in schema(raw, "FAQPage"):

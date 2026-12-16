@@ -38,7 +38,7 @@ def check(page, pricing, measurement):
         model_sizes.append(size[1])
     assert plans == (
         f'<a href="/pricing/">Free: {free[1]}, {free_context[1]} context. '
-        f'Pro, <span data-pbox-regular>{price[1]}</span>: the {model_sizes[0]} and {model_sizes[1]} models, '
+        f'Pro on Mac, <span data-pbox-regular>{price[1]}</span>: the {model_sizes[0]} and {model_sizes[1]} models, '
         f'the coding agent, {pro_context[1]} context.</a>'
     ), "expected one regular price in the plans link to /pricing/"
 

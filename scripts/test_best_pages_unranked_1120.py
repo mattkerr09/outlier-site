@@ -31,8 +31,9 @@ DATE = "2026-11-20"
 # best/private-ai-no-cloud/ was upgraded on 2026-11-21 and gained one table, "Where a private AI server
 # can run", whose first cells are listed here; its original rivals table must stay byte-identical.
 # 2026-11-24: four pages changed (Nano 92.6 at the data source, RED row 26; "unlock" out, rule 11).
-PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-10", "best/index.html": "2026-11-24",
-              "best/local-ai-for-mac/index.html": "2026-11-24", "best/best-ai-assistant-mac-2026/index.html": "2026-11-24"}
+PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-16",
+              "best/local-llm-for-coding/index.html": "2026-12-16", "best/index.html": "2026-11-24",
+              "best/local-ai-for-mac/index.html": "2026-12-16", "best/best-ai-assistant-mac-2026/index.html": "2026-12-16"}
 EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
     "Your Mac, using the local apps below",
     "Your own GPU server",
@@ -237,7 +238,9 @@ class BestPagesUnranked(unittest.TestCase):
                     new_tables = [t for t in new_tables if t is not extra[0]]
                     tables = lambda raw: re.findall(r'<table\b.*?</table>', raw, re.S)
                     kept = [t for t in tables(new_raw) if EXTRA_TABLES[path][0] not in t]
-                    self.assertEqual(kept, tables(base_text(path)), "original rivals table changed")
+                    expected = base_text(path).replace("bundled agent + memory; Mac-only",
+                                                       "bundled agent + memory on Mac")
+                    self.assertEqual(kept, tables(expected), "original rivals table changed")
                 self.assertEqual(len(old_tables), len(new_tables))
                 for old, new in zip(old_tables, new_tables):
                     names = [text(row[0]) for row in new]

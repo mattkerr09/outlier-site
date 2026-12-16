@@ -2,6 +2,7 @@
 """Check the download and buy boxes under the quick answers."""
 from html import unescape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
@@ -109,6 +110,13 @@ def box_markup(page, start, end):
 
 def check_answer_links(page, start, end):
     links = page.links_in(start, end)
+    if "data-windows-download" in page.raw[start:end]:
+        release = json.loads((ROOT / "data/windows_release.json").read_bytes())
+        expected = page.path.removesuffix("/index.html").replace("/", "-") + "-box-answer-windows"
+        assert len(links) == 3 and links[1].startswith(DOWNLOAD)
+        assert parse_qs(urlsplit(links.pop(1)).query) == {
+            "src": [expected], "to": [release["installer_url"]]
+        }
     assert len(links) == 2, f"{page.path}: expected two links in the box"
     download, buy = links
     assert download.startswith(DOWNLOAD), f"{page.path}: wrong Download link"

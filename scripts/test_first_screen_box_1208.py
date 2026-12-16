@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from windows_switch import ARTICLE_REQ, RECORD, live_installer_url
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = "vs/gguf-vs-mlx-model-formats/index.html"
 PATTERN = "vs/m1-vs-m4-for-local-ai/index.html"
@@ -89,7 +91,11 @@ def check_pages(page, pattern):
     assert not page.raw[answer_end:start].strip(), "The box must immediately follow the quick answer"
 
     links = [href for pos, href in page.links if start < pos < end]
-    assert len(links) == 2, "Expected two links in the box"
+    windows = live_installer_url(ROOT / RECORD)
+    if windows:
+        assert len(links) == 3
+        assert links.pop(1) == f"{DOWNLOAD}{SOURCE}-windows&to={windows}"
+    assert len(links) == 2, "Expected the Mac and Buy links"
     download, buy = links
     assert download.startswith(DOWNLOAD), "Wrong Download href"
     assert buy.startswith(BUY), "Wrong Buy href"
@@ -108,7 +114,10 @@ def check_pages(page, pattern):
 
     pattern_start, pattern_end = pattern.boxes[0]
     for class_name in FIXED_LINES:
-        assert page.fixed_line(start, end, class_name) == pattern.fixed_line(pattern_start, pattern_end, class_name), (
+        expected = pattern.fixed_line(pattern_start, pattern_end, class_name)
+        if windows and class_name == "pbox-req":
+            expected = expected.replace(ARTICLE_REQ[0].encode(), ARTICLE_REQ[1].encode())
+        assert page.fixed_line(start, end, class_name) == expected, (
             f"{class_name} line differs from the pattern"
         )
 

@@ -14,8 +14,8 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = "2026-12-10"
-WINDOWS_DATE = "2026-12-14"  # the home and pricing pages changed when Windows went live (14 Dec, CEO)
-PRICING_DATE = "2026-12-15"  # pricing: the Windows requirement line under the buttons
+WINDOWS_DATE = "2026-12-16"  # Windows model availability
+PRICING_DATE = "2026-12-16"  # Windows model availability
 STAYS = ("local-work", "local-models", "local-reports")
 LEAVES = (
     "app-updates", "licence", "model-downloads", "web-search",

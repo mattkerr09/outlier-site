@@ -11,7 +11,7 @@
   <title>Self-hosted LLM vs on-device AI: the real trade-offs</title>
   <meta name="description" content="Self-hosting on vLLM or llama.cpp vs running the same open weights on-device: model size, concurrency, bandwidth, GPU cost, ops, and when each fits.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-10">
+  <meta name="last-modified" content="2026-12-16">
   <link rel="canonical" href="https://outlier.host/vs/self-hosted-vs-on-device-ai/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Self-hosted LLM vs on-device AI: the real trade-offs">
@@ -110,7 +110,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"Self-hosted LLM vs on-device AI: the real trade-offs","description":"Self-hosting on vLLM or llama.cpp vs running the same open weights on-device: model size, concurrency, bandwidth, GPU cost, ops, and when each fits.","datePublished":"2026-07-23","dateModified":"2026-12-10","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/self-hosted-vs-on-device-ai/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"Self-hosted LLM vs on-device AI: the real trade-offs","description":"Self-hosting on vLLM or llama.cpp vs running the same open weights on-device: model size, concurrency, bandwidth, GPU cost, ops, and when each fits.","datePublished":"2026-07-23","dateModified":"2026-12-16","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/self-hosted-vs-on-device-ai/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://outlier.host/vs/"},{"@type":"ListItem","position":3,"name":"Self-hosted LLM vs on-device AI","item":"https://outlier.host/vs/self-hosted-vs-on-device-ai/"}]}
@@ -146,7 +146,7 @@
     <h1>Self-hosted LLM vs on-device AI: the real trade-offs</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-07-23</span>
-      <span class="updated-pill">Last updated 2026-12-10</span>
+      <span class="updated-pill">Last updated 2026-12-16</span>
       <span class="byline" data-claims-checked="2026-11-24" data-claims-set="RunPod, Lambda, Hugging Face Inference Endpoints">RunPod, Lambda and Hugging Face GPU prices checked 2026-11-24</span>
     </div>
 
@@ -155,10 +155,10 @@
       <p>Self-hosting an LLM means running open-weight model files yourself on a GPU server you rent or own, usually vLLM or llama.cpp behind an OpenAI-compatible HTTP API, instead of the model running inside an app on the user's own machine. Self-hosting wins on size, concurrency and memory bandwidth: tensor parallelism spans GPUs, so one deployment serves 671B-class models to many people at once. On-device wins on zero marginal cost, offline operation and having no infrastructure, but it's capped by the memory the machine shipped with.</p>
     </div>
 <div class="pbox" data-pbox="answer">
-<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p>Outlier is AI without the data center. The AI runs on your computer, and chats work with the Wi-Fi off.</p>
 <p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>
-<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=vs-self-hosted-vs-on-device-ai-box-answer&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=vs-self-hosted-vs-on-device-ai-box-answer" rel="nofollow">Buy Pro</a></p>
-<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=vs-self-hosted-vs-on-device-ai-box-answer&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=vs-self-hosted-vs-on-device-ai-box-answer-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier_1.11.1022_x64-setup.exe" rel="nofollow">Download for Windows</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=vs-self-hosted-vs-on-device-ai-box-answer" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Nano and Lite are free on Mac and Windows. Windows runs just those two models, even with Pro. The larger models require a Mac. For Mac, you need Apple silicon and macOS 15 or later. For Windows, you need Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
 
 
@@ -230,7 +230,7 @@
     <h2>Who should pick which</h2>
     <p><strong>Self-host if</strong> you're serving more than one person, you need a model bigger than any single machine holds, you want one endpoint behind your CI and internal tools, you need central audit logs, or compliance says inference must run on hardware you own. Self-host for throughput work too (batch classification, evals, pipeline jobs) where continuous batching pays for the GPU many times over.</p>
 
-    <p><strong>Go on-device if</strong> you're one person doing one thing at a time, the recurring bill is the problem, the machine has to work without a connection, or the data is the kind you'd rather never transit a network. Outlier is one option, free at the Nano and Lite tiers, with no account or caps. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. It has no image generation, mobile app or Windows build. Web search is on Pro.</p>
+    <p><strong>Go on-device if</strong> you're one person doing one thing at a time, the recurring bill is the problem, the machine has to work without a connection, or the data is the kind you'd rather never transit a network. Outlier is one option, free at the Nano and Lite tiers, with no account or caps. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. It has no image generation or mobile app. Web search is on Pro.</p>
 
     <p><strong>Run both</strong>: something on-device for routine and confidential work, a server for jobs needing 671B parameters or dozens of concurrent requests. They're two places to put the same weights.</p>
 
@@ -241,7 +241,7 @@
     <div class="cta">
       <h3>Want the on-device side to try?</h3>
       <p>Outlier runs open weights on Apple Silicon: no account, no caps, works with Wi-Fi off. Nano and Lite are free; it won't replace a GPU cluster.</p><p>Free: Nano + Lite. Pro<span data-pbox-regular>: $39 once</span>. macOS 15+. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
-      <a class="btn" href="https://outlier.host/dl/outlier?src=vs-self-hosted-vs-on-device-ai&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free (277 MB)</a> <a class="btn" href="https://outlier.host/buy/outlier?src=vs-self-hosted-vs-on-device-ai-end" rel="nofollow" style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--border);margin:.5rem 0 0 .5rem">Buy Pro</a>
+      <a class="btn" href="https://outlier.host/dl/outlier?src=vs-self-hosted-vs-on-device-ai&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download for Mac (277 MB)</a> <a class="btn" href="https://outlier.host/buy/outlier?src=vs-self-hosted-vs-on-device-ai-end" rel="nofollow" style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--border);margin:.5rem 0 0 .5rem">Buy Pro</a>
       <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
     </div>
 
@@ -306,6 +306,14 @@ document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
   });
 });
 </script>
-<script src="/js/mac-only.js?v=20261123" defer></script>
+<script>
+(function () {
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  if (/Win/i.test(platform) || /Windows/.test(navigator.userAgent || '')) return;
+  var script = document.createElement('script');
+  script.src = '/js/mac-only.js?v=20261123';
+  document.head.appendChild(script);
+})();
+</script>
 </body>
 </html>

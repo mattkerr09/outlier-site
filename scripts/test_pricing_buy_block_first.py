@@ -12,7 +12,7 @@ import typed_url_pages
 
 ROOT = Path(__file__).resolve().parents[1]
 OFFER = '<p class="pbox-price">Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.</p>'
-REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent.</p>'
+REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>'
 BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
 # "50% off" is allowed: Matthew Kerr, 2026-12-06, "it needs to say 50% off, not the price."
 SALE_COPY = re.compile(
@@ -82,7 +82,7 @@ def test_end_box_after_faq(pricing):
     assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-box-end"
 
 
-@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-15"), ("download", "2026-12-15")])
+@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-16"), ("download", "2026-12-16")])
 def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
     assert_sitemap_lastmod(ROOT, f"https://outlier.host/{slug}/")

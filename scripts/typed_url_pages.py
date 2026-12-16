@@ -94,10 +94,10 @@ HOLIDAY_LINE_SCRIPT = '''<script data-hero-sale-script>
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": "2026-12-15",  # Windows requirement line
+                "updated": "2026-12-16",  # Windows model availability
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
-                 "updated": "2026-12-15",  # Windows requirement line
+                 "updated": "2026-12-16",  # Windows model availability
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
@@ -135,11 +135,11 @@ DOWNLOAD_FAQ = (
 
 def download_content(version: str) -> str:
     size = download_size.load()["dmg_mb"]
-    return (f"""    <p class="lead">Download Outlier for local AI chat on your Mac. Start free with Nano and Lite, then choose Pro if you want the other model tiers and features.</p>
+    return (f"""    <p class="lead">Download Outlier for local AI chat on your Mac. Start free with Nano and Lite. On Mac, choose Pro for the other four model tiers.</p>
     <p>Current version: v{version}. The installer is about {size} MB. The app is signed and notarized. Model tiers download separately when you first use them.</p>
     <h2>Before you download</h2>
     <p>{DOWNLOAD_REQUIREMENTS}</p>
-    <p>Nano needs 6 GB of memory and Lite needs 12 GB, so both fit a 16 GB MacBook Air. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
+    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB, so both fit a 16 GB MacBook Air. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
 """)
 
 
@@ -172,9 +172,9 @@ def pricing_content() -> str:
       <li>The model picker and model downloads.</li>
       <li>An 8K context window per conversation.</li>
     </ul>
-    <p>Nano needs 6 GB of memory and Lite needs 12 GB. Both fit a 16 GB MacBook Air. Start here to see how local chat works before you pay.</p>
+    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB. Both fit a 16 GB MacBook Air. Start here to see how local chat works before you pay.</p>
     <h2>Pro: the Outlier Lifetime Licence</h2>
-    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. You get all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
+    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. Quick needs 16 GB to load and wants 24 GB. Core and Vision need 24 GB.</p>
     <p>The licence activates on up to 3 Macs at a time. Pay once to keep everything Pro has, including future model releases, for as long as Outlier exists. There is no subscription, no renewal and no per-token charge for local generation.</p>
 """
 
@@ -309,7 +309,7 @@ def build(slug: str) -> str:
     offer = (f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{price}</span> '
              'for a lifetime licence. No subscription.</p>\n'
              '<p data-hero-sale hidden></p>\n'
-             '<p>Runs on your own chip. Chat privately with Wi-Fi off. Pro adds bigger models and the coding agent.</p>\n')
+             '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>\n')
     box = box.replace(product_box.LEAD, '<p>Outlier is AI without the data center.</p>', 1)
     box = re.sub(r'<p class="pbox-price">.*?</p>\n', lambda _: offer, box, count=1)
     bundle_price = product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")

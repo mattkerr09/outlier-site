@@ -121,7 +121,7 @@ class BundleSalePrice(unittest.TestCase):
         self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
         old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
-        new_date = b"2026-12-15"  # both pages: Windows went live 14 Dec, Windows requirement line 2026-12-15 (CEO)
+        new_date = b"2026-12-16"  # Windows model availability
         expected_schema[0] = expected_schema[0].replace(old_date, new_date)
         if page == "pricing/index.html":
             webpage, faq = expected_schema

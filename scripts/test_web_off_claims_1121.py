@@ -208,7 +208,7 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                                   'local; Auto never starts Research with web search off.'],
  'vs/outlier-vs-qwen-chat/index.html': ['Your words go online only through features you use, such as web search '
                                         'and Research, or a cloud model you pick with your own API key.'],
- 'vs/qwen-vs-llama/index.html': ["That's what I built Outlier for: Apple Silicon only, no account, no usage "
+ 'vs/qwen-vs-llama/index.html': ["That's what I built Outlier for. On Mac it runs on Apple silicon with no account, no usage "
                                  "caps, and your words stay local unless you use web search or Pro's "
                                  'Research mode, or a cloud model with your own API key.'],
  'vs/grammarly-vs-local-ai/index.html': ['Web research is Pro-only, and Research runs only with web search '

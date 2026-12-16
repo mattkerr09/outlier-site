@@ -16,7 +16,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
-EDIT_DATE = '2026-12-10'
+EDIT_DATE = '2026-12-16'
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",
@@ -106,7 +106,11 @@ def check(html):
     hrefs = Markup(article).hrefs
     assert not KEPT_HREFS - Counter(hrefs), 'Original article href lost'
     downloads = [urlsplit(h) for h in hrefs if urlsplit(h).path == '/dl/outlier']
-    assert len(downloads) == 2
+    assert len(downloads) == 3
+    windows = parse_qs(downloads.pop(1).query)
+    release = json.loads((ROOT / 'data/windows_release.json').read_bytes())
+    assert windows == {'src': ['best-private-ai-no-cloud-box-answer-windows'],
+                       'to': [release['installer_url']]}
     sources = [parse_qs(h.query).get('src', [''])[0] for h in downloads]
     assert all(src.startswith(prefix) for src, prefix in zip(sources, DOWNLOAD_SRC_PREFIXES))
     assert OFFLINE_CHECK in hrefs and '/learn/is-local-ai-safe/' in hrefs

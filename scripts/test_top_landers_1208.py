@@ -7,6 +7,7 @@ import re
 import subprocess
 from urllib.parse import parse_qs, urlsplit
 
+from windows_switch import ARTICLE_EDITS, ARTICLE_REQ, RECORD, live_installer_url
 from product_box import OS_REQ, REFUND, STYLE, TAX
 from test_due_107_139_151_1207 import TITLES as PINNED_TITLES, schema
 from test_first_screen_box_1206 import PRICE, Page, check_answer_links
@@ -74,11 +75,15 @@ def check_box(path, raw):
     buy_query = parse_qs(urlsplit(buy).query)
     assert download_query.get("src") == buy_query.get("src") == [expected_src], path
     box = raw[start:end]
-    assert re.search(r'<a class="pbox-dl" [^>]*rel="nofollow">Download free</a>', box), path
+    live = f"{path}/index.html" in ARTICLE_EDITS and live_installer_url(ROOT / RECORD)
+    if live:
+        assert 'data-windows-download' in box and '>Download for Windows</a>' in box, path
+    label = "Download for Mac" if live else "Download free"
+    assert re.search(rf'<a class="pbox-dl" href="[^"]+" rel="nofollow">{label}</a>', box), path
     assert re.search(r'<a class="pbox-buy" [^>]*rel="nofollow">Buy Pro</a>', box), path
+    requirements = ARTICLE_REQ[1] if live else f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. "
     assert (
-        f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
-        f'{REFUND} {TAX}</p>'
+        f'<p class="pbox-req">{requirements}{REFUND} {TAX}</p>'
     ) in box, f"{path}: box requirements differ from the standard copy"
     assert page.ctas, f"{path}: missing existing end CTA"
     cta_start, cta_end = max(page.ctas)
