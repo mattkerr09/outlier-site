@@ -222,7 +222,7 @@ def test_revised_page(slug, expected, sitemap):
     description, = [node.attrs["content"] for node in head.find("meta") if node.attrs.get("name") == "description"]
     assert 0 < len(title.text(visible=False)) <= TITLE_MAX
     assert 0 < len(description.strip()) <= DESC_MAX
-    assert len(sitemap) == 290
+    assert len(sitemap) == 300
     assert f"{SITE}/{slug}" in sitemap
     assert not page.noindex
 
