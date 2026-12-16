@@ -141,9 +141,11 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
             ("2026-12-06T08:16:44Z", HOLIDAY_LINES),
             ("2026-12-06T09:00:00Z", HOLIDAY_LINES),
             ("2027-01-01T04:59:59Z", HOLIDAY_LINES),
-            ("2027-01-01T04:59:59.001Z", LIST_PRICES),
+            ("2027-01-01T04:59:59.001Z", HOLIDAY_LINES),
+            ("2027-01-01T04:59:59.999Z", HOLIDAY_LINES),
             ("2027-01-01T05:00:00Z", NEW_YEAR_LINES),
             ("2027-02-01T04:59:59Z", NEW_YEAR_LINES),
+            ("2027-02-01T04:59:59.999Z", NEW_YEAR_LINES),
             ("2027-02-01T05:00:00Z", LIST_PRICES),
             ("2027-02-01T08:00:00Z", LIST_PRICES),
         ):

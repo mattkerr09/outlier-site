@@ -79,6 +79,21 @@ def test_no_check_still_ends_a_sale_early():
         assert text.count(line) == 1, line
 
 
+def test_no_page_or_script_keeps_its_own_inclusive_end_check():
+    """thank-you.html carries its own copy of the sales table; a copy that still said now <= ends showed the
+    regular wording for up to 999 ms before each boundary (Opus review, 2026-12-16)."""
+    holders = []
+    for path in [*ROOT.glob("*.html"), *ROOT.glob("*/*.html"), *ROOT.glob("js/*.js"), *ROOT.glob("scripts/*.py")]:
+        if path.name.startswith("test_") or path.name == "verify_live_offer.py":
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"\bends\s*:\s*Date\.UTC", text) or "SALES" in text and "ends" in text:
+            holders.append(path)
+            assert not re.search(r"<=\s*[\w\[\]\.]*\bends\b", text), path
+    assert ROOT / "thank-you.html" in holders
+    assert "now < s.ends + 1000" in (ROOT / "thank-you.html").read_text(encoding="utf-8")
+
+
 def test_the_end_edge_lines_match_the_kit_master():
     """Replaces the byte-for-byte compare with the kit master. The site copy is the 12 Dec file plus the three
     end-edge lines; the kit master also holds the 14 Dec reserved-space code, which needs its own touch test."""
@@ -98,11 +113,12 @@ def test_the_live_check_maps_urls_and_reads_the_clock(monkeypatch):
 
 
 def test_the_live_check_fails_when_the_stored_offer_is_one_boundary_behind():
-    raw = (ROOT / "pricing/index.html").read_text()
-    now = offer_source.offer_at(datetime.now(timezone.utc))
-    others = [offer_source.offer_at(datetime(*when, tzinfo=timezone.utc))
-              for when in ((2026, 12, 16), (2027, 1, 1, 5), (2027, 2, 1, 5))]
-    behind = next(o for o in others if o.price != now.price)
-    assert not verify_live_offer.stale_page("pricing/index.html", raw, now)
-    assert verify_live_offer.stale_page("pricing/index.html", raw, behind)
-    assert apply_offer.render(raw, behind, "pricing/index.html") != raw
+    """Fixed clocks, so this test says the same thing today and after each boundary."""
+    name = "pricing/index.html"
+    at = lambda *when: offer_source.offer_at(datetime(*when, tzinfo=timezone.utc))
+    december, january, list_price = at(2026, 12, 16, 12), at(2027, 1, 1, 5), at(2027, 2, 1, 5)
+    stored = apply_offer.render((ROOT / name).read_text(), december, name)
+    assert not verify_live_offer.stale_page(name, stored, december)
+    assert verify_live_offer.stale_page(name, stored, january)
+    assert verify_live_offer.stale_page(name, stored, list_price)
+    assert apply_offer.render(stored, january, name) != stored

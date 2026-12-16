@@ -28,11 +28,12 @@ TIMES = (
     ("2026-12-06T08:16:44Z", HOLIDAY),
     ("2026-12-15T12:00:00Z", HOLIDAY),
     ("2027-01-01T04:59:59Z", HOLIDAY),
-    ("2027-01-01T04:59:59.001Z", ""),
+    ("2027-01-01T04:59:59.999Z", HOLIDAY),
     ("2027-01-01T05:00:00Z", NEW_YEAR),
     ("2027-01-15T12:00:00Z", NEW_YEAR),
     ("2027-02-01T04:59:59Z", NEW_YEAR),
-    ("2027-02-01T04:59:59.001Z", ""),
+    ("2027-02-01T04:59:59.999Z", NEW_YEAR),
+    ("2027-02-01T05:00:00Z", ""),
 )
 
 HARNESS = r"""
@@ -246,5 +247,5 @@ def test_hero_offer_refreshes_after_a_clock_jump():
     check_offer("complete", (
         ("check", TIMES[2]),
         ("tick", TIMES[5]),
-        ("tick", TIMES[8]),
+        ("tick", TIMES[9]),
     ))

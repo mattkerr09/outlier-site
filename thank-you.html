@@ -284,7 +284,7 @@ plausible.init()
             endsText: 'January 31 at midnight Eastern', endsShort: 'January 31' }
         ];
         var now = Date.now();
-        var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
+        var sale = SALES.find(function (s) { return now >= s.starts && now < s.ends + 1000; });
         if (sale) {
           var saleLine = sale.name + ': ' + (sale.bp / 100) + '% off with code ' + sale.code +
             ', applied at checkout. Ends ' + sale.endsText;
