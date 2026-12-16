@@ -13,7 +13,8 @@ from stamp_sale_bar_version import sale_bar_tag
 from test_question_pages_1202 import visible
 
 ROOT = Path(__file__).resolve().parent.parent
-DATE = "2026-12-10"
+DATE = "2026-12-16"  # the ten pages first publish and last change on this date
+RAM_DATE = "2026-12-10"  # the RAM guide only had its descriptions changed by this job
 HOST = "https://outlier.host"
 PAGES = {
     "how-to/choose-an-mlx-version-of-a-gguf-model": (
@@ -207,7 +208,7 @@ def check_ram(raw):
               meta(raw, "name", "twitter:description"), schema(raw, "Article")["description"])
     assert len(set(fields)) == 1, "RAM descriptions must agree"
     assert all(part in fields[0] for part in ("8 GB runs only Nano", "12 GB adds Lite", "16 GB is a comfortable start")),         "RAM descriptions must give the 8, 12 and 16 GB guidance"
-    assert f'<span class="updated-pill">Updated {DATE}</span>' in raw, "RAM page date must stay in place"
+    assert f'<span class="updated-pill">Updated {RAM_DATE}</span>' in raw, "RAM page date must stay in place"
 
 
 class Route2Pages(unittest.TestCase):
@@ -325,7 +326,7 @@ class Route2Pages(unittest.TestCase):
         self.assert_control(check_ram, raw, "8 GB runs only Nano", "8 GB runs Lite", "RAM descriptions must agree")
         self.assert_control(check_ram, raw, "8 GB runs only Nano", "8 GB runs Lite",
                             "RAM descriptions must give the 8, 12 and 16 GB guidance", count=4)
-        self.assert_control(check_ram, raw, f'Updated {DATE}</span>', 'Updated 2026-12-09</span>', "RAM page date must stay")
+        self.assert_control(check_ram, raw, f'Updated {RAM_DATE}</span>', 'Updated 2026-12-09</span>', "RAM page date must stay")
 
 
 if __name__ == "__main__":
