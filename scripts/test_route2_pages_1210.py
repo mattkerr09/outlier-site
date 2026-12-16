@@ -92,7 +92,7 @@ def sitemap_entries(raw):
         url = item.findtext("{*}loc")
         assert url not in result, f"duplicate sitemap URL: {url}"
         result[url] = item.findtext("{*}lastmod")
-    assert len(result) == 300, f"expected 300 sitemap URLs, got {len(result)}"
+    assert len(result) >= 300, f"expected at least 300 sitemap URLs, got {len(result)}"  # the floor, not a pin: new pages add URLs
     return result
 
 
@@ -297,7 +297,9 @@ class Route2Pages(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "missing page"):
             read_page(f"{slug}/missing-control")
         entry = capture(rf'(<url>\s*<loc>{HOST}{url}</loc>.*?</url>)', sitemap, "missing control entry")
-        self.assert_control(sitemap_entries, sitemap, entry, "", "expected 300 sitemap URLs")
+        short = "</url>".join(sitemap.split("</url>")[:299]) + "</url>\n</urlset>\n"  # 299 URLs: under the floor
+        with self.assertRaisesRegex(AssertionError, "expected at least 300 sitemap URLs"):
+            sitemap_entries(short)
         self.assert_control(sitemap_entries, sitemap, entry, entry * 2, "duplicate sitemap URL")
         self.assert_control(lambda src: check_discovery(src, slug, entries, hub, hosts),
                             raw, 'Last updated <time', 'Updated <time', "visible update date")

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/js/offer-price.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Outlier tap space -->
+  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
+                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2] + 1000; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
+      // gets the Send buttons wired and the Buy and Download events recorded.
+      document.onOutlierSend = function (b, f) { b.addEventListener("click", f); };
+      document.afterOutlierClick = function (e, f) { if (e.isTrusted && !e.defaultPrevented) f(); };
+      if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+  <style>
+    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    .kc-sale-preview { display: grid; place-items: center; background: #111827; color: white;
+      text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
+    .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
+      border: 0; color: white; cursor: pointer; font-size: 18px; }
+    @media (max-width: 1220px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+  </style>
+  <script src="/js/tap-safety.js"></script>
+<!-- End Outlier tap space -->
+  <title>Data center moratorium: what it is and who has one</title>
+  <meta name="description" content="A data center moratorium is a time-limited pause on approving or building new data centers. Where federal, state and local pauses stand, December 2026.">
+  <meta name="theme-color" content="#07060b">
+  <meta name="last-modified" content="2026-12-16">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="canonical" href="https://outlier.host/learn/what-is-a-data-center-moratorium/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Data center moratorium: what it is and who has one">
+  <meta property="og:description" content="A data center moratorium is a time-limited pause on approving or building new data centers. Where federal, state and local pauses stand, December 2026.">
+  <meta property="og:url" content="https://outlier.host/learn/what-is-a-data-center-moratorium/">
+  <meta property="og:site_name" content="Outlier">
+  <meta property="og:image" content="https://outlier.host/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Data center moratorium: what it is and who has one">
+  <meta name="twitter:description" content="A data center moratorium is a time-limited pause on approving or building new data centers. Where federal, state and local pauses stand, December 2026.">
+  <meta name="twitter:image" content="https://outlier.host/og-card.png">
+  <style>
+    :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--text); text-decoration: underline; }
+    .wrap { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(7,6,11,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text); font-size: 1.05rem; letter-spacing: -0.01em; }
+    .nav-brand:hover { color: var(--accent-light); text-decoration: none; }
+    .nav-logo { width: 26px; height: 26px; display: block; border-radius: 6px; }
+    .nav-links { display: flex; gap: 1.2rem; list-style: none; font-size: 0.92rem; }
+    .nav-links a { color: var(--text-mid); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    article { padding: 3rem 0 4rem; }
+    .crumb { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+    .crumb a { color: var(--text-dim); }
+    .crumb a:hover { color: var(--accent-light); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 1rem; font-weight: 700; }
+    .byline-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+    .byline { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); }
+    .updated-pill { font-family: var(--mono); font-size: 0.875rem; font-weight: 500; color: var(--green-light); padding: 0.2rem 0.6rem; border: 1px solid rgba(52,211,153,0.25); border-radius: 100px; background: rgba(52,211,153,0.06); display: inline-flex; align-items: center; }
+    .quick-answer { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+    .quick-answer .qa-label { display: block; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
+    .quick-answer p { margin-bottom: 0; }
+    article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
+    article p { margin-bottom: 1.1rem; }
+    article p strong { font-weight: 600; }
+    article ul, article ol { margin: 0.8rem 0 1.2rem 1.4rem; }
+    article li { margin-bottom: 0.4rem; }
+    article code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 4px; color: var(--accent-light); }
+    @media (max-width:640px){article :not(pre) > code{overflow-wrap:anywhere}}
+    article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: 0.92rem; }
+    @media (max-width:640px){article table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;background-image:linear-gradient(to right,var(--bg),rgba(7,6,11,0)),linear-gradient(to left,var(--bg),rgba(7,6,11,0)),linear-gradient(to right,rgba(255,255,255,.14),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.14),rgba(255,255,255,0));background-position:0 0,100% 0,0 0,100% 0;background-repeat:no-repeat;background-size:26px 100%,26px 100%,18px 100%,18px 100%;background-attachment:local,local,scroll,scroll}}
+    article th, article td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    article th[scope=row] { white-space: nowrap; }
+    article th[scope=col] { color: var(--text-mid); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--text-dim); font-size: 0.86rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+    footer a { color: var(--text-dim); }
+    footer a:hover { color: var(--accent-light); text-decoration: none; }
+    @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+</style>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "Data center moratorium: what it is and who has one", "description": "A data center moratorium is a time-limited pause on approving or building new data centers. Where federal, state and local pauses stand, December 2026.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/learn/what-is-a-data-center-moratorium/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "Data center moratorium: what it is and who has one", "item": "https://outlier.host/learn/what-is-a-data-center-moratorium/"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there a federal data center moratorium?", "acceptedAnswer": {"@type": "Answer", "text": "No. Senator Josh Hawley introduced a one-year moratorium bill, S. 5889, on 9 December 2026, and it was referred to the Senate Commerce Committee. A bill is not law until it passes both chambers and is signed."}}, {"@type": "Question", "name": "Does any state have a data center moratorium?", "acceptedAnswer": {"@type": "Answer", "text": "Not by statute, according to the National Conference of State Legislatures list updated 14 December 2026, which marks none of the state bills as enacted. New York's governor paused some state permits for large data centers by executive order in July 2026."}}, {"@type": "Question", "name": "How long does a data center moratorium last?", "acceptedAnswer": {"@type": "Answer", "text": "It varies. Pima County, Arizona set 120 days, Charlotte, North Carolina extended its pause to 18 October 2027, and Harvey County, Kansas set one that runs through the end of 2028. The federal bill proposes one year."}}, {"@type": "Question", "name": "Does a moratorium stop a data center that already has permits?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Charlotte's pause halts approval of new permits and leaves existing permits unaffected. Check the wording of each local ordinance, because they differ."}}]}
+  </script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
+<script src="/sale-bar.js?v=5a9d838a" data-app="outlier" defer></script>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="https://outlier.host/"><img src="/logo.png" alt="" class="nav-logo" width="26" height="26">Outlier</a>
+    <ul class="nav-links">
+      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/#app">App</a></li>
+    </ul>
+  </div>
+</nav>
+<main>
+<article>
+  <div class="wrap">
+    <div class="crumb"><a href="/">Outlier</a> &nbsp;&rsaquo;&nbsp; <a href="/learn/">Learn</a></div>
+    <h1>What is a data center moratorium, and who has one?</h1>
+    <div class="byline-row">
+      <span class="byline"><a href="/about/">Matthew Kerr</a> &middot; Outlier &middot; published 2026-12-16</span>
+      <span class="updated-pill">Last updated <time datetime="2026-12-16">2026-12-16</time></span>
+    </div>
+    <div class="quick-answer">
+      <span class="qa-label">Quick answer</span>
+      <p>A data center moratorium is a time-limited pause on approving, permitting or building new data centers, usually set by a county, city or state while officials write rules. As of 16 December 2026 no federal moratorium is law: a one-year bill, S. 5889, was introduced on 9 December and sent to a Senate committee. The National Conference of State Legislatures marks no state moratorium bill as enacted, and New York pauses some state permits by executive order. Local pauses number in the hundreds, and the count depends on who is counting.</p>
+    </div>
+<div class="pbox" data-pbox="answer">
+<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $19.50 once</span></p>
+<p class="pbox-btns"><a class="pbox-dl" href="/download/" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+ <h2>What a moratorium is, and what it is not</h2>
+ <p>In this context a moratorium is a pause, not a ban. A county, city, state or, if Congress ever passed one, the federal government stops approving or building certain data centers for a set time, so officials can write rules for land use, noise, water, power and taxes. Supporters say the time lets communities study the effects and the power grid catch up. Opponents say pauses hold back AI development and hurt local economies (<a href="https://www.ncsl.org/fiscal/which-states-are-banning-data-centers" target="_blank" rel="noopener">National Conference of State Legislatures (NCSL), &ldquo;Which states are banning data centers?&rdquo;</a>, updated 14 December 2026).</p>
+ <p>Most pauses cover new applications and leave projects that already hold permits alone. Charlotte&rsquo;s pause, for example, halts approval of new permits and leaves existing permits unaffected (<a href="https://www.wfae.org/energy-environment/2026-10-27/charlotte-extends-its-data-center-moratorium-for-11-more-months" target="_blank" rel="noopener">WFAE, 27 October 2026</a>).</p>
+
+ <h2>Federal: one bill, introduced 9 December</h2>
+ <p>Senator Josh Hawley introduced the Moratorium on AI Data Centers Act as S. 5889 on 9 December 2026. It was read twice and referred to the Senate Committee on Commerce, Science, and Transportation (<a href="https://www.govinfo.gov/content/pkg/BILLS-119s5889is/html/BILLS-119s5889is.htm" target="_blank" rel="noopener">S. 5889 as introduced, on govinfo</a>, read 16 December 2026). What the text says:</p>
+ <ul>
+ <li><strong>What it covers.</strong> Facilities whose primary purpose is housing equipment for AI training or inference and that have a maximum rated power capacity or peak power load of 20 megawatts or more. It excludes facilities run by covered federal agencies and their contractors, and public research institutions that use theirs mainly for research.</li>
+ <li><strong>The pause.</strong> Construction or upgrading of a covered facility, new or existing, may not start or continue for one year from the date the bill would become law, unless the project meets the conditions below.</li>
+ <li><strong>The conditions.</strong> A binding agreement with the state utility commission, or a law already in force, that guarantees no residential rate increases from the facility and that bars passing its costs to residents if it is cancelled or shuts down; a third-party auditor chosen by the commission to verify compliance; no non-disclosure agreements that stop stakeholders from examining the project; a local hearing with community input and public disclosure of any publicly financed incentives; and payment of 150 percent of fair market value for any private property taken by eminent domain for the project or its grid connection.</li>
+ <li><strong>Enforcement.</strong> State attorneys general may act on behalf of residents.</li>
+ </ul>
+ <p>This is a conditional pause, not a flat ban, and it is only a bill. I found no hearing or vote on it in the sources I read. Senator Bernie Sanders introduced a separate bill, <a href="https://www.govinfo.gov/content/pkg/BILLS-119s4214is/html/BILLS-119s4214is.htm" target="_blank" rel="noopener">S. 4214</a>, on 25 March 2026 to pause construction of new data centers until legislation safeguards the public from the dangers of artificial intelligence; it was referred to the same committee.</p>
+
+ <h2>States: pauses by order, not by law</h2>
+ <p>NCSL&rsquo;s list of state bills, updated 14 December 2026, shows 17 states considered a ban or moratorium in 2026 and three more filed bills for 2027. It marks none as enacted: Maine&rsquo;s was vetoed, one New York bill passed the legislature, and the rest failed or are still listed as introduced.</p>
+ <p>New York has a pause by executive order. Governor Kathy Hochul&rsquo;s Executive Order 62, dated 14 July 2026, tells the state environmental agency to hold applications for discretionary permits for new or expanded data centers that can use 50 megawatts or more, if the applications have not yet been deemed complete (<a href="https://www.governor.ny.gov/executive-order/no-62-establishing-temporary-moratorium-data-centers-new-york-while-state-develops" target="_blank" rel="noopener">New York Executive Order 62</a>). The order&rsquo;s title describes it as temporary, while the state develops higher standards. NCSL separately lists a New York bill for a one-year moratorium on data centers over 20 megawatts as having passed the legislature.</p>
+
+ <h2>Local: hundreds of pauses, and no single count</h2>
+ <p>Counts of local pauses differ because the counters define them differently and read different months. Treat any single number as a rough guide.</p>
+ <table>
+ <thead>
+ <tr><th scope="col">Counter</th><th scope="col">What it says</th><th scope="col">Source and date</th></tr>
+ </thead>
+ <tbody>
+ <tr><th scope="row">National League of Cities</th><td>At least 120 communities adopted data center moratoria in 2026, and 60 passed new zoning rules</td><td><a href="https://www.nlc.org/post/2026/09/22/as-data-centers-expand-cities-weigh-growth-against-water-energy-and-community-concerns/" target="_blank" rel="noopener">National League of Cities, 22 September 2026</a></td></tr>
+ <tr><th scope="row">SemiAnalysis (industry research firm)</th><td>More than 300 local moratoriums mapped</td><td><a href="https://newsletter.semianalysis.com/p/everyone-says-datacenter-moratoriums" target="_blank" rel="noopener">SemiAnalysis, September 2026</a></td></tr>
+ </tbody>
+ </table>
+ <p>Four places show how different a pause can be:</p>
+ <table>
+ <thead>
+ <tr><th scope="col">Place</th><th scope="col">What happened</th><th scope="col">Source</th></tr>
+ </thead>
+ <tbody>
+ <tr><th scope="row">Charlotte, North Carolina</th><td>A 150-day pause on approving new permits; in late October 2026 the council voted unanimously to extend it to 18 October 2027</td><td><a href="https://www.wfae.org/energy-environment/2026-10-27/charlotte-extends-its-data-center-moratorium-for-11-more-months" target="_blank" rel="noopener">WFAE, 27 October 2026</a></td></tr>
+ <tr><th scope="row">Pima County, Arizona</th><td>Supervisors voted 3 to 2 for a 120-day pause on future projects in unincorporated areas, with a possible extension</td><td><a href="https://www.kjzz.org/fronteras-desk/2026-09-23/pima-county-passes-120-day-moratorium-on-future-data-center-projects" target="_blank" rel="noopener">KJZZ, 23 September 2026</a></td></tr>
+ <tr><th scope="row">Harvey County, Kansas</th><td>Commissioners voted unanimously on 13 January 2026 for a pause in unincorporated areas through the end of 2028; the paper reported that no application had been submitted</td><td><a href="https://hutchpost.com/posts/107e35b3-7231-4b94-ab20-6041bc368f74" target="_blank" rel="noopener">Hutch Post, 13 January 2026</a></td></tr>
+ <tr><th scope="row">Hill County, Texas</th><td>Commissioners rescinded their pause in June 2026, about two weeks after adopting it, after a developer sued for 100 million dollars; they adopted a checklist for developers instead</td><td><a href="https://www.texastribune.org/2026/06/05/texas-hill-county-moratorium-rescinded-data-centers/" target="_blank" rel="noopener">Texas Tribune, 5 June 2026</a></td></tr>
+ </tbody>
+ </table>
+
+ <h2>What the evidence says about the effects</h2>
+ <p>Whether a pause actually slows the buildout is disputed. SemiAnalysis estimated in September that about 20 gigawatts of data center capacity sits inside areas with a local restriction, but only about 1,525 megawatts was actually delayed, in three projects (<a href="https://newsletter.semianalysis.com/p/everyone-says-datacenter-moratoriums" target="_blank" rel="noopener">SemiAnalysis, September 2026</a>). Its point is that capacity inside a restricted area is not the same as capacity that slips. Hill County shows the legal risk on the other side: a pause can be challenged in court.</p>
+
+ <h2>How to take part in a local decision</h2>
+ <p>Rules differ by state, so check yours. As one example, North Carolina requires a legislative hearing, with a newspaper notice at least seven days ahead, before a government adopts a moratorium of 60 days or less, except where there is an imminent threat to public health or safety (<a href="https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-107.html" target="_blank" rel="noopener">North Carolina General Statute 160D-107</a>). A practical way in, for any county or city:</p>
+ <ol>
+ <li><strong>Find the agenda page.</strong> Your county or city posts planning commission and governing board agendas. Search them for &ldquo;data center,&rdquo; &ldquo;moratorium&rdquo; and &ldquo;rezoning.&rdquo;</li>
+ <li><strong>Read the draft before the hearing.</strong> Ask what problem the pause is meant to solve, which approvals it covers, when it ends and what rules will be written while it runs.</li>
+ <li><strong>Speak or write before the vote.</strong> Check the deadline for written comments, which some boards set before the meeting. Say what you want the board to do and why.</li>
+ </ol>
+ <h2>The part you control without a vote</h2>
+ <p>A moratorium is a public decision about buildings. Where your own questions get answered is a personal one. Outlier runs AI on your Mac&rsquo;s own chip, and chats work with the Wi-Fi off. That does not stop a data center from being built, and it does not replace showing up at a hearing. It takes your own daily questions out of the cloud, and <a href="/learn/fighting-data-centers/">the one-lever page</a> explains its honest limits.</p>
+ <h2>What I did not check</h2>
+ <p>I read the bill text on govinfo but could not open the congress.gov status page, so I cannot confirm cosponsors or any committee action beyond referral. I did not confirm whether Governor Hochul has acted on the New York bill, the outcome of Pima County&rsquo;s 15 December hearing, or any local pause beyond the ones linked. All sources were read on 16 December 2026. Pauses change quickly, so check the linked pages before you rely on a date.</p>
+ <h2>Frequently asked questions</h2>
+ <h3>Is there a federal data center moratorium?</h3>
+ <p>No. Senator Josh Hawley introduced a one-year moratorium bill, S. 5889, on 9 December 2026, and it was referred to the Senate Commerce Committee. A bill is not law until it passes both chambers and is signed.</p>
+ <h3>Does any state have a data center moratorium?</h3>
+ <p>Not by statute, according to the National Conference of State Legislatures list updated 14 December 2026, which marks none of the state bills as enacted. New York's governor paused some state permits for large data centers by executive order in July 2026.</p>
+ <h3>How long does a data center moratorium last?</h3>
+ <p>It varies. Pima County, Arizona set 120 days, Charlotte, North Carolina extended its pause to 18 October 2027, and Harvey County, Kansas set one that runs through the end of 2028. The federal bill proposes one year.</p>
+ <h3>Does a moratorium stop a data center that already has permits?</h3>
+ <p>Usually not. Charlotte's pause halts approval of new permits and leaves existing permits unaffected. Check the wording of each local ordinance, because they differ.</p>
+<div class="pbox" data-pbox="end">
+<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $19.50 once</span></p>
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+     <section aria-labelledby="related">
+ <h3 id="related">Related pages</h3>
+ <ul>
+ <li><a href="/learn/fighting-data-centers/">People are fighting data centers: the one lever you have</a></li>
+ <li><a href="/learn/does-chatgpt-use-a-data-center/">Where are ChatGPT&rsquo;s data centers?</a></li>
+ <li><a href="/learn/ai-data-center-water-usage/">AI data centers and water: the numbers</a></li>
+ <li><a href="/learn/how-much-energy-does-ai-use/">How much energy does AI actually use?</a></li>
+ </ul>
+ </section>
+  </div>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Outlier</span>
+    <span>Cloud models and online tools send requests when you use them.</span>
+    <span><a href="/privacy.html">Privacy</a> &middot; <a href="/learn/">Learn</a> &middot; <a href="https://outlier.host/">outlier.host</a></span>
+  </div>
+</footer>
+</body>
+</html>
