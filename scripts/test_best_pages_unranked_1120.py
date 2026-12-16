@@ -234,7 +234,10 @@ class BestPagesUnranked(unittest.TestCase):
     def test_tables_are_alphabetical_and_rival_cells_unchanged(self):
         for path in PAGES:
             with self.subTest(page=path):
-                old_tables = rows(base_text(path))
+                # 2026-12-16 re-read of apple.com/apple-intelligence: expanded access now comes with certain iCloud+ plans in select markets (support.apple.com/127901)
+                old_tables = rows(base_text(path).replace(
+                    "Daily limits on some server features; Apple says expanded access will come for a fee",
+                    "Daily limits on some server features; Apple says expanded access comes with certain iCloud+ plans in select markets"))
                 new_raw = (ROOT / path).read_text()
                 new_tables = rows(new_raw)
                 if path in EXTRA_TABLES:
@@ -273,6 +276,10 @@ class BestPagesUnranked(unittest.TestCase):
             before = before.replace(
                 "Cross-platform, runs GGUF models via llama.cpp, and has one of the largest model libraries around",
                 "Cross-platform, runs GGUF models via llama.cpp (and, since version 0.40.0, runs supported models on MLX by default on Apple silicon), and has one of the largest model libraries around")
+            # 2026-12-16 re-read of apple.com/macos and apple.com/apple-intelligence: Apple Intelligence runs on most Macs from the M1 on, and apple.com no longer states "macOS 15 or later"
+            before = before.replace(
+                "Apple's built-in AI layer (macOS 15 or later, on Macs with M1 or later and the MacBook Neo)",
+                "Apple's built-in AI layer (on most Macs from the M1 on and the MacBook Neo)")
             blocks = re.findall(r'<'+tag+r'>(?:'+rival+r')</'+tag+r'>(.*?)(?=<h[23]>|\Z)', before, re.S)
             self.assertTrue(blocks)
             for block in blocks:
