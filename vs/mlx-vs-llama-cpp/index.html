@@ -213,7 +213,7 @@
     <h2>What each one actually is</h2>
     <p>MLX is an array framework for machine learning on Apple silicon, published by Apple's machine learning research group under an MIT license. It's NumPy-shaped: lazy evaluation, composable function transforms, autodiff, and Python, C++, C and Swift APIs. <code>mlx-lm</code> is the language-model layer on top: <code>generate</code>/<code>chat</code>/<code>convert</code> CLIs, a streaming Python API, LoRA and full fine-tuning including on quantized models, and distributed inference through <code>mx.distributed</code>.</p>
 
-    <p>llama.cpp is LLM inference in C/C++, also MIT, with no dependencies at all and a stated goal of minimal setup across a wide range of hardware. Apple silicon is a first-class target (ARM NEON, Accelerate and Metal) but so are CUDA, HIP, Vulkan, SYCL, MUSA, OpenCL, WebGPU and x86 with AVX/AVX2/AVX512. On macOS, Metal is on by default; you turn it off with <code>-DGGML_METAL=OFF</code> at build time or <code>--n-gpu-layers 0</code> at runtime.</p>
+    <p>llama.cpp is LLM inference in C/C++, also MIT, with a stated goal of minimal setup across a wide range of hardware. Apple silicon is a first-class target (ARM NEON, Accelerate and Metal) but so are CUDA, HIP, Vulkan, SYCL, MUSA, OpenCL, WebGPU and x86 with AVX/AVX2/AVX512. On macOS, Metal is on by default; you turn it off with <code>-DGGML_METAL=OFF</code> at build time or <code>--n-gpu-layers 0</code> at runtime.</p>
 
     <p>Neither ships model weights, neither has a pricing page, and both are fully local, the only network traffic in the default path is pulling weights from Hugging Face. Neither documents telemetry or publishes a privacy policy, so that's absence of evidence, not a promise.</p>
 
@@ -224,7 +224,7 @@
       <p>This is also why <code>n_gpu_layers</code> is a duller setting on a Mac than the discussion around it suggests. In llama.cpp (and in the <code>llama-cpp-python</code> binding, where most people first meet it) the flag sets how many of the model’s layers run on the GPU backend, and <code>-1</code> means all of them. The knob exists for machines with a discrete card, where VRAM is a separate and usually smaller pool: there you are deciding how much of the model fits on the other side of a bus, and the layers that do not fit stay on the CPU. On Apple silicon there is no other side. The weights are already in the one pool both processors read, so the flag is not choosing what to copy: it is choosing which backend runs the kernels. Leave it at <code>-1</code>; the reason to lower it is a problem this hardware does not have.</p>
 
     <h2>GGUF and MLX are not interchangeable</h2>
-    <p>llama.cpp uses GGUF, with integer quantization from 1.5-bit to 8-bit and conversion tooling in-tree. MLX uses its own format via <code>mlx_lm.convert</code>, defaulting to 4-bit, with nvfp4 and mxfp8 added in MLX v0.30.3 (January 2026) and exposed to the converter in mlx-lm v0.30.1. A GGUF won't load in MLX, and an MLX repo won't load in llama.cpp.</p>
+    <p>llama.cpp uses GGUF, with its own <code>llama-quantize</code> tool and conversion tooling in-tree. MLX uses its own format via <code>mlx_lm.convert</code>, defaulting to 4-bit, with nvfp4 and mxfp8 added in MLX v0.30.3 (January 2026) and exposed to the converter in mlx-lm v0.30.1. A GGUF won't load in MLX, and an MLX repo won't load in llama.cpp.</p>
 
     <p>That decides your catalog. llama.cpp's docs point at thousands of GGUF models on Hugging Face; mlx-lm points at thousands of Hub models with pre-quantized conversions in the <code>mlx-community</code> org. In practice a brand-new architecture gets a GGUF first, and llama.cpp's release pace means support often lands within days.</p>
 
@@ -247,12 +247,12 @@
       <tbody>
         <tr><td><strong>License / cost</strong></td><td>MIT, free</td><td>MIT, free</td></tr>
         <tr><td><strong>Hardware</strong></td><td>Apple silicon, macOS 14+; CUDA or CPU on Linux; early Windows CUDA; no Intel Mac</td><td>Metal, CUDA, HIP, Vulkan, SYCL, OpenCL, WebGPU, x86/ARM CPU</td></tr>
-        <tr><td><strong>Model format</strong></td><td>MLX-converted, 4-bit default, nvfp4 since v0.30.3</td><td>GGUF, 1.5-bit through 8-bit</td></tr>
+        <tr><td><strong>Model format</strong></td><td>MLX-converted, 4-bit default, nvfp4 since v0.30.3</td><td>GGUF, quantized with <code>llama-quantize</code></td></tr>
         <tr><td><strong>Model coverage</strong></td><td>Thousands of Hub models; conversion required, new archs lag</td><td>Thousands of GGUF models on the Hub; usually first to a new model</td></tr>
         <tr><td><strong>Serving</strong></td><td>Basic OpenAI-shaped server, explicitly not for production</td><td>llama-server: auth, batching, slots, tools, KV reuse, web UI</td></tr>
         <tr><td><strong>Native embedding</strong></td><td>mlx-swift for macOS and iOS; Xcode needed for shaders</td><td>libllama, zero deps; Swift path is bumpier</td></tr>
         <tr><td><strong>Training</strong></td><td>LoRA and full fine-tuning, autodiff, distributed</td><td>Inference-first</td></tr>
-        <tr><td><strong>Maturity</strong></td><td>v0.32.4 (2026-10-14), pre-1.0, API stability not promised</td><td>v1.0.0 (2026-11-13), semver tags, no LTS branch</td></tr>
+        <tr><td><strong>Maturity</strong></td><td>v0.32.5 (2026-11-25), pre-1.0, API stability not promised</td><td>v1.1.1 (2026-12-04), semver tags, no LTS branch</td></tr>
       </tbody>
     </table>
 
@@ -275,7 +275,7 @@
     <p>One last piece of advice: the author of apple-silicon-llm-bench warns about session-to-session variance and recommends benchmarking the exact artifact you ship. Quantization method and build flags move the numbers as much as runtime choice does.</p>
 
     <h2>llama.cpp on its own, or a finished Mac app?</h2>
-    <p>Most people asking "llama.cpp or MLX" on a Mac are really asking whether to run an engine themselves or use an app that has already made those choices. llama.cpp on its own is command-line first: you start a server with flags and chat in the WebUI it serves in your browser, which is better than its reputation, with several conversations at once, attachments and branching. A small first-party menu bar app now starts the server for you. It ships no model, so you pick the weights and the quantisation yourself, anywhere from 1.5-bit to 8-bit.</p>
+    <p>Most people asking "llama.cpp or MLX" on a Mac are really asking whether to run an engine themselves or use an app that has already made those choices. llama.cpp on its own is command-line first: you start a server with flags and chat in the WebUI it serves in your browser, which is better than its reputation, with several conversations at once, attachments and branching. A small first-party menu bar app now starts the server for you. It ships no model: it lists models that fit your Mac, one click to install, and picks the settings for you.</p>
 
     <p><strong>Where llama.cpp wins outright:</strong> it is free under MIT, so you can embed it in a commercial product and owe nobody; one codebase runs on Metal, CUDA, Vulkan and plain CPU across macOS, Linux, Windows, Android and iOS; Ollama, LM Studio and GPT4All are built on or around it, so what you learn transfers; and its server speaks the OpenAI API, so your own tools can call it.</p>
 

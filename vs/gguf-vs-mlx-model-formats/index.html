@@ -214,7 +214,7 @@
 
     <p>That last property matters most in practice. Hugging Face draws the contrast directly: unlike tensor-only formats such as safetensors, GGUF encodes both the tensors and a standardized set of metadata. A key-value header carries architecture, tokenizer and hyperparameters, so an old loader can open a new file and skip fields it doesn't recognize. The spec is on v3: v2 widened count fields to uint64, v3 added big-endian support.</p>
 
-    <p>The type table is where GGUF's reach shows: roughly forty tensor and quantization type codes, from F32, F16 and BF16 down through the Q*_K k-quants, the IQ* importance-matrix quants, ternary TQ1_0/TQ2_0, and MXFP4. llama.cpp advertises 1.5-bit through 8-bit integer quantization and ships an <code>imatrix</code> tool that computes an importance matrix over a text dataset to improve quantized quality. The repo makes no quantified claim about how much it helps; neither will I.</p>
+    <p>The type table is where GGUF's reach shows: roughly forty tensor and quantization type codes, from F32, F16 and BF16 down through the Q*_K k-quants, the IQ* importance-matrix quants, ternary TQ1_0/TQ2_0, and MXFP4. llama.cpp ships an <code>imatrix</code> tool that computes an importance matrix over a text dataset to improve quantized quality. The repo makes no quantified claim about how much it helps; neither will I.</p>
 
     <h2>MLX is a runtime, not a file format</h2>
 
