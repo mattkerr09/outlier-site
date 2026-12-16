@@ -51,3 +51,11 @@ def add_space(text):
         text = text.replace("b.addEventListener('click', function () {\n    var url = kcCarry(",
                             "document.onOutlierSend(b, function () {\n    var url = kcCarry(")
     return re.sub(r'(<meta name="viewport"[^>]*>\n)', r'\1' + BLOCK, text, count=1)
+
+
+def wants_space(name):
+    """The tap-space block belongs on the offer pages the tap job covered. The Mac guides, data pages,
+    legal pages and the 404 page were not part of it and the 404 page loads no sale bar, so a reserved
+    gap or a stand-in banner there would be wrong. A later job can opt them in after a touch test."""
+    return not (name in {"privacy.html", "terms.html", "404.html"} or name.startswith(("macs/", "data/")))
+

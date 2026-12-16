@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 
-from tap_space import add_space
+from tap_space import add_space, wants_space
 from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at
 from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
@@ -85,7 +85,7 @@ def mark_box(text):
                   + PRICE + r' once)', r'\1<span data-pbox-regular>\2</span>', text)
 
 
-def render(text, offer):
+def render(text, offer, name=None):
     """Keep the page byte-for-byte outside the marked fields and loader."""
     def metadata(match):
         s = re.sub(COPY, lambda m: m[1] + offer.price, match[0])
@@ -97,7 +97,9 @@ def render(text, offer):
     text = LINE.sub(sale_line(offer), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
-    text = add_space(text.replace(TAG, ""))
+    text = text.replace(TAG, "")
+    if name is None or wants_space(name):
+        text = add_space(text)
     return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
 
 
@@ -154,7 +156,7 @@ def main():
             continue
         count += 1
         carriers += sum(len(rx.findall(marked)) for rx in (PRODUCT, HERO, PACK, LINE))
-        new = render(raw, offer)
+        new = render(raw, offer, name)
         if new.count(TAG) != 1:
             raise ValueError(f'{name}: missing offer loader')
         if new != raw:
