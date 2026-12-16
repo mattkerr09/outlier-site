@@ -19,10 +19,11 @@ import subprocess
 import sys
 
 from tap_space import add_space, wants_space
-from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at
+from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at, offer_date
 from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
 
+BOX_ONLY_PAGES = {"privacy.html", "terms.html", "404.html"}
 TAG = '<script src="/js/offer-price.js" defer></script>\n'
 PRICE = r'\$\d+(?:\.\d\d)?'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
@@ -48,7 +49,7 @@ def pages():
 
 def assigned(name):
     p = Path(name)
-    if name in {"privacy.html", "terms.html", "404.html"}:
+    if name in BOX_ONLY_PAGES:
         return True
     return p.name == "index.html" and p.parts[0] not in {"_seo_build", "css", "fonts", ".github"}
 
@@ -103,7 +104,10 @@ def render(text, offer, name=None):
     return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
 
 
-def dated(text, day):
+def dated(text, day, name):
+    # Legal dates track policy edits. The noindex 404 has no dateline or schema.
+    if name in BOX_ONLY_PAGES:
+        return text
     for rx in (JSONLD, META):
         text = rx.sub(lambda m: m[1] + day + m[3], text)
     if not JSONLD.search(text):
@@ -136,7 +140,7 @@ def main():
         if not now.tzinfo:
             now = now.replace(tzinfo=timezone.utc)
     offer = offer_at(now)
-    day = now.astimezone(timezone.utc).date().isoformat()
+    day = offer_date(now)
     changes = {}
     count = carriers = 0
     outside = []
@@ -162,7 +166,7 @@ def main():
         if new != raw:
             keep = name in OFFER_PAGES
             if main_text(raw, keep_offer=keep) != main_text(new, keep_offer=keep):
-                new = dated(new, day)
+                new = dated(new, day, name)
             changes[path] = new
 
     llms = ROOT / "llms.txt"

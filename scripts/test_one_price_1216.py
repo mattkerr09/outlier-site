@@ -6,11 +6,15 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 import pytest
 
+import apply_offer
 from apply_offer import HERO, LINE, PACK, PRODUCT, TAG, assigned, pages, render, unmarked
 from offer_source import ROOT, current, javascript, offer_at
+from sitemap_lastmod_from_content import sitemap_entries
+from test_page_dates_not_after_last_text_change import declared_dates
 
 HOLIDAY = ("$19.50", ", 50% off, $19.50 until December 31", "$53.50 once through December 31")
 NEW_YEAR = ("$26.13", ", 33% off, $26.13 until January 31", "$71.69 once through January 31")
@@ -30,7 +34,7 @@ TIMES = {
 
 # Include these documents even if a generator drops a marker or the writer
 # stops claiming a directory. The five scenarios must exercise the same set.
-ROOT_PRICES = {"privacy.html": 2, "terms.html": 2, "404.html": 1}
+ROOT_PRICES = {"privacy.html": 1, "terms.html": 1, "404.html": 1}
 
 
 def rest(name):
@@ -56,7 +60,7 @@ def test_static_inventory():
         if missed or render(raw, offer, name) != raw or raw.count(TAG) != 1:
             bad[name] = len(missed) + sum(offer.price not in m[0] for m in PRODUCT.finditer(raw))
     assert not bad, f"{len(bad)} pages, {sum(bad.values())} unmarked or stale Pro amounts: {list(bad)[:5]}"
-    assert count >= 291 and total >= 638
+    assert count >= 291 and total >= 633 + sum(ROOT_PRICES.values())
     js = (ROOT / 'js/offer-price.js').read_text()
     assert js == javascript() and len(js.encode()) < 2000
     assert 'setInterval' not in js and 'fetch(' not in js
@@ -80,6 +84,49 @@ def test_rest_inventory():
         if not assigned(name) or len(prices) != expected or any(not p.endswith(current().price) for p in prices):
             bad[name] = prices
     assert not bad, f"{len(bad)} missing or stale pages: {list(bad)[:5]}"
+
+
+def write_offer(tmp_path, monkeypatch, name, when):
+    """Exercise the real writer with a one-page inventory and disposable outputs."""
+    monkeypatch.setattr(apply_offer, "ROOT", tmp_path)
+    monkeypatch.setattr(apply_offer, "pages", lambda: [name])
+    monkeypatch.setattr(sys, "argv", ["apply_offer.py", "--write", "--now", when])
+    (tmp_path / "js").mkdir(exist_ok=True)
+    for rel in ("llms.txt", "js/offer-price.js"):
+        shutil.copyfile(ROOT / rel, tmp_path / rel)
+    assert apply_offer.main() == 0
+    return (tmp_path / name).read_bytes()
+
+
+@pytest.mark.parametrize("name", ROOT_PRICES)
+def test_box_only_boundaries(tmp_path, monkeypatch, name):
+    raw = (ROOT / name).read_bytes()
+    (tmp_path / name).write_bytes(raw)
+    box = b'<span data-pbox-regular>: ' + current().price.encode() + b' once</span>'
+    assert raw.count(box) == 1
+    for when, price in (("2027-01-01T05:00:00Z", NEW_YEAR[0]), ("2027-02-01T05:00:00Z", LIST[0])):
+        written = write_offer(tmp_path, monkeypatch, name, when)
+        expected = b'<span data-pbox-regular>: ' + price.encode() + b' once</span>'
+        assert written == raw.replace(box, expected)
+    if name == "404.html":
+        assert b'<meta name="robots" content="noindex">' in raw
+        assert b"Last updated" not in raw and b"application/ld+json" not in raw
+    else:
+        assert b"Last updated: 2026-12-16" in raw and b'"dateModified":"2026-12-16"' in raw
+        assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == "2026-12-16"
+
+
+@pytest.mark.parametrize("month,price", [("01", NEW_YEAR[0]), ("02", LIST[0])])
+def test_late_write_uses_boundary_day(tmp_path, monkeypatch, month, price):
+    name = "index.html"
+    december = offer_at(datetime.fromisoformat("2026-12-16T00:00:00+00:00"))
+    (tmp_path / name).write_text(render((ROOT / name).read_text(), december, name))
+    written = write_offer(tmp_path, monkeypatch, name, f"2027-{month}-02T05:00:00Z").decode()
+    assert f'data-lt-price>{price}' in written
+    day = f"2027-{month}-01"
+    assert sorted(declared_dates(written)) == sorted([
+        ("visible", day), ("JSON-LD dateModified", day), ("meta last-modified", day),
+    ])
 
 
 def test_reject_mixed_copy():

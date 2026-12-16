@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from offer_source import offer_date
-from sitemap_lastmod_from_content import sitemap_entries
+from sitemap_lastmod_from_content import compute, sitemap_entries
 from test_home_first_screen_1207 import hero, visible_text
 from test_page_dates_not_after_last_text_change import declared_dates
 from test_private_offline_guide import block
@@ -14,7 +14,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVACY_DATE = offer_date()
+PRIVACY_DATE = "2026-12-16"
 WINDOWS_DATE = offer_date()
 PRICING_DATE = offer_date()
 STAYS = ("local-work", "local-models", "local-reports")
@@ -104,13 +104,20 @@ def test_pricing_box_matches_home_and_privacy_policy():
             < pricing.index('id="pricing-stays-leaves"') < pricing.index("<h2>Pricing FAQ</h2>"))
 
 
+def assert_offer_sitemap_date(path, effective):
+    # A late write keeps the offer's effective day on the page. The sitemap
+    # records the actual main-text edit, which can be later.
+    url = "https://outlier.host" + path
+    edited = compute(ROOT, [url])[url].date.isoformat()
+    assert sitemap_entries(read("sitemap.xml"))[url] == edited >= effective, path
+
+
 def test_pricing_box_datelines():
     pricing = read("pricing/index.html")
-    sitemap = sitemap_entries(read("sitemap.xml"))
     assert sorted(declared_dates(pricing)) == [
         ("JSON-LD dateModified", PRICING_DATE), ("meta last-modified", PRICING_DATE), ("visible", PRICING_DATE),
     ]
-    assert sitemap["https://outlier.host/pricing/"] == PRICING_DATE
+    assert_offer_sitemap_date("/pricing/", PRICING_DATE)
 
 
 def test_policy_restores_cloud_disclosure():
@@ -221,9 +228,9 @@ def test_hero_and_datelines():
         'On 18 Aug 2026, 0 of 21 socket samples left the Mac.</a>'
     )
 
-    sitemap = sitemap_entries(read("sitemap.xml"))
     for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), PRIVACY_DATE)):
         assert sorted(declared_dates(raw)) == sorted([
             ("visible", date), ("JSON-LD dateModified", date), ("meta last-modified", date),
         ]), path
-        assert sitemap["https://outlier.host" + path] == date, path
+    assert_offer_sitemap_date("/", WINDOWS_DATE)
+    assert sitemap_entries(read("sitemap.xml"))["https://outlier.host/privacy.html"] == PRIVACY_DATE

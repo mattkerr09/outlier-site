@@ -1,12 +1,12 @@
 """Check the home hero's plan summary and link to the measured answer."""
 
 from pathlib import Path
-from offer_source import current
+from offer_source import current, offer_date
 import re
 
-from sitemap_lastmod_from_content import sitemap_entries
 from test_home_first_screen_1207 import hero, home, visible_text
 from test_home_says_the_price_early import REGULAR_PRICE
+from test_home_stays_leaves_box_1210 import assert_offer_sitemap_date
 from test_page_dates_not_after_last_text_change import declared_dates
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,9 +61,9 @@ def test_home_hero_freepro():
           (ROOT / MEASUREMENT.lstrip("/") / "index.html").read_text(encoding="utf-8"))
 
 
-def test_home_dates_match_sitemap():
-    entries = sitemap_entries((ROOT / "sitemap.xml").read_text(encoding="utf-8"))
-    date = entries["https://outlier.host/"]
+def test_home_dates_match_offer_and_edit():
+    date = offer_date()
+    assert_offer_sitemap_date("/", date)
     assert date and sorted(declared_dates(home())) == [
         ("JSON-LD dateModified", date), ("meta last-modified", date), ("visible", date),
     ]

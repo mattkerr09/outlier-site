@@ -77,9 +77,9 @@ def offer_at(when: datetime):
     return at_ms((delta.days * 86400 + delta.seconds) * 1000 + delta.microseconds // 1000)
 
 
-def offer_date():
+def offer_date(when: datetime | None = None):
     """Latest scheduled price edit for pages with prices in their main text."""
-    now = datetime.now(timezone.utc).timestamp() * 1000
+    now = (when or datetime.now(timezone.utc)).timestamp() * 1000
     days = [datetime.fromtimestamp(t / 1000, timezone.utc).date().isoformat()
             for start, end, *_ in SALES for t in (start, end + 1) if t <= now]
     return max(["2026-12-16", *days])  # Static price rollout
