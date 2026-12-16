@@ -217,11 +217,9 @@ def test_hero_and_datelines():
     home = read("index.html")
     markup = hero(home)
     title = block(r"<h1\b[^>]*>(.*?)</h1>", markup)
-    # 14 Dec (CEO): windows_switch.py rewrites the second line once data/windows_release.json is live.
-    from windows_switch import RECORD, live_installer_url
-    second = ("Private and offline on Mac and Windows." if live_installer_url(ROOT / RECORD)
-              else "Private and offline, on your Mac.")
-    assert [visible_text(line) for line in title.split("<br>")] == ["AI without the data center.", second]
+    # 16 Dec (Matthew's order): the headline leads with the fight and names no platform, so the Windows switch leaves it alone.
+    assert [visible_text(line) for line in title.split("<br>")] == [
+        "Fight data centers.", "Run AI on the computer you already own."]
     details = block(r'<div class="hero-details">(.*?)</div>', markup)
     assert re.findall(r"<p>(.*?)</p>", details, re.S)[1] == (
         'Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">'

@@ -1,5 +1,6 @@
 """CEO sales and AI-answer to-do (2026-12-16): what it is, who it is for, the price and what happens after paying are all
-in words on the home page's first screen and on /ai-assistants/, the title says "private local AI", a real screenshot sits
+in words on the home page's first screen and on /ai-assistants/, the title leads with the data-center angle (Matthew's order,
+16 Dec evening), Download is the big first button, the funding goal sits by Buy, three job chips are counted, a real screenshot sits
 beside the headline on a desktop, and the FAQ answers the two questions a buyer types into ChatGPT, Claude or Gemini.
 Every check has a control that fails when its fix is removed."""
 import json
@@ -33,7 +34,7 @@ def has_title(page):
     name = re.search(r'"@type": "WebPage".*?"name": "(.*?)"', page, re.S).group(1)
     social = re.findall(r'<meta (?:property="og:title"|name="twitter:title") content="([^"]+)">', page)
     return (title == name and len(social) == 2 and set(social) == {title}
-            and "private local ai" in title.lower() and len(title) <= 60)
+            and title == "Outlier: The anti-data-center AI. Runs on your own computer" and len(title) <= 60)
 
 
 def has_after_pay(page):
@@ -72,9 +73,11 @@ def has_ai_line(page):
                 and re.search(r"\.what-who-price\s*\{", page))
 
 
-def test_title_says_private_local_ai_everywhere():
+def test_title_leads_with_the_data_center_angle_everywhere():
     assert has_title(HOME)
-    assert not has_title(HOME.replace("<title>Outlier: Private local AI", "<title>Outlier: AI without the data center", 1))
+    assert not has_title(HOME.replace("<title>Outlier: The anti-data-center AI.", "<title>Outlier: Private local AI.", 1))
+    assert not has_title(HOME.replace('"name": "Outlier: The anti-data-center AI.', '"name": "Outlier: Local AI.', 1))
+    assert "Windows" not in re.search(r"<title>(.*?)</title>", HOME)[1]       # it names no platform, so the Windows switch leaves it alone
 
 
 def test_first_screen_says_who_and_what_happens_after_paying():
@@ -108,7 +111,7 @@ def test_ai_assistants_opens_with_what_who_and_price():
 
 def test_windows_lines_follow_the_windows_switch():
     off = windows_switch.render(HOME, "index.html", None)
-    assert "AI without the data center, local on your Mac" in off
+    assert re.search(r"<title>(.*?)</title>", off)[1] == re.search(r"<title>(.*?)</title>", HOME)[1]    # the title is the same switched off
     off_hero = hero(off)
     assert "Windows" not in re.search(r'<p class="hero-who">(.*?)</p>', off_hero)[1]
     assert "Windows" not in re.search(r"<summary>Who is it for\?</summary>\s*<div class=\"body\">(.*?)</div>", off, re.S)[1]
@@ -131,3 +134,84 @@ def test_new_copy_has_no_banned_phrases():
     for text in new:
         assert not [b for b in BANNED if b in text.lower()], text
         assert "% off" not in text and "was $" not in text
+
+
+FUND = "Every purchase funds the next update. Our goal: frontier-level AI on your own computer."
+
+
+def row(page=HOME):
+    return re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', hero(page), re.S)[1]
+
+
+def has_download_first(page):
+    anchors = re.findall(r"<a\b([^>]*)>(.*?)</a>", re.sub(r'<nav class="hero-jobs".*?</nav>', "", row(page), flags=re.S), re.S)
+    labels = [re.sub(r"<[^>]+>", "", label).strip() for _, label in anchors]
+    return bool(len(anchors) == 2 and labels[0] == "Download for Mac" and labels[1].startswith("Buy Outlier Pro")
+                and 'class="btn btn-primary hero-download"' in anchors[0][0] and 'class="btn btn-ghost" data-buy="hero"' in anchors[1][0]
+                and re.search(r"\.hero-download\{[^}]*font-size:1\.2rem", page))
+
+
+def test_download_is_first_and_big_and_buy_is_second():
+    assert has_download_first(HOME)
+    row_html = row()
+    cut = row_html.index('<p class="hero-fund">')       # the two buttons come before the funding line
+    swapped = HOME.replace(row_html, "".join(reversed(re.findall(r"(\s*<a\b.*?</a>)", row_html[:cut], re.S))) + row_html[cut:], 1)
+    assert swapped != HOME
+    assert not has_download_first(swapped)
+    assert not has_download_first(HOME.replace("hero-download{padding:1.05rem 2.1rem;font-size:1.2rem", "hero-download{padding:1.05rem 2.1rem;font-size:1rem", 1))
+
+
+def has_fund(page):
+    h = hero(page)
+    near_buy = re.search(r'data-buy="hero".*?</a>\s*<p class="hero-fund">' + re.escape(FUND) + r"</p>", row(page), re.S)
+    sub = re.search(r'<p class="sub[^"]*">(.*?)</p>', h, re.S)
+    plain = re.sub(r"\s+", " ", FUND)
+    return bool(near_buy and sub and plain in sub[1] and re.search(r"\.hero-after,\.hero-who,\.hero-fund\{", page))
+
+
+def test_the_funding_goal_sits_by_buy_and_in_the_support_line_and_stays_a_goal():
+    assert has_fund(HOME)
+    assert not has_fund(HOME.replace('<p class="hero-fund">', '<p class="x">', 1))
+    assert not has_fund(HOME.replace(FUND + "</p>\n", "</p>\n", 1))
+    # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ still says it is not as good as the best cloud coding agents).
+    assert not re.search(r"\d|Claude|ChatGPT|GPT|Gemini|as good as|matches|parity", FUND)
+    assert "not as good as the best cloud coding agents yet" in HOME
+
+
+def test_the_owner_second_app_line_is_left_out_while_a_better_public_offer_runs():
+    assert not re.search(r"25% off your (2nd|second)|second app", hero())            # the hub's owner offer is per payment and yields to a better public one
+
+
+JOBS = (("private-ai-on-my-mac", "/best/private-ai-no-cloud/", "Private AI on my Mac"),
+        ("no-data-centers", "/learn/fighting-data-centers/", "No data centers"),
+        ("coding-offline", "/run/offline-ai-coding-apple-silicon/", "Coding offline"))
+
+
+def has_jobs(page):
+    nav = re.search(r'<nav class="hero-jobs" aria-label="[^"]+">(.*?)</nav>', hero(page), re.S)
+    found = re.findall(r'<a class="hero-job" data-job="([^"]+)" href="([^"]+)">([^<]+)</a>', nav[1]) if nav else []
+    return bool(tuple(found) == JOBS and all((ROOT / path.strip("/") / "index.html").is_file() for _, path, _ in found)
+                and "data-job" in page.split("document.addEventListener('click'")[-1]
+                and "'Job Click'" in page and re.search(r"\.hero-job\{[^}]*min-height:44px", page)
+                and re.search(r"\.hero-jobs\{flex:0 0 100%;", page))
+
+
+def test_three_job_chips_go_to_their_own_pages_and_are_counted():
+    assert has_jobs(HOME)
+    assert not has_jobs(HOME.replace('data-job="no-data-centers"', 'data-job="x"', 1))
+    assert not has_jobs(HOME.replace('href="/run/offline-ai-coding-apple-silicon/"', 'href="/run/nowhere/"', 1))
+    assert not has_jobs(HOME.replace("'Job Click'", "'Download'", 1))
+    assert not has_jobs(HOME.replace("min-height:44px;padding:.45rem 1rem", "min-height:30px;padding:.45rem 1rem", 1))
+    assert not has_jobs(HOME.replace(".hero-jobs{flex:0 0 100%;", ".hero-jobs{", 1))
+
+
+def test_the_job_chips_sit_in_the_first_screen_button_row_under_the_funding_line():
+    h = hero()
+    assert h.index('class="hero-fund"') < h.index('class="hero-jobs"') < h.index('class="hero-after"') < h.index('class="hero-who"')
+    assert h.index('class="hero-jobs"') < h.index('class="hero-details"') < h.index('class="hero-price"')   # the pinned details-then-price run is untouched
+    assert 'class="hero-jobs"' in row()
+
+
+def test_no_new_copy_uses_a_banned_phrase():
+    new = " ".join([FUND] + [label for _, _, label in JOBS] + [re.search(r"<h1\b[^>]*>(.*?)</h1>", hero())[1], re.search(r"<title>(.*?)</title>", HOME)[1]])
+    assert not [b for b in BANNED if b in new.lower()]

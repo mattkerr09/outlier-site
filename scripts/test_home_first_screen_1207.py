@@ -36,12 +36,14 @@ def test_hero_actions():
 
     row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
     assert row, "missing hero button row"
-    actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
-    assert [visible_text(label) for _, label in actions] == ["Buy Outlier Pro" + current().hero, "Download for Mac"]
-    buy, download = [tag for tag, _ in actions]
-    assert 'class="btn btn-primary"' in buy and 'data-buy="hero"' in buy
+    # The three job chips sit in the same row, under the funding line; they are not buttons (counted as "Job Click").
+    actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", re.sub(r'<nav class="hero-jobs".*?</nav>', "", row[1], flags=re.S), re.S)
+    # 16 Dec (CEO lever L13, replacing the 19:32Z Buy-first ruling): Download is the big first button, Buy the second.
+    assert [visible_text(label) for _, label in actions] == ["Download for Mac", "Buy Outlier Pro" + current().hero]
+    download, buy = [tag for tag, _ in actions]
+    assert 'class="btn btn-ghost"' in buy and 'data-buy="hero"' in buy
     assert 'href="https://outlier.host/buy/outlier?src=home-hero"' in buy
-    assert download == downloads[0] and 'class="btn btn-ghost"' in download
+    assert download == downloads[0] and 'class="btn btn-primary hero-download"' in download
 
 
 def test_hero_price():
@@ -76,15 +78,16 @@ def test_hero_copy():
     markup = hero(home())
     if live_installer_url(HOME.parent / RECORD) is not None:
         tagline = "Private AI chat and coding assistant · Mac and Windows"
-        privacy = "Private and offline on Mac and Windows."
+        privacy = None
     else:
         tagline = "Private AI chat and coding assistant · runs on your Mac · notarized by Apple"
-        privacy = "Private and offline, on your&nbsp;Mac."
+        privacy = None
     eyebrow = re.search(r'<div class="eyebrow[^"]*">(.*?)</div>', markup, re.S)
     assert eyebrow and visible_text(eyebrow[1]) == tagline
     headline = re.search(r"<h1\b[^>]*>(.*?)</h1>", markup, re.S)
+    assert privacy is None  # the headline names no platform (Matthew's order, 16 Dec), so both switch states share it
     assert headline and headline[1] == (
-        f'AI without the data&nbsp;center.<br><span class="accent">{privacy}</span>'
+        'Fight data&nbsp;centers.<br><span class="accent">Run AI on the computer you already own.</span>'
     )
 
 

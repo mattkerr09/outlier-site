@@ -17,7 +17,7 @@ from test_thank_you_sale_lines import run_node
 
 ROOT = Path(__file__).resolve().parents[1]
 BUY_TEXT = "Buy Outlier Pro"
-BUY_TAG = ('<a class="btn btn-primary" data-buy="hero" '
+BUY_TAG = ('<a class="btn btn-ghost" data-buy="hero" '
            'href="https://outlier.host/buy/outlier?src=home-hero" '
            'rel="noopener noreferrer nofollow">')
 BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
@@ -142,10 +142,11 @@ def test_home_has_only_one_hero_offer():
     assert not re.search(r"data-sale-line|mountSaleLines|sale-line|saleLine", page)
     tag, markup = hero_buy(page)
     assert tag == BUY_TAG
+    # 16 Dec (CEO lever L13): Download is the first button, so the offer sits in the second one, then the funding line.
     assert re.search(
-        r'<div class="cta-row hero-top-cta">\s*'
-        + re.escape(tag + markup) + r'</a>\s*<a class="btn btn-ghost"',
-        hero(page),
+        r'<div class="cta-row hero-top-cta">\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
+        + re.escape(tag + markup) + r'</a>\s*<p class="hero-fund">',
+        hero(page), re.S,
     )
 
 

@@ -54,16 +54,10 @@ EDITS = {
     "index.html": (
         ("One payment buys Pro. On Mac it includes all six models and every feature.",
          "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),
-        # 16 Dec (CEO sales to-do): the title and the WebPage name lead with what it is, in the words a buyer types.
-        ("AI without the data center, local on your Mac",
-         "Private local AI for Mac and Windows", 2),
-        ('AI without the data center, private on your Mac">', 'Private local AI for Mac and Windows">', 2),
-        ("AI without the data center. Chats stay on your Mac unless",
-         "Local AI for Mac and Windows. Chats stay on your computer unless", 4),
+        # 16 Dec (CEO, Matthew's order): the title, descriptions and h1 now lead with the data-center angle and name no
+        # platform, so they have no entry here. The Mac-only copy of them is the same text.
         ('<span class="dot"></span> Private AI chat and coding assistant · runs on your Mac · notarized by Apple',
          '<span class="dot"></span> Private AI chat and coding assistant · Mac and Windows'),
-        ('Private and offline, on your&nbsp;Mac.</span></h1>',
-         'Private and offline on Mac and Windows.</span></h1>'),
         ("Outlier runs the model on your own Mac, so your code and chats stay on it unless",
          "Outlier runs the model on your computer, so your code and chats stay there unless"),
         ("Outlier's six model tiers run on your Mac, so your chats stay there unless",
