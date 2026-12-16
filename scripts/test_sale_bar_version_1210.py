@@ -13,7 +13,7 @@ import build_chip_bandwidth_pages
 import build_mac_checker
 import build_mac_pages
 import typed_url_pages
-from test_thank_you_sale_lines import KIT_MASTER, run_node
+from test_thank_you_sale_lines import run_node
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,7 +184,6 @@ def test_versioned_src_mounts_outlier(use_current_script):
     }) == "kc-sale"
 
 
-def test_sale_bar_matches_kit_master():
-    if not KIT_MASTER.is_file():
-        pytest.skip("Sale bar kit master is absent")
-    assert SOURCE.read_bytes() == KIT_MASTER.read_bytes()
+# test_sale_bar_matches_kit_master was replaced on 2026-12-16 by test_last_second_1216.py::test_the_end_edge_lines_match_the_kit_master.
+# The kit master now holds the shipped 14 Dec reserved-space code (commit 14ef1dbf2c) that the site has not adopted, so a byte compare
+# cannot hold until a job adopts it with a touch test.

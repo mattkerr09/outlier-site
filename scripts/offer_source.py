@@ -1,4 +1,4 @@
-"""Read the shipped sale bar, including its exact cent rounding and inclusive ends."""
+"""Read the shipped sale bar, including its exact cent rounding and the last-second end edge."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -55,6 +55,11 @@ class Offer:
         return self.price + " once"
 
 
+def end_edge(end):
+    """A sale ends at xx:59:59.000 and runs through that whole second, as the sale bar does."""
+    return end + 1000
+
+
 def money(cents):
     return f"${cents / 100:.2f}" if cents % 100 else f"${cents // 100}"
 
@@ -64,7 +69,7 @@ STANDARD = Offer("", 0, LIST, money(LIST), "", money(BUNDLE_CAP) + " once")
 
 def at_ms(now):
     for start, end, name, pct, cents, price, short, total in SALES:
-        if start <= now <= end:
+        if start <= now < end_edge(end):
             bundle = f"${total / 100:.2f} once through {short}" if total < BUNDLE_CAP else STANDARD.bundle
             return Offer(name, pct, cents, price, "until " + short, bundle)
     return STANDARD
@@ -81,7 +86,7 @@ def offer_date(when: datetime | None = None):
     """Latest scheduled price edit for pages with prices in their main text."""
     now = (when or datetime.now(timezone.utc)).timestamp() * 1000
     days = [datetime.fromtimestamp(t / 1000, timezone.utc).date().isoformat()
-            for start, end, *_ in SALES for t in (start, end + 1) if t <= now]
+            for start, end, *_ in SALES for t in (start, end_edge(end)) if t <= now]
     return max(["2026-12-16", *days])  # Static price rollout
 
 
@@ -102,7 +107,7 @@ def javascript():
     def values(o):
         return [o.price, o.hero, o.bundle]
 
-    rows = [[start, end + 1, *values(at_ms(start))] for start, end, *_ in SALES]
+    rows = [[start, end_edge(end), *values(at_ms(start))] for start, end, *_ in SALES]
     template = (ROOT / "scripts/offer-price.template.js").read_text()
     for key, value in (("ROWS", json.dumps(rows, separators=(",", ":"))),
                        ("DEFAULT", json.dumps(values(STANDARD))), ("COPY", COPY),

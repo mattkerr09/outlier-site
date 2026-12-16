@@ -35,10 +35,11 @@
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
+  function endEdge(s) { return s.ends + 1000; }
 
   function current(now) {
     for (var i = 0; i < SALES.length; i++) {
-      if (now >= SALES[i].starts && now <= SALES[i].ends) { return SALES[i]; }
+      if (now >= SALES[i].starts && now < endEdge(SALES[i])) { return SALES[i]; }
     }
     return null;
   }
@@ -64,7 +65,7 @@
       endsText: s.endsText, endsShort: s.endsShort, soon: soon,
       lead: s.name + ": " + pct + " off " + a[0] + ", " + price + " until " + s.endsText + ", with code",
       tail: (soon ? "when it comes out " + o[1] : "applied for you when you press Buy") + ".",
-      left: leftText(s.ends + 1000 - now)
+      left: leftText(endEdge(s) - now)
     };
   }
 
