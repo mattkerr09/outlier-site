@@ -198,12 +198,12 @@
     <div class="byline-row">
       <span class="byline">Matthew Kerr &middot; solo-built in Grand Rapids &middot; published 12 October 2026</span>
       <span class="updated-pill">Last updated 2026-12-16</span>
-      <span class="byline" data-claims-checked="2026-11-20" data-claims-set="Cursor">Cursor checked 20 November 2026</span>
+      <span class="byline" data-claims-checked="2026-12-16" data-claims-set="Cursor">Cursor (now Grok Build) checked 16 December 2026</span>
     </div>
 
-    <div class="quick-answer" data-claims-checked="2026-11-20" data-claims-set="Cursor">
-      <span class="qa-label">Quick answer · Cursor checked 20 November 2026</span>
-      <p>Not directly: Cursor routes custom-key requests through its own servers, so localhost cannot reach your Mac, as staff explained in <a href="https://forum.cursor.com/t/156489">April 2026</a> and again on <a href="https://forum.cursor.com/t/177245">4 November 2026</a>. You need a public HTTPS tunnel; <a href="https://cursor.com/docs/settings/api-keys">Cursor's docs</a> say custom keys work with chat models only and Tab stays on Cursor's models. Cursor's <a href="https://cursor.com/pricing">Plus plan is $8.00 a month</a> and <a href="https://cursor.com/docs/models-and-pricing">excludes your own API keys</a>.</p>
+    <div class="quick-answer" data-claims-checked="2026-12-16" data-claims-set="Cursor">
+      <span class="qa-label">Quick answer · Cursor (now Grok Build) checked 16 December 2026</span>
+      <p>Not directly: Cursor, now called Grok Build, routes custom-key requests through its own servers, so localhost cannot reach your Mac, as staff explained in <a href="https://forum.cursor.com/t/156489">April 2026</a> and again on <a href="https://forum.cursor.com/t/177245">4 November 2026</a>. You need a public HTTPS tunnel; <a href="https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys">Grok Build's docs</a> say custom keys work with chat models only and Tab stays on its own models. The <a href="https://grok.com/pricing">Plus plan is $8.00 a month</a> and <a href="https://docs.grok.com/build/agents-window/models-and-pricing">excludes your own API keys</a>.</p>
       <p>A tunnel also sends your prompts through Cursor's servers, so to keep the model and the code on your Mac use a tool that calls the model itself: Outlier's local API, a Pro feature at <code>http://127.0.0.1:8766/v1</code>, answered the official openai Python SDK with a first chunk in 0.69 seconds, measured on Outlier 1.11.1012, 17 Nov 2026.</p>
     </div>
 <div class="pbox" data-pbox="answer">
@@ -213,14 +213,14 @@
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
 
-    <p class="lead">I make Outlier, a local AI app for Mac. Until today our developer page listed Cursor among the tools you could point at Outlier's local API. For Cursor that is wrong, and I have changed the page. This is what Cursor does with a model address of your own, what you can do about it, and what to use if the point is to keep the model and your code on your Mac.</p>
+    <p class="lead">I make Outlier, a local AI app for Mac. Until today our developer page listed Cursor among the tools you could point at Outlier's local API. For Cursor that is wrong, and I have changed the page. Cursor has since been renamed Grok Build (announced 30 November 2026), but its forum threads and most searches still say Cursor, so this page does too. This is what Cursor does with a model address of your own, what you can do about it, and what to use if the point is to keep the model and your code on your Mac.</p>
 
     <h2>Why a localhost address fails in Cursor</h2>
-    <p>Most coding tools that take a model address run on your Mac and call that address themselves. Cursor does not. When you add your own API key, or change the base URL, the request goes to Cursor's servers first. Cursor's help page for API keys says "all requests are routed through Cursor's servers for final prompt building." The server then calls the address you gave it.</p>
+    <p>Most coding tools that take a model address run on your Mac and call that address themselves. Cursor does not. When you add your own API key, or change the base URL, the request goes to Cursor's servers first. The help page for API keys, now on Grok Build's docs, says "all requests are routed through Grok Build's servers for final prompt building." The server then calls the address you gave it.</p>
     <p>That is why 127.0.0.1 and localhost fail. Those names mean this computer, to whichever computer reads them. When Cursor's server reads one, this computer is Cursor's, and nothing of yours is listening there. A reply on Cursor's forum from April 2026 puts it the same way: localhost is not supported directly, and local-network addresses will not work because the server cannot reach them. A symptom that fits is a local server whose log stays empty, because nothing ever connects to it.</p>
 
     <h2>What your own key covers in Cursor, and what it does not</h2>
-    <p>The same help page lists limits that apply even when the address does work. Custom API keys only work with chat models. Tab completion continues using Cursor's built-in models. Cursor's Zero Data Retention policy does not apply to requests that use your own key, so the data terms are the ones of whoever is behind the key. The page does not mention local models at all.</p>
+    <p>The same help page lists limits that apply even when the address does work. Custom API keys only work with chat models. Tab completion continues using Grok Build's built-in models. Grok Build's Zero Data Retention policy does not apply to requests that use your own key, so the data terms are the ones of whoever is behind the key. The page does not mention local models at all.</p>
     <p>So even a perfect setup would give you your own model in Cursor's chat panel and nothing for Tab completion.</p>
 
     <h2>The tunnel workaround, and why I would not use it for a private model</h2>
@@ -243,7 +243,7 @@
 
     <h2>What I did not test</h2>
     <ul>
-      <li>Cursor itself. Nothing here came from running it. Cursor changes often and the forum replies are from April and November 2026. If Cursor has added a way to call local models, tell me at matt@outlier.host and I will fix this page.</li>
+      <li>Cursor itself, now called Grok Build. Nothing here came from running it. It changes often, the forum replies are from April and November 2026, and both docs pages were last updated on 23 November 2026. If Cursor has added a way to call local models, tell me at matt@outlier.host and I will fix this page.</li>
       <li>A tunnel, with Outlier or with anything else.</li>
       <li>Cline, Zed or Aider against Outlier's API. The endpoint uses the OpenAI request shape and the developers page has working OpenAI SDK code, but I did not set up these three for this page.</li>
       <li>Any Outlier version before 1.11.918 for the Settings path.</li>
@@ -273,7 +273,7 @@
       </div>
     </div>
 
-    <div class="receipts"><strong>Receipts:</strong> Cursor: the API keys page on <a href="https://cursor.com/help/models-and-usage/api-keys" rel="noopener" target="_blank">Cursor's help site</a>, read on 20 November 2026, and the threads <a href="https://forum.cursor.com/t/156489" rel="noopener" target="_blank">Run a local LLM model with Cursor?</a> and <a href="https://forum.cursor.com/t/177245" rel="noopener" target="_blank">the November local-model discussion</a> on Cursor's forum, with replies from 2 April and 4 November 2026. The <a href="https://cursor.com/pricing">pricing page</a> and <a href="https://cursor.com/docs/models-and-pricing">plan docs</a> were read on 20 November 2026 too. I read both pages and did not run Cursor. Outlier: the Settings panel and where it sits, the Pro gate, the model names and the Host check come from the app's source for 1.11.918, the build the Download button linked to when I read it on 2026-10-12. The 421 test is my check of the installed 1.11.916 on a Mac Studio with an M1 Ultra earlier the same day. The first-chunk figure above is from the official openai Python SDK check, measured on Outlier 1.11.1012, 17 Nov 2026. It is not a test of Cursor or a tunnel.</div>
+    <div class="receipts"><strong>Receipts:</strong> Cursor, now Grok Build: the API keys page on <a href="https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys" rel="noopener" target="_blank">Grok Build's docs</a> (where Cursor's help page now redirects), read on 16 December 2026, and the threads <a href="https://forum.cursor.com/t/156489" rel="noopener" target="_blank">Run a local LLM model with Cursor?</a> and <a href="https://forum.cursor.com/t/177245" rel="noopener" target="_blank">the November local-model discussion</a> on Cursor's forum, with replies from 2 April and 4 November 2026, read again on 16 December 2026. The <a href="https://grok.com/pricing">pricing page</a> (where cursor.com/pricing now redirects) and <a href="https://docs.grok.com/build/agents-window/models-and-pricing">plan docs</a> were read on 16 December 2026 too, and the <a href="https://grok.com/news/cursor-is-now-grok-build">announcement of the new name</a> is dated 30 November 2026. I read these pages and did not run Cursor or Grok Build. Outlier: the Settings panel and where it sits, the Pro gate, the model names and the Host check come from the app's source for 1.11.918, the build the Download button linked to when I read it on 2026-10-12. The 421 test is my check of the installed 1.11.916 on a Mac Studio with an M1 Ultra earlier the same day. The first-chunk figure above is from the official openai Python SDK check, measured on Outlier 1.11.1012, 17 Nov 2026. It is not a test of Cursor or a tunnel.</div>
 
     <div class="cta">
       <h3>Try Outlier free</h3>

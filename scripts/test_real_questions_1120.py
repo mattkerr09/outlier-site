@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Offline checks for three real search questions, including failing controls.
 
-Rival prices are pinned to the supplied 20 November vendor reads. These tests run
+Rival prices are pinned to the supplied 20 November vendor reads, except the Cursor page, which was read
+again on 16 December 2026 (Cursor is now Grok Build). These tests run
 offline and read Git history for sitemap dates. Historical page-content tests
 still run; their old whole-commit scope assertions do not apply to later work.
 """
@@ -55,9 +56,14 @@ SOURCES = {
                     'https://github.com/Mintplex-Labs/anything-llm'},
     'GPT4All': {'https://github.com/nomic-ai/gpt4all', 'https://www.nomic.ai/gpt4all'},
     'Cursor': {'https://forum.cursor.com/t/156489', 'https://forum.cursor.com/t/177245',
-               'https://cursor.com/docs/settings/api-keys', 'https://cursor.com/pricing',
-               'https://cursor.com/docs/models-and-pricing'},
+               'https://docs.grok.com/build/agents-window/help/models-and-usage/api-keys', 'https://grok.com/pricing',
+               'https://docs.grok.com/build/agents-window/models-and-pricing'},
 }
+
+
+def checked(rel):
+    """Claim date pinned for a page: the Cursor page was re-read on 2026-12-16, the other two on 2026-11-20."""
+    return ('2026-12-16', '16 December 2026') if rel == CURSOR else ('2026-11-20', '20 November 2026')
 
 
 def shown(raw):
@@ -126,8 +132,8 @@ def check_page(raw, rel):
     blocks = ClaimBlocks(raw).blocks
     assert blocks, 'missing rival blocks'
     for block in blocks:
-        assert block['attrs']['data-claims-checked'] == '2026-11-20', 'rival block date'
-        assert '20 November 2026' in block['text'], 'rival visible date'
+        assert block['attrs']['data-claims-checked'] == checked(rel)[0], 'rival block date'
+        assert checked(rel)[1] in block['text'], 'rival visible date'
         names = block['attrs']['data-claims-set']
         allowed = {p for name, (prices, _) in PRICES.items() if name in names for p in prices}
         assert set(MONEY.findall(block['text'])) <= allowed, 'rival price differs from supplied facts'
@@ -147,7 +153,7 @@ def check_page(raw, rel):
     for block in blocks:
         if '$20.00' in block['text']:
             assert '$20.00 a month' in block['text'] or '$20.00 and $100.00 a month' in block['text'], 'rival billing period'
-    assert 'data-claims-checked="2026-11-20"' in quick.group(), 'undated quick answer'
+    assert f'data-claims-checked="{checked(rel)[0]}"' in quick.group(), 'undated quick answer'
     if rel in NEW:
         expected_sections = 2 if rel == LM else 1
         assert len([b for b in blocks if b['tag'] == 'section']) == expected_sections, 'undated rival section'
@@ -164,7 +170,7 @@ def check_page(raw, rel):
             'https://lmstudio.ai/docs/app/system-requirements'} <= links, 'missing source'
     if rel == CURSOR:
         for phrase in ('localhost cannot reach your Mac', 'public HTTPS tunnel', 'chat models only',
-                       "Tab stays on Cursor's models", '$8.00 a month', 'excludes your own API keys'):
+                       "Tab stays on its own models", '$8.00 a month', 'excludes your own API keys'):
             assert phrase in answer, 'missing Cursor limit: '+phrase
     if rel in NEW:
         text = shown(re.search(r'<article>.*?</article>', raw, re.S).group())
@@ -201,7 +207,7 @@ class RealQuestions(unittest.TestCase):
                 plants = [
                     (raw.replace('0.69 seconds', '0.68 seconds'), 'measured figure'),
                     (raw.replace('1.11.1012, 17 Nov', '1.11.1013, 17 Nov'), 'measurement build/date'),
-                    (raw.replace('data-claims-checked="2026-11-20"', 'data-claims-checked="2026-11-19"'), 'rival block date'),
+                    (raw.replace(f'data-claims-checked="{checked(rel)[0]}"', 'data-claims-checked="2026-11-19"'), 'rival block date'),
                     (raw.replace(quick, '', 1).replace('</article>', quick+'</article>', 1), 'precede the first h2'),
                 ]
                 if rel == CURSOR:
