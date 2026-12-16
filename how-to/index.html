@@ -25,6 +25,10 @@
         try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
         catch (e) { return true; }
       };
+      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
+      // gets the Send buttons wired and the Buy and Download events recorded.
+      document.onOutlierSend = function (b, f) { b.addEventListener("click", f); };
+      document.afterOutlierClick = function (e, f) { if (e.isTrusted && !e.defaultPrevented) f(); };
       if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
   })();
   </script>
@@ -37,11 +41,11 @@
       text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
     .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
       border: 0; color: white; cursor: pointer; font-size: 18px; }
-    @media (max-width: 1120px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 1220px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
     @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
     @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
     @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
-    @media (max-width: 285px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+    @media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
   </style>
   <script src="/js/tap-safety.js"></script>
 <!-- End Outlier tap space -->

@@ -54,7 +54,7 @@ def load(browser):
         window.shares = [];
         Object.defineProperty(navigator, 'share', {value: async data => { shares.push(data) }});""")
 
-    def open_page(path="/", width=375, dismissed=False, delay=False, helper=True):
+    def open_page(path="/", width=375, dismissed=False, delay=False, helper=True, tapjs=True):
         def route(r):
             u = urlsplit(r.request.url)
             if r.request.is_navigation_request() and u.path.startswith(("/dl/", "/buy/")):
@@ -67,6 +67,8 @@ def load(browser):
             if u.path == path:
                 return r.fulfill(content_type="text/html", body=(ROOT / path.strip("/") / "index.html").read_bytes())
             if not helper and u.path == "/js/mac-only.js":
+                return r.abort()
+            if not tapjs and u.path == "/js/tap-safety.js":
                 return r.abort()
             if delay and u.path == "/sale-bar.js":
                 return r.abort()
@@ -256,3 +258,43 @@ def test_price_text_change_without_clock_jump(load):
     link.tap()
     assert result(p)[0] == [['Buy Click', {'placement':'hero'}]]
     assert nav == ["/buy/outlier"]
+
+
+@pytest.mark.parametrize("selector", [BUY, MAC])
+def test_tap_safety_script_blocked_still_records(load, selector):
+    """A blocked /js/tap-safety.js (or an old browser) must not break the page's own helpers:
+    a normal tap still navigates once and is recorded once, with no script error."""
+    p, nav = load("/", tapjs=False)
+    assert p.evaluate("typeof document.onOutlierSend + typeof document.afterOutlierClick") == "functionfunction"
+    link = p.locator(selector).first
+    placement = link.evaluate("n => n.dataset.buy || n.closest('[id]').id")
+    link.tap()
+    events, stored, stamps, shares = result(p)
+    assert events[0] == ["Buy Click" if selector == BUY else "Download", {"placement": placement}]
+    assert nav == ["/buy/outlier" if selector == BUY else "/dl/outlier"]
+
+
+@pytest.mark.parametrize("path", ["/vs/outlier-vs-ollama/", "/how-to/upgrade-to-the-pro-tier/"])
+def test_send_button_wired_without_tap_safety_script(load, path):
+    p, nav = load(path, helper=False, tapjs=False)
+    p.locator("[data-send-mac-link]").first.tap()
+    assert result(p)[0] == [["Send Mac Link", None]]
+
+
+def test_every_page_head_carries_the_fallbacks_and_the_measured_reservations():
+    """The sale bar is 150 px tall at 286-310 px and 63 px tall up to 1219 px (last day, hours countdown),
+    measured on the real bar; the reserved space must be at least that tall at those widths."""
+    marked = 0
+    for page in ROOT.rglob("index.html"):
+        raw = page.read_text(encoding="utf-8")
+        if "<!-- Outlier tap space -->" not in raw:
+            continue
+        marked += 1
+        head = raw.split("</head>")[0]
+        assert "document.onOutlierSend = function" in head, page
+        assert "document.afterOutlierClick = function" in head, page
+        assert head.index("document.onOutlierSend = function") < head.index('<script src="/js/tap-safety.js">'), page
+        assert "@media (max-width: 1220px) { html.kc-sale-space body { --sale-bar-space: 64px; } }" in head, page
+        assert "@media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }" in head, page
+    assert marked >= 200
+
