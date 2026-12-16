@@ -4,6 +4,7 @@ from base64 import b64encode
 import json
 import os
 from pathlib import Path
+from offer_source import current
 import re
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ BUY_TEXT = "Buy Outlier Pro"
 BUY_TAG = ('<a class="btn btn-primary" data-buy="hero" '
            'href="https://outlier.host/buy/outlier?src=home-hero" '
            'target="_blank" rel="noopener noreferrer nofollow">')
-BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer hidden></span></span>')
+BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
 HOLIDAY = ", 50% off, $19.50 until December 31"
 NEW_YEAR = ", 33% off, $26.13 until January 31"
 TIMES = (
@@ -150,7 +151,9 @@ def test_home_has_only_one_hero_offer():
 def test_hero_offer_shares_the_buy_label_text_flow():
     _, markup = hero_buy(home())
     label = BUY_LABEL.fullmatch(markup)
-    assert label and label[1] == BUY_TEXT, "the empty, hidden offer must sit inside the label span"
+    assert label and label[1] == BUY_TEXT
+    assert label[3] == current().hero
+    assert bool(label[2]) == (not label[3])
 
 
 def test_hero_buy_allows_wrapping():

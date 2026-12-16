@@ -1,0 +1,126 @@
+"""PRICE-1214. Static offer sweep plus a network-free Chromium DOM replay."""
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from apply_offer import HERO, LINE, PACK, PRODUCT, TAG, assigned, pages, render, unmarked
+from offer_source import ROOT, current, javascript, offer_at
+
+HOLIDAY = ("$19.50", ", 50% off, $19.50 until December 31", "$53.50 once through December 31")
+NEW_YEAR = ("$26.13", ", 33% off, $26.13 until January 31", "$71.69 once through January 31")
+LIST = ("$39", "", "$79 once")
+TIMES = {
+    "2026-12-06T08:16:43Z": LIST,
+    "2026-12-06T08:16:44Z": HOLIDAY,
+    "2026-12-16T00:00:00Z": HOLIDAY,
+    "2026-12-31T23:59:59-05:00": HOLIDAY,
+    "2027-01-01T04:59:59.001Z": LIST,
+    "2027-01-01T05:00:00Z": NEW_YEAR,
+    "2027-02-01T04:59:59Z": NEW_YEAR,
+    "2027-02-01T04:59:59.001Z": LIST,
+    "2027-02-01T05:00:00Z": LIST,
+}
+
+
+def documents():
+    for name in pages():
+        if assigned(name):
+            s = (ROOT / name).read_text()
+            if re.search(r'\$(?:39\b|19\.50|26\.13)|data-pbox-regular|data-pro>|pbox-price">|data-sale-offer', s):
+                yield name, s
+
+
+def test_static_inventory():
+    bad = {}
+    count = total = 0
+    offer = current()
+    for name, raw in documents():
+        count += 1
+        total += len(PRODUCT.findall(raw)) + len(HERO.findall(raw)) + len(LINE.findall(raw)) + len(PACK.findall(raw))
+        missed = unmarked(name, raw)
+        if missed or render(raw, offer) != raw or raw.count(TAG) != 1:
+            bad[name] = len(missed) + sum(offer.price not in m[0] for m in PRODUCT.finditer(raw))
+    assert not bad, f"{len(bad)} pages, {sum(bad.values())} unmarked or stale Pro amounts: {list(bad)[:5]}"
+    assert count >= 218 and total >= 550
+    js = (ROOT / 'js/offer-price.js').read_text()
+    assert js == javascript() and len(js.encode()) < 2000
+    assert 'setInterval' not in js and 'fetch(' not in js
+
+
+def test_reject_mixed_copy():
+    assert unmarked('index.html', '<p>Pro is $39 once</p><span data-pro>$19.50</span>')
+    assert unmarked('index.html', '<p>Pro is $19.50 once</p><span data-pro>$39</span>')
+    for bare in ('Pro is $39.00 (list)', 'Outlier Pro costs $49', 'Pro is &#36;49 once'):
+        assert unmarked('index.html', f'<p>{bare}</p><span data-pro>$19.50</span>')
+    assert render('<span data-pro>$1</span>', current()) == f'<span data-pro>{current().price}</span>'
+    rival = '<script type="application/ld+json">{"text":"Ollama cloud plans (Pro is $20 a month)"}</script>'
+    assert render(rival, current()) == rival
+
+
+def test_repair_mixed_page():
+    raw = (ROOT / 'index.html').read_text()
+    planted = raw.replace('data-lt-price>' + current().price, 'data-lt-price>$1', 1)
+    assert planted != raw and render(planted, current()) == raw
+    raw = (ROOT / 'pricing/index.html').read_text()
+    planted = raw.replace('data-bundle-price>' + current().bundle, 'data-bundle-price>$1 once', 1)
+    assert planted != raw and render(planted, current()) == raw
+
+
+def test_no_javascript():
+    docs = list(documents())
+    for when, expected in TIMES.items():
+        offer = offer_at(datetime.fromisoformat(when.replace('Z', '+00:00')))
+        assert (offer.price, offer.hero, offer.bundle) == expected
+        for name, raw in docs:
+            page = render(raw, offer)
+            assert all(m[0].endswith(offer.price) for m in PRODUCT.finditer(page)), name
+            assert not unmarked(name, page), name
+            for m in LINE.finditer(page):
+                assert m[0] == (f'<p data-hero-sale>{offer.hero[2:]}</p>' if offer.hero
+                                else '<p data-hero-sale hidden></p>'), name
+            schema = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+            metadata = ''.join(schema + re.findall('<meta [^>]*description"[^>]*>', page))
+            for amount in re.findall(r'\$(?:39\b|19\.50|26\.13|79\b|53\.50|71\.69)', metadata):
+                assert amount in {offer.price, offer.bundle.split()[0]}, (name, amount)
+            assert all(m[0] == m[1] + offer.bundle + m[2] for m in PACK.finditer(page)), name
+            if name == 'index.html':
+                assert f'"price": "{offer.price[1:]}"' in page
+                assert f'<span data-sale-offer{"" if offer.hero else " hidden"}>{offer.hero}</span>' in page
+            assert re.findall(r'href="[^"]*"', raw) == re.findall(r'href="[^"]*"', page)
+
+
+def test_browser(tmp_path):
+    chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
+    if not chrome:
+        shells = sorted((Path.home() / "Library/Caches/ms-playwright").glob(
+            "chromium_headless_shell-*/*/chrome-headless-shell"))
+        if not shells:
+            pytest.skip("Chrome Headless Shell unavailable")
+        chrome = str(shells[-1])
+    # Inert documents keep third-party, tracking, downloads and other scripts off.
+    # Inject only the two production scripts under a controlled clock.
+    fixtures = {}
+    for name, raw in documents():
+        assert '<head>\n' + TAG in raw, name
+        fixtures[name] = re.sub(r'<script(?! type="application/ld\+json")[^>]*>.*?</script>'
+                                r'|<style[^>]*>.*?</style>', '', raw, flags=re.S)
+    payload = json.dumps([fixtures, TIMES, (ROOT / 'js/offer-price.js').read_text(),
+                          (ROOT / 'sale-bar.js').read_text()]).replace('<', r'\u003c')
+    probe = (ROOT / 'scripts/one_price_dom.js').read_text()
+    path = tmp_path / 'offers.html'
+    path.write_text("""<meta http-equiv="Content-Security-Policy" content="default-src 'none';
+        script-src 'unsafe-inline' 'unsafe-eval'"><body><script>const inputs=""" + payload +
+                    ";\n" + probe + "</script>")
+    result = subprocess.run([chrome, '--headless', '--single-process', '--in-process-gpu', '--no-sandbox',
+                             '--disable-gpu', '--mute-audio', '--disable-background-networking',
+                             '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND',
+                             '--no-first-run', '--dump-dom', f'--user-data-dir={tmp_path / "profile"}',
+                             path.as_uri()], capture_output=True, text=True, timeout=90)
+    assert result.returncode == 0, result.stderr[-1000:]
+    assert f'<body>PASS {len(fixtures)} pages' in result.stdout, result.stdout[-900:]

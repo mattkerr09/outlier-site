@@ -43,6 +43,7 @@ import re
 import sys
 import tempfile
 import urllib.request
+from offer_source import offer_at
 
 #: fewer pages than this means the scan broke, not that the site shrank (meta_gate probes an empty tree)
 MIN_PAGES = 50
@@ -166,7 +167,7 @@ def sale_visible_text(rel: str, src: str) -> str:
     return visible_text(src)
 
 
-def buyer_copy(rel: str, src: str, over: bool = False) -> list[str]:
+def buyer_copy(rel: str, src: str, over: bool = False, now=None) -> list[str]:
     """Matthew's 2026-11-13 order also covers hidden sale copy and accessibility text."""
     if rel == "terms.html":
         note = ('<p class="updated">Changed 2026-11-04: "lifetime" means the same for every Outlier lifetime licence, '
@@ -253,7 +254,9 @@ def buyer_copy(rel: str, src: str, over: bool = False) -> list[str]:
         def walk(v):
             if isinstance(v, dict):
                 if v.get("@type") == "Offer" and v.get("name") == "Outlier Lifetime Licence":
-                    expected = ("39", None, "USD") if over else ("16.99", "2026-12-02", "USD")
+                    expected = ("16.99", "2026-12-02", "USD")
+                    if over:
+                        expected = (offer_at(now or dt.datetime.now(dt.timezone.utc)).price[1:], None, "USD")
                     got = (v.get("price"), v.get("priceValidUntil"), v.get("priceCurrency"))
                     # 2026-11-21 (Dec 3 price sweep row 42): during the sale a page may ALSO carry the after-sale offer,
                     # exactly $39 with validFrom 2026-12-03 and no priceValidUntil, so search engines see both dates.
@@ -349,7 +352,7 @@ def check(root: pathlib.Path, now: dt.datetime, live: bool) -> int:
     bad: list[str] = []
     for rel, src in files:
         if rel.suffix.lower() in (".html", ".htm"):
-            bad += buyer_copy(rel.as_posix(), src, over=over)
+            bad += buyer_copy(rel.as_posix(), src, over=over, now=now)
         elif rel.as_posix() in {"llms.txt", "llms-full.txt"} and re.search(r"founding|founders", src, re.I):
             bad.append(f"{rel}: buyer text still names the old offer")
     if over:

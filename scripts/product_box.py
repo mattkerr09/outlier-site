@@ -45,6 +45,8 @@ import re
 import sys
 from zoneinfo import ZoneInfo
 
+from offer_source import STANDARD
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
 REPO = "https://github.com/Outlier-host/outlier-app-releases/releases/download"
@@ -147,7 +149,7 @@ def founding_next_day() -> str:
     return f"{t.strftime('%B')} {t.day}"
 
 
-def launch_line(now: str = "$16.99", later: str = "$39") -> str:
+def launch_line(now: str = "$16.99", later: str = STANDARD.price) -> str:
     """Return the sale line before the deadline. The caller ends the sentence."""
     if AFTER_SALE:
         return ""
@@ -162,7 +164,9 @@ def price_spans(regular: str, sale: str) -> str:
 
 
 def _box_price() -> str:
-    price = price_spans(": $39 once", f" &middot; {launch_line()}.")
+    # Shared with legacy Mac guides. On marked pages apply_offer.py owns
+    # the final amount and loader, including boxes added by this generator.
+    price = price_spans(": " + STANDARD.once, f" &middot; {launch_line()}.")
     return f'<p class="pbox-price">Outlier Pro{price}</p>\n'
 
 
@@ -291,7 +295,7 @@ def bare_targets() -> list[str]:
 STD_PRICE_OLD = ("Free: Nano + Lite. Pro: $249 once &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$62.25; "
                  "$124.50 for the first 25 &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$31.13. macOS 26+. "
                  "In the US, Klarna or Afterpay at checkout: four payments, two weeks apart.")
-STD_PRICE_NEW = ("Free: Nano + Lite. Pro" + price_spans(": $39 once", f" &middot; {launch_line()}")
+STD_PRICE_NEW = ("Free: Nano + Lite. Pro" + price_spans(": " + STANDARD.once, f" &middot; {launch_line()}")
                  + f". {OS_REQ}. {REFUND} {TAX}")
 _STD_SEE_STYLE = ('style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px '
                   'var(--border);margin:.5rem 0 0 .5rem"')
@@ -299,7 +303,7 @@ STD_SEE_OLD = f'<a class="btn" href="https://outlier.host/#pricing" {_STD_SEE_ST
 #: The homepage's no-subscription line shows the same prices.
 HOME_OLD = ("Pro: every model, $249 once &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$62.25 &mdash; or $124.50 "
             "for the first 25 &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$31.13. No subscription, no per-token cost.")
-HOME_NEW = ("Pro: every model" + price_spans(", $39 once", f". {launch_line()}")
+HOME_NEW = ("Pro: every model" + price_spans(", " + STANDARD.once, f". {launch_line()}")
             + ". No subscription, no per-token cost.")
 # 2026-11-13, Matthew's order: the current sale price is $16.99.
 _FOUNDERS_SHOWN = re.compile(r"\$16\.99(?![\d])")

@@ -3,6 +3,7 @@
 
 from html import unescape
 from pathlib import Path
+from offer_source import current
 import re
 from urllib.parse import parse_qs, urlsplit
 
@@ -36,7 +37,7 @@ def test_hero_actions():
     row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
     assert row, "missing hero button row"
     actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
-    assert [visible_text(label) for _, label in actions] == ["Buy Outlier Pro", "Download for Mac"]
+    assert [visible_text(label) for _, label in actions] == ["Buy Outlier Pro" + current().hero, "Download for Mac"]
     buy, download = [tag for tag, _ in actions]
     assert 'class="btn btn-primary"' in buy and 'data-buy="hero"' in buy
     assert 'href="https://outlier.host/buy/outlier?src=home-hero"' in buy
@@ -51,7 +52,7 @@ def test_hero_price():
                       r'(?:<div class="hero-details">.*?</div>\s*)?<p class="([^"]+)">(.*?)</p>',
                       markup, re.S)
     assert price and price[1] == "hero-price", "price must appear below the buttons in normal text"
-    assert price[2] == 'Free to download. Pro is <span data-pbox-regular>$39 once</span>, with a 30-day refund.'
+    assert price[2] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
     style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
     assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
 

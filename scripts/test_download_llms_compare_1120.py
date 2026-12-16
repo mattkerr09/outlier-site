@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from offer_source import current
 import re
 import tempfile
 import unittest
@@ -99,7 +100,7 @@ def check_download(raw):
         assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static sale price outside hidden founding span"
     else:
         check_no_sale_copy(raw)
-        assert "$39 once" in text and "$79 once" in text, "regular prices missing from download"
+        assert current().once in text and current().bundle in text, "current prices missing from download"
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faqs = [s for s in schemas if s.get("@type") == "FAQPage"]
     assert len(faqs) == 1, "expected one FAQPage"

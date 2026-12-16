@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from offer_source import current
 import re
 import subprocess
 import sys
@@ -70,6 +71,15 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
+def price_answer(marked=False):
+    price = current().price
+    bundle = current().bundle
+    if marked:
+        price = f'<span data-pro>{price}</span>'
+        bundle = f'<span data-bundle-price>{bundle}</span>'
+    return swap_text(PRICE_ANSWER).replace("$39", price).replace("$79 once", bundle)
+
+
 def check_pricing(raw):
     assert not re.search(r'<meta\b[^>]*name="robots"[^>]*noindex', raw), "pricing is noindex"
     assert '<link rel="canonical" href="https://outlier.host/pricing/">' in raw
@@ -78,7 +88,7 @@ def check_pricing(raw):
     assert len(text.split()) >= 400, "pricing has too little content"
     for fact in ("Nano 4B", "Lite 9B", "Quick, Core, Vision and Plus", "8K context window",
                  "128K context window", "up to 3 Macs", "future model releases", "no subscription",
-                 "30 days, no questions asked", "$39 once", "$79 once",
+                 "30 days, no questions asked", current().once, current().bundle,
                  "Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update."):
         assert fact in text, f"missing pricing fact: {fact}"
     sale = typed_url_pages.is_sale("pricing/index.html", raw)
@@ -92,17 +102,17 @@ def check_pricing(raw):
         assert not re.search(r'\$(?:16\.99|34\.99)(?![\d.])', static), "static pricing sale price outside hidden founding spans"
     else:
         check_no_sale_copy(raw)
-        assert '<span data-pbox-regular>$39 once</span>' in article
-        assert '<span data-pbox-regular data-bundle-price>$79 once</span>' in article
+        assert f'<span data-pbox-regular>{current().once}</span>' in article
+        assert f'<span data-pbox-regular data-bundle-price>{current().bundle}</span>' in article
         question = swap_text(question)
-        answer = swap_text(PRICE_ANSWER).replace("$79 once", '<span data-bundle-price>$79 once</span>')
+        answer = price_answer(True)
         assert f"<h3>{question}</h3>\n    <p>{answer}</p>" in article
     schemas = [json.loads(s) for s in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)]
     faq = next(s for s in schemas if s.get("@type") == "FAQPage")
     assert [q["name"] for q in faq["mainEntity"]] == [
         "Is it a subscription?", question, "Is there a free version?", "Can I pay from Turkey?"]
     if not sale:
-        assert faq["mainEntity"][1]["acceptedAnswer"]["text"] == swap_text(PRICE_ANSWER)
+        assert faq["mainEntity"][1]["acceptedAnswer"]["text"] == price_answer()
     for q in faq["mainEntity"]:
         assert q["name"] in text and q["acceptedAnswer"]["text"] in text, "FAQ does not match visible copy"
 
@@ -179,12 +189,12 @@ class AuditFixes(unittest.TestCase):
         if typed_url_pages.is_sale("pricing/index.html", raw):
             planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
         else:
-            planted = raw.replace('<span data-pbox-regular>$39 once</span>',
-                                  f'<span data-pbox-regular>$39 once</span><span data-pbox-founding>{SALE}</span>', 1)
+            planted = raw.replace(f'<span data-pbox-regular>{current().once}</span>',
+                                  f'<span data-pbox-regular>{current().once}</span><span data-pbox-founding>{SALE}</span>', 1)
         self.control(check_pricing, raw, planted, "pricing sale span visible")
-        planted = raw.replace("Outlier is $39 once and the bundle is $79 once",
+        planted = raw.replace(price_answer(),
                               "Outlier is $16.99 once and the bundle is $34.99 once")
-        planted = planted.replace('Outlier is $39 once and the bundle is <span data-bundle-price>$79 once</span>',
+        planted = planted.replace(price_answer(True),
                                   'Outlier is $16.99 once and the bundle is <span data-bundle-price>$34.99 once</span>')
         self.control(check_pricing, raw, planted, "FAQ sale prices")
         self.assertIn('<loc>https://outlier.host/pricing/</loc>', read("sitemap.xml"))

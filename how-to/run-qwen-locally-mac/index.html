@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/offer-price.js" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -11,7 +12,7 @@
   <title>How to run Qwen locally on a Mac: Setup and RAM</title>
   <meta name="description" content="Run Qwen on an Apple silicon Mac with Outlier, Ollama or LM Studio. Follow the setup steps and use the RAM table to pick a model that fits.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-10">
+  <meta name="last-modified" content="2026-12-16">
   <link rel="canonical" href="https://outlier.host/how-to/run-qwen-locally-mac/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How to run Qwen locally on a Mac: Setup and RAM">
@@ -116,7 +117,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "Article", "headline": "How to run Qwen locally on a Mac: Setup and RAM", "description": "Run Qwen on Apple Silicon: a quantized GGUF in Ollama or LM Studio sized to your RAM, or Outlier, whose models are mostly Qwen-based. Steps, RAM table.", "datePublished": "2026-06-15", "dateModified": "2026-12-10", "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/how-to/run-qwen-locally-mac/"}}
+  {"@context": "https://schema.org", "@type": "Article", "headline": "How to run Qwen locally on a Mac: Setup and RAM", "description": "Run Qwen on Apple Silicon: a quantized GGUF in Ollama or LM Studio sized to your RAM, or Outlier, whose models are mostly Qwen-based. Steps, RAM table.", "datePublished": "2026-06-15", "dateModified": "2026-12-16", "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/how-to/run-qwen-locally-mac/"}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "How to run Qwen locally on a Mac", "item": "https://outlier.host/how-to/run-qwen-locally-mac/"}]}
@@ -154,7 +155,7 @@
     <h1>How to run Qwen locally on a Mac</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-06-15</span>
-      <span class="updated-pill">Last updated 2026-12-10</span>
+      <span class="updated-pill">Last updated 2026-12-16</span>
     </div>
 
     <div class="quick-answer">
@@ -163,7 +164,7 @@
     </div>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
-<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $39 once</span></p>
+<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $19.50 once</span></p>
 <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=how-to-run-qwen-locally-mac-box-answer&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=how-to-run-qwen-locally-mac-box-answer" rel="nofollow">Buy Pro</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
@@ -204,11 +205,11 @@
     <div class="receipts"><strong>Receipts:</strong> Qwen is published as open weights by Alibaba and runs locally as quantized GGUF through Ollama and LM Studio (both free; LM Studio also runs Apple's MLX format on Mac). Outlier's own models are built on the Qwen family, with a Plus tier that references a Qwen3.5-397B-class model, and the weights are public on HuggingFace: Nano, Lite, Quick and Core in <a href="https://huggingface.co/Outlier-Ai" target="_blank" rel="noopener">Outlier's own repos</a>, Plus and Vision 3.8 as public community conversions of Qwen's models.</div>
 
     <h2>The Mac-native shortcut: Outlier</h2>
-    <p>If you'd rather not assemble a stack, Outlier is a Mac app whose own models are mostly Qwen-based (five of its six tiers; Quick is built on Gemma). It's one signed download with no account and no Terminal, and it works with the Wi-Fi off. The bigger difference is the engine. GGUF tools can memory-map a model bigger than your RAM, but then they reread weights from disk on nearly every token and crawl. Outlier's patent-pending paged engine loads parts of a model from the SSD as they're needed, so it can run models bigger than your RAM: its 397B-class Plus tier peaks at about 18 GB of memory on a 64 GB Mac, at about 2 tokens a second. Nano and Lite are free. Pro ($39 once) adds the larger tiers, the coding agent and deep research, and you can import your own MLX model. The <a href="https://outlier.host/run/qwen35-397b-on-mac-without-512gb-ram/">397B-on-a-Mac breakdown</a> shows how the paging works.</p>
+    <p>If you'd rather not assemble a stack, Outlier is a Mac app whose own models are mostly Qwen-based (five of its six tiers; Quick is built on Gemma). It's one signed download with no account and no Terminal, and it works with the Wi-Fi off. The bigger difference is the engine. GGUF tools can memory-map a model bigger than your RAM, but then they reread weights from disk on nearly every token and crawl. Outlier's patent-pending paged engine loads parts of a model from the SSD as they're needed, so it can run models bigger than your RAM: its 397B-class Plus tier peaks at about 18 GB of memory on a 64 GB Mac, at about 2 tokens a second. Nano and Lite are free. Pro (<span data-pro>$19.50</span> once) adds the larger tiers, the coding agent and deep research, and you can import your own MLX model. The <a href="https://outlier.host/run/qwen35-397b-on-mac-without-512gb-ram/">397B-on-a-Mac breakdown</a> shows how the paging works.</p>
 
     <div class="cta">
       <h3>Try Outlier free</h3>
-      <p>Free: Nano + Lite. Pro<span data-pbox-regular>: $39 once</span>. macOS 15+. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+      <p>Free: Nano + Lite. Pro<span data-pbox-regular>: $19.50 once</span>. macOS 15+. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
       <a class="btn" href="https://outlier.host/dl/outlier?src=how-to-run-qwen-locally-mac&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download free (277 MB)</a> <a class="btn" href="https://outlier.host/buy/outlier?src=how-to-run-qwen-locally-mac-end" rel="nofollow" style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--border);margin:.5rem 0 0 .5rem">Buy Pro</a>
       <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
     </div>

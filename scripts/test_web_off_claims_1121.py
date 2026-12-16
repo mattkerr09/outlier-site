@@ -2,6 +2,7 @@
 """Check live-app privacy claims offline, including a restored-claim control."""
 from html import unescape
 from pathlib import Path
+from offer_source import current
 import re
 import sys
 import tempfile
@@ -248,9 +249,10 @@ def check(root):
         if rel == "index.html":
             claims = (*HOME_PLATFORM_CLAIMS[live], *claims)
         for claim in claims:
+            claim = claim.replace("$39", f"<span data-pro>{current().price}</span>")
             if claim not in source:
                 failures.append(f"{rel}: rewritten claim missing: {claim}")
-            elif "Research" not in claim[:200]:
+            elif "Research" not in claim.replace("<span data-pro>", "").replace("</span>", "")[:200]:
                 failures.append(f"{rel}: Research missing within 200 characters of claim")
     return failures
 

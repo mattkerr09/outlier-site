@@ -2,6 +2,7 @@
 from html import escape
 import json
 from pathlib import Path
+from offer_source import current, offer_date
 import re
 
 from sitemap_test_helpers import assert_sitemap_lastmod
@@ -11,7 +12,7 @@ import pytest
 import typed_url_pages
 
 ROOT = Path(__file__).resolve().parents[1]
-OFFER = '<p class="pbox-price">Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.</p>'
+OFFER = f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{current().once}</span> for a lifetime licence. No subscription.</p>'
 REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>'
 BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
 # "50% off" is allowed: Matthew Kerr, 2026-12-06, "it needs to say 50% off, not the price."
@@ -51,7 +52,8 @@ def test_offer_before_first_buy(slug):
     raw = page_path(slug).read_text(encoding="utf-8")
     box = re.search(r'</h1>\s*<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)
     assert box
-    offer = f'<p>Outlier is AI without the data center.</p>\n{OFFER}\n<p data-hero-sale hidden></p>\n{REASONS}\n'
+    line = f'<p data-hero-sale>{current().hero[2:]}</p>' if current().hero else '<p data-hero-sale hidden></p>'
+    offer = f'<p>Outlier is AI without the data center.</p>\n{OFFER}\n{line}\n{REASONS}\n'
     assert box[1].lstrip().startswith(offer)
     buttons = re.search(r'<p class="pbox-btns">(.*?)</p>', box[1], re.S)
     assert buttons
@@ -82,7 +84,7 @@ def test_end_box_after_faq(pricing):
     assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-box-end"
 
 
-@pytest.mark.parametrize("slug,expected", [("pricing", "2026-12-16"), ("download", "2026-12-16")])
+@pytest.mark.parametrize("slug,expected", [("pricing", offer_date()), ("download", offer_date())])
 def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
     assert_sitemap_lastmod(ROOT, f"https://outlier.host/{slug}/")
@@ -105,10 +107,11 @@ def test_build_matches_file(slug):
 
 def test_faq_has_current_price(pricing):
     question = "What do Outlier and the bundle cost?"
-    answer = "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."
+    answer = f"Outlier is {current().once} and the bundle is {current().bundle}. Nano and Lite stay free."
     assert "What happens after December 2?" not in pricing
     entry = schema(pricing, "FAQPage")["mainEntity"][1]
     assert entry["name"] == question
     assert entry["acceptedAnswer"]["text"] == answer
-    marked_answer = escape(answer).replace("$79 once", '<span data-bundle-price>$79 once</span>')
+    marked_answer = escape(answer).replace(current().price, f'<span data-pro>{current().price}</span>')
+    marked_answer = marked_answer.replace(current().bundle, f'<span data-bundle-price>{current().bundle}</span>')
     assert f"<h3>{escape(question)}</h3>\n    <p>{marked_answer}</p>" in pricing

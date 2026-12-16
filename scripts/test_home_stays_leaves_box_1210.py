@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from offer_source import offer_date
 from sitemap_lastmod_from_content import sitemap_entries
 from test_home_first_screen_1207 import hero, visible_text
 from test_page_dates_not_after_last_text_change import declared_dates
@@ -14,8 +15,8 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = "2026-12-10"
-WINDOWS_DATE = "2026-12-16"  # Windows model availability
-PRICING_DATE = "2026-12-16"  # Windows model availability
+WINDOWS_DATE = offer_date()
+PRICING_DATE = offer_date()
 STAYS = ("local-work", "local-models", "local-reports")
 LEAVES = (
     "app-updates", "licence", "model-downloads", "web-search",

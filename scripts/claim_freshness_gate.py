@@ -200,7 +200,15 @@ class Page(HTMLParser):
 
 def read_page(path: Path) -> Page:
     p = Page()
-    p.feed(path.read_text(encoding="utf-8", errors="replace"))
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    # Only the exact current bundle in its own price span is our offer.
+    # A rival quoting the same figure anywhere else still requires a date.
+    if path.name == "index.html" and path.parent.name in {"pricing", "download"}:
+        from offer_source import current
+        bundle = current().bundle
+        for attrs in ("data-bundle-price", "data-pbox-regular data-bundle-price"):
+            raw = raw.replace(f'<span {attrs}>{bundle}</span>', '<span>bundle</span>')
+    p.feed(raw)
     p.close()
     return p
 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/offer-price.js" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -123,7 +124,6 @@
 .pbox .pbox-buy{border:1px solid currentColor}
 .pbox .pbox-req{font-size:.85rem;opacity:.75}
 </style>
-<script src="/js/offer-price.js" defer></script>
 <script src="/sale-bar.js?v=941729e2" data-app="outlier" defer></script>
 </head>
 <body>
@@ -143,12 +143,12 @@
     <h1>Download Outlier</h1>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center.</p>
-<p class="pbox-price">Outlier Pro is <span data-pbox-regular>$39 once</span> for a lifetime licence. No subscription.</p>
-<p data-hero-sale hidden></p>
+<p class="pbox-price">Outlier Pro is <span data-pbox-regular>$19.50 once</span> for a lifetime licence. No subscription.</p>
+<p data-hero-sale>50% off, $19.50 until December 31</p>
 <p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-page" rel="nofollow">Buy Outlier Pro</a> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=download-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=download-page-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier_1.11.1022_x64-setup.exe" rel="nofollow">Download for Windows</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
-<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, <span data-bundle-price>$79 once</span>. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-download-bundle" rel="nofollow noopener">Get the bundle</a>.</p>
+<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, <span data-bundle-price>$53.50 once through December 31</span>. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-download-bundle" rel="nofollow noopener">Get the bundle</a>.</p>
 </div>
     <p class="updated-pill">Last updated 2026-12-16</p>
     <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>
@@ -199,49 +199,6 @@
   var script = document.createElement('script');
   script.src = '/js/mac-only.js?v=20261123';
   document.head.appendChild(script);
-})();
-</script>
-<script data-hero-sale-script>
-(function () {
-  var line = document.querySelector('[data-hero-sale]');
-
-  function update() {
-    var bar = document.querySelector('body > .kc-sale[aria-label="Holiday sale"]');
-    var code = bar && bar.querySelector('strong');
-    var lead = bar && bar.querySelector(':first-child');
-    var tail = bar && bar.querySelector('span:not(:first-child)');
-    line.hidden = !(code && lead && tail);
-    if (!line.hidden) {
-      line.textContent = (lead.textContent + code.textContent + tail.textContent).trim();
-    }
-  }
-
-  new MutationObserver(update).observe(document.body, { childList: true });
-  update();
-})();
-</script>
-<script data-bundle-sale>
-(function () {
-  var SALES = [
-    { name: "Holiday sale", code: "HOLIDAY", bp: 5000,
-      starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2027, 0, 1, 4, 59, 59),
-      endsText: "December 31 at midnight Eastern", endsShort: "December 31" },
-    { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
-      endsText: "January 31 at midnight Eastern", endsShort: "January 31" }
-  ];
-  var now = Date.now();
-  var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
-  if (!sale) return;
-  // Match affiliate-hub checkout by rounding each app's discount in cents.
-  var cents = [2900, 3900, 3900].reduce(function (total, price) {
-    return total + (price - Math.round(price * sale.bp / 10000));
-  }, 0);
-  if (cents >= 7900) return;
-  var text = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
-  document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
-    price.textContent = text;
-  });
 })();
 </script>
 </body>

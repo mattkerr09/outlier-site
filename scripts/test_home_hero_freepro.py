@@ -1,6 +1,7 @@
 """Check the home hero's plan summary and link to the measured answer."""
 
 from pathlib import Path
+from offer_source import current
 import re
 
 from sitemap_lastmod_from_content import sitemap_entries
@@ -20,7 +21,7 @@ def check(page, pricing, measurement):
     assert details, "expected both lines directly after the hero buttons"
     plans, proof = details.groups()
     price = re.search(REGULAR_PRICE, markup)
-    assert price and price[1] == "$39 once", "missing the regular price below the hero buttons"
+    assert price and price[1] == current().once, "missing the current price below the hero buttons"
 
     free = re.search(r'<h2>Free: ([^<]+)</h2>(.*?)<h2>Pro:', pricing, re.S)
     pro = re.search(r'<h2>Pro:[^<]+</h2>(.*?)<h2>', pricing, re.S)

@@ -84,7 +84,9 @@ def live_site():
 def build_live_site(site):
     # A local checkout supplies tracked assets and Git metadata to the site gates.
     run("git", "-c", "core.hooksPath=/dev/null", "clone", "--quiet", "--shared", "--local", ".", str(site))
-    for rel in PAGES:
+    # Use the same offer source and claim checks as the working pages.
+    for rel in (*PAGES, "scripts/offer_source.py", "scripts/claim_freshness_gate.py",
+                "scripts/founding_offer_gate.py", "js/offer-price.js", "sale-bar.js"):
         shutil.copyfile(ROOT / rel, site / rel)
     staged = not json.loads((ROOT / windows_switch.RECORD).read_bytes())["live"]
     original = hashes(site)

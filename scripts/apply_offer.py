@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Refresh tracked Outlier offer carriers. Use --now ISO for a scratch preview.
+
+At each sale start or expiry run python3 scripts/apply_offer.py --write
+then python3 scripts/sitemap_lastmod_from_content.py --write and both --check
+commands. Review the diff and rerun gates before the release owner publishes.
+Check the live HTML with scripts off too. Only the release owner can update
+cached or script-free HTML. This pass covers the assigned index pages and
+llms.txt. Report other price pages separately for their owners.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+from html import unescape
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at
+from sitemap_lastmod_from_content import main_text, OFFER_PAGES
+from touch_dateline import JSONLD, META
+
+TAG = '<script src="/js/offer-price.js" defer></script>\n'
+PRICE = r'\$\d+(?:\.\d\d)?'
+PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
+                     r'(?=[ >])[^<>]*>(?:: | of |Buy Outlier Lifetime Licence: )?)' + PRICE)
+PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
+LINE = re.compile(r'<p data-hero-sale(?: hidden)?>[^<]*</p>')
+HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
+META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
+AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[5] for row in SALES)}
+KNOWN = re.compile('(?:' + '|'.join(map(re.escape, sorted(AMOUNTS))) + r')(?!\d|\.\d)')
+# A new amount can also be wrong. Require explicit ownership for new Outlier
+# prices even if the kit has never sold the product at that price.
+BARE = re.compile(r'(?:Outlier(?: Pro| Lifetime Licence)?(?: is| costs|:| at)? |'
+                  r'Pro(?: is|:)? (?=\$[\d.]+ once))(' + PRICE + ')')
+COPILOT = ('a $39 Pro+ plan', 'Pro+ $39 with $70', 'Enterprise $39 per granted seat',
+           '$10 / $39 / $100 monthly', '$39 Enterprise seat prices')
+
+
+def pages():
+    files = subprocess.check_output(["git", "ls-files", "-z", "*.html"], cwd=ROOT)
+    return [name for name in files.decode().split("\0") if name]
+
+
+def assigned(name):
+    p = Path(name)
+    return p.name == "index.html" and len(p.parts) <= 3 and p.parts[0] not in {
+        "macs", "data", "_seo_build", "css", "fonts", ".github"}
+
+
+def unmarked(name, text):
+    """Refuse ambiguous new prose instead of guessing whose price it is."""
+    text = re.sub(r'<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>', '', text, flags=re.S)
+    text = PRODUCT.sub('', LINE.sub('', HERO.sub('', PACK.sub('', text))))
+    if name == "vs/outlier-vs-github-copilot/index.html":
+        for phrase in COPILOT:
+            text = text.replace(phrase, '', 1)
+    visible = unescape(re.sub(r'<[^>]*>', '', text))
+    return KNOWN.findall(visible) + [m[1] for m in BARE.finditer(visible) if m[1] not in AMOUNTS]
+
+
+def hero_span(offer):
+    hidden = "" if offer.hero else " hidden"
+    return f'<span data-sale-offer{hidden}>{offer.hero}</span>'
+
+
+def sale_line(offer):
+    hidden = "" if offer.hero else " hidden"
+    return f'<p data-hero-sale{hidden}>{offer.hero[2:]}</p>'
+
+
+def mark_box(text):
+    """Recognize fresh output from product_box.py without touching rival cells."""
+    return re.sub(r'(<p class="pbox-price">Outlier Pro|Free: Nano \+ Lite\. Pro)(: '
+                  + PRICE + r' once)', r'\1<span data-pbox-regular>\2</span>', text)
+
+
+def render(text, offer):
+    """Keep the page byte-for-byte outside the marked fields and loader."""
+    def metadata(match):
+        s = re.sub(COPY, lambda m: m[1] + offer.price, match[0])
+        s = re.sub(PAID, lambda m: m[1] + offer.price[1:], s)
+        return re.sub(BUNDLE, lambda m: m[1] + offer.bundle, s)
+
+    text = META_COPY.sub(metadata, mark_box(text))
+    text = HERO.sub(hero_span(offer), text)
+    text = LINE.sub(sale_line(offer), text)
+    text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
+    text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
+    text = text.replace(TAG, "")
+    return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
+
+
+def dated(text, day):
+    for rx in (JSONLD, META):
+        text = rx.sub(lambda m: m[1] + day + m[3], text)
+    if not JSONLD.search(text):
+        schema = '<script type="application/ld+json">{"@context":"https://schema.org",' \
+                 '"@type":"WebPage","dateModified":"' + day + '"}</script>\n'
+        text = text.replace(TAG, TAG + schema, 1)
+    text = re.sub(r'Last updated <time datetime="[^"]+">[^<]+</time>',
+                  f'Last updated <time datetime="{day}">{day}</time>', text)
+    text = re.sub(r'(?:Last updated |(?<=class="updated-pill">)Updated )'
+                  r'(?:\d{4}-\d\d-\d\d|(?:\d+ )?\w+ \d{4})', "Last updated " + day, text)
+    if 'Last updated ' not in text:
+        footer = 'outlier.host</a></span>'
+        if footer not in text:
+            raise ValueError('Add a visible Last updated dateline to this page')
+        text = text.replace(footer, f'outlier.host</a> · Last updated {day}</span>', 1)
+    return text
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--write', action='store_true')
+    action.add_argument('--check', action='store_true')
+    parser.add_argument('--now')
+    args = parser.parse_args()
+    now = datetime.now(timezone.utc)
+    if args.now:
+        now = datetime.fromisoformat(args.now.replace('Z', '+00:00'))
+        if not now.tzinfo:
+            now = now.replace(tzinfo=timezone.utc)
+    offer = offer_at(now)
+    day = now.astimezone(timezone.utc).date().isoformat()
+    changes = {}
+    count = carriers = 0
+    outside = []
+    for name in pages():
+        path = ROOT / name
+        raw = path.read_text()
+        if not assigned(name):
+            if KNOWN.search(raw) and name != 'thank-you.html':
+                outside.append(name)
+            continue
+        marked = mark_box(raw)
+        if unmarked(name, marked):
+            print(f"{name}: review unmarked price and wrap Outlier amounts in <span data-pro>")
+            print("Run python3 scripts/apply_offer.py --write")
+            return 1
+        if not (PRODUCT.search(marked) or HERO.search(raw) or PACK.search(raw) or LINE.search(raw)):
+            continue
+        count += 1
+        carriers += sum(len(rx.findall(marked)) for rx in (PRODUCT, HERO, PACK, LINE))
+        new = render(raw, offer)
+        if new.count(TAG) != 1:
+            raise ValueError(f'{name}: missing offer loader')
+        if new != raw:
+            keep = name in OFFER_PAGES
+            if main_text(raw, keep_offer=keep) != main_text(new, keep_offer=keep):
+                new = dated(new, day)
+            changes[path] = new
+
+    llms = ROOT / "llms.txt"
+    copy, n = re.subn(PRICE + r'(?= once(?:, activates|\.))', offer.price, llms.read_text())
+    if n != 2:
+        raise ValueError("Review llms.txt price lines")
+    for path, new in [(llms, copy), (ROOT / 'js/offer-price.js', javascript())]:
+        if path.read_text() != new:
+            changes[path] = new
+    print(f'{offer.price}, bundle {offer.bundle}: {carriers} display carriers on {count} assigned pages. '
+          f'{len(outside)} price pages outside scope (macs, data, root documents).')
+    if args.write:
+        for path, new in changes.items():
+            path.write_text(new)
+        print(f'Wrote {len(changes)} files')
+    elif changes:
+        print(f'{len(changes)} stale files:', *(p.relative_to(ROOT) for p in list(changes)[:5]))
+        print('Run python3 scripts/apply_offer.py --write')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -2,6 +2,7 @@
 """Check the regular and sale prices near the home page buttons."""
 
 from pathlib import Path
+from offer_source import current
 import re
 
 from founding_offer_strip import CARD_COMMENT_NEW
@@ -28,7 +29,7 @@ def check(page):
     descriptions = re.findall(r'<meta name="description" content="([^"]*)">', page)
     assert len(descriptions) == 1, "expected one meta description"
     description = descriptions[0]
-    assert "$39 once" in description and len(description) < 160, description
+    assert current().once in description and len(description) < 160, description
 
     hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S)
     assert hero, "hero section missing"
@@ -50,7 +51,7 @@ def check(page):
     else:
         check_no_home_sale_copy(page)
         hero_price = re.fullmatch(REGULAR_PRICE, price_area[1])
-        assert hero_price and hero_price[1] == "$39 once", "expected one hero price of $39 once"
+        assert hero_price and hero_price[1] == current().once, "expected one current hero price"
 
     pricing = re.search(r'<section id="pricing">(.*?)</section>', page, re.S)
     assert pricing, "pricing section missing"
@@ -61,7 +62,7 @@ def check(page):
         assert pricing_price and hero_price[2] == pricing_price[2], "hero and pricing sale wording differ"
     else:
         pricing_price = re.search(REGULAR_PRICE, pricing_heading[1])
-        assert pricing_price and pricing_price[1] == "$39 once", "pricing heading must say $39 once"
+        assert pricing_price and pricing_price[1] == current().once, "pricing heading must match the current offer"
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import html
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from offer_source import current
 import re
 import unittest
 from urllib.parse import unquote, urljoin, urlsplit
@@ -73,6 +74,11 @@ RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:
 
 
 def release_neutral(raw):
+    # Verify the live amount before comparing the original protected bytes.
+    for price in re.findall(r'<span data-pbox-regular>: ([^<]+)</span>', raw):
+        assert price == current().once
+    raw = raw.replace(f'<span data-pbox-regular>: {current().once}</span>',
+                      '<span data-pbox-regular>: $39 once</span>')
     raw = raw.replace('href="https://kerrandcompanyholdings.com/" rel="nofollow noopener"',
                       'href="https://kerrandcompanyholdings.com/"')
     return RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)

@@ -13,6 +13,7 @@ import unittest
 # The gate uses -I. Load the local helpers without creating cache files.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+from offer_source import current, javascript, offer_date  # noqa: E402
 from typed_url_pages import bundle_sale_script  # noqa: E402
 from windows_switch import RECORD, live_installer_url, windows_button  # noqa: E402
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "406e5d06b85d814333b73ceb61f883f3c606b1b7"
 KIT_MASTER = Path("/Users/matthewkerr/ops/kit/sale-bar/sale-bar.js")
 BUNDLE = "Or all three apps, Outlier, Crisp and Check Engine SEO, {price}. Get the bundle."
-FAQ = "Outlier is $39 once and the bundle is {price}. Nano and Lite stay free."
+FAQ = f"Outlier is {current().once} and the bundle is {{price}}. Nano and Lite stay free."
 PAGES = {"pricing/index.html": (BUNDLE, FAQ), "download/index.html": (BUNDLE,)}
 REGULAR = "$79 once"
 HOLIDAY = "$53.50 once through December 31"
@@ -67,10 +68,14 @@ const rendered = times.map(time => {
   const document = {
     querySelectorAll(selector) {
       if (selector === '[data-bundle-price]') return prices;
-      throw Error('Unexpected selector ' + selector);
+      return [];
     },
   };
-  vm.runInNewContext(script, { Date: Clock, document }, { filename: page });
+  document.querySelector = () => null;
+  const noop = () => {};
+  document.addEventListener = noop;
+  vm.runInNewContext(script, { Date: Clock, document, setTimeout: noop, clearTimeout: noop,
+    addEventListener: noop, MutationObserver: class { observe() {} } }, { filename: page });
   return fragments.map(([before, , after], i) => before + prices[i].textContent + after);
 });
 
@@ -121,22 +126,26 @@ class BundleSalePrice(unittest.TestCase):
         self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
         old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
-        new_date = b"2026-12-16"  # Windows model availability
+        new_date = offer_date().encode()
         expected_schema[0] = expected_schema[0].replace(old_date, new_date)
         if page == "pricing/index.html":
             webpage, faq = expected_schema
             suffix = b']}</script>'
             self.assertIn(b'"@type": "FAQPage"', faq)
             self.assertTrue(faq.endswith(suffix))
+            faq = faq.replace(b"Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free.",
+                              FAQ.format(price=current().bundle).encode())
             expected_schema = [webpage, faq[:-len(suffix)] + TURKEY_FAQ_ENTRY + suffix]
         self.assertEqual(JSON_LD.findall(raw), expected_schema, "JSON-LD differs from the expected bytes")
 
         markup = raw.decode("utf-8")
         self.assertNotRegex(markup, STRIKE)
-        script, = re.findall(r"<script data-bundle-sale>(.*?)</script>", markup, re.S)
-        self.assertEqual(bundle_sale_script(), f"<script data-bundle-sale>{script}</script>\n")
+        self.assertEqual(markup.count(bundle_sale_script()), 1)
+        self.assertNotIn("data-bundle-sale", markup)
+        script = (ROOT / "js/offer-price.js").read_text()
+        self.assertEqual(script, javascript())
         self.assertNotIn("innerHTML", script)
-        page_table, = SALE_TABLE.findall(script)
+        page_table, = SALE_TABLE.findall((ROOT / "sale-bar.js").read_text())
 
         paragraphs = [p for p in PARAGRAPHS.findall(markup) if " data-bundle-price>" in p]
         self.assertEqual(len(paragraphs), len(lines))
@@ -144,7 +153,7 @@ class BundleSalePrice(unittest.TestCase):
         for paragraph in paragraphs:
             match, = PRICE_SPAN.finditer(paragraph)
             price = match[1]
-            self.assertEqual(price, REGULAR)
+            self.assertEqual(price, current().bundle)
             before, after = paragraph[:match.start()], paragraph[match.end():]
             fragments.append([visible(before), price, visible(after)])
 

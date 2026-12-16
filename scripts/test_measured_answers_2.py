@@ -68,7 +68,8 @@ class MeasuredAnswersRoundTwo(unittest.TestCase):
                        GIT_COMMITTER_NAME="Measured answer test", GIT_COMMITTER_EMAIL="test@example.invalid",
                        PYTHONDONTWRITEBYTECODE="1")
             git("read-tree", "HEAD", env=env)
-            git("add", "--", *PAGES, TEST, env=env)
+            # The archived claim gate reads our own price from the home card.
+            git("add", "--", "index.html", *PAGES, TEST, env=env)
             tree = git("write-tree", env=env, text=True).strip()
             sha = git("-c", "commit.gpgsign=false", "commit-tree", tree, "-p", "HEAD",
                       input="Round two measured answer hook fixture\n", env=env, text=True).strip()

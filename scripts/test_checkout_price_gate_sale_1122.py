@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 from pathlib import Path
+from offer_source import current
 from types import SimpleNamespace
 
 import pytest
@@ -180,10 +181,10 @@ def test_sale_copy(name):
     elif name == "index.html":
         check_no_home_sale_copy(text)
         assert "Checkout charges the sale price." not in text
-        assert '<span data-pbox-regular>$39 once</span>' in text
+        assert f'<span data-pbox-regular>{current().once}</span>' in text
     else:
         check_no_sale_copy(text)
         assert "Checkout charges the sale price." not in text
-        assert strip_llms("Pro adds every model for $39 once." + LLMS_SENTENCE) in text
+        assert strip_llms(f"Pro adds every model for {current().once}." + LLMS_SENTENCE) in text
         pricing = text.split("## Pricing", 1)[1].split("\n## ", 1)[0]
-        assert "$39 once, activates on up to 3 Macs, 30-day money-back guarantee." in pricing
+        assert f"{current().once}, activates on up to 3 Macs, 30-day money-back guarantee." in pricing

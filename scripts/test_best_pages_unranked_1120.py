@@ -5,6 +5,7 @@ from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from offer_source import current, offer_date
 import re
 import subprocess
 import unittest
@@ -33,7 +34,7 @@ DATE = "2026-11-20"
 # 2026-11-24: four pages changed (Nano 92.6 at the data source, RED row 26; "unlock" out, rule 11).
 PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-16",
               "best/local-llm-for-coding/index.html": "2026-12-16", "best/index.html": "2026-11-24",
-              "best/local-ai-for-mac/index.html": "2026-12-16", "best/best-ai-assistant-mac-2026/index.html": "2026-12-16"}
+              "best/local-ai-for-mac/index.html": offer_date(), "best/best-ai-assistant-mac-2026/index.html": offer_date()}
 EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
     "Your Mac, using the local apps below",
     "Your own GPU server",
@@ -275,6 +276,8 @@ class BestPagesUnranked(unittest.TestCase):
             with self.subTest(page=path):
                 before, after = base_text(path), (ROOT / path).read_text()
                 expected = before if is_sale(path, after) else strip_page(path, before)
+                expected = expected.replace('<span data-pbox-regular>: $39 once</span>',
+                                            f'<span data-pbox-regular>: {current().once}</span>')
                 pattern = r'<span data-pbox-(?:regular|founding)\b[^>]*>.*?</span>'
                 self.assertEqual(re.findall(pattern, expected), re.findall(pattern, after))
                 self.assertEqual(

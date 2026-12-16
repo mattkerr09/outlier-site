@@ -19,6 +19,8 @@ from textwrap import indent
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
+from apply_offer import TAG, render, sale_line  # noqa: E402
+from offer_source import current, offer_date  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
@@ -27,7 +29,8 @@ from stamp_sale_bar_version import SALE_BAR_TAG_PATTERN, sale_bar_tag  # noqa: E
 OFFER_BAR = '<div data-founding '
 SALE_BAR_SOURCE = ROOT / "sale-bar.js"
 WINDOWS_RELEASE = ROOT / windows_switch.RECORD
-BUNDLE_PRICE = '<span data-bundle-price>$79 once</span>'
+OFFER = current()
+BUNDLE_PRICE = f'<span data-bundle-price>{OFFER.bundle}</span>'
 TURKEY_PAYMENT = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
 
 # Match the home page's first-paint script and CSS on both generated sales pages.
@@ -71,33 +74,12 @@ OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
     .pbox[data-pbox="answer"] .pbox-btns a { padding-inline: .8rem; }
 '''
 
-HOLIDAY_LINE_SCRIPT = '''<script data-hero-sale-script>
-(function () {
-  var line = document.querySelector('[data-hero-sale]');
-
-  function update() {
-    var bar = document.querySelector('body > .kc-sale[aria-label="Holiday sale"]');
-    var code = bar && bar.querySelector('strong');
-    var lead = bar && bar.querySelector(':first-child');
-    var tail = bar && bar.querySelector('span:not(:first-child)');
-    line.hidden = !(code && lead && tail);
-    if (!line.hidden) {
-      line.textContent = (lead.textContent + code.textContent + tail.textContent).trim();
-    }
-  }
-
-  new MutationObserver(update).observe(document.body, { childList: true });
-  update();
-})();
-</script>
-'''
-
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": "2026-12-16",  # Windows model availability
+                "updated": offer_date(),
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
-                 "updated": "2026-12-16",  # Windows model availability
+                 "updated": offer_date(),
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
@@ -119,7 +101,7 @@ HELP_PAGES = {
 
 FAQ = (
     ("Is it a subscription?", "No. Pro is one payment for the Outlier Lifetime Licence. There is no subscription or renewal. Local generation is never metered or charged per token."),
-    ("What do Outlier and the bundle cost?", "Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."),
+    ("What do Outlier and the bundle cost?", f"Outlier is {OFFER.once} and the bundle is {OFFER.bundle}. Nano and Lite stay free."),
     ("Is there a free version?", "Yes. Free includes Nano and Lite, local chat and sessions, the model picker and downloads, and an 8K context window per conversation. No account is needed."),
     ("Can I pay from Turkey?", TURKEY_PAYMENT),
 )
@@ -198,33 +180,14 @@ def pricing_faq(privacy_box: str) -> str:
             'Read the <a href="/terms.html">terms</a> for the licence details.</p>\n'
             + privacy_box + "    <h2>Pricing FAQ</h2>\n" + "".join(
                 "    <h3>" + html.escape(q) + "</h3>\n    <p>"
-                + html.escape(a).replace("$79 once", BUNDLE_PRICE) + "</p>\n"
+                + html.escape(a).replace(OFFER.bundle, BUNDLE_PRICE)
+                .replace(OFFER.price, f'<span data-pro>{OFFER.price}</span>') + "</p>\n"
                 for q, a in FAQ))
 
 
 def bundle_sale_script() -> str:
-    source = SALE_BAR_SOURCE.read_text(encoding="utf-8")
-    sales = re.search(r"\bvar SALES = (\[.*?\]);", source, re.S)
-    if not sales:
-        raise ValueError(f"No SALES table in {SALE_BAR_SOURCE}")
-    return """<script data-bundle-sale>
-(function () {
-  var SALES = """ + sales[1] + """;
-  var now = Date.now();
-  var sale = SALES.find(function (s) { return now >= s.starts && now <= s.ends; });
-  if (!sale) return;
-  // Match affiliate-hub checkout by rounding each app's discount in cents.
-  var cents = [2900, 3900, 3900].reduce(function (total, price) {
-    return total + (price - Math.round(price * sale.bp / 10000));
-  }, 0);
-  if (cents >= 7900) return;
-  var text = "$" + (cents / 100).toFixed(2) + " once through " + sale.endsText.split(" at ")[0];
-  document.querySelectorAll("[data-bundle-price]").forEach(function (price) {
-    price.textContent = text;
-  });
-})();
-</script>
-"""
+    """The same deferred loader owns the bundle and the single licence."""
+    return TAG
 
 
 def strip_page(path: str, text: str) -> str:
@@ -245,6 +208,7 @@ def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
+    head = head.replace(TAG, "")
     head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", head)
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]
@@ -279,8 +243,9 @@ def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
                 for q, a in faq]},
         ]
         h += "".join('<script type="application/ld+json">' + json.dumps(v) + '</script>\n' for v in schema)
-    price_script = '<script src="/js/offer-price.js" defer></script>\n' if slug in {"pricing", "download"} else ""
-    return h + product_box.STYLE + price_script + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
+    if slug in PAGES:
+        h = "\n" + bundle_sale_script() + h.lstrip("\n")
+    return h + product_box.STYLE + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
 
 
 def build(slug: str) -> str:
@@ -300,25 +265,16 @@ def build(slug: str) -> str:
         )
     version = product_box.current_version()
     box = product_box.box(f"{slug}-page", "answer", version, src=meta["src"])
-    # The shared box renders the regular price as plain text after the old sale.
-    # Give it the same price span in either state before using it in the offer.
-    if product_box.AFTER_SALE:
-        box = re.sub(r'(<p class="pbox-price">Outlier Pro)(: [^<]+)(</p>)',
-                     r'\1<span data-pbox-regular>\2</span>\3', box, count=1)
-    price = re.search(r'<span data-pbox-regular>: ([^<]+)</span>', box)[1]
+    price = OFFER.once
     offer = (f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{price}</span> '
              'for a lifetime licence. No subscription.</p>\n'
-             '<p data-hero-sale hidden></p>\n'
+             f'{sale_line(OFFER)}\n'
              '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>\n')
     box = box.replace(product_box.LEAD, '<p>Outlier is AI without the data center.</p>', 1)
     box = re.sub(r'<p class="pbox-price">.*?</p>\n', lambda _: offer, box, count=1)
-    bundle_price = product_box.price_spans("$79 once", "Black Friday sale: $34.99 once through December 2. Then $79")
-    if slug == "pricing" and product_box.AFTER_SALE:
-        bundle_price = f'<span data-pbox-regular>{bundle_price}</span>'
-    if bundle_price == "$79 once":
-        bundle_price = BUNDLE_PRICE
-    else:
-        bundle_price = bundle_price.replace('data-pbox-regular>', 'data-pbox-regular data-bundle-price>', 1)
+    bundle_price = BUNDLE_PRICE
+    if slug == "pricing":
+        bundle_price = bundle_price.replace("data-bundle-price", "data-pbox-regular data-bundle-price")
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, '
               + bundle_price
               + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow noopener">Get the bundle</a>.</p>\n')
@@ -345,9 +301,10 @@ def build(slug: str) -> str:
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
         + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT
-        + '<script src="/js/mac-only.js?v=20261123" defer></script>\n' + HOLIDAY_LINE_SCRIPT + bundle_sale_script()
+        + '<script src="/js/mac-only.js?v=20261123" defer></script>\n'
         + "</body>\n</html>\n"
     )
+    page = render(page, OFFER)
     path = f"{slug}/index.html"
     if not tail:
         page = strip_page(path, page)

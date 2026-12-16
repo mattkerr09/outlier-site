@@ -17,6 +17,7 @@ import sys
 import unittest
 from urllib.parse import urlsplit
 
+from offer_source import offer_date
 from near_dup_gate import words, shingles
 from sitemap_test_helpers import assert_sitemap_lastmod
 from test_private_ai_pages_1120 import visible
@@ -115,10 +116,12 @@ def check_page(raw, rel):
     assert '0.69 seconds' in answer and 'official openai Python SDK' in answer, 'missing measured figure'
     assert STAMP in answer, 'missing measurement build/date'
     assert '1.11.1013' not in answer, 'unapproved measurement build'
-    assert 'name="last-modified" content="2026-11-20"' in raw, 'meta date'
-    assert 'Last updated 20 November 2026' in shown(raw), 'visible date'
+    modified = offer_date() if rel == CURSOR else '2026-11-20'
+    visible_date = modified if rel == CURSOR else '20 November 2026'
+    assert f'name="last-modified" content="{modified}"' in raw, 'meta date'
+    assert f'Last updated {visible_date}' in shown(raw), 'visible date'
     article = next(s for s in schemas(raw) if s.get('@type') == 'Article')
-    assert article['dateModified'] == '2026-11-20', 'schema date'
+    assert article['dateModified'] == modified, 'schema date'
     assert article['author'] == {'@type':'Person', 'name':'Matthew Kerr', 'url':'https://outlier.host/about/'}, 'author'
     blocks = ClaimBlocks(raw).blocks
     assert blocks, 'missing rival blocks'

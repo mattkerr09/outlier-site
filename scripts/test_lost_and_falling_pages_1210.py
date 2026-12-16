@@ -1,6 +1,7 @@
 """Pin the December 10 search fixes and the related links that lead to them."""
 import csv
 from pathlib import Path
+from offer_source import offer_date
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -226,10 +227,11 @@ def test_revised_page(slug, expected, sitemap):
     assert not page.noindex
 
     if slug in ANSWERS:
-        date = "2026-12-16" if slug in {
-            "vs/unified-memory-vs-vram", "vs/outlier-vs-continue-dev",
+        date = offer_date() if slug in {
+            "learn/ai-without-usage-limits", "vs/outlier-vs-qwen-chat",
+            "vs/outlier-vs-continue-dev",
             "vs/outlier-vs-cline", "vs/outlier-vs-poe",
-        } else UPDATED
+        } else "2026-12-16" if slug == "vs/unified-memory-vs-vram" else UPDATED
         assert visible_date[1] == date
         assert [node.attrs["content"] for node in head.find("meta")
                 if node.attrs.get("name") == "last-modified"] == [date]

@@ -2,6 +2,7 @@
 """Check sale wording in pages and source, and the home hero button labels."""
 from html import unescape
 from pathlib import Path
+from offer_source import current
 import re
 import subprocess
 import unittest
@@ -48,7 +49,7 @@ class FiftyOffWording(unittest.TestCase):
         links = [(attrs, visible_text(label))
                  for attrs, label in re.findall(r"<a\b([^>]*)>(.*?)</a>", hero[1], re.S)]
         self.assertIn("Download for Mac", [label for attrs, label in links if "/dl/" in attrs or ".dmg" in attrs])
-        self.assertIn("Buy Outlier Pro", [label for attrs, label in links if 'data-buy="hero"' in attrs])
+        self.assertIn("Buy Outlier Pro" + current().hero, [label for attrs, label in links if 'data-buy="hero"' in attrs])
 
 
 if __name__ == "__main__":
