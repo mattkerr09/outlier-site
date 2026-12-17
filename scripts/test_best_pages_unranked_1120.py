@@ -69,7 +69,7 @@ REREAD_1216 = (
      "The value proposition is largely about Microsoft 365 integration. If you live in those apps, Copilot earns its keep. Microsoft says Microsoft 365 Personal works on PCs, Macs, phones and tablets."),
     ("LM Studio is a free, cross-platform desktop app with", "LM Studio is a free desktop app with"),
     ("(it also has a basic chat app on Mac and Windows), and it exposes", "and it exposes"),
-    ("<td>On-device; Private Cloud Compute for larger requests</td>", "<td>On-device</td>"),
+    ("<td>On-device; Private Cloud Compute for larger requests</td>", "<td>On-device; server-side models for some features</td>"),
     ("<td>Very wide (plugins, image generation, voice)</td>", "<td>Very wide (plugins and web search)</td>"),
     ("<td>Free / $9.99/mo (M365 Personal)</td>", "<td>$9.99/mo (M365 Personal)</td>"),
     ("<td>Microsoft 365 apps (features vary by platform)</td>\n          <td>No</td>\n          <td>Yes</td>",
@@ -78,6 +78,7 @@ REREAD_1216 = (
     ("<td>Desktop (cross-platform)</td>\n          <td>Yes</td>\n          <td>None</td>\n          <td>Wide model library, ships Bionic agent</td>",
      "<td>Desktop</td>\n          <td>Yes</td>\n          <td>None</td>\n          <td>Wide model library, ships Bionic agent</td>"),
     ("<td>Terminal-first, plus a basic chat app</td>", "<td>Terminal-first</td>"),
+    ("<td>Terminal-first</td>\n          <td>Yes</td>\n          <td>None</td>", "<td>Terminal-first</td>\n          <td>Not stated by Ollama</td>\n          <td>None</td>"),
     ("<tr><td>Ollama</td><td>Yes</td><td>Yes</td><td>Open source (MIT)", "<tr><td>Ollama</td><td>Not stated by Ollama</td><td>Yes</td><td>Open source (MIT)"),
 )
 
