@@ -194,6 +194,8 @@ SRC_MAX = 60
 def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False) -> str:
     """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page")."""
     buy = f"{HUB}/buy/outlier"
+    # /download/ is a real page of ours that should pass its weight on; the /dl and /buy links are redirects.
+    dl_rel = "" if plain_links else ' rel="nofollow"'
     if plain_links:
         download = "/download/"
     else:
@@ -206,7 +208,7 @@ def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_link
         f'<div class="pbox" data-pbox="{spot}">\n'
         f'{LEAD}\n'
         f'{_box_price()}'
-        f'<p class="pbox-btns"><a class="pbox-dl" href="{download}" rel="nofollow">Download free</a> '
+        f'<p class="pbox-btns"><a class="pbox-dl" href="{download}"{dl_rel}>Download free</a> '
         f'<a class="pbox-buy" href="{buy}" rel="nofollow">Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
         f'{REFUND} {TAX}</p>\n'
