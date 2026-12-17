@@ -66,7 +66,7 @@ def fragments(generator):
                  f'{download}{generator["STD_SEE_OLD"]}</div>')
     bundle = "Black Friday sale: $34.99 once through December 2. Then $79"
     home = '<html><body>\n<p>' + generator["HOME_OLD"] + '</p>\n</body></html>'
-    return {
+    named = {
         "box answer": box(tag, "answer", version),
         "box answer with src override": box(tag, "answer", version, src="pricing-page"),
         "box end": box(tag, "end", version),
@@ -90,6 +90,9 @@ def fragments(generator):
         "std_cta with inline closing body": generator["std_cta"](f"<body>{std_block}</body>", rel),
         "homepage replacement": generator["_script_only"](home.replace(generator["HOME_OLD"], generator["HOME_NEW"])),
     }
+    # RULES 112 (17 Dec 2026): the buttons carry an aria-label naming their place in the box. A label is a name, not wording: the
+    # fragments are hashed without it, so every word, link and price carrier stays pinned to the original snapshots.
+    return {name: re.sub(r' aria-label="[^"]*"', "", fragment) for name, fragment in named.items()}
 
 
 def check_fragments():
