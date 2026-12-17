@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "best/free-local-ai-mac/index.html"
 PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/best/free-local-ai-mac/"
-EDIT_DATE = "2026-11-20"   # re-pinned 2026-11-20: the CEO-ordered /best/ unranking (8560cbe7d, 118acb694) re-dated the page
+EDIT_DATE = "2026-12-17"   # re-pinned 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
 
 
 def text(raw):
@@ -157,15 +157,18 @@ class FreeLocalAIAnswer(unittest.TestCase):
             # re-pinned 2026-11-20: the rival rows were corrected from that day's live re-read (118acb694)
             (r'<table>.*?</table>',
              "195f4ec45ac69133221665f2b7e6b78bdea178eb36085a0fc484ade32fd7cd4d", None),
+            # re-pinned 2026-12-17: the claims1 re-read moved the claim date from 2026-11-20 to 2026-12-16; only the date changed in these two blocks
             (r'<p>Prices and licences read .*?</p>',
-             "f46d6cb5029d821c990fa8fe397b8530e4a3b3978b0c4d731e1435cab2ca5ff8", None),
+             "0aa7aa30db3b3708de52c0ec8b0e6310bf5fe1feb34968e4629678150c836f68", None),
             (r'<span class="byline" data-claims-checked=.*?</span>',
-             "74684029fe7e466a3d3bd19368365f52e374a3f60f4d2f77c8ff59771f573436", None),
+             "4333a7cd85ff5e0eee034e57b1ec6ed74a6adba2e92ebbb070deb9f35eddbb92", None),
             (r'<section class="subscribe-strip">.*',
              "839ca422db5df9b97e694c7bbf7362562bbaa1ca950498d16639a4adb769bca2",  # 23 Nov: mac-only.js phone button update
              "1e4f74214e170e0c55a430103494872d19489d4a429d298e8fc6f9631be706ff"),
+            # re-pinned 2026-12-17: the claims1 re-read could not confirm that Ollama works offline, so the third bullet now
+            # says "Outlier, Jan and LM Studio also work offline." and the first two bullets are unchanged
             (r'<div class="quick-answer">.*?(<ul>.*?</ul>)',
-             "9fdb588f4057eb516ab7f8e9093a957a184fc13a7106f95b8a4edaffec4cc0bb", None),
+             "d8e531f81f79d2f3f2f5234b3290d4d1b10df06aad35d8ae4bbb0edca308d28a", None),
         )
         stripped = strip_page(PAGE_PATH, self.raw)
 

@@ -109,9 +109,10 @@ def check(html):
         'First four bytes': 'GGUF', 'Version': '3', 'Tensor count': '201',
         'Metadata pairs': '23', 'Architecture': 'llama',
         'Quantization': 'File type 15: Q4_K_M', 'Context length': '2048',
-        'Tokenizer stored inside': '32,000 tokens, 61,249 merges, a chat template',
+        # 2026-12-17: the claims1 re-read could not re-check the 32,000 tokens, the 61,249 merges or byte 1,709,436 (the
+        # rules forbid downloading the file), so those figures and the header-end row were removed from the page.
+        'Tokenizer stored inside': 'The token list, the merges and a chat template',
         'Tensor types': '135 Q4_K, 21 Q6_K, 45 F32',
-        'Where the header and tensor index end': 'Byte 1,709,436 of 668,788,096, about 1.7 MB',
     }
     actual = [[text(cell) for cell in blocks(row, 'td')] for row in blocks(section, 'tr')]
     for key, value in rows.items():
@@ -124,21 +125,21 @@ def check(html):
     assert current.hrefs.count(REPO) == 1
     assert f'<a href="{REPO}">' in section
     use = html.split('<h2>Which one to use</h2>', 1)[1]
-    assert '224,164 models' in use and 'read 21 November 2026' in use
+    assert '235,847 models' in use and 'read 16 December 2026' in use  # re-read 2026-12-16: the Hugging Face GGUF count moved from 224,164
     assert not KEPT_HREFS - Counter(current.hrefs), 'Original href lost'
     assert len(blocks(html, 'p')) >= ORIGINAL_P
     labels = [text((blocks(r, 'th') or blocks(r, 'td'))[0]) for r in blocks(html, 'tr')]
     assert all(r in labels for r in ORIGINAL_ROWS), 'Original table row removed'
     assert '<div class="receipts">' in html and '<div class="cta">' in html
-    assert 'Last updated 2026-12-16' in html
-    assert 'name="last-modified" content="2026-12-16"' in html
-    assert 'data-claims-checked="2026-11-21"' in html
+    assert 'Last updated 2026-12-17' in html
+    assert 'name="last-modified" content="2026-12-17"' in html
+    assert 'data-claims-checked="2026-12-16"' in html
     claim_set = re.search(r'data-claims-set="([^"]+)"', html).group(1)
     assert 'GGUF file read' in claim_set and 'Hugging Face GGUF model count' in claim_set
     articles = [json.loads(re.search(r'>(.*?)</script>', s, re.S).group(1))
                 for s in blocks(html, 'script') if 'application/ld+json' in s]
     article = next(a for a in articles if a.get('@type') == 'Article')
-    assert article['dateModified'] == '2026-12-16'
+    assert article['dateModified'] == '2026-12-17'
     assert article['datePublished'] == '2026-11-02'
     assert article['headline'] == H1
     assert 'FAQPage' not in html

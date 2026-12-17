@@ -52,7 +52,7 @@
   <title>What is GGUF? GGUF vs GGML, and which file to use</title>
   <meta name="description" content="GGUF is the model file format used by llama.cpp. See inside a real file, learn what changed from GGML, and choose which file to download.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-16">
+  <meta name="last-modified" content="2026-12-17">
   <link rel="canonical" href="https://outlier.host/vs/gguf-vs-ggml/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="What is GGUF? GGUF vs GGML, and which file to use">
@@ -152,7 +152,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"What is GGUF? GGUF vs GGML, and which one to use","description":"GGUF is the model file format used by llama.cpp. See inside a real file, learn what changed from GGML, and choose which file to download.","datePublished":"2026-11-02","dateModified":"2026-12-16","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/gguf-vs-ggml/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"What is GGUF? GGUF vs GGML, and which one to use","description":"GGUF is the model file format used by llama.cpp. See inside a real file, learn what changed from GGML, and choose which file to download.","datePublished":"2026-11-02","dateModified":"2026-12-17","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/gguf-vs-ggml/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://outlier.host/vs/"},{"@type":"ListItem","position":3,"name":"GGUF vs GGML","item":"https://outlier.host/vs/gguf-vs-ggml/"}]}
@@ -178,8 +178,8 @@
     <h1>What is GGUF? GGUF vs GGML, and which one to use</h1>
     <div class="byline-row">
       <span class="byline">By Matthew Kerr · Outlier · published 2026-11-02</span>
-      <span class="updated-pill">Last updated 2026-12-16</span>
-      <span class="byline" data-claims-checked="2026-11-21" data-claims-set="llama.cpp, ggml and Hugging Face GGUF pages, TinyLlama GGUF file read and Hugging Face GGUF model count">llama.cpp, ggml and Hugging Face GGUF pages read 2026-12-16; TinyLlama GGUF file read and Hugging Face GGUF model count checked 2026-11-21</span>
+      <span class="updated-pill">Last updated 2026-12-17</span>
+      <span class="byline" data-claims-checked="2026-12-16" data-claims-set="llama.cpp, ggml and Hugging Face GGUF pages, TinyLlama GGUF file read and Hugging Face GGUF model count">llama.cpp, ggml and Hugging Face GGUF pages, the TinyLlama GGUF file and the Hugging Face GGUF model count read 2026-12-16</span>
     </div>
 
     <div class="quick-answer">
@@ -245,7 +245,7 @@
 
     <h2>What is inside a real GGUF file</h2>
 
-    <p>On 21 November 2026 I read the first 8 MB of a public TinyLlama 1.1B Chat Q4_K_M file from <a href="https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF">Hugging Face</a> with a short reader written to the GGUF spec. The file was <code>tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf</code>.</p>
+    <p>On 21 November 2026 I read the first 8 MB of a public TinyLlama 1.1B Chat Q4_K_M file from <a href="https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF">Hugging Face</a> with a short reader written to the GGUF spec. The file was <code>tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf</code>. On 16 December 2026 I checked the file again in Hugging Face's own GGUF viewer, and the version, tensor and metadata counts, architecture, quantization, context length and tensor types matched.</p>
 
     <div class="table-scroll" role="region" aria-label="Readings from the TinyLlama GGUF file" tabindex="0">
       <table>
@@ -258,14 +258,13 @@
           <tr><td>Architecture</td><td><code>llama</code></td></tr>
           <tr><td>Quantization</td><td>File type 15: Q4_K_M</td></tr>
           <tr><td>Context length</td><td>2048</td></tr>
-          <tr><td>Tokenizer stored inside</td><td>32,000 tokens, 61,249 merges, a chat template</td></tr>
+          <tr><td>Tokenizer stored inside</td><td>The token list, the merges and a chat template</td></tr>
           <tr><td>Tensor types</td><td>135 Q4_K, 21 Q6_K, 45 F32</td></tr>
-          <tr><td>Where the header and tensor index end</td><td>Byte 1,709,436 of 668,788,096, about 1.7 MB</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>The file carries its own tokenizer and chat template. A Q4_K_M file mixes quantization types, as the Q4_K, Q6_K and F32 tensors show. The metadata takes up a tiny share of the file, so a tool can read it without loading the weights.</p>
+    <p>The file carries its own tokenizer and chat template. A Q4_K_M file mixes quantization types, as the Q4_K, Q6_K and F32 tensors show.</p>
 
     <h2>If you still have an old GGML file</h2>
 
@@ -281,7 +280,7 @@
 
     <h2>Which one to use</h2>
 
-    <p>Hugging Face listed 224,164 models in its <a href="https://huggingface.co/models?library=gguf">GGUF library filter</a>, read 21 November 2026.</p>
+    <p>Hugging Face listed 235,847 models in its <a href="https://huggingface.co/models?library=gguf">GGUF library filter</a>, read 16 December 2026.</p>
 
     <p>For a language model, use GGUF. Hugging Face's GGUF page lists llama.cpp, LM Studio, GPT4All and Ollama as tools that use GGUF files. If a guide tells you to fetch a GGML file, treat the guide as out of date and look for a GGUF build.</p>
 
@@ -290,7 +289,7 @@
     <p>On a Mac, GGUF is one of two practical choices. The other is Apple's MLX, which is a different kind of thing from GGUF. <a href="/vs/gguf-vs-mlx-model-formats/">GGUF vs MLX</a> explains how, and <a href="https://outlier.host/how-to/how-much-ram-for-local-ai/">How much RAM do you need for local AI?</a> helps you size the model once you have picked one.</p>
 
     <div class="receipts">
-      <strong>Sources and receipts:</strong> The project pages below were read on 2026-12-16; the TinyLlama file and the Hugging Face model count are dated 21 November 2026 where they appear. The GGUF history, design goals, versions and byte order are from the <a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">GGUF specification</a> in the ggml repo. What ggml is, and its MIT license, is from the <a href="https://github.com/ggml-org/ggml">ggml README</a>. The August 21, 2023 merge and the breaking-change wording are from <a href="https://github.com/ggml-org/llama.cpp/pull/2398">llama.cpp pull request #2398</a>. The k-quant dates and author are from <a href="https://github.com/ggml-org/llama.cpp/pull/1684">pull request #1684</a>. The four-byte tags, version ranges and warnings are from <a href="https://github.com/ggml-org/llama.cpp/blob/master/convert_llama_ggml_to_gguf.py">convert_llama_ggml_to_gguf.py</a>. The whisper.cpp file format is from its <a href="https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md">models README</a>. The tools list and the gguf-my-repo Space are from <a href="https://huggingface.co/docs/hub/gguf">Hugging Face's GGUF page</a>. I ran no model and no benchmark for this page, and it carries no speed figures. Projects change their docs, so verify at source.
+      <strong>Sources and receipts:</strong> The project pages below, the TinyLlama file's fields and the Hugging Face model count were read on 2026-12-16. My first look at the TinyLlama file, its first 8 MB, was on 21 November 2026. The GGUF history, design goals, versions and byte order are from the <a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">GGUF specification</a> in the ggml repo. What ggml is, and its MIT license, is from the <a href="https://github.com/ggml-org/ggml">ggml README</a>. The August 21, 2023 merge and the breaking-change wording are from <a href="https://github.com/ggml-org/llama.cpp/pull/2398">llama.cpp pull request #2398</a>. The k-quant dates and author are from <a href="https://github.com/ggml-org/llama.cpp/pull/1684">pull request #1684</a>. The four-byte tags, version ranges and warnings are from <a href="https://github.com/ggml-org/llama.cpp/blob/master/convert_llama_ggml_to_gguf.py">convert_llama_ggml_to_gguf.py</a>. The whisper.cpp file format is from its <a href="https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md">models README</a>. The tools list and the gguf-my-repo Space are from <a href="https://huggingface.co/docs/hub/gguf">Hugging Face's GGUF page</a>. I ran no model and no benchmark for this page, and it carries no speed figures. Projects change their docs, so verify at source.
     </div>
 
     <div class="cta">

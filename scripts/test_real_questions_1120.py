@@ -62,8 +62,8 @@ SOURCES = {
 
 
 def checked(rel):
-    """Claim date pinned for a page: the Cursor and Msty pages were re-read on 2026-12-16, the LM Studio page on 2026-11-20."""
-    return ('2026-12-16', '16 December 2026') if rel in (CURSOR, MSTY) else ('2026-11-20', '20 November 2026')
+    """Claim date pinned for a page: the Cursor, Msty and LM Studio pages were all re-read on 2026-12-16."""
+    return ('2026-12-16', '16 December 2026')
 
 
 def shown(raw):
@@ -122,8 +122,9 @@ def check_page(raw, rel):
     assert '0.69 seconds' in answer and 'official openai Python SDK' in answer, 'missing measured figure'
     assert STAMP in answer, 'missing measurement build/date'
     assert '1.11.1013' not in answer, 'unapproved measurement build'
-    modified = offer_date() if rel == CURSOR else '2026-12-16' if rel == MSTY else '2026-11-20'
-    visible_date = modified if rel == CURSOR else '16 December 2026' if rel == MSTY else '20 November 2026'
+    # 2026-12-17: the LM Studio page's claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
+    modified = offer_date() if rel == CURSOR else '2026-12-16' if rel == MSTY else '2026-12-17'
+    visible_date = modified if rel == CURSOR else '16 December 2026' if rel == MSTY else '17 December 2026'
     assert f'name="last-modified" content="{modified}"' in raw, 'meta date'
     assert f'Last updated {visible_date}' in shown(raw), 'visible date'
     article = next(s for s in schemas(raw) if s.get('@type') == 'Article')

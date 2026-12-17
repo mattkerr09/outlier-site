@@ -32,9 +32,13 @@ DATE = "2026-11-20"
 # best/private-ai-no-cloud/ was upgraded on 2026-11-21 and gained one table, "Where a private AI server
 # can run", whose first cells are listed here; its original rivals table must stay byte-identical.
 # 2026-11-24: four pages changed (Nano 92.6 at the data source, RED row 26; "unlock" out, rule 11).
-PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-16",
-              "best/local-llm-for-coding/index.html": "2026-12-16", "best/index.html": "2026-11-24",
-              "best/local-ai-for-mac/index.html": offer_date(), "best/best-ai-assistant-mac-2026/index.html": offer_date()}
+# 2026-12-17: five pages were re-read against their rivals' own pages on 2026-12-16 and their datelines moved to the
+# day that edit landed (REREAD_PAGES below). best-ai-assistant keeps following the offer date once that passes 12-17.
+PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-17",
+              "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-11-24",
+              "best/free-local-ai-mac/index.html": "2026-12-17", "best/local-llm-2026/index.html": "2026-12-17",
+              "best/local-ai-for-mac/index.html": offer_date(),
+              "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-17")}
 EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
     "Your Mac, using the local apps below",
     "Your own GPU server",
@@ -42,6 +46,49 @@ EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
     "An enterprise platform in your own cloud account",
 ]}
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
+
+# 2026-12-17: the claims1 re-read. On 2026-12-16 the rivals' own pages were read again for these five pages and every
+# rival claim that could not be confirmed was removed (not re-dated). Rival text and claim dates may change only with
+# a new dated re-read, so each change is pinned as old -> new and applied to the base text before it is compared.
+# A fragment that is not on a page is simply not applied there.
+REREAD_PAGES = (
+    "best/local-llm-for-coding/index.html", "best/free-local-ai-mac/index.html", "best/private-ai-no-cloud/index.html",
+    "best/local-llm-2026/index.html", "best/best-ai-assistant-mac-2026/index.html",
+)
+MOVED_LINKS = {"https://www.apple.com/macos/": "https://www.apple.com/os/macos/"}  # apple.com/macos now redirects
+REREAD_1216 = (
+    ("is free and deeply integrated into the OS: summarizing notifications, rewriting text in any app, generating images in Messages. It's useful precisely because it requires no extra app or subscription and reads your existing mail, messages and notes without setup.",
+     "is free and deeply integrated into the OS. It's useful precisely because it requires no extra app or subscription."),
+    ("It handles text, images, voice, and code in a single interface. Its plugin and GPT store adds breadth few others match: you can connect it to web search, image generation, code interpreter, and a long list of third-party integrations. The Mac app",
+     "Its plugins and web search add breadth few others match. The Mac app"),
+    ("(OpenAI's pricing page, read in a browser on 2026-10-19)", "(OpenAI's pricing page, read on 2026-12-16)"),
+    ("Anthropic's Claude (Sonnet and Opus models)", "Anthropic's Claude (Haiku, Sonnet, Opus and Fable models)"),
+    ("Microsoft's Copilot has a free tier with limited usage on a free Microsoft account; the paid features ride on a Microsoft 365 subscription, and Microsoft's plan comparison",
+     "Microsoft's Copilot paid features ride on a Microsoft 365 subscription, and Microsoft's plan comparison"),
+    ("The value proposition is largely about Microsoft 365 integration: it can draft in Word, summarize in Outlook, and generate in PowerPoint. If you use those apps heavily, Copilot earns its keep. Microsoft says Microsoft 365 Personal works on PCs, Macs, phones and tablets, and that features vary by platform.",
+     "The value proposition is largely about Microsoft 365 integration. If you live in those apps, Copilot earns its keep. Microsoft says Microsoft 365 Personal works on PCs, Macs, phones and tablets."),
+    ("LM Studio is a free, cross-platform desktop app with", "LM Studio is a free desktop app with"),
+    ("(it also has a basic chat app on Mac and Windows), and it exposes", "and it exposes"),
+    ("<td>On-device; Private Cloud Compute for larger requests</td>", "<td>On-device</td>"),
+    ("<td>Very wide (plugins, image generation, voice)</td>", "<td>Very wide (plugins and web search)</td>"),
+    ("<td>Free / $9.99/mo (M365 Personal)</td>", "<td>$9.99/mo (M365 Personal)</td>"),
+    ("<td>Microsoft 365 apps (features vary by platform)</td>\n          <td>No</td>\n          <td>Yes</td>",
+     "<td>Microsoft 365 apps</td>\n          <td>No</td>\n          <td>Higher usage on paid plans</td>"),
+    ("<td>Microsoft 365 apps (features vary by platform)</td>", "<td>Microsoft 365 apps</td>"),
+    ("<td>Desktop (cross-platform)</td>\n          <td>Yes</td>\n          <td>None</td>\n          <td>Wide model library, ships Bionic agent</td>",
+     "<td>Desktop</td>\n          <td>Yes</td>\n          <td>None</td>\n          <td>Wide model library, ships Bionic agent</td>"),
+    ("<td>Terminal-first, plus a basic chat app</td>", "<td>Terminal-first</td>"),
+    ("<tr><td>Ollama</td><td>Yes</td><td>Yes</td><td>Open source (MIT)", "<tr><td>Ollama</td><td>Not stated by Ollama</td><td>Yes</td><td>Open source (MIT)"),
+)
+
+
+def reread_1216(raw, path):
+    """The base text as it reads after the 2026-12-16 re-read: rival changes applied, claim dates moved."""
+    for old, new in REREAD_1216:
+        raw = raw.replace(old, new)
+    if path in REREAD_PAGES:
+        raw = CLAIMS.sub(lambda m: m.group(0).replace("2026-11-20", "2026-12-16"), raw)
+    return raw
 
 
 RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:\.\d+)+(-arm64\.dmg)")
@@ -167,6 +214,7 @@ class BestPagesUnranked(unittest.TestCase):
                 before = before.replace(
                     'data-claims-checked="2026-11-20" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-11-20',
                     'data-claims-checked="2026-12-16" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-12-16')
+                before = reread_1216(before, path)  # 2026-12-17: the claims1 re-read moved five claim sets to 2026-12-16
                 self.assertEqual(CLAIMS.findall(before), CLAIMS.findall(after))
                 for byline in re.findall(r'<span class="byline">.*?</span>', before):
                     self.assertIn(byline, after)
@@ -212,7 +260,8 @@ class BestPagesUnranked(unittest.TestCase):
                 self.assertEqual(before.meta["og:url"], after.meta["og:url"])
                 # A release moves every Download link to the new version's DMG (ship_chain's site bump); that is the
                 # same link, not a removed one. Only the version inside a release-asset URL is compared loosely.
-                self.assertTrue({release_neutral(link) for link in before.links}
+                # 2026-12-17: apple.com/macos moved to apple.com/os/macos; that is the same source, not a removed one.
+                self.assertTrue({release_neutral(MOVED_LINKS.get(link, link)) for link in before.links}
                                 <= {release_neutral(link) for link in after.links}, "existing link removed")
 
     def test_sitemap_urls_only_added_at_end(self):
@@ -235,9 +284,9 @@ class BestPagesUnranked(unittest.TestCase):
         for path in PAGES:
             with self.subTest(page=path):
                 # 2026-12-16 re-read of apple.com/apple-intelligence: expanded access now comes with certain iCloud+ plans in select markets (support.apple.com/127901)
-                old_tables = rows(base_text(path).replace(
+                old_tables = rows(reread_1216(base_text(path).replace(
                     "Daily limits on some server features; Apple says expanded access will come for a fee",
-                    "Daily limits on some server features; Apple says expanded access comes with certain iCloud+ plans in select markets"))
+                    "Daily limits on some server features; Apple says expanded access comes with certain iCloud+ plans in select markets"), path))
                 new_raw = (ROOT / path).read_text()
                 new_tables = rows(new_raw)
                 if path in EXTRA_TABLES:
@@ -246,8 +295,8 @@ class BestPagesUnranked(unittest.TestCase):
                     new_tables = [t for t in new_tables if t is not extra[0]]
                     tables = lambda raw: re.findall(r'<table\b.*?</table>', raw, re.S)
                     kept = [t for t in tables(new_raw) if EXTRA_TABLES[path][0] not in t]
-                    expected = base_text(path).replace("bundled agent + memory; Mac-only",
-                                                       "bundled agent + memory on Mac")
+                    expected = reread_1216(base_text(path).replace("bundled agent + memory; Mac-only",
+                                                                   "bundled agent + memory on Mac"), path)
                     self.assertEqual(kept, tables(expected), "original rivals table changed")
                 self.assertEqual(len(old_tables), len(new_tables))
                 for old, new in zip(old_tables, new_tables):
@@ -280,6 +329,7 @@ class BestPagesUnranked(unittest.TestCase):
             before = before.replace(
                 "Apple's built-in AI layer (macOS 15 or later, on Macs with M1 or later and the MacBook Neo)",
                 "Apple's built-in AI layer (on most Macs from the M1 on and the MacBook Neo)")
+            before = reread_1216(before, path)  # 2026-12-17: the claims1 re-read of the rivals' own pages
             blocks = re.findall(r'<'+tag+r'>(?:'+rival+r')</'+tag+r'>(.*?)(?=<h[23]>|\Z)', before, re.S)
             self.assertTrue(blocks)
             for block in blocks:

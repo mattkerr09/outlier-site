@@ -16,7 +16,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
-EDIT_DATE = '2026-12-16'
+EDIT_DATE = '2026-12-17'  # 2026-12-17: the claims1 re-read (read 2026-12-16) moved the dateline
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",
@@ -145,7 +145,7 @@ def check(html):
     assert structured_article['dateModified'] == EDIT_DATE
     assert f'Last updated {EDIT_DATE}' in html
     assert current.meta['last-modified'] == EDIT_DATE
-    assert 'claim set above, dated 2026-11-20' in article
+    assert 'claim set above, dated 2026-12-16' in article  # re-read 2026-12-16: the claim set moved from 2026-11-20
     faq = next(s for s in schemas if s.get('@type') == 'FAQPage')['mainEntity']
     assert [q['name'] for q in faq] == ORIGINAL_FAQS + [NEW_FAQ]
     visible = re.search(r'<h3>' + re.escape(NEW_FAQ) + r'</h3>\s*<p>(.*?)</p>', article, re.S)

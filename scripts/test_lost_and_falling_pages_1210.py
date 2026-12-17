@@ -227,8 +227,9 @@ def test_revised_page(slug, expected, sitemap):
     assert not page.noindex
 
     if slug in ANSWERS:
-        date = offer_date() if slug in {
-            "learn/ai-without-usage-limits", "vs/outlier-vs-qwen-chat",
+        # 2026-12-17: the qwen-chat claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
+        date = max(offer_date(), "2026-12-17") if slug == "vs/outlier-vs-qwen-chat" else offer_date() if slug in {
+            "learn/ai-without-usage-limits",
             "vs/outlier-vs-continue-dev",
             "vs/outlier-vs-cline", "vs/outlier-vs-poe",
         } else "2026-12-16" if slug in {"vs/unified-memory-vs-vram", "learn/run-ai-without-gpu"} else UPDATED
