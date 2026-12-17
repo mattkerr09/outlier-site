@@ -195,10 +195,17 @@ def test_browser(tmp_path):
     path.write_text("""<meta http-equiv="Content-Security-Policy" content="default-src 'none';
         script-src 'unsafe-inline' 'unsafe-eval'"><body><script>const inputs=""" + payload +
                     ";\n" + probe + "</script>")
-    result = subprocess.run([chrome, '--headless', '--single-process', '--in-process-gpu', '--no-sandbox',
-                             '--disable-gpu', '--mute-audio', '--disable-background-networking',
-                             '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND',
-                             '--no-first-run', '--dump-dom', f'--user-data-dir={tmp_path / "profile"}',
-                             path.as_uri()], capture_output=True, text=True, timeout=90)
+# A plain start first. Single-process mode is Chromium's unsupported mode: on this Mac it died with EXC_BREAKPOINT and put a crash
+# box on the screen (chrome-headless-shell, 2026-12-17). It stays only as the fallback for a runner whose restrictions stop a
+# plain start from producing any output at all.
+    flags = ['--headless', '--no-sandbox',
+             '--disable-gpu', '--mute-audio', '--disable-background-networking',
+             '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND',
+             '--no-first-run', '--dump-dom', f'--user-data-dir={tmp_path / "profile"}',
+             path.as_uri()]
+    result = subprocess.run([chrome, *flags], capture_output=True, text=True, timeout=90)
+    if result.returncode != 0 and not result.stdout:
+        result = subprocess.run([chrome, '--single-process', '--in-process-gpu', *flags],
+                                capture_output=True, text=True, timeout=90)
     assert result.returncode == 0, result.stderr[-1000:]
     assert f'<body>PASS {len(fixtures)} pages' in result.stdout, result.stdout[-900:]

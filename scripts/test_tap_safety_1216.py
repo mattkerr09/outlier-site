@@ -32,9 +32,15 @@ def browser():
     if not chrome:
         pytest.skip("Chrome Headless Shell unavailable")
     with pw.sync_playwright() as driver:
-        b = driver.chromium.launch(executable_path=chrome, args=[
-            "--single-process", "--in-process-gpu", "--disable-gpu", "--mute-audio",
-            "--disable-background-networking"])
+        # A plain start first. Single-process mode is Chromium's unsupported mode: on this Mac it died with EXC_BREAKPOINT and put a crash
+        # box on the screen (chrome-headless-shell, 2026-12-17). It stays only as the fallback for a runner whose restrictions stop a
+        # plain start from producing any output at all.
+        try:
+            b = driver.chromium.launch(executable_path=chrome)
+        except Exception:
+            b = driver.chromium.launch(executable_path=chrome, args=[
+                "--single-process", "--in-process-gpu", "--disable-gpu", "--mute-audio",
+                "--disable-background-networking"])
         context = b.new_context(offline=True, service_workers="block", has_touch=True, is_mobile=True,
                                 user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")
         yield context

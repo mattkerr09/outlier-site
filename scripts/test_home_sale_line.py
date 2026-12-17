@@ -205,13 +205,20 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
                   lambda _: f'<script data-app="outlier">{sale_script}</script>', page)
     path = tmp_path / "home.html"
     path.write_text(page.replace("</body>", LAYOUT_PROBE + "</body>", 1), encoding="utf-8")
-    result = subprocess.run([
-        chrome, "--headless", "--single-process", "--in-process-gpu", "--no-sandbox",
+# A plain start first. Single-process mode is Chromium's unsupported mode: on this Mac it died with EXC_BREAKPOINT and put a crash
+# box on the screen (chrome-headless-shell, 2026-12-17). It stays only as the fallback for a runner whose restrictions stop a
+# plain start from producing any output at all.
+    flags = [
+        "--headless", "--no-sandbox",
         "--disable-gpu", "--mute-audio", "--disable-background-networking", "--disable-component-update",
         "--no-first-run", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars",
         f"--user-data-dir={tmp_path / 'profile'}", f"--window-size={width},900",
         "--virtual-time-budget=3000", "--dump-dom", path.as_uri(),
-    ], capture_output=True, text=True, timeout=30)
+    ]
+    result = subprocess.run([chrome, *flags], capture_output=True, text=True, timeout=30)
+    if result.returncode != 0 and not result.stdout:
+        result = subprocess.run([chrome, "--single-process", "--in-process-gpu", *flags],
+                                capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     probe = re.search(r'<script type="application/json" id="buy-layout">(.*?)</script>', result.stdout)
     assert probe, result.stderr
