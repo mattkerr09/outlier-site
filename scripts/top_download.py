@@ -50,6 +50,8 @@ from wrap_counting_links import DL_WORKER  # noqa: E402
 #: The hub keeps 60 characters of a tag (product_box.SRC_MAX); the page part is shortened, never the suffix.
 SRC_MAX = 60
 MARK = 'data-pbox="top"'
+#: RULES 112: the strip's buttons say where they sit in their accessible name (the same words as the box's, label in name).
+PLACE = "at the top of the page"
 QUICK = '<div class="quick-answer">'
 ANSWER = 'data-pbox="answer"'
 #: One block: the strip starts at its opening div and ends at the first closing div (it holds no nested div).
@@ -105,10 +107,18 @@ def relabel(text: str, rel: str, windows_on: bool) -> str:
     if rel in BUTTONS:
         return text
     if windows_on:
-        return UNNAMED.sub(lambda m: m.group(1) + ("Download for Mac" if m.group(2) == "free" else "Download Outlier for Mac")
+        return UNNAMED.sub(lambda m: _rename(m.group(1), "Download " + m.group(2),
+                                             "Download for Mac" if m.group(2) == "free" else "Download Outlier for Mac")
                            + m.group(3) + "</a>", text)
-    return NAMED.sub(lambda m: m.group(1) + ("Download free" if m.group(2) == "for Mac" else "Download Outlier")
+    return NAMED.sub(lambda m: _rename(m.group(1), "Download " + m.group(2),
+                                       "Download free" if m.group(2) == "for Mac" else "Download Outlier")
                      + m.group(3) + "</a>", text)
+
+
+def _rename(open_tag: str, old: str, new: str) -> str:
+    """The button's opening tag followed by its new visible words. An aria-label that starts with the old visible words (the place
+    follows them) starts with the new ones, so the accessible name still holds the visible words (WCAG 2.5.3)."""
+    return open_tag.replace(f'aria-label="{old}', f'aria-label="{new}', 1) + new
 
 
 def remove(text: str) -> str:
@@ -125,12 +135,14 @@ def mac_installer(text: str) -> str:
 def strip(rel: str, dmg: str, windows_url: str | None) -> str:
     from windows_switch import PBOX  # lazy: windows_switch imports this module
 
-    mac = f'<a class="pbox-dl" href="{DL_WORKER}?src={src(rel, "-top")}&amp;to={dmg}" rel="nofollow">Download for Mac</a>'
+    mac = (f'<a class="pbox-dl" href="{DL_WORKER}?src={src(rel, "-top")}&amp;to={dmg}" rel="nofollow" '
+           f'aria-label="Download for Mac, {PLACE}">Download for Mac</a>')
     if windows_url is None:
         label, buttons, req = "Free to start on Mac", mac, WIN_ONLY_REQ
     else:
         href = f"{DL_WORKER}?src={src(rel, '-top-windows')}&amp;to={quote(windows_url, safe=':/')}"
-        win = (f'<a class="pbox-dl" data-windows-download href="{href}" rel="nofollow">Download for Windows</a>')
+        win = (f'<a class="pbox-dl" data-windows-download href="{href}" rel="nofollow" '
+               f'aria-label="Download for Windows, {PLACE}">Download for Windows</a>')
         label, buttons = "Free to start on Mac and Windows", f"{mac} {win}"
         req = PBOX[2][1].strip()      # "Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, ..."
     return (

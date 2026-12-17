@@ -82,8 +82,8 @@ def check_box(path, raw):
         assert 'data-windows-download' in box and '>Download for Windows</a>' in box, path
     # With Windows on, the Download strip above the answer offers it, so the box names its Mac button too.
     label = "Download for Mac" if live or (windows and top_download.MARK in raw) else "Download free"
-    assert re.search(rf'<a class="pbox-dl" href="[^"]+" rel="nofollow">{label}</a>', box), path
-    assert re.search(r'<a class="pbox-buy" [^>]*rel="nofollow">Buy Pro</a>', box), path
+    assert re.search(rf'<a class="pbox-dl" href="[^"]+" rel="nofollow"(?: aria-label="[^"]*")?>{label}</a>', box), path
+    assert re.search(r'<a class="pbox-buy" [^>]*rel="nofollow"(?: aria-label="[^"]*")?>Buy Pro</a>', box), path
     requirements = ARTICLE_REQ[1] if live else f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. "
     assert (
         f'<p class="pbox-req">{requirements}{REFUND} {TAX}</p>'

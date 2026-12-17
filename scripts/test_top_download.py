@@ -61,8 +61,8 @@ def test_the_strip_buttons_count_under_their_own_tags_and_name_the_right_install
     for name in pages():
         text = (ROOT / name).read_text(encoding="utf-8")
         block = top_download.BLOCK.search(text).group(0)
-        mac = re.findall(r'href="([^"]+)" rel="nofollow">Download for Mac</a>', block)
-        win = re.findall(r'data-windows-download href="([^"]+)" rel="nofollow">Download for Windows</a>', block)
+        mac = re.findall(r'href="([^"]+)" rel="nofollow"(?: aria-label="[^"]*")?>Download for Mac</a>', block)
+        win = re.findall(r'data-windows-download href="([^"]+)" rel="nofollow"(?: aria-label="[^"]*")?>Download for Windows</a>', block)
         assert len(mac) == 1, name
         assert re.fullmatch(re.escape(top_download.DL_WORKER) + r"\?src=[a-z0-9-]+-top&amp;to=https://github\.com/"
                             r"Outlier-host/outlier-app-releases/releases/download/v[^/]+/Outlier-[^/]+-arm64\.dmg", mac[0]), name
@@ -82,7 +82,7 @@ def test_the_windows_button_in_the_strip_has_the_shape_the_release_tools_look_fo
     # them: the strip's button must be one of them, not a lookalike.
     for name in pages():
         block = top_download.BLOCK.search((ROOT / name).read_text(encoding="utf-8")).group(0)
-        button = re.search(r'<a class="pbox-dl" data-windows-download href="[^"]+" rel="nofollow">Download for Windows</a>', block)
+        button = re.search(r'<a class="pbox-dl" data-windows-download href="[^"]+" rel="nofollow"(?: aria-label="[^"]*")?>Download for Windows</a>', block)
         assert button and WINDOWS_BUTTON.fullmatch(" " + button.group(0)), name
 
 

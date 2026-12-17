@@ -191,11 +191,20 @@ def page_tag(rel: str) -> str:
 SRC_MAX = 60
 
 
+#: Where a box sits, for the accessible name of its buttons (label_same_place_links wrote the same words on the live pages).
+PLACE = {"top": "at the top of the page", "answer": "in the answer box", "end": "in the closing box"}
+
+
 def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False) -> str:
     """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page")."""
     buy = f"{HUB}/buy/outlier"
     # /download/ is a real page of ours that should pass its weight on; the /dl and /buy links are redirects.
     dl_rel = "" if plain_links else ' rel="nofollow"'
+    # RULES 112 (Check Engine onpage.identical_links_purpose): the same words lead to links that differ only by their ?src= tag,
+    # so each button's accessible name says where on the page it sits. The visible words come first (WCAG 2.5.3 label in name).
+    where = "" if plain_links else PLACE.get(spot, "")
+    dl_name = f' aria-label="Download free, {where}"' if where else ""
+    buy_name = f' aria-label="Buy Pro, {where}"' if where else ""
     if plain_links:
         download = "/download/"
     else:
@@ -208,8 +217,8 @@ def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_link
         f'<div class="pbox" data-pbox="{spot}">\n'
         f'{LEAD}\n'
         f'{_box_price()}'
-        f'<p class="pbox-btns"><a class="pbox-dl" href="{download}"{dl_rel}>Download free</a> '
-        f'<a class="pbox-buy" href="{buy}" rel="nofollow">Buy Pro</a></p>\n'
+        f'<p class="pbox-btns"><a class="pbox-dl" href="{download}"{dl_rel}{dl_name}>Download free</a> '
+        f'<a class="pbox-buy" href="{buy}" rel="nofollow"{buy_name}>Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
         f'{REFUND} {TAX}</p>\n'
         f'</div>\n'

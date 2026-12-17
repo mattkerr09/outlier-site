@@ -92,7 +92,7 @@ EDITS = {
     "download/index.html": PBOX + (
         ("<title>Download Outlier | Outlier</title>", "<title>Download Outlier for Mac and Windows</title>"),
         ("Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on macOS 15+.",
-         "Download Outlier for Mac and Windows. Start free with Nano and Lite."),
+         "Download Outlier for Mac and Windows. Start free with Nano and Lite, no account and no API key needed."),
         ("Download Outlier for local AI chat on your Mac.",
          "Download Outlier for local AI chat on Mac and Windows."),
         (f"<h2>Before you download</h2>\n    <p>{MAC_REQ}</p>",
@@ -245,7 +245,7 @@ for page, edits in ARTICLE_EDITS.items():
 
 WINDOWS_BUTTON = re.compile(
     r' <a class="[^"]+" data-windows-download href="' + re.escape(DL_WORKER)
-    + r'\?src=[a-z0-9-]+-windows&amp;to=[^"]+\.exe" rel="nofollow">Download for Windows</a>'
+    + r'\?src=[a-z0-9-]+-windows&amp;to=[^"]+\.exe" rel="nofollow"(?: aria-label="[^"]*")?>Download for Windows</a>'
 )
 RELEASE_ASSET = re.compile(
     r"https://github\.com/Outlier-host/outlier-app-releases/releases/download/"
@@ -287,12 +287,16 @@ def live_installer_url(path: Path) -> str | None:
 
 def windows_button(page: str, url: str, *, end=False) -> str:
     placement, css_class = BUTTONS[page]
+    in_box = placement.endswith("-box-answer")        # an article's product box; the home, download and pricing pages have their own
     if end:
         placement = placement.removesuffix("-answer") + "-end"
     # Protect + and existing percent escapes from the worker's query decoding.
     href = f"{DL_WORKER}?src={placement}-windows&amp;to={quote(url, safe=':/')}"
+    # RULES 112: the accessible name says where the button sits (product_box.PLACE), the visible words first.
+    place = "in the closing box" if end else "in the answer box"
+    name = f' aria-label="Download for Windows, {place}"' if in_box else ""   # only a product box has a second one to tell it from
     return (f'<a class="{css_class}" data-windows-download href="{href}" '
-            'rel="nofollow">Download for Windows</a>')
+            f'rel="nofollow"{name}>Download for Windows</a>')
 
 
 def replace(text: str, before: str, after: str, count: int = 1) -> str:
