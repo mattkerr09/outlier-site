@@ -546,7 +546,10 @@ def hub_page(pages, single_chip, mac_pages, tiers):
             body += f"    <li>{a(page.path, page.label)}. {escape(page.lead)}</li>\n"
         if series == "Chip":
             for mac in single_chip:
-                body += (f"    <li>{a(mac.path, mac.chip.removeprefix('Apple '))}. "
+                chip = mac.chip.removeprefix('Apple ')
+                # RULES 112: the chip name also heads the memory bandwidth list; the accessible name says which page this one is.
+                link = f'<a href="{escape(mac.path)}" aria-label="{escape(chip)}, {escape(mac_pages[mac.path].label)} page">{escape(chip)}</a>'
+                body += (f"    <li>{link}. "
                          f"See {escape(mac_pages[mac.path].label)} for this chip's available configurations.</li>\n")
         if series == "RAM":
             for ram, path in EXISTING_RAM.items():
