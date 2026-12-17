@@ -21,6 +21,8 @@ DATE = "2026-12-16"  # first publish; change it only with the page's body
 TITLE = "Data center moratorium: what it is and who has one"
 H1 = "What is a data center moratorium, and who has one?"
 INBOUND = ("learn/fighting-data-centers", "learn/does-chatgpt-use-a-data-center")
+# 12-17 shift: the data-center page got its own text change (title, meta, answer block), so its date moved with it.
+INBOUND_DATES = {"learn/does-chatgpt-use-a-data-center": "2026-12-17"}
 SOURCES = {
     "https://www.govinfo.gov/content/pkg/BILLS-119s5889is/html/BILLS-119s5889is.htm",
     "https://www.govinfo.gov/content/pkg/BILLS-119s4214is/html/BILLS-119s4214is.htm",
@@ -210,8 +212,9 @@ class MoratoriumPage(unittest.TestCase):
         # the three older pages this job touched keep their own dates in step with their text
         for slug in INBOUND:
             body = read_page(slug)
-            self.assertIn(f'name="last-modified" content="{DATE}"', body, slug)
-            self.assertIn(f'"dateModified": "{DATE}"', body, slug)
+            want = INBOUND_DATES.get(slug, DATE)
+            self.assertIn(f'name="last-modified" content="{want}"', body, slug)
+            self.assertIn(f'"dateModified": "{want}"', body, slug)
 
 
 if __name__ == "__main__":
