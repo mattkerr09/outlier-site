@@ -236,7 +236,7 @@ def end_box(tag: str, version: str, requirements: bool = True) -> str:
     return (
         f'<div class="pbox" data-pbox="end">\n'
         f'{_box_price()}'
-        f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow">Buy Pro</a></p>\n'
+        f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow" aria-label="Buy Pro, {PLACE["end"]}">Buy Pro</a></p>\n'
         f'<p class="pbox-req">{req}{REFUND} {TAX}</p>\n'
         f'</div>\n'
     )

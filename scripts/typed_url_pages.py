@@ -243,9 +243,12 @@ def build(slug: str) -> str:
     bundle = ('<p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, '
               + bundle_price
               + f'. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-{slug}-bundle" rel="nofollow noopener">Get the bundle</a>.</p>\n')
+    # The visible words change here, so the box's position labels (RULES 112, they start with the old words) go: the
+    # download and pricing pages each have one Buy and one Download, so nothing needs telling apart.
     box = re.sub(r'(<p class="pbox-btns">)(<a class="pbox-dl" [^>]+>)Download free</a> '
                  r'(<a class="pbox-buy" [^>]+>)Buy Pro</a></p>',
-                 r'\1\3Buy Outlier Pro</a> \2Download for Mac</a></p>',
+                 lambda m: (m.group(1) + re.sub(r' aria-label="[^"]*"', "", m.group(3)) + "Buy Outlier Pro</a> "
+                            + re.sub(r' aria-label="[^"]*"', "", m.group(2)) + "Download for Mac</a></p>"),
                  box, count=1)
     box = box.replace('</div>\n', bundle + '</div>\n', 1)
     extra_css = ""

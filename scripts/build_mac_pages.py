@@ -637,12 +637,14 @@ def render(page, day, version):
         '  </div>\n'
     )
     return (
-        f'{head}{sale_bar_tag(ROOT / "sale-bar.js")}\n</head>\n<body>\n{header}\n<article><div class="wrap">\n'
-        f"  <h1>{escape(page.title)}</h1>\n"
+        f'{head}{sale_bar_tag(ROOT / "sale-bar.js")}\n</head>\n<body>\n{header}\n<main id="main">\n<article><div class="wrap">\n'
+        # RULES 112: a chip page's <title> says what it answers; its headline stays the short name (a changed headline would be a
+        # changed text, and "Figures as of" would have to move with it although nothing was re-measured).
+        f"  <h1>{escape(page.title.removesuffix(': which models fit'))}</h1>\n"
         f'  <p class="byline">Outlier · Figures as of <time datetime="{day}">{date_label}</time></p>\n'
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"
-        f'{page.body}</div></article>\n{footer}\n<script src="/js/mac-only.js?v=20261216" defer></script>\n</body>\n</html>\n'
+        f'{page.body}</div></article>\n</main>\n{footer}\n<script src="/js/mac-only.js?v=20261216" defer></script>\n</body>\n</html>\n'
     )
 
 
