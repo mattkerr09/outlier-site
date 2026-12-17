@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
 from stamp_sale_bar_version import sale_bar_tag
+from apply_offer import hero_span
+from offer_source import SALES, STANDARD, at_ms
 
 ROOT = Path(__file__).resolve().parent.parent
 DATE = "2026-12-02"
@@ -58,7 +60,11 @@ BANNED = ("always Outlier", "% off", "was $")
 QUICK = re.compile(r'<div class="quick-answer">.*?</div>', re.S)
 ARTICLE = re.compile(r"<article>.*?</article>", re.S)
 SCHEMA = re.compile(r'<script type="application/ld\+json">\s*(.*?)</script>', re.S)
-NUMBER = r"\d+(?:[.,]\d+)?"
+# 2026-12-17 (CEO order, Buy step on the port page): the answer box Buy button carries the generated sale span,
+# exactly as the home hero does. Only the exact bytes apply_offer.py writes for a scheduled sale (or the hidden
+# empty span after it) are exempt from BANNED; a typed "% off" anywhere else, even in a hand-made span, still fails.
+GENERATED_OFFERS = {hero_span(at_ms(start)) for start, *_ in SALES} | {hero_span(STANDARD)}
+NUMBER =r"\d+(?:[.,]\d+)?"
 RATE = re.compile(
     rf"({NUMBER}(?:\s*(?:[-–—]|to)\s*{NUMBER})?)\s*(?:GB\s*/\s*s\b|(?:GB|gigabytes) per second\b)",
     re.I,
@@ -128,7 +134,11 @@ def check_page(raw, rel):
         "expected two to four answer sentences"
     assert article_words(raw) > 300, "article needs more than 300 words"
     page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1))
-    all_text = (page.text + " " + unescape(raw)).replace("’", "'").casefold()
+    copy = raw
+    for span in GENERATED_OFFERS:
+        copy = copy.replace(span, "")
+    all_text = (visible(copy.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)).text + " "
+                + unescape(copy)).replace("’", "'").casefold()
     for phrase in BANNED:
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
     # The existing port page has shared site scripts and a mailing-list form.
@@ -233,6 +243,8 @@ class QuestionPages(unittest.TestCase):
 
                 plants = [(f"<p>{phrase}.</p>", "forbidden phrase") for phrase in BANNED]
                 plants.append(('<a href="https://example.invalid/">Unknown source</a>', "unknown external URL"))
+                # A typed offer in the generator's own span shape is not the generator's bytes, so it still fails.
+                plants.append(('<span data-sale-offer>, 90% off, $1 until December 31</span>', "forbidden phrase"))
                 if rel != PORT:
                     plants.append(('<a href="/download/?utm_source=test">Tracked link</a>', "query parameters"))
                 for plant, error in plants:
