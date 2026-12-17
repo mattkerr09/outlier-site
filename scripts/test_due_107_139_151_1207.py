@@ -18,7 +18,7 @@ TITLES = {
     "vs/apple-intelligence-vs-local-ai/index.html": "Is Apple Intelligence local? What leaves your Mac | Outlier",
     "vs/local-ai-vs-claude-code/index.html": "Local AI vs Claude Code: speed, quality, privacy | Outlier",
     "learn/is-local-ai-safe/index.html": "Is local AI safe? What to actually check (2026) | Outlier",
-    "learn/does-chatgpt-use-a-data-center/index.html": "Where are ChatGPT's data centers? Locations (2026)",
+    "learn/does-chatgpt-use-a-data-center/index.html": "ChatGPT data centers: where they are, and AI without them",
 }
 BOX_PAGES = (
     "mac-vs-pc-for-local-ai", "deepseek-vs-qwen", "m1-vs-m4-for-local-ai",
