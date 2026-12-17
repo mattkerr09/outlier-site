@@ -254,7 +254,7 @@
 
     <h2>Reasoning in the older sense: deductive, inductive, abductive</h2>
     <p>Before "reasoning model" meant chain of thought, AI reasoning meant the kinds of inference a system could draw. Those kinds still describe what a model's working is doing:</p>
-    <table>
+    <table aria-label="Reasoning in the older sense: deductive, inductive, abductive: Type, What it means, What it looks like in a model&#x27;s working">
       <thead><tr><th>Type</th><th>What it means</th><th>What it looks like in a model's working</th></tr></thead>
       <tbody>
         <tr><td>Deductive</td><td>From rules that hold to a conclusion that must follow</td><td>Applying a formula step by step in a maths problem</td></tr>
@@ -269,7 +269,7 @@
     <h2>I measured it on my own model, and thinking lost</h2>
     <p>I run a local model on Apple Silicon, so this is easy for me to test rather than argue about. I took Outlier's Nano model, ran 30 GSM8K grade-school math problems through it with greedy decoding in our R&amp;D harness, and flipped the thinking mode on and off. GSM8K is exactly the kind of multi-step arithmetic that chain of thought is supposed to be built for.</p>
 
-    <table>
+    <table aria-label="I measured it on my own model, and thinking lost: Outlier Nano, GSM8K, n=30, greedy, Thinking OFF, Thinking ON">
       <thead>
         <tr><th>Outlier Nano, GSM8K, n=30, greedy</th><th>Thinking OFF</th><th>Thinking ON</th></tr>
       </thead>
@@ -287,7 +287,7 @@
     <p>GSM8K only tells you whether the answer was right. In November I went back to count what thinking actually costs. I asked six short puzzles, each with one checkable answer, written down before the run. First I asked Outlier's Nano. It thinks silently on hard prompts, so the only sign is the wait before the first word. I measured that wait and the hidden tokens behind it.</p>
 
     <p><strong>Outlier Nano 4B, the hidden thinking (Outlier 1.11.1020, M1 Ultra 64 GB, 22 November 2026, greedy)</strong></p>
-    <table>
+    <table aria-label="In November I counted the thinking tokens: Puzzle, Tokens generated, Words you see (tokens), Hidden thinking">
       <thead>
         <tr><th>Puzzle</th><th>Tokens generated</th><th>Words you see (tokens)</th><th>Hidden thinking</th><th>Wait before the first word</th><th>Right?</th></tr>
       </thead>
@@ -305,7 +305,7 @@
 
     <p>To see thinking on against thinking off, I ran the same six puzzles on the same base model, Qwen3.5-4B, in Ollama, where the switch works, with a cap of 8,192 tokens.</p>
     <p><strong>The same base model with the switch that works (Ollama 0.40.17, Qwen3.5-4B Q4_K_M, same Mac, 23 November 2026, greedy)</strong></p>
-    <table>
+    <table aria-label="In November I counted the thinking tokens: Puzzle, Thinking off: tokens, time, Thinking on: tokens, time">
       <thead>
         <tr><th>Puzzle</th><th>Thinking off: tokens, time</th><th>Thinking on: tokens, time</th></tr>
       </thead>
@@ -325,7 +325,7 @@
     <h2>Where thinking earns its tokens</h2>
     <p>The pattern I keep seeing is that chain of thought pays when the problem has dependent steps, where getting step four right requires having written down step three. It wastes tokens when the answer was already in the model and just needed to come out.</p>
 
-    <table>
+    <table aria-label="Where thinking earns its tokens: Task, Thinking mode, Why">
       <thead>
         <tr><th>Task</th><th>Thinking mode</th><th>Why</th></tr>
       </thead>

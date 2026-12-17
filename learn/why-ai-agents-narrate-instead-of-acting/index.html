@@ -140,7 +140,7 @@ In 63 real coding-agent sessions on a 27B local model, 73% of the model's turns 
 <h2>The measurement</h2>
 <p>A coding agent works in a loop: the model reads the state of a repository, calls a tool (search, read a file, edit a file, run a test), sees the result, and repeats. Every turn that doesn't call a tool is a wasted round-trip: on local hardware, roughly 12 seconds of compute that moves nothing forward.</p>
 <p>We instrumented 63 real agent sessions (SWE-bench Verified tasks, blind, greedy decoding) and counted what each of 8,569 model turns actually did:</p>
-<table>
+<table aria-label="The measurement: What the turn produced, Share">
 <tr><th>What the turn produced</th><th>Share</th></tr>
 <tr><td>A real tool call</td><td>27%</td></tr>
 <tr><td>Prose narration, no action ("Let me search for…")</td><td>~46%</td></tr>

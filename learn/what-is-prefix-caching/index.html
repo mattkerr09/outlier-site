@@ -228,7 +228,7 @@
     <p>When a transformer processes a prompt, it computes a key tensor and a value tensor for every token at every layer. That collection is the KV cache. There are two phases and they have completely different cost profiles.</p>
     <p><strong>Prefill</strong> is computing those tensors for the prompt you were handed. It's compute-bound and it scales with prompt length: longer prompt, more prefill work, and the attention term grows faster than linearly, so it gets worse as the context gets long. <strong>Decode</strong> is generating new tokens one at a time, appending each one's keys and values to the cache as it goes. Decode is memory-bandwidth-bound and is dominated by how many tokens you generate rather than by how long the prompt was, though a longer cache does cost bandwidth on every step.</p>
 
-    <table>
+    <table aria-label="The KV cache, in one section: Prefill, Decode">
       <thead>
         <tr><th>&nbsp;</th><th>Prefill</th><th>Decode</th></tr>
       </thead>

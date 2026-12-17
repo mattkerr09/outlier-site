@@ -216,7 +216,7 @@
     <h2>I measured it: the same model at 4-bit and 8-bit on one Mac</h2>
 
     <p>Published numbers for this question mostly come from llama.cpp on someone else's machine, so I ran it myself on 3 November 2026: Qwen3-8B, the mlx-community 4-bit and 8-bit builds (both affine, group size 64), on a 64 GB M1 Ultra running MLX 0.31.2 and MLX LM 0.31.3, the versions Outlier 1.11.990 ships. Speed is the median of five runs each, taking turns, on the same 515-token prompt with exactly 128 new tokens and a fresh cache. Quality is the first 100 problems of the GSM8K test set, with thinking off and greedy decoding, scored on the final number.</p>
-    <table>
+    <table aria-label="I measured it: the same model at 4-bit and 8-bit on one Mac: 4-bit, 8-bit">
       <thead>
         <tr><th></th><th>4-bit</th><th>8-bit</th></tr>
       </thead>
@@ -253,7 +253,7 @@
 
     <p>8-bit's case is well evidenced too. LLM.int8() reports Int8 inference without performance degradation up to 175B parameters, routing emergent outlier dimensions through a 16-bit matmul while over 99.9% of compute stays in 8-bit. And mlx-lm's docs concede that distilling 16-bit to 8-bit or even 6-bit "often doesn't work well", the loss starts so low there's nothing left to recover.</p>
 
-    <table>
+    <table aria-label="What you pay for it in quality: F16, Q8_0, Q6_K, Q4_K_M">
       <thead>
         <tr>
           <th></th>

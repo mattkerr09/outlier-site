@@ -190,7 +190,7 @@
     <h2>Table 1: single-request TTFT, steady state (v659)</h2>
     <p>v659 was the prefix-cache ranking fix: the lookup was selecting the wrong cached entry, so the cache went unused and the whole prompt was re-read from scratch. Nothing about the cache looked broken from the outside, the only place it showed up was the timings.</p>
 
-    <table>
+    <table aria-label="Table 1: single-request TTFT, steady state (v659): Condition, Before, After">
       <thead>
         <tr><th>Condition</th><th>Before</th><th>After</th></tr>
       </thead>
@@ -205,7 +205,7 @@
     <h2>Table 2: six-step agent loop with growing tool results (v660)</h2>
     <p>v660 was the chat-template fix, and the ugly one. The template left turn N and turn N+1 diverging at the very end of the prompt, and a divergence anywhere is a total miss. Reuse was zero, and every agent step re-read the entire conversation.</p>
 
-    <table>
+    <table aria-label="Table 2: six-step agent loop with growing tool results (v660): Step, Before, After">
       <thead>
         <tr><th>Step</th><th>Before</th><th>After</th></tr>
       </thead>
@@ -221,7 +221,7 @@
     <h2>Table 3: five-step agent loop, native tool-calling (v662)</h2>
     <p>v662 was the memory-recall fix. Recall was changing the prompt from one turn to the next, so the prefix broke again. Divergence showed up at token 314.</p>
 
-    <table>
+    <table aria-label="Table 3: five-step agent loop, native tool-calling (v662): Metric, Before, After">
       <thead>
         <tr><th>Metric</th><th>Before</th><th>After</th></tr>
       </thead>

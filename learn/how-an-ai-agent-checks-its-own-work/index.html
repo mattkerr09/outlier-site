@@ -263,7 +263,7 @@ assert count_vowels("aeiou") == 4   # WRONG — the answer is 5</code></pre>
     <p>There's a tempting shortcut: skip all this and just ask the model "is your answer correct?" It's cheaper and it feels like verification. It isn't. A model asked to grade its own output, especially a 4-bit small model, is unreliable in exactly the situations that matter, because the same weakness that produced the wrong answer produces the wrong self-assessment.</p>
     <p>An <strong>execution oracle</strong>: running the tests, is external and objective. It doesn't care how confident the model is. In our measurements across the local coding stack, selecting on <em>run-the-tests</em> rather than "it compiles" or "the model approves itself" is the single biggest lever on accuracy. Everything else (best-of-N sampling, whole-file edits, grammar-constrained tool emission) is amplified by, or dependent on, having a real oracle to select against.</p>
 
-    <table>
+    <table aria-label="Why the oracle has to be execution, not self-approval: Verification signal, What it actually proves, Trustworthy?">
       <thead>
         <tr><th>Verification signal</th><th>What it actually proves</th><th>Trustworthy?</th></tr>
       </thead>

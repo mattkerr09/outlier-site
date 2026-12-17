@@ -248,7 +248,7 @@
 
     <h2>How fast each one is</h2>
     <p>Table 2 is decode speed, how fast the words arrive once it has started. M1 Ultra, 4-bit MLX, one request at a time.</p>
-    <table>
+    <table aria-label="How fast each one is: Run, Gemma 4 26B-A4B, Qwen 3.6 27B, Gap">
       <thead><tr><th>Run</th><th>Gemma 4 26B-A4B</th><th>Qwen 3.6 27B</th><th>Gap</th></tr></thead>
       <tbody>
         <tr><td>A. Gemma: median of 20 requests through the shipped app, 2026-08-24 (1.11.804). Qwen: the 2026-04-29 batch</td><td>43.6</td><td>20.7</td><td>2.1 times</td></tr>
@@ -260,7 +260,7 @@
 
     <h3>The catch on short replies</h3>
     <p>Run B also measured the fixed wait before the first counted token: 3.72 seconds for Gemma and 1.03 seconds for Qwen. Gemma reasons before it answers, which may be part of that. I did not split it out. A reply takes the fixed wait plus its length divided by the speed, and Table 3 does that sum for both.</p>
-    <table>
+    <table aria-label="The catch on short replies: Reply length, Gemma 4 (3.72 s + length / 69.0), Qwen 3.6 (1.03 s + length / 21.6), Sooner">
       <thead><tr><th>Reply length</th><th>Gemma 4 (3.72 s + length / 69.0)</th><th>Qwen 3.6 (1.03 s + length / 21.6)</th><th>Sooner</th></tr></thead>
       <tbody>
         <tr><td>20 tokens, one short sentence</td><td>4.0 s</td><td>2.0 s</td><td>Qwen</td></tr>
@@ -276,7 +276,7 @@
 
     <h2>How good each one is</h2>
     <p>Same Mac, same app, the same questions where I could manage it. Where I could not, the sample column says so.</p>
-    <table>
+    <table aria-label="How good each one is: Test, Sample, Gemma 4 (Quick), Qwen 3.6 (Core)">
       <thead><tr><th>Test</th><th>Sample</th><th>Gemma 4 (Quick)</th><th>Qwen 3.6 (Core)</th></tr></thead>
       <tbody>
         <tr><td>MMLU, general knowledge. Same 200 questions, same run, thinking off (1.11.804, 2026-08-24)</td><td>200</td><td>81.0% (162), 95% interval 75.0 to 85.8</td><td>89.5% (179), 95% interval 84.5 to 93.0</td></tr>
