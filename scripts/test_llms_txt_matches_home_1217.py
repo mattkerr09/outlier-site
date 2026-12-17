@@ -44,6 +44,11 @@ def home_facts(home: str) -> dict:
             "macos": trust and trust.group(1), "no_account": bool(re.search(r"no account", home, re.I))}
 
 
+# The price the home page shows today. apply_offer.py moves it on 2027-01-01, so the tests below read it
+# instead of typing a figure that would stop being in the files and fail with nothing wrong.
+CUR = home_facts((ROOT / "index.html").read_text(encoding="utf-8"))["price"]
+
+
 def problems(llms: str, home: str, min_macos: str) -> list[str]:
     block, bad = llms_block(llms)
     if bad:
@@ -130,18 +135,18 @@ def test_unaltered_copy_passes(tmp_path):
 
 
 def test_other_price_in_llms_fails(tmp_path):
-    root = _copy(tmp_path, **{"llms.txt": ("Pro adds every model for $19.50 once.", "Pro adds every model for $24.50 once.")})
+    root = _copy(tmp_path, **{"llms.txt": (f"Pro adds every model for {CUR} once.", "Pro adds every model for $7.77 once.")})
     assert any("price differs" in p for p in check_tree(root))
 
 
 def test_other_price_on_home_fails(tmp_path):
-    old = '<p class="hero-price">Free to download. Pro is <span data-pbox-regular>$19.50 once</span>'
-    root = _copy(tmp_path, **{"index.html": (old, old.replace("$19.50", "$39"))})
+    old = f'<p class="hero-price">Free to download. Pro is <span data-pbox-regular>{CUR} once</span>'
+    root = _copy(tmp_path, **{"index.html": (old, old.replace(CUR, "$7.77"))})
     assert any("price differs" in p for p in check_tree(root))
 
 
 def test_pricing_section_price_must_agree(tmp_path):
-    root = _copy(tmp_path, **{"llms.txt": ("$19.50 once, activates", "$29 once, activates")})
+    root = _copy(tmp_path, **{"llms.txt": (f"{CUR} once, activates", "$7.77 once, activates")})
     assert any("Pricing" in p for p in check_tree(root))
 
 
@@ -171,7 +176,7 @@ def test_missing_or_double_block_fails(tmp_path):
 
 def test_command_line_exit_codes(tmp_path):
     good = _copy(tmp_path / "good")
-    bad = _copy(tmp_path / "bad", **{"llms.txt": ("Pro adds every model for $19.50 once.", "Pro adds every model for $49 once.")})
+    bad = _copy(tmp_path / "bad", **{"llms.txt": (f"Pro adds every model for {CUR} once.", "Pro adds every model for $7.77 once.")})
     assert main(["x", str(good)]) == 0
     assert main(["x", str(bad)]) == 1
 
