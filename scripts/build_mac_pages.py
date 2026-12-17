@@ -465,7 +465,7 @@ def chip_page(chip, macs, tiers, baseline):
                    (ram_path(ram[-1]), f"Compare Macs at {ram[-1]} GB"),
                    *((mac.path, mac.name) for mac in macs)])
     )
-    return Page("Chip", chip_path(chip), f"Local AI on {short} Macs",
+    return Page("Chip", chip_path(chip), f"Local AI on {short} Macs: which models fit",
                 f"Compare the {short} Macs, which Outlier models fit at each memory size, and writing speeds estimated from Apple's memory bandwidth.",
                 f"{short} Macs", lead, body)
 
