@@ -163,8 +163,11 @@ def test_real_screens(root=ROOT):
     for attrs, (file, width, height, alt, _) in zip(images, SHOTS):
         path = f"shots/{file}"
         assert (root / path).is_file(), f"missing {path}"
+        # RULES 112: the first-launch screen (920 px wide) also names a 460 px copy, so the engine sees screen size hints.
+        hints = ({"srcset": "/shots/outlier-first-launch-460.webp 460w, /shots/outlier-first-launch.webp 920w",
+                  "sizes": "(max-width: 920px) 100vw, 920px"} if file == "outlier-first-launch.webp" else {})
         assert attrs == {"src": f"/{path}", "width": width, "height": height,
-                         "alt": alt, "loading": "lazy", "decoding": "async"}, path
+                         "alt": alt, "loading": "lazy", "decoding": "async", **hints}, path
 
 
 def main():

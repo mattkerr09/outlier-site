@@ -221,11 +221,11 @@ def build(slug: str) -> str:
                     if slug == "changelog" else "")
         return (
             '<!DOCTYPE html>\n<html lang="en">\n<head>' + _page_head(head, slug, meta) + '</head>\n<body>\n'
-            + nav + '\n<article>\n  <div class="wrap">\n'
+            + nav + '\n<main id="main">\n<article>\n  <div class="wrap">\n'
             + f'    <h1>{meta["title"]}</h1>\n'
             + f'    <p>{meta["description"]}</p>\n'
             + f'    <p><a href="/help/#{meta["anchor"]}">{meta["link"]}</a></p>\n'
-            + releases + '  </div>\n</article>\n\n' + footer + '\n' + tail
+            + releases + '  </div>\n</article>\n</main>\n\n' + footer + '\n' + tail
             + '<script src="/js/mac-only.js?v=20261216" defer></script>\n</body>\n</html>\n'
         )
     version = product_box.current_version()
@@ -260,7 +260,7 @@ def build(slug: str) -> str:
         content = download_content(version) + download_details()
     page = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta, extra_css) + "</head>\n<body>\n"
-        + nav + "\n<article>\n  <div class=\"wrap\">\n"
+        + nav + "\n<main id=\"main\">\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"
         + box
@@ -268,7 +268,7 @@ def build(slug: str) -> str:
         + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
-        + "  </div>\n</article>\n\n" + footer + "\n" + tail + product_box.SCRIPT
+        + "  </div>\n</article>\n</main>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + '<script src="/js/mac-only.js?v=20261216" defer></script>\n'
         + "</body>\n</html>\n"
     )
