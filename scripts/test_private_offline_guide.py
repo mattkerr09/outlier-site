@@ -75,7 +75,15 @@ RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:
 MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)\d{8}")
 
 
+# RULES 112 (17 Dec 2026): buttons carry an aria-label that names their place on the page. A label is a name, not wording:
+# the pins compare the block without it, so every word, link and hash stays protected.
+ARIA_NAME = re.compile(r' aria-label="[^"]*"')
+
+
 def release_neutral(raw):
+    raw = ARIA_NAME.sub("", raw)
+    # This page's one-column wrapper became the page's <main> (RULES 112); the tail pin reads it as the <div> it was.
+    raw = raw.replace("</main>", "</div>")
     # The CTA pin extends through the phone script. Require the guarded
     # binding, then compare every other byte against the original pins.
     if raw.startswith('<a class="cta"'):

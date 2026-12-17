@@ -125,7 +125,9 @@ class BundleSalePrice(unittest.TestCase):
         if page == "pricing/index.html":
             terms, = [i for i, link in enumerate(expected_links) if b'href="/terms.html"' in link]
             expected_links.insert(terms + 1, b'<a href="/privacy.html">Read the privacy policy</a>')
-        self.assertEqual(LINKS.findall(raw), expected_links, "Links differ from the expected slots")
+        # RULES 112 (17 Dec 2026): a button may carry an aria-label naming its place on the page; the words and hrefs are what is pinned.
+        named = [re.sub(rb' aria-label="[^"]*"', b"", link) for link in LINKS.findall(raw)]
+        self.assertEqual(named, expected_links, "Links differ from the expected slots")
         expected_schema = JSON_LD.findall(base)
         old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
         new_date = offer_date().encode()

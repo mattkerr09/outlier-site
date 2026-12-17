@@ -44,7 +44,13 @@ RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:
 MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)\d{8}")
 
 
+# RULES 112 (17 Dec 2026): the engine reads the same words leading to two places as unclear, so buttons and tables carry an aria-label.
+# A label is a name, not wording: the pins compare the block without it, so every word, link and hash stays protected.
+ARIA_NAME = re.compile(r' aria-label="[^"]*"')
+
+
 def release_neutral(raw):
+    raw = ARIA_NAME.sub("", raw)
     # Verify the live amount before comparing the original protected bytes.
     for price in re.findall(r'<span data-pbox-regular>: ([^<]+)</span>', raw):
         assert price == current().once
@@ -155,7 +161,7 @@ class FreeLocalAIAnswer(unittest.TestCase):
              "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc",
              "752c517a79741d955835aeead262a232bc76d87f5ded41f09ce5d53efc0146b5"),
             # re-pinned 2026-11-20: the rival rows were corrected from that day's live re-read (118acb694)
-            (r'<table>.*?</table>',
+            (r'<table(?: aria-label="[^"]*")?>.*?</table>',
              "195f4ec45ac69133221665f2b7e6b78bdea178eb36085a0fc484ade32fd7cd4d", None),
             # re-pinned 2026-12-17: the claims1 re-read moved the claim date from 2026-11-20 to 2026-12-16; only the date changed in these two blocks
             (r'<p>Prices and licences read .*?</p>',

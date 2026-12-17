@@ -614,7 +614,7 @@ def render(page, day, version):
     head += jsonld({
         "@context": "https://schema.org",
         "@type": "CollectionPage" if page.series == "Hub" else "Article",
-        "headline": page.title, "description": page.description, "url": url,
+        "headline": page.title.removesuffix(': which models fit'), "description": page.description, "url": url,
         "author": {"@type": "Organization", "name": "Outlier"},
         "datePublished": day, "dateModified": day,
     })

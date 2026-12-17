@@ -117,8 +117,13 @@ def relabel(text: str, rel: str, windows_on: bool) -> str:
 
 def _rename(open_tag: str, old: str, new: str) -> str:
     """The button's opening tag followed by its new visible words. An aria-label that starts with the old visible words (the place
-    follows them) starts with the new ones, so the accessible name still holds the visible words (WCAG 2.5.3)."""
-    return open_tag.replace(f'aria-label="{old}', f'aria-label="{new}', 1) + new
+    follows them after a comma) starts with the new ones, so the accessible name still holds the visible words (WCAG 2.5.3)."""
+    label = re.search(r'aria-label="([^"]*)"', open_tag)
+    if label is None:
+        return open_tag + new
+    if not label.group(1).startswith(old + ","):
+        raise ValueError(f"aria-label {label.group(1)!r} does not start with the visible words {old!r}")
+    return open_tag.replace(f'aria-label="{old},', f'aria-label="{new},', 1) + new
 
 
 def remove(text: str) -> str:
