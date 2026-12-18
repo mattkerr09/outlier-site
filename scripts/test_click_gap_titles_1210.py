@@ -32,8 +32,8 @@ H1S = {
     "vs/mac-vs-nvidia-gpu-local-ai": "Apple unified memory vs an NVIDIA RTX GPU, for local LLM inference",
     "vs/gguf-vs-mlx-model-formats": "GGUF vs MLX: how the two local model formats actually differ",
     "best/local-ai-for-mac": "Local AI apps for Mac compared in 2026",
-    "how-to/run-qwen-locally-mac": "How to run Qwen locally on a Mac",
-    "how-to/run-ai-on-16gb-mac": "How much AI can you actually run on a 16 GB Mac?",
+    "how-to/run-qwen-locally-mac": "How do I run Llama or Qwen locally on my MacBook?",  # 2026-12-18: retitled to the exact question (Brave #19)
+    "how-to/run-ai-on-16gb-mac": "Best app to run local AI on a Mac with 16GB of RAM",  # 2026-12-18: retitled to the exact question (Brave #9)
 }
 
 
