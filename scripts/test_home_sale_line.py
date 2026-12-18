@@ -143,8 +143,10 @@ def test_home_has_only_one_hero_offer():
     tag, markup = hero_buy(page)
     assert tag == BUY_TAG
     # 16 Dec (CEO lever L13): Download is the first button, so the offer sits in the second one, then the funding line.
+    # 18 Dec (CEO, Matthew): one plain-words line (free, no account, which Macs) sits under Download and before the Buy button.
     assert re.search(
         r'<div class="cta-row hero-top-cta">\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
+        r'<p class="hero-fits">[^<]*</p>\s*'
         + re.escape(tag + markup) + r'</a>\s*<p class="hero-fund">',
         hero(page), re.S,
     )

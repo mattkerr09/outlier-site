@@ -61,6 +61,16 @@ MAC_LINK = re.compile(
     r'(https://github\.com/Outlier-host/outlier-app-releases/releases/download/v[^/"]+/Outlier-[^/"]+-arm64\.dmg)"'
 )
 WIN_ONLY_REQ = "Free to start (Nano and Lite). macOS 15+, Apple silicon."
+#: The four answer pages that bring the most visitors (Plausible, 2026-12-12 to 12-18) say in plain words what is free, that it needs
+#: no account, and which Macs it fits (Matthew via the CEO, 2026-12-18). Every other page keeps the shared box wording.
+PLAIN_PAGES = frozenset({
+    "learn/what-is-127-0-0-1-8766/index.html",
+    "learn/does-chatgpt-use-a-data-center/index.html",
+    "vs/mac-vs-pc-for-local-ai/index.html",
+    "vs/mac-vs-nvidia-gpu-local-ai/index.html",
+})
+PLAIN_MAC = "Free: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both)."
+PLAIN_BOTH = PLAIN_MAC[:-1] + ". Windows: 10 22H2 or 11, 64-bit with AVX2."
 #: A phone or tablet can install neither build, and the strip would push the Quick answer down a screen on a page whose
 #: visitors mostly leave at once (CEO, 2026-12-16, "go B"): they get no strip. It goes before it paints. The test is the
 #: one js/mac-only.js uses for "phone" (an iPhone, an iPad, an Android device, or a Mac-looking device with a touch screen).
@@ -144,12 +154,16 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
            f'aria-label="Download for Mac, {PLACE}">Download for Mac</a>')
     if windows_url is None:
         label, buttons, req = "Free to start on Mac", mac, WIN_ONLY_REQ
+        if rel in PLAIN_PAGES:
+            req = PLAIN_MAC
     else:
         href = f"{DL_WORKER}?src={src(rel, '-top-windows')}&amp;to={quote(windows_url, safe=':/')}"
         win = (f'<a class="pbox-dl" data-windows-download href="{href}" rel="nofollow" '
                f'aria-label="Download for Windows, {PLACE}">Download for Windows</a>')
         label, buttons = "Free to start on Mac and Windows", f"{mac} {win}"
         req = PBOX[2][1].strip()      # "Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, ..."
+        if rel in PLAIN_PAGES:
+            req = PLAIN_BOTH
     return (
         '<div class="pbox" data-pbox="top">\n'
         f'<p class="pbox-price">{label}</p>\n'
