@@ -18,8 +18,11 @@
   // A phone or tablet can install neither, so it gets no Download strip (the strip's own inline script removes it
   // before it paints; this is the same removal for a page whose inline script did not run). The email button then
   // sits under the answer box's Download, where it always was.
+  // The top pages keep a phone version instead: the strip's own script swapped its Download buttons for a "Send the Mac link
+  // to yourself" link (a[data-phone-send]); a strip that was not swapped goes, as on every other page.
   if (phone) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-pbox="top"]'), function (e) {
+      if (e.querySelector && e.querySelector('a[data-phone-send]')) return;
       if (e.parentNode) e.parentNode.removeChild(e);
     });
   }
@@ -63,15 +66,25 @@
     track('Send Mac Link', { from: 'phone-button', platform: kind });
     mailto(macUrl());
   }
-  function sendLink() {
+  function sendLink(from) {
     var url = macUrl();
-    track('Send Mac Link', { from: 'mac-only-note', platform: kind });
+    track('Send Mac Link', { from: from || 'mac-only-note', platform: kind });
     if (navigator.share) {
       navigator.share({ title: 'Outlier for Mac', text: TEXT, url: url }).catch(function () {});
     } else {
       mailto(url);
     }
   }
+
+  // The phone strip's link is a plain mailto: until a real tap turns it into the share sheet (mail, Messages, AirDrop, Notes), and
+  // counts the tap as "Send Mac Link" with from=phone-strip: the measure of that strip.
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-phone-send]'), function (a) {
+    a.addEventListener('click', function (e) {
+      if (!e.isTrusted) return;
+      e.preventDefault();
+      sendLink('phone-strip');
+    });
+  });
 
   var css = document.createElement('style');
   css.textContent =

@@ -205,7 +205,11 @@ def test_the_strip_removes_itself_on_a_touch_device_before_it_paints():
     for rel in pages:
         text = (ROOT / rel).read_text(encoding="utf-8")
         block = top_download.BLOCK.search(text).group(0)
-        assert block.count("<script>") == 1 and top_download.PHONE_OFF in block, rel
+        # 18 Dec (CEO): the four top pages swap the strip on a phone instead of removing it; the other pages still remove it.
+        windows_on = windows_switch.live_installer_url(ROOT / windows_switch.RECORD) is not None
+        want = top_download.phone_swap(windows_on) if rel in top_download.PLAIN_PAGES else top_download.PHONE_OFF
+        assert block.count("<script>") == 1 and want in block, rel
+        assert (top_download.PHONE_OFF in block) == (rel not in top_download.PLAIN_PAGES), rel
         assert block.rstrip().endswith("</script>\n</div>"), rel
 
 
@@ -239,3 +243,104 @@ def test_the_size_sweep_follows_a_button_that_names_its_platform(tmp_path):
     assert [figure for _, figure in download_size.claims(tmp_path)] == [277, 277, 277]
     (path, text), = download_size.sweep(300, tmp_path)
     assert path == page and text.count("(300 MB)") == 3
+
+
+def swap_harness(ua, touch, script, paragraphs=True):
+    """Run a strip's inline phone script against a minimal strip. Returns what it wrote, built and removed."""
+    harness = r"""
+const out = {removed: 0, price: 'p0', req: 'r0', link: null, linkText: null, appended: 0, cleared: 0};
+const a = {style: {}, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, set textContent(v) { out.linkText = v; }};
+const price = {set textContent(v) { out.price = v; }}, req = {set textContent(v) { out.req = v; }};
+const row = {set textContent(v) { out.cleared++; }, appendChild(c) { out.appended++; out.link = c; }};
+const strip = {parentNode: {removeChild() { out.removed++; }},
+  querySelector: (s) => !__PARAS__ ? null : (s === '.pbox-price' ? price : s === '.pbox-btns' ? row : s === '.pbox-req' ? req : null)};
+global.document = {currentScript: {parentNode: strip}, createElement: () => a};
+Object.defineProperty(global, 'navigator', {value: {userAgent: __UA__, maxTouchPoints: __TOUCH__}, configurable: true});
+__SCRIPT__
+out.href = a.href; out.cls = a.className; out.rel = a.rel; out.attrs = a.attrs; out.style = a.style.cssText || '';
+delete out.link;
+console.log(JSON.stringify(out));
+"""
+    harness = (harness.replace("__UA__", json.dumps(ua[0])).replace("__TOUCH__", str(ua[2]))
+               .replace("__PARAS__", "true" if paragraphs else "false").replace("__SCRIPT__", script))
+    out = subprocess.run([NODE, "-e", harness], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr[-600:]
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+@pytest.mark.skipif(NODE is None, reason="needs node")
+def test_the_top_pages_keep_a_phone_strip_that_names_only_live_platforms_and_sends_the_mac_link():
+    on = swap_harness(IPHONE, 5, top_download.phone_swap(True))
+    assert on["price"] == "Free for Mac and Windows, no account"
+    assert on["req"].startswith("Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11)")
+    assert on["linkText"] == "Send the Mac link to yourself"
+    assert on["removed"] == 0 and on["cleared"] == 1 and on["appended"] == 1, "the Download buttons are replaced, the strip stays"
+    assert on["href"].startswith("mailto:?subject=Outlier%20for%20Mac%3A%20download%20link&body=")
+    assert "utm_source%3Dphone-share" in on["href"] and "%0A%0A" in on["href"], "a working mailto that carries the share link"
+    assert "data-phone-send" in on["attrs"] and on["cls"] == "pbox-dl" and "min-height:44px" in on["style"]
+    # Windows off: the strip names the Mac only, and says nothing of Windows anywhere.
+    off = swap_harness(IPHONE, 5, top_download.phone_swap(False))
+    assert off["price"] == "Free for Mac, no account"
+    assert "Windows" not in off["req"] and off["req"].startswith("Installs on a Mac (M1 or newer, macOS 15 or later)")
+    # Tablets and an iPad asking for the desktop site swap too; a Mac, a PC and a touch-screen PC are left alone.
+    ipad = ("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) Safari/605", "iPad", 5)
+    assert swap_harness(ipad, 5, top_download.phone_swap(True))["appended"] == 1
+    desktop_ipad = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605", "MacIntel", 5)
+    assert swap_harness(desktop_ipad, 5, top_download.phone_swap(True))["appended"] == 1
+    for ua in (MAC, WINDOWS_PC, ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130", "Win32", 10)):
+        left = swap_harness(ua, ua[2], top_download.phone_swap(True))
+        assert (left["removed"], left["cleared"], left["appended"], left["price"]) == (0, 0, 0, "p0"), ua
+    # A strip the swap cannot read is removed, as on every other page.
+    assert swap_harness(IPHONE, 5, top_download.phone_swap(True), paragraphs=False)["removed"] == 1
+
+
+def test_only_the_four_top_pages_swap_and_the_other_strips_still_remove_themselves_on_a_phone():
+    swapped = {rel for rel in pages() if top_download.phone_swap(True) in (ROOT / rel).read_text(encoding="utf-8")
+               or top_download.phone_swap(False) in (ROOT / rel).read_text(encoding="utf-8")}
+    assert swapped == set(top_download.PLAIN_PAGES), swapped ^ set(top_download.PLAIN_PAGES)
+    for rel in top_download.PLAIN_PAGES:
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "data-windows-download" in text and "Free for Mac and Windows, no account" in text, rel
+    # Windows off re-renders the strip with the Mac-only phone wording and back again, byte for byte.
+    url = windows_switch.live_installer_url(ROOT / windows_switch.RECORD)
+    for rel in sorted(top_download.PLAIN_PAGES):
+        raw = (ROOT / rel).read_text(encoding="utf-8")
+        off = top_download.add(raw, rel, None)
+        assert "Free for Mac, no account" in off and "Free for Mac and Windows, no account" not in off, rel
+        assert top_download.add(off, rel, url) == raw, rel
+
+
+@pytest.mark.skipif(NODE is None, reason="needs node")
+def test_mac_only_keeps_a_swapped_strip_removes_an_unswapped_one_and_counts_the_tap_as_a_phone_strip_send():
+    script = (ROOT / "js/mac-only.js").read_text(encoding="utf-8")
+    harness = r"""
+const removed = [], events = [], shared = [], handlers = [];
+const parent = {insertBefore() {}};
+const row = {matches: (s) => s === '.pbox-btns', parentNode: parent, nextSibling: null};
+const link = {parentNode: row, closest: () => null, href: 'https://outlier.host/dl/outlier?src=x&to=a.dmg', nextElementSibling: null};
+const body = {removeChild(c) { removed.push(c.name); }};
+const swapped = {name: 'swapped', parentNode: body, querySelector: (s) => s === 'a[data-phone-send]' ? {} : null};
+const plain = {name: 'plain', parentNode: body, querySelector: () => null};
+const sendLink = {addEventListener(n, fn) { handlers.push(fn); }};
+Object.defineProperty(global, 'navigator', {value: {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/605', platform: 'iPhone', maxTouchPoints: 5,
+  share(d) { shared.push(d.url); return Promise.resolve(); }}, configurable: true});
+global.location = {pathname: '/learn/x/'};
+const el = () => ({style: {}, children: [], classList: {add() {}}, setAttribute() {}, addEventListener() {}, appendChild(c) { return c; }, set textContent(v) {}});
+global.document = {createElement: el, createTextNode: () => ({}), head: {appendChild() {}}, documentElement: {classList: {add() {}}}, addEventListener() {},
+  querySelector: () => null,
+  querySelectorAll: (s) => s.indexOf('.dmg') >= 0 ? [link] : s.indexOf('data-pbox="top"') >= 0 ? [swapped, plain] : s.indexOf('data-phone-send') >= 0 ? [sendLink] : []};
+global.window = {plausible(name, o) { events.push([name, o.props.from, o.props.platform]); }};
+(function () { __SCRIPT__ })();
+let prevented = 0;
+handlers[0]({isTrusted: false, preventDefault() { prevented++; }});
+const before = events.length;
+handlers[0]({isTrusted: true, preventDefault() { prevented++; }});
+console.log(JSON.stringify({removed, handlers: handlers.length, untrustedCounted: before, events, prevented, shared}));
+""".replace("__SCRIPT__", script)
+    out = subprocess.run([NODE, "-e", harness], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr[-600:]
+    got = json.loads(out.stdout.strip().splitlines()[-1])
+    assert got["removed"] == ["plain"], "the swapped strip stays, the unswapped one goes"
+    assert got["handlers"] == 1 and got["untrustedCounted"] == 0, "a script-made click is not counted"
+    assert got["events"] == [["Send Mac Link", "phone-strip", "iPhone"]], got["events"]
+    assert got["prevented"] == 1 and len(got["shared"]) == 1 and "utm_source=phone-share" in got["shared"][0]

@@ -36,6 +36,7 @@ HOW IT STAYS HONEST
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -79,6 +80,49 @@ PHONE_OFF = (
     "if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){"
     "var e=document.currentScript.parentNode;e.parentNode.removeChild(e);}})();"
 )
+
+#: The four PLAIN_PAGES keep a phone version above the fold instead (CEO, 2026-12-18, answering the device mix: 211 of 475 visitors in
+#: 12-12 to 12-18 were on phones and saw no Download at all). A phone cannot install either build, so its strip swaps to the free line, one
+#: way to get the Mac link to a computer, and one line on what installs where. The line names only platforms that have a live installer:
+#: "Mac and Windows" while data/windows_release.json is live, "Mac" when it is not (windows_switch re-renders the strip on that flip).
+#: The link is a real mailto: so it works with no further script; js/mac-only.js turns a tap into the share sheet and counts it as
+#: "Send Mac Link" with from=phone-strip. Where the swap cannot run (a strip with no price, button row or requirements line) the
+#: strip is removed, as for every other page.
+PHONE_BUTTON = "Send the Mac link to yourself"
+PHONE_SUBJECT = "Outlier for Mac: download link"
+PHONE_TEXT = "Outlier for Mac is free to start. Open this on your Mac to download it."
+PHONE_URL = "https://outlier.host/?utm_source=phone-share&utm_medium=share"
+
+
+def phone_lines(windows_on: bool) -> tuple[str, str]:
+    """The phone strip's free line and its one requirements line; Windows is named only while its installer is live."""
+    if windows_on:
+        return ("Free for Mac and Windows, no account",
+                "Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11), not on a phone.")
+    return "Free for Mac, no account", "Installs on a Mac (M1 or newer, macOS 15 or later), not on a phone."
+
+
+def phone_swap(windows_on: bool) -> str:
+    label, req = phone_lines(windows_on)
+    return (
+        "(function(){var u=navigator.userAgent||'';"
+        "if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){"
+        "var e=document.currentScript.parentNode,p=e.querySelector('.pbox-price'),b=e.querySelector('.pbox-btns'),"
+        "r=e.querySelector('.pbox-req');"
+        "if(!p||!b||!r){e.parentNode.removeChild(e);return;}"
+        f"p.textContent={json.dumps(label)};r.textContent={json.dumps(req)};"
+        "var a=document.createElement('a');a.className='pbox-dl';a.setAttribute('data-phone-send','');a.rel='nofollow';"
+        f"a.href='mailto:?subject='+encodeURIComponent({json.dumps(PHONE_SUBJECT)})+'&body='+encodeURIComponent("
+        f"{json.dumps(PHONE_TEXT)}+'\\n\\n'+{json.dumps(PHONE_URL)});"
+        "a.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:44px;padding:.7rem 1rem;text-align:center';"
+        f"a.textContent={json.dumps(PHONE_BUTTON)};b.textContent='';b.appendChild(a);"
+        "}})();"
+    )
+
+
+def phone_script(rel: str, windows_on: bool) -> str:
+    """What the strip's one inline script does on a phone: swap on the top pages, remove everywhere else."""
+    return phone_swap(windows_on) if rel in PLAIN_PAGES else PHONE_OFF
 
 
 def page_tag(rel: str) -> str:
@@ -169,7 +213,7 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
         f'<p class="pbox-price">{label}</p>\n'
         f'<p class="pbox-btns">{buttons}</p>\n'
         f'<p class="pbox-req">{req}</p>\n'
-        f'<script>{PHONE_OFF}</script>\n'
+        f'<script>{phone_script(rel, windows_url is not None)}</script>\n'
         '</div>\n\n'
     )
 
