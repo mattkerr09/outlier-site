@@ -272,7 +272,7 @@ console.log(JSON.stringify(out));
 def test_the_top_pages_keep_a_phone_strip_that_names_only_live_platforms_and_sends_the_mac_link():
     on = swap_harness(IPHONE, 5, top_download.phone_swap(True))
     assert on["price"] == "Free for Mac and Windows, no account"
-    assert on["req"].startswith("Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11)")
+    assert on["req"].startswith("Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11, 64-bit with AVX2)")
     assert on["linkText"] == "Send the Mac link to yourself"
     assert on["removed"] == 0 and on["cleared"] == 1 and on["appended"] == 1, "the Download buttons are replaced, the strip stays"
     assert on["href"].startswith("mailto:?subject=Outlier%20for%20Mac%3A%20download%20link&body=")

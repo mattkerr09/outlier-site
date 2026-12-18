@@ -98,7 +98,7 @@ def phone_lines(windows_on: bool) -> tuple[str, str]:
     """The phone strip's free line and its one requirements line; Windows is named only while its installer is live."""
     if windows_on:
         return ("Free for Mac and Windows, no account",
-                "Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11), not on a phone.")
+                "Installs on a Mac (M1 or newer, macOS 15 or later) or a Windows PC (10 22H2 or 11, 64-bit with AVX2), not on a phone.")
     return "Free for Mac, no account", "Installs on a Mac (M1 or newer, macOS 15 or later), not on a phone."
 
 
