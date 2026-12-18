@@ -49,6 +49,69 @@ PAGES = {
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 
+# The after-download panel on /download/ (CEO order 2026-12-17: a real click on a download button reveals three steps and
+# one Buy link, in place). It starts hidden as a sibling after the product box; the script puts it under the button row.
+AFTER_DOWNLOAD_CSS = '''    .pbox-after { margin: .8rem 0 .4rem; padding: .8rem 1rem; border-left: 3px solid #0071e3; background: rgba(0,113,227,.08); border-radius: 8px; }
+    .pbox-after p { margin: .3rem 0; }
+    .pbox-after ol { margin: .4rem 0 .6rem 1.2rem; padding: 0; }
+    .pbox-after li { margin: .25rem 0; }
+'''
+AFTER_DOWNLOAD_WINDOWS = '''<ol data-after="win" hidden>
+<li>Run the installer you downloaded and follow its steps.</li>
+<li>Open Outlier. It is free to start, with no account.</li>
+<li>Pick a model. Nano and Lite are free, and a model downloads once.</li>
+</ol>
+'''
+
+
+def after_download_panel(windows: bool) -> str:
+    return (
+        '<div class="pbox-after" data-after-download hidden>\n'
+        '<p><strong>Your download is starting.</strong> Three steps to your first answer:</p>\n'
+        '<ol data-after="mac">\n'
+        '<li>Open the file you downloaded and drag Outlier to Applications.</li>\n'
+        '<li>Open Outlier. It is free to start, with no account.</li>\n'
+        '<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about 2.4 GB. A model downloads once.</li>\n'
+        '</ol>\n'
+        + (AFTER_DOWNLOAD_WINDOWS if windows else "")
+        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>.</p>\n'
+        '<p class="pbox-btns" data-after="mac"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-after" '
+        'rel="nofollow" aria-label="Buy Outlier Pro, after your download">Buy Outlier Pro</a></p>\n'
+        '</div>\n'
+    )
+
+
+AFTER_DOWNLOAD_SCRIPT = '''<script>
+(function () {
+  var panel = document.querySelector('[data-after-download]');
+  var row = document.querySelector('[data-pbox="answer"] .pbox-btns');
+  if (!panel || !row) return;
+  var ua = navigator.userAgent || '';
+  var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  var touch = (navigator.maxTouchPoints || 0) > 1;
+  var kind = /iPhone|iPod|iPad|Android|CrOS/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'other'
+    : /Win/i.test(plat) || /Windows/.test(ua) ? 'win'
+    : /Mac/i.test(plat) || /Macintosh/.test(ua) ? 'mac' : 'other';
+  var after = document.afterOutlierClick || function (e, fn) {
+    if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) fn(); }, 0);
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-pbox="answer"] a[href*="/dl/outlier"]') : null;
+    if (!a) return;
+    var want = /\\.exe(?:$|[?&#])/.test(a.href) ? 'win' : 'mac';
+    if (kind !== want) return;
+    after(e, function () {
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-after]'), function (n) {
+        n.hidden = n.getAttribute('data-after') !== want;
+      });
+      row.parentNode.insertBefore(panel, row.nextSibling);
+      panel.hidden = false;
+    });
+  });
+})();
+</script>
+'''
+
 HELP_PAGES = {
     "support": {"title": "Outlier support", "anchor": "contact",
                 "description": "Find the support email on the Outlier help page.", "link": "Contact support"},
@@ -258,25 +321,28 @@ def build(slug: str) -> str:
         content = pricing_content() + pricing_faq(privacy_box) + product_box.end_box("pricing", version, requirements=False)
     else:
         content = download_content(version) + download_details()
+        extra_css = AFTER_DOWNLOAD_CSS
+    url = windows_switch.live_installer_url(WINDOWS_RELEASE)
+    panel = after_download_panel(windows=url is not None) if slug == "download" else ""
     page = (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta, extra_css) + "</head>\n<body>\n"
         + nav + "\n<main id=\"main\">\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"
-        + box
+        + box + panel
         + f'    <p class="updated-pill">Last updated {meta["updated"]}</p>\n'
         + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
         + "  </div>\n</article>\n</main>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + '<script src="/js/mac-only.js?v=20261216" defer></script>\n'
+        + (AFTER_DOWNLOAD_SCRIPT if slug == "download" else "")
         + "</body>\n</html>\n"
     )
     page = render(page, OFFER)
     path = f"{slug}/index.html"
     if not tail:
         page = strip_page(path, page)
-    url = windows_switch.live_installer_url(WINDOWS_RELEASE)
     return windows_switch.render(page, path, url) if url is not None else page
 
 

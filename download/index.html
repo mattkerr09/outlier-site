@@ -117,6 +117,10 @@
     .pbox[data-pbox="answer"] .pbox-buy { background: #0071e3; border-color: transparent; color: #fff; }
     .pbox[data-pbox="answer"] .pbox-dl { background: transparent; border: 1px solid currentColor; color: var(--text); }
     .pbox[data-pbox="answer"] .pbox-btns a { padding-inline: .8rem; }
+    .pbox-after { margin: .8rem 0 .4rem; padding: .8rem 1rem; border-left: 3px solid #0071e3; background: rgba(0,113,227,.08); border-radius: 8px; }
+    .pbox-after p { margin: .3rem 0; }
+    .pbox-after ol { margin: .4rem 0 .6rem 1.2rem; padding: 0; }
+    .pbox-after li { margin: .25rem 0; }
   </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -159,6 +163,21 @@
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-page" rel="nofollow">Buy Outlier Pro</a> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=download-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1020/Outlier-1.11.1020-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=download-page-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier_1.11.1022_x64-setup.exe" rel="nofollow">Download for Windows</a></p>
 <p class="pbox-req">Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 <p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, <span data-bundle-price>$53.50 once through December 31</span>. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-download-bundle" rel="nofollow noopener">Get the bundle</a>.</p>
+</div>
+<div class="pbox-after" data-after-download hidden>
+<p><strong>Your download is starting.</strong> Three steps to your first answer:</p>
+<ol data-after="mac">
+<li>Open the file you downloaded and drag Outlier to Applications.</li>
+<li>Open Outlier. It is free to start, with no account.</li>
+<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about 2.4 GB. A model downloads once.</li>
+</ol>
+<ol data-after="win" hidden>
+<li>Run the installer you downloaded and follow its steps.</li>
+<li>Open Outlier. It is free to start, with no account.</li>
+<li>Pick a model. Nano and Lite are free, and a model downloads once.</li>
+</ol>
+<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer>, 50% off, $19.50 until December 31</span>.</p>
+<p class="pbox-btns" data-after="mac"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-after" rel="nofollow" aria-label="Buy Outlier Pro, after your download">Buy Outlier Pro</a></p>
 </div>
     <p class="updated-pill">Last updated 2026-12-16</p>
     <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>
@@ -210,6 +229,35 @@
   var script = document.createElement('script');
   script.src = '/js/mac-only.js?v=20261216';
   document.head.appendChild(script);
+})();
+</script>
+<script>
+(function () {
+  var panel = document.querySelector('[data-after-download]');
+  var row = document.querySelector('[data-pbox="answer"] .pbox-btns');
+  if (!panel || !row) return;
+  var ua = navigator.userAgent || '';
+  var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  var touch = (navigator.maxTouchPoints || 0) > 1;
+  var kind = /iPhone|iPod|iPad|Android|CrOS/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'other'
+    : /Win/i.test(plat) || /Windows/.test(ua) ? 'win'
+    : /Mac/i.test(plat) || /Macintosh/.test(ua) ? 'mac' : 'other';
+  var after = document.afterOutlierClick || function (e, fn) {
+    if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) fn(); }, 0);
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-pbox="answer"] a[href*="/dl/outlier"]') : null;
+    if (!a) return;
+    var want = /\.exe(?:$|[?&#])/.test(a.href) ? 'win' : 'mac';
+    if (kind !== want) return;
+    after(e, function () {
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-after]'), function (n) {
+        n.hidden = n.getAttribute('data-after') !== want;
+      });
+      row.parentNode.insertBefore(panel, row.nextSibling);
+      panel.hidden = false;
+    });
+  });
 })();
 </script>
 </body>

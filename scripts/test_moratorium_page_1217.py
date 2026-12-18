@@ -22,7 +22,7 @@ TITLE = "Data center moratorium: what it is and who has one"
 H1 = "What is a data center moratorium, and who has one?"
 INBOUND = ("learn/fighting-data-centers", "learn/does-chatgpt-use-a-data-center")
 # 12-17 shift: the data-center page got its own text change (title, meta, answer block), so its date moved with it.
-INBOUND_DATES = {"learn/does-chatgpt-use-a-data-center": "2026-12-17"}
+INBOUND_DATES = {"learn/does-chatgpt-use-a-data-center": "2026-12-18"}
 SOURCES = {
     "https://www.govinfo.gov/content/pkg/BILLS-119s5889is/html/BILLS-119s5889is.htm",
     "https://www.govinfo.gov/content/pkg/BILLS-119s4214is/html/BILLS-119s4214is.htm",

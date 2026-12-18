@@ -89,6 +89,8 @@
     'border-radius:10px;cursor:pointer;}' +
     '.mac-only-phone .mac-link-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}' +
     '.mac-only-phone .mac-only-req{display:block;margin:.45rem 0 0;font-size:.85rem;}' +
+    '.mac-buy-note{flex:1 0 100%;}' +
+    '.mac-buy-note a.mac-link-line{font-weight:600;}' +
     'html.not-mac .phone-link{display:none !important;}';           // the pages' own phone line: one way, not two
   document.head.appendChild(css);
   document.documentElement.classList.add('not-mac');
@@ -139,5 +141,52 @@
     box.parentNode.insertBefore(note, box.nextSibling);
   });
 
+  // A Buy tap from a device that cannot run Outlier (a phone, a tablet, Linux, a Chromebook, or Windows on a page with
+  // no Windows installer) shows one note first, with "Buy now anyway" so nobody is blocked. A second tap on the same
+  // Buy button goes through. A real tap only (isTrusted), like every other handler here.
+  function watchBuyClicks() {
+    var noted = [];
+    document.addEventListener('click', function (e) {
+      if (!e.isTrusted || e.defaultPrevented) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="/buy/outlier"]') : null;
+      if (!a || !a.href || a.hasAttribute('data-buy-anyway') || noted.indexOf(a) !== -1) return;
+      if (!a.parentNode) return;
+      e.preventDefault();
+      noted.push(a);
+      var go = a.href;
+      try { var u = new URL(go); u.searchParams.delete('ct'); go = u.href; } catch (err) {}
+      var note = document.createElement('p');
+      note.setAttribute('role', 'note');
+      note.className = 'mac-only-note mac-buy-note';
+      note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
+      var send = document.createElement('button');
+      send.type = 'button';
+      send.className = 'mac-link-line';
+      send.textContent = 'Send yourself the Mac link.';
+      send.addEventListener('click', function (ev) { after(ev, sendLink); });
+      note.appendChild(send);
+      note.appendChild(document.createTextNode(' Or '));
+      var any = document.createElement('a');
+      any.className = 'mac-link-line';
+      any.setAttribute('data-buy-anyway', '');
+      any.rel = 'nofollow';
+      any.href = go;
+      // The home page records a Buy (the offer for the thank-you page, the Plausible event) only for links with data-buy,
+      // so the way through gets its own value, which also keeps the hero button's styles off it.
+      if (a.hasAttribute('data-buy')) any.setAttribute('data-buy', a.getAttribute('data-buy') + '-anyway');
+      any.textContent = 'Buy now anyway';
+      any.addEventListener('click', function (ev) {
+        after(ev, function () { track('Buy now anyway', { platform: kind, page: location.pathname }); });
+      });
+      note.appendChild(any);
+      note.appendChild(document.createTextNode('.'));
+      // Right under the tapped button, in its own row, so the tap visibly does something.
+      a.parentNode.insertBefore(note, a.nextSibling);
+      try { note.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (err) {}
+      track('Buy note shown', { platform: kind, page: location.pathname });
+    });
+  }
+
+  watchBuyClicks();
   watchMacClicks();
 })();
