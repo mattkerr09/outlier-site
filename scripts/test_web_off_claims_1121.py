@@ -136,10 +136,10 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
  'learn/check-an-ai-app-is-offline-on-mac/index.html': ['Turn web search off, avoid asking for a search, keep the '
                                                         'chat on that local model and choose Chat or Code mode; '
                                                         'Auto never starts Research with web search off.'],
- 'learn/does-chatgpt-use-a-data-center/index.html': ['With local models nothing you type leaves your Mac '
-                                                     "unless you use web search or Pro's Research mode, or "
-                                                     'pick a cloud model with your own API key, so it works '
-                                                     'with the Wi-Fi off, on a plane for example.',
+ 'learn/does-chatgpt-use-a-data-center/index.html': ['With local models it works with the Wi-Fi off, on a plane for '
+                                                     'example. Keeping a chat on your Mac also depends on leaving '
+                                                     "the optional online tools, such as web search, Pro's Research "
+                                                     'mode and cloud models with your own API key, off.',
                                                      'Outlier is a Mac app built around this: the model files sit '
                                                      'on your disk and answer locally in Chat or Code mode without '
                                                      'using online tools, and Auto never starts Research with web '

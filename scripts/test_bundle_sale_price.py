@@ -122,6 +122,9 @@ class BundleSalePrice(unittest.TestCase):
         url = live_installer_url(ROOT / RECORD)
         windows = [windows_button(page, url).encode("utf-8")] if url is not None else []
         expected_links[index:index + 3] = [buy, mac, *windows, bundle]
+        if page == "download/index.html":
+            # 2026-12-18: the after-download panel follows the box and carries one Buy link of its own (src=download-after).
+            expected_links.insert(index + len(windows) + 3, re.sub(rb"src=[^\"&]*", b"src=download-after", buy))
         if page == "pricing/index.html":
             terms, = [i for i, link in enumerate(expected_links) if b'href="/terms.html"' in link]
             expected_links.insert(terms + 1, b'<a href="/privacy.html">Read the privacy policy</a>')
