@@ -16,7 +16,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
-EDIT_DATE = '2026-12-17'  # 2026-12-17: the claims1 re-read (read 2026-12-16) moved the dateline
+EDIT_DATE = '2026-12-18'  # 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",
@@ -91,10 +91,12 @@ def check(html):
 
     current = Markup(html)
     title = text(blocks(html, 'title')[0])
-    assert len(title) <= 60 and 'private ai server' in title.lower()
-    assert title.endswith(' | Outlier')
+    # 2026-12-18: retitled to the exact question people type (O8, Brave #17): the old title and H1 were
+    # 'Private AI server on your Mac, with no cloud | Outlier' and 'A private AI server on your own Mac, with no cloud'.
+    # The descriptions keep the 'private AI server' wording.
+    assert len(title) <= 60 and title == "Private AI chat app for Mac that doesn't send data to cloud"
     h1 = text(blocks(html, 'h1')[0])
-    assert h1 == 'A private AI server on your own Mac, with no cloud'
+    assert h1 == 'A private AI chat app for Mac that doesn\u2019t send your data to the cloud'
     for key in ('description', 'og:description', 'twitter:description'):
         assert len(current.meta[key]) < 155
         assert 'private ai server' in current.meta[key].lower()
