@@ -204,15 +204,20 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
 
 def test_live_home_privacy_copy_covers_both_platforms(live_site):
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
-    claim = ("The anti-data-center AI. Chats stay on your computer unless "
-             "you use web search, Research or a cloud model.")
-    assert homepage.count(claim) == 4
+    # 18 Dec (CEO, Matthew's order): the descriptions and the line under the h1 carry the approved promise.
+    claim = ("AI that runs on your computer, with no data center. Private, offline, yours. "
+             "Paid once, no subscription.")
+    assert homepage.count(claim) == 5
     assert "Chats stay on your Mac" not in homepage
     hero = homepage.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
     # 16 Dec (Matthew's order): the h1 names no platform, so the switch has no entry for it.
     assert "Run AI on the computer you already own.</span></h1>" in hero
-    assert ("Outlier runs the model on your computer, so your code and chats stay there unless "
-            "you use web search, Research or a cloud model.") in hero
+    assert f'<p class="future-line reveal d2 in">{claim}</p>' in hero
+    # 18 Dec: the caveat sits lower, in the Private by default lead, and still says computer, not Mac.
+    caveat = ("Outlier runs the model on your computer, so your code and chats stay there unless "
+              "you use web search, Research or a cloud model.")
+    assert caveat not in hero and homepage.count(caveat) == 1
+    assert f'<p class="lead">{caveat} ' in homepage
     assert "on your Mac" not in hero and "on your&nbsp;Mac" not in hero
 
 

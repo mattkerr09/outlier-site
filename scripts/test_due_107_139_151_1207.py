@@ -69,9 +69,14 @@ def test_upload_claims(root=ROOT):
     assert not bad, f"{len(bad)} unscoped upload claims: {bad}"
 
 
+# 18 Dec (CEO, Matthew's order): the home page's four descriptions and the line under the h1 carry the approved promise.
+# The cloud-model caveat moved lower, to the Private by default lead, and is still required there, in view of the reader.
+PROMISE = "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription."
+
+
 def test_cloud_caveats(root=ROOT):
     checks = (
-        ("index.html", "WebPage", r'<p class="future-line[^"]*">(.*?)</p>'),
+        ("index.html", "WebPage", r'<p class="lead">(Outlier runs the model on your computer.*?)</p>'),
         ("for/index.html", "CollectionPage", r"<p>(Local AI for your work\..*?)</p>"),
         ("for/lawyers/index.html", "Article", None),
     )
@@ -87,6 +92,12 @@ def test_cloud_caveats(root=ROOT):
             fields["twitter:description"] = meta.get("twitter:description", "")
             fields["body"] = "".join(re.findall(visible, raw, re.S))
         checked += len(fields)
+        if rel == "index.html":
+            # The descriptions are the approved promise, word for word; the caveat is required in the body.
+            missing.extend(f"{rel} {field}" for field, value in fields.items()
+                           if (value != PROMISE if field != "body" else CAVEAT not in value))
+            assert f'<p class="future-line reveal d2 in">{PROMISE}</p>' in raw, f"{rel}: line under the h1"
+            continue
         missing.extend(f"{rel} {field}" for field, value in fields.items() if CAVEAT not in value)
     assert checked == 13 and not missing, f"missing cloud model caveats: {missing}"
 

@@ -26,14 +26,15 @@ EXEMPTIONS = {
     ],
 }
 
+# 18 Dec (CEO, Matthew's order): the descriptions and the line under the h1 carry the approved promise, which names no
+# web feature, so it is pinned in test_cloud_caveats and test_windows_switch. The caveat sentence moved to the Private
+# by default lead and is still required on the page.
 HOME_PLATFORM_CLAIMS = {
     False: (
-        "Chats stay on your Mac unless you use web search, Research or a cloud model.",
         "Outlier runs the model on your own Mac, so your code and chats stay on it unless you use "
         "web search, Research or a cloud model.",
     ),
     True: (
-        "Chats stay on your computer unless you use web search, Research or a cloud model.",
         "Outlier runs the model on your computer, so your code and chats stay there unless you use "
         "web search, Research or a cloud model.",
     ),

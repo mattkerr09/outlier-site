@@ -55,9 +55,11 @@ EDITS = {
         ("One payment buys Pro. On Mac it includes all six models and every feature.",
          "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),
         # 16 Dec (CEO, Matthew's order): the title and h1 now lead with the data-center angle and name no platform, so they
-        # have no entry here. The description keeps the pinned web-off sentence, which says Mac or computer.
-        ("The anti-data-center AI. Chats stay on your Mac unless",
-         "The anti-data-center AI. Chats stay on your computer unless", 4),
+        # have no entry here.
+        # 18 Dec (CEO, Matthew's order): the four descriptions and the line under the h1 carry the approved promise. The
+        # web-search, Research and cloud-model caveat moved down to the Private by default lead (the entry below).
+        ("AI that runs on your Mac, with no data center. Private, offline, yours. Paid once, no subscription.",
+         "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.", 5),
         ('<span class="dot"></span> Private AI chat and coding assistant · runs on your Mac · notarized by Apple',
          '<span class="dot"></span> Private AI chat and coding assistant · Mac and Windows'),
         ("Outlier runs the model on your own Mac, so your code and chats stay on it unless",

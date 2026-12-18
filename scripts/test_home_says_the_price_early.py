@@ -9,6 +9,7 @@ from founding_offer_strip import CARD_COMMENT_NEW
 from typed_url_pages import is_sale
 
 HOME = Path(__file__).resolve().parents[1] / "index.html"
+PROMISE = "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription."
 REGULAR_PRICE = r"Pro is <span data-pbox-regular>([^<]*)</span>"
 PRICE = REGULAR_PRICE + r"<span data-pbox-founding hidden>([^<]*)</span>"
 
@@ -29,7 +30,9 @@ def check(page):
     descriptions = re.findall(r'<meta name="description" content="([^"]*)">', page)
     assert len(descriptions) == 1, "expected one meta description"
     description = descriptions[0]
-    assert current().once in description and len(description) < 160, description
+    # 18 Dec (CEO, Matthew's order): the meta description is the approved promise, word for word, and names no price. The
+    # price stays pinned early on the page below: the hero price line, the sale button and the pricing heading.
+    assert description == PROMISE and len(description) < 160, description
 
     hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S)
     assert hero, "hero section missing"
@@ -67,4 +70,4 @@ def check(page):
 
 if __name__ == "__main__":
     check(HOME.read_text(encoding="utf-8"))
-    print("PASS: the meta description and hero show the price early")
+    print("PASS: the meta description is the approved promise and the hero shows the price early")
