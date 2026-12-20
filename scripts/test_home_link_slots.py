@@ -9,8 +9,10 @@ from urllib.parse import parse_qs, urlsplit
 from windows_switch import BUTTONS, RECORD, live_installer_url
 
 HOME = Path(__file__).resolve().parents[1] / "index.html"
+# 2026-12-20: the Mac installer follows the version the site advertises (seo/_data/release.json), so a bump needs no edit here.
+_VERSION = __import__("json").loads((HOME.parent / "seo/_data/release.json").read_text(encoding="utf-8"))["version"]
 DMG = ("https://github.com/Outlier-host/outlier-app-releases/releases/download/"
-       "v1.11.1020/Outlier-1.11.1020-arm64.dmg")
+       f"v{_VERSION}/Outlier-{_VERSION}-arm64.dmg")
 
 
 class HomeLinks(HTMLParser):
