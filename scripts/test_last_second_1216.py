@@ -49,10 +49,12 @@ def around_every_edge():
 
 
 def test_the_sale_bar_runs_through_its_last_second():
+    christmas = iso_ms("2026-12-25T05:00:00Z")  # Matthew 2026-12-20: HOLIDAY ends December 24
     january, february = iso_ms("2027-01-01T05:00:00Z"), iso_ms("2027-02-01T05:00:00Z")
-    got = dict(zip(["dec", "jan0", "jan1", "feb"], bar_prices(
-        [january - 1, january, january + 1, february - 1])))
-    assert got["dec"] == ["Holiday sale", "$19.50"]  # 04:59:59.999Z is still December
+    got = dict(zip(["dec", "gap", "gap_end", "jan0", "jan1", "feb"], bar_prices(
+        [christmas - 1, christmas, january - 1, january, january + 1, february - 1])))
+    assert got["dec"] == ["Holiday sale", "$19.50"]  # 2026-12-25T04:59:59.999Z is still December 24 Eastern
+    assert got["gap"] is None and got["gap_end"] is None  # list price December 25 to 31
     assert got["jan0"] == ["New Year sale", "$26.13"]  # 05:00:00.000Z is January
     assert got["jan1"] == ["New Year sale", "$26.13"]
     assert got["feb"] == ["New Year sale", "$26.13"]  # 2027-02-01T04:59:59.999Z is still January's sale
@@ -114,8 +116,8 @@ def test_the_tap_space_script_keeps_the_sale_through_its_last_second():
                "(document, { getItem() { return null; } }); out.push(document.outlierSaleCode()); }"
                "console.log(JSON.stringify(out));")
     stamps = {"2026-12-06T08:16:43.999Z": "", "2026-12-06T08:16:44.000Z": "HOLIDAY",
-              "2027-01-01T04:59:59.000Z": "HOLIDAY", "2027-01-01T04:59:59.500Z": "HOLIDAY",
-              "2027-01-01T04:59:59.999Z": "HOLIDAY", "2027-01-01T05:00:00.000Z": "NEWYEAR",
+              "2026-12-25T04:59:59.000Z": "HOLIDAY", "2026-12-25T04:59:59.500Z": "HOLIDAY",
+              "2026-12-25T04:59:59.999Z": "HOLIDAY", "2027-01-01T05:00:00.000Z": "NEWYEAR",
               "2027-02-01T04:59:59.999Z": "NEWYEAR", "2027-02-01T05:00:00.000Z": ""}
     reply = subprocess.run(["node", "-e", program, json.dumps([iso_ms(t) for t in stamps])], cwd=ROOT,
                            capture_output=True, text=True, timeout=60, check=True)

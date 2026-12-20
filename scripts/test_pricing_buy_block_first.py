@@ -17,7 +17,7 @@ REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro 
 BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
 # "50% off" is allowed: Matthew Kerr, 2026-12-06, "it needs to say 50% off, not the price."
 SALE_COPY = re.compile(
-    r"Black Friday|December 2|16\.99|34\.99|\bsave\s+|\bwas\s+\$|"
+    r"Black Friday|December 2\b|16\.99|34\.99|\bsave\s+|\bwas\s+\$|"
     r"</?(?:s|del)(?=[\s/>])|line-through",
     re.I,
 )

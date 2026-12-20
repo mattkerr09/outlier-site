@@ -244,7 +244,7 @@ class QuestionPages(unittest.TestCase):
                 plants = [(f"<p>{phrase}.</p>", "forbidden phrase") for phrase in BANNED]
                 plants.append(('<a href="https://example.invalid/">Unknown source</a>', "unknown external URL"))
                 # A typed offer in the generator's own span shape is not the generator's bytes, so it still fails.
-                plants.append(('<span data-sale-offer>, 90% off, $1 until December 31</span>', "forbidden phrase"))
+                plants.append(('<span data-sale-offer>, 90% off, $1 until December 24</span>', "forbidden phrase"))
                 if rel != PORT:
                     plants.append(('<a href="/download/?utm_source=test">Tracked link</a>', "query parameters"))
                 for plant, error in plants:

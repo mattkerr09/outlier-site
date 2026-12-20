@@ -5,7 +5,7 @@ import re
 # (RULES 101), the same edge as sale-bar.js, js/offer-price.js and the static writer.
 SALE_SPACE_SCRIPT = '''  <script>
   (function () {
-      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2027, 0, 1, 4, 59, 59)],
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
                    ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();

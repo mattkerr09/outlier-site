@@ -25,15 +25,15 @@ BUNDLE = "Or all three apps, Outlier, Crisp and Check Engine SEO, {price}. Get t
 FAQ = f"Outlier is {current().once} and the bundle is {{price}}. Nano and Lite stay free."
 PAGES = {"pricing/index.html": (BUNDLE, FAQ), "download/index.html": (BUNDLE,)}
 REGULAR = "$79 once"
-HOLIDAY = "$53.50 once through December 31"
+HOLIDAY = "$53.50 once through December 24"
 NEWYEAR = "$71.69 once through January 31"
 TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
     "2026-12-06T09:00:00Z": HOLIDAY,
-    "2027-01-01T04:59:59Z": HOLIDAY,
-    "2027-01-01T04:59:59.001Z": HOLIDAY,
-    "2027-01-01T04:59:59.999Z": HOLIDAY,
+    "2026-12-25T04:59:59Z": HOLIDAY,
+    "2026-12-25T04:59:59.001Z": HOLIDAY,
+    "2026-12-25T04:59:59.999Z": HOLIDAY,
     "2027-01-01T05:00:00Z": NEWYEAR,
     "2027-02-01T04:59:59Z": NEWYEAR,
     "2027-02-01T04:59:59.001Z": NEWYEAR,

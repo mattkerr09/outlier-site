@@ -16,16 +16,18 @@ from offer_source import ROOT, current, javascript, offer_at
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
 
-HOLIDAY = ("$19.50", ", 50% off, $19.50 until December 31", "$53.50 once through December 31")
+HOLIDAY = ("$19.50", ", 50% off, $19.50 until December 24", "$53.50 once through December 24")
 NEW_YEAR = ("$26.13", ", 33% off, $26.13 until January 31", "$71.69 once through January 31")
 LIST = ("$39", "", "$79 once")
 TIMES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
     "2026-12-16T00:00:00Z": HOLIDAY,
-    "2026-12-31T23:59:59-05:00": HOLIDAY,
-    "2027-01-01T04:59:59.001Z": HOLIDAY,
-    "2027-01-01T04:59:59.999Z": HOLIDAY,
+    "2026-12-24T23:59:59-05:00": HOLIDAY,
+    "2026-12-25T04:59:59.001Z": HOLIDAY,
+    "2026-12-25T04:59:59.999Z": HOLIDAY,
+    "2026-12-25T05:00:00Z": LIST,
+    "2026-12-31T23:59:59-05:00": LIST,
     "2027-01-01T05:00:00Z": NEW_YEAR,
     "2027-02-01T04:59:59Z": NEW_YEAR,
     "2027-02-01T04:59:59.999Z": NEW_YEAR,

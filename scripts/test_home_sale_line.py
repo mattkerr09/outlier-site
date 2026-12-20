@@ -21,14 +21,14 @@ BUY_TAG = ('<a class="btn btn-ghost" data-buy="hero" '
            'href="https://outlier.host/buy/outlier?src=home-hero" '
            'rel="noopener noreferrer nofollow">')
 BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
-HOLIDAY = ", 50% off, $19.50 until December 31"
+HOLIDAY = ", 50% off, $19.50 until December 24"
 NEW_YEAR = ", 33% off, $26.13 until January 31"
 TIMES = (
     ("2026-12-06T08:16:43.999Z", ""),
     ("2026-12-06T08:16:44Z", HOLIDAY),
     ("2026-12-15T12:00:00Z", HOLIDAY),
-    ("2027-01-01T04:59:59Z", HOLIDAY),
-    ("2027-01-01T04:59:59.999Z", HOLIDAY),
+    ("2026-12-25T04:59:59Z", HOLIDAY),
+    ("2026-12-25T04:59:59.999Z", HOLIDAY),
     ("2027-01-01T05:00:00Z", NEW_YEAR),
     ("2027-01-15T12:00:00Z", NEW_YEAR),
     ("2027-02-01T04:59:59Z", NEW_YEAR),
@@ -179,7 +179,7 @@ def test_hero_holiday_offer_joins_the_buy_label():
         "steps": [(TIMES[2][0], "check")],
         "labelText": label[1] if label else None,
     })
-    assert result == [[False, HOLIDAY, "Buy Outlier Pro, 50% off, $19.50 until December 31"]]
+    assert result == [[False, HOLIDAY, "Buy Outlier Pro, 50% off, $19.50 until December 24"]]
 
 
 @pytest.mark.parametrize("width, lines", [(375, 2), (1280, 1)])
