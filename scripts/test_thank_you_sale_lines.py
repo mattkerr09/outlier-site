@@ -13,6 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT_MASTER = Path.home() / "ops" / "kit" / "sale-bar" / "sale-bar.js"
 MASTER = KIT_MASTER if KIT_MASTER.is_file() else ROOT / "sale-bar.js"
 BASE = "7908c2e0b466fff67cd4aa5fe5587fc92cd8398f"
+
+def _current_dmg(link):
+    """2026-12-20: the base commit names the Mac installer of its day; the pin is the words and hrefs, so the version follows seo/_data/release.json."""
+    import json as _json
+    v = _json.loads((ROOT / "seo/_data/release.json").read_text(encoding="utf-8"))["version"].encode()
+    return re.sub(rb"v1\.11\.\d+/Outlier-1\.11\.\d+-arm64\.dmg", b"v" + v + b"/Outlier-" + v + b"-arm64.dmg", link)
+
+
 ANCHOR = re.compile(rb"<a\b[^>]*>.*?</a>", re.I | re.S)
 BANNED = re.compile(
     r"%|\b(?:percent|save|saving|was|off|half|discount|regular\s+price|normally|"
@@ -117,7 +125,7 @@ class ThankYouSaleLines(unittest.TestCase):
         base = subprocess.check_output(["git", "show", f"{BASE}:thank-you.html"], cwd=ROOT)
         expected = [anchor.replace(b'rel="nofollow"', b'rel="nofollow noopener"')
                     if anchor.startswith(b'<a href="https://kerr-affiliate-hub.kerrco.workers.dev/') else anchor
-                    for anchor in ANCHOR.findall(base)]
+                    for anchor in map(_current_dmg, ANCHOR.findall(base))]
         self.assertEqual(ANCHOR.findall(self.page), expected)
 
     def test_sales_match_master(self):

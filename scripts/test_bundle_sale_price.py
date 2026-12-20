@@ -89,6 +89,13 @@ process.stdout.write(JSON.stringify({
 """
 
 
+
+def _current_dmg(link):
+    """2026-12-20: the base commit names the Mac installer of its day; the pin is the words and hrefs, so the version follows seo/_data/release.json."""
+    import json as _json
+    v = _json.loads((ROOT / "seo/_data/release.json").read_text(encoding="utf-8"))["version"].encode()
+    return re.sub(rb"v1\.11\.\d+/Outlier-1\.11\.\d+-arm64\.dmg", b"v" + v + b"/Outlier-" + v + b"-arm64.dmg", link)
+
 def visible(markup):
     return unescape(re.sub(r"<[^>]+>", "", markup))
 
@@ -112,7 +119,7 @@ class BundleSalePrice(unittest.TestCase):
         raw = (ROOT / page).read_bytes()
         expected_links = [link.replace(b'href="https://kerrandcompanyholdings.com/">',
                                        b'href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">')
-                          for link in LINKS.findall(base)]
+                          for link in map(_current_dmg, LINKS.findall(base))]
         index, = [i for i, link in enumerate(expected_links) if b"/buy/bundle?" in link]
         bundle, mac, buy = expected_links[index:index + 3]
         bundle = bundle.replace(b'rel="nofollow">the bundle</a>',
