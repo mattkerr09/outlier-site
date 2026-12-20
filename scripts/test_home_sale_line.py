@@ -99,6 +99,14 @@ window.addEventListener('load', async () => {
   const range = document.createRange();
   range.selectNodeContents(label);
   const boxes = Array.from(range.getClientRects());
+  // Layout offsets ignore the reveal animation on cards outside the viewport.
+  const card = hero.querySelector('[data-price-card]');
+  const why = hero.querySelector('.whypay');
+  const [free, pro] = card.querySelectorAll('.pc-col');
+  const cardBuy = pro.querySelector('[data-buy="hero-card"]');
+  const refund = pro.querySelector('.pc-refund');
+  const beside = (a, b) => a.offsetTop === b.offsetTop && a.offsetLeft + a.offsetWidth <= b.offsetLeft;
+  const above = (a, b) => a.offsetTop + a.offsetHeight <= b.offsetTop;
   const output = document.createElement('script');
   output.type = 'application/json';
   output.id = 'buy-layout';
@@ -114,6 +122,9 @@ window.addEventListener('load', async () => {
     heroFits: contentLeft >= 0 && contentLeft + content.scrollWidth <= innerWidth,
     rowOverflow: row.scrollWidth - row.clientWidth,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    cardLayout: innerWidth >= 1200 ? beside(card, why) : above(card, why),
+    planLayout: innerWidth > 560 ? beside(free, pro) : above(free, pro),
+    refundBelowBuy: cardBuy.offsetWidth > 0 && refund.offsetHeight > 0 && above(cardBuy, refund),
   });
   document.body.appendChild(output);
 });
@@ -232,6 +243,7 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     assert layout["heroFits"], layout
     assert layout["rowOverflow"] == 0, layout
     assert layout["pageOverflow"] == 0, layout
+    assert layout["cardLayout"] and layout["planLayout"] and layout["refundBelowBuy"], layout
 
 
 def test_hero_buttons_keep_the_phone_width():

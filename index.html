@@ -264,7 +264,7 @@
         grid-template-columns:minmax(0,36.5rem) minmax(0,1fr);
         column-gap:3.5rem;align-items:start;}
       .hero .wrap > .eyebrow{grid-column:1 / -1;grid-row:1;justify-self:start;}
-      .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 4;}
+      .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 3;}
       .hero-intro > h1{margin-bottom:0;
         font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
       .hero-intro > .hero-top-cta{margin-top:1rem;}
@@ -273,13 +273,13 @@
       .hero .wrap > .hero-shot{grid-column:2;grid-row:2;margin:.5rem 0 0;}
       .hero .wrap > .future-line{grid-column:2;grid-row:3;margin:1.1rem 0 0;max-width:none;}
       .hero .wrap > p.sub{grid-column:2;grid-row:4;margin:.9rem 0 1.1rem;max-width:none;}
-      .hero .wrap > .nosub{margin:0;max-width:none;}
-      .hero .wrap > [data-price-card]{grid-column:2;grid-row:5;}
-      .hero .wrap > .nosub.whypay{grid-column:1 / -1;grid-row:6;margin-top:1rem;}
-      .whypay .whypay-list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:1.5rem;}
-      .hero .showcase{grid-column:1 / -1;grid-row:7;}
-      .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:8;}
-      .hero .wrap > .checks{grid-column:1 / -1;grid-row:9;}
+      /* The cards share a row, with the price on the left away from the chat button. */
+      .hero .wrap > .nosub{grid-row:5;margin:1rem 0 0;max-width:none;}
+      .hero .wrap > [data-price-card]{grid-column:1;}
+      .hero .wrap > .nosub.whypay{grid-column:2;}
+      .hero .showcase{grid-column:1 / -1;grid-row:6;}
+      .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:7;}
+      .hero .wrap > .checks{grid-column:1 / -1;grid-row:8;}
     }
     .real-screens{margin:1.5rem 0 0;}
     .real-screens ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;}
@@ -632,7 +632,8 @@
     .nosub-foot{margin:.7rem 0 0;opacity:.85;}
     @media (max-width:560px){.nosub{margin-inline:16px;}.nosub-when{display:block;}}
     /* price-card (kit component, 2026-11-23): two columns, one row of requirements under them; stacks under 560px. */
-    .price-card{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.4rem;padding:1.1rem 1.2rem 1rem;}
+    .price-card{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.4rem;padding:1.1rem 1.2rem 1rem;}
+    .pc-platform{position:absolute;top:1.1rem;right:1.2rem;}
     .price-card .pc-col{min-width:0;}
     .price-card .pc-pro{border-left:1px solid rgba(128,128,128,.28);padding-left:1.4rem;}
     .pc-name{margin:0;font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mid);}
@@ -1207,23 +1208,23 @@
       <p class="future-line reveal d2 in">AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.</p>
     <p class="sub reveal d2 in">With Pro, Outlier can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends. Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
 
-      <!-- Keep the existing grid class on the price card so it fits the layout. -->
-      <div class="nosub price-card reveal d3 in" data-price-card>
+      <div class="nosub price-card reveal d3 in" role="group" aria-labelledby="pc-platform" data-price-card>
+        <span class="pc-name pc-platform" id="pc-platform">For Mac</span>
         <div class="pc-col">
           <p class="pc-name">Free</p>
           <p class="pc-price">$0 <small>no account</small></p>
           <ul class="pc-list">
             <li class="pc-y">Nano (4B) and Lite (9B), offline</li>
             <li class="pc-y">Local chat and sessions</li>
-            <li class="pc-n">Quick, Core, Vision 3.8 and Plus need Pro on Mac</li>
-            <li class="pc-n">8K of context per chat (Pro on Mac: up to 128K)</li>
+            <li class="pc-n">Quick, Core, Vision 3.8 and Plus are Pro</li>
+            <li class="pc-n">8K of context per chat (Pro: up to 128K)</li>
           </ul>
         </div>
         <div class="pc-col pc-pro">
           <p class="pc-name">Pro</p>
           <p class="pc-price" data-pbox-regular>$19.50 <small>once</small></p>
           <ul class="pc-list">
-            <li class="pc-y">All six models and every feature on Mac</li>
+            <li class="pc-y">All six models and every feature</li>
             <li class="pc-y">Up to 3 Macs, no subscription</li>
           </ul>
           <a class="btn btn-primary btn-sm pc-buy" data-buy="hero-card" href="https://outlier.host/buy/outlier?src=home-card" rel="noopener noreferrer nofollow" aria-label="Buy Pro, on the Pro card">Buy Pro</a>

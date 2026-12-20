@@ -65,7 +65,15 @@ def test_plan_limits():
             assert "On Mac, Pro adds bigger models and the coding agent." in raw
             assert "On Mac, Pro adds Quick, Core, Vision and Plus" in raw
         if name == "index.html":
-            assert "All six models and every feature on Mac" in raw
+            # The Mac qualifier covers both columns, including the context and model limits.
+            card = re.search(
+                r'<div class="nosub price-card reveal d3 in" role="group" aria-labelledby="pc-platform" data-price-card>\s*'
+                r'<span class="pc-name pc-platform" id="pc-platform">For Mac</span>(.*?)<p class="pc-req">(.*?)</p>',
+                raw, re.S,
+            )
+            assert card and card[2].startswith("An M1 or newer Mac on macOS 15+.")
+            assert '<li class="pc-y">All six models and every feature</li>' in card[1]
+            assert "Only Nano and Lite are available, even with Pro." in raw
             assert "On Mac, Pro includes all six models and every feature." in raw
             assert "Pro is one payment for all six models and every feature" not in raw
         if name == "llms.txt":

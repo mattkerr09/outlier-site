@@ -28,21 +28,17 @@ def check(page):
     assert "display:grid" in grid and "grid-template-columns:minmax(0,36.5rem)minmax(0,1fr)" in grid, (
         "expected two desktop hero columns"
     )
-    assert "grid-column:1" in rule(css, ".hero .wrap > .hero-intro"), "intro belongs on the left"
-    # 16 Dec (CEO sales to-do): the real first-launch screenshot takes the top of the right column, so every row below it
-    # moved down one: shot row 2, future line row 3, description row 4, price card row 5, Why pay row 6.
+    assert {"grid-column:1", "grid-row:2/span3"} <= set(rule(css, ".hero .wrap > .hero-intro")), (
+        "the intro must end above the price card"
+    )
     assert {"grid-column:2", "grid-row:2"} <= set(rule(css, ".hero .wrap > .hero-shot")), (
         "the real screenshot belongs at the top of the right column, above the fold"
     )
-    assert {"grid-column:2", "grid-row:5"} <= set(rule(css, ".hero .wrap > [data-price-card]")), (
-        "keep the price card under the right-column description"
-    )
-    assert {"grid-column:1/-1", "grid-row:6"} <= set(rule(css, ".hero .wrap > .nosub.whypay")), (
-        "the Why pay card must span both columns in the next row"
-    )
-    assert "grid-template-columns:repeat(3,minmax(0,1fr))" in rule(css, ".whypay .whypay-list"), (
-        "the three Why pay items belong side by side"
-    )
+    # a6da160ad: the price and Why pay cards share the row just before the demo.
+    assert "grid-row:5" in rule(css, ".hero .wrap > .nosub")
+    assert "grid-column:1" in rule(css, ".hero .wrap > [data-price-card]")
+    assert "grid-column:2" in rule(css, ".hero .wrap > .nosub.whypay")
+    assert {"grid-column:1/-1", "grid-row:6"} <= set(rule(css, ".hero .showcase"))
 
     fallback = page[:desktop.start()].decode("utf-8")
     assert "display:contents" in rule(fallback, ".hero-intro"), "the intro wrapper must have no box below 1200px"
@@ -50,6 +46,9 @@ def check(page):
     assert "order:3" in rule(fallback, ".hero-intro > .hero-maker,.hero-intro > .hero-proof"), (
         "keep the maker and proof after the phone buttons"
     )
+    styles = page.decode("utf-8").split("</head>", 1)[0]
+    assert "grid-template-columns:1fr1fr" in rule(styles, ".price-card")
+    assert re.search(r"@media\s*\(max-width:560px\)\s*\{\s*\.price-card\{grid-template-columns:1fr;", styles)
 
     hero = page.decode("utf-8").split('<section class="hero">', 1)[1].split('</figure>', 1)[0]
     intro, rest = hero.split('\n    </div>\n      <p class="future-line', 1)
@@ -68,4 +67,4 @@ def test_home_hero_fills_its_columns():
 
 if __name__ == "__main__":
     test_home_hero_fills_its_columns()
-    print("PASS: the desktop hero puts the price card on the right and Why pay across both columns")
+    print("PASS: the desktop hero puts the price card on the left beside Why pay")

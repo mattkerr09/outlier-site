@@ -69,8 +69,8 @@ def test_hero_layout():
             f"{selector} must use the phone headline's order"
         )
     desktop = re.search(r"@media \(min-width:1200px\)" + media_rules, page)
-    assert desktop and re.search(r"\[data-price-card\]\s*\{\s*grid-column:2\s*;", desktop[1]), (
-        "price card must use the right desktop column"
+    assert desktop and re.search(r"\[data-price-card\]\s*\{\s*grid-column:1\s*;", desktop[1]), (
+        "price card must use the left desktop column"
     )
 
 

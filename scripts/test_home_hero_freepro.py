@@ -66,6 +66,32 @@ def test_home_hero_freepro():
           (ROOT / MEASUREMENT.lstrip("/") / "index.html").read_text(encoding="utf-8"))
 
 
+def test_november_price_card():
+    markup = hero(home())
+    assert markup.count("data-price-card") == 1
+    card = markup.split("data-price-card>", 1)[1].split('<div class="nosub whypay', 1)[0]
+    free, pro = card.split('<div class="pc-col pc-pro">')
+    assert visible_text(free.split('<div class="pc-col">', 1)[1]) == (
+        "Free $0 no account Nano (4B) and Lite (9B), offline Local chat and sessions "
+        "Quick, Core, Vision 3.8 and Plus are Pro 8K of context per chat (Pro: up to 128K)"
+    )
+    assert re.findall(r'<li class="(pc-.)">', free) == ["pc-y", "pc-y", "pc-n", "pc-n"]
+    assert visible_text(pro) == (
+        f"Pro {current().once} All six models and every feature Up to 3 Macs, no subscription "
+        "Buy Pro 30-day refund, no questions asked "
+        "An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
+        "Quick 16 GB, Core and Vision 3.8 24 GB, Plus 64 GB."
+    )
+    assert re.findall(r'<li class="(pc-.)">', pro) == ["pc-y", "pc-y"]
+    assert f'<p class="pc-price" data-pbox-regular>{current().price} <small>once</small></p>' in pro
+    assert re.search(
+        r'<a class="btn btn-primary btn-sm pc-buy" data-buy="hero-card" '
+        r'href="https://outlier\.host/buy/outlier\?src=home-card" rel="noopener noreferrer nofollow" '
+        r'aria-label="Buy Pro, on the Pro card">Buy Pro</a>\s*'
+        r'<p class="pc-refund">30-day refund, no questions asked</p>', pro,
+    )
+
+
 def test_home_dates_match_offer_and_edit():
     date = offer_date()
     assert_offer_sitemap_date("/", date)
