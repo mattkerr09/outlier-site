@@ -221,7 +221,9 @@ def main(root_arg: str = ".") -> int:
             if not plats:
                 mirror_fails.append("updates/latest.json has no platforms")
             for name, plat in plats.items():
-                if f"-{current}-" not in str((plat or {}).get("url", "")):
+                # 2026-12-20: Tauri names the Windows installer Outlier_<ver>_x64-setup.exe (underscores); the version must still be in the URL.
+                url = str((plat or {}).get("url", ""))
+                if f"-{current}-" not in url and f"_{current}_" not in url:
                     mirror_fails.append(f"updates/latest.json {name}: the download URL does not name v{current}")
                 if not str((plat or {}).get("signature", "")).strip():
                     mirror_fails.append(f"updates/latest.json {name}: no signature")
