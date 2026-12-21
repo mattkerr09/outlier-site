@@ -41,7 +41,7 @@ def block(pattern, raw):
 # Keep the protected-block pins across release URL updates and the company footer's rel change.
 RELEASE_ASSET = re.compile(r"(releases/download/v)\d+(?:\.\d+)+(/Outlier-)\d+(?:\.\d+)+(-arm64\.dmg)")
 # The pins were taken with the mac-only.js stamp of 23 Nov; a later stamp (the script changed 16 Dec) is not a change to the block.
-MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)\d{8}")
+MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)[0-9a-f]{8}")
 
 
 # RULES 112 (17 Dec 2026): the engine reads the same words leading to two places as unclear, so buttons and tables carry an aria-label.

@@ -10,6 +10,7 @@ from urllib.parse import quote, unquote
 
 from wrap_counting_links import DL_WORKER
 import top_download
+import stamp_mac_only_version as mac_only
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,16 +20,17 @@ MAC_REQ = (
     "Apple Silicon only, M1 or newer, on macOS 15 or later "
     "(a free update). Intel Macs are not supported."
 )
-MAC_NOTE = '<script src="/js/mac-only.js?v=20261216" defer></script>'
+MAC_VERSION = mac_only.version(ROOT / mac_only.SOURCE)
+MAC_NOTE = f'<script src="/js/mac-only.js?v={MAC_VERSION}" defer></script>'
 MAC_LINK_HELPER = """<script>
 (function () {
   var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   if (/Win/i.test(platform) || /Windows/.test(navigator.userAgent || '')) return;
   var script = document.createElement('script');
-  script.src = '/js/mac-only.js?v=20261216';
+  script.src = '/js/mac-only.js?v={version}';
   document.head.appendChild(script);
 })();
-</script>"""
+</script>""".replace("{version}", MAC_VERSION)
 
 HOME_WAITLIST_NOTE = """      <!-- Show the waiting list link only on Windows and leave out a release date. -->
       <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>"""
@@ -309,6 +311,9 @@ def replace(text: str, before: str, after: str, count: int = 1) -> str:
 
 def render(text: str, page: str, url: str | None) -> str:
     """The page switched on (a `url`) or off, with the strip above the Quick answer following the switch."""
+    # The typed pricing and download templates still supply a dated direct tag.
+    if page != "index.html" and (page in BUTTONS or page in ARTICLE_EDITS):
+        text = mac_only.stamp(text, MAC_VERSION)
     text = top_download.remove(text)
     return top_download.add(_render(text, page, url), page, url)
 

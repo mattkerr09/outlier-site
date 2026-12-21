@@ -12,11 +12,18 @@ ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (320, 375, 390, 430)
 BUY = '[data-buy="hero"]'
 MAC = '.hero-top-cta a[href*="/dl/"]'
+# MISTAKES.md M-014 and M-043, CEO 2026-12-21. test_first_tap_1221.py
+# reproduced a cancelled first tap and zero navigations on 08cd1cccc.
+# The CEO extended the fix to the home page the same day: the first tap goes to checkout on
+# every page. A Buy link gets its own note on load only where no Download note says the same thing.
+
+
+def shown(page, path="/"):
+    """The Buy notes rendered on load, each counted once."""
+    return [["Buy note shown", {"platform": "iPhone", "page": path}]] * page.locator('.mac-buy-note').count()
+
+
 # Reproduce the hub's capture-time stamp, even if a later handler cancels.
-# 2026-12-18 (CEO order): on a device that cannot run the app, the FIRST real tap on a Buy link shows a note (send yourself the Mac
-# link, or "Buy now anyway") and goes nowhere; the next tap on the same link, or the note's own link, buys. Every test below runs as
-# an iPhone, so a Buy that completes has this extra first tap.
-NOTE = ["Buy note shown", {"platform": "iPhone", "page": "/"}]
 STAMP = """document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
   if (!a || !e.isTrusted) return;
@@ -123,10 +130,8 @@ def test_cancelled(load, selector, cancel):
             p.evaluate("""type => document.addEventListener('pointerdown', e =>
                 e.target.dispatchEvent(new Event(type, {bubbles:true})), {once:true})""", cancel)
         link.tap()
-    # The note's own page handler runs before a handler on window, so a late cancel of the phone's Buy tap still shows the note. It
-    # must record no Buy, store no offer and go nowhere.
-    note = [NOTE] if selector == BUY and cancel == "late" else []
-    assert result(p) == [note, None, 0, 0]
+    # A cancelled tap must record no Buy, store no offer and go nowhere.
+    assert result(p) == [shown(p), None, 0, 0]
     if cancel != "untrusted":
         assert nav == []
 
@@ -137,54 +142,14 @@ def test_completed_once(load, selector):
     link = p.locator(selector).first
     placement = link.evaluate("n => n.dataset.buy || n.closest('[id]').id")
     link.tap()
-    if selector == BUY:
-        assert result(p) == [[NOTE], None, 0, 0] and nav == []
-        link.tap()
     events, stored, stamps, shares = result(p)
     want = [["Buy Click" if selector == BUY else "Download", {"placement": placement}]]
     if selector == MAC:
         want.append(["Download non-Mac", {"platform": "iPhone", "page": "/"}])
-    if selector == BUY:
-        want.insert(0, NOTE)
-    assert events == want
+    assert events == shown(p) + want
     assert bool(stored) == (selector == BUY)
     assert stamps == shares == 0
     assert nav == ["/buy/outlier" if selector == BUY else "/dl/outlier"]
-
-
-def test_phone_buy_note_sits_under_the_button_and_never_blocks_a_purchase(load):
-    """The CEO's condition: a phone visitor may be buying for a Mac, so the note carries a plain Buy now anyway link."""
-    p, nav = load()
-    link = p.locator(BUY)
-    link.tap()
-    note = p.locator(".mac-buy-note")
-    assert note.count() == 1 and note.is_visible()
-    assert link.evaluate("n => n.nextElementSibling === document.querySelector('.mac-buy-note')")
-    assert "Not at your Mac?" in note.inner_text()
-    assert note.locator("button", has_text="Send yourself the Mac link.").count() == 1
-    anyway = note.locator("a[data-buy-anyway]")
-    assert anyway.inner_text() == "Buy now anyway"
-    assert anyway.evaluate("n => new URL(n.href).pathname + new URL(n.href).searchParams.get('src')") == "/buy/outlierhome-hero"
-    assert anyway.evaluate("n => new URL(n.href).searchParams.has('ct')") is False
-    assert result(p) == [[NOTE], None, 0, 0] and nav == []
-    anyway.tap()
-    events, stored, stamps, shares = result(p)
-    # The way through is recorded as a Buy (the thank-you page reads the stored offer), under its own placement.
-    assert ["Buy Click", {"placement": "hero-anyway"}] in events
-    assert ["Buy now anyway", {"platform": "iPhone", "page": "/"}] in events
-    assert stored and nav == ["/buy/outlier"]
-
-
-def test_a_second_tap_on_the_original_button_buys_and_the_note_comes_once(load):
-    p, nav = load()
-    link = p.locator(BUY)
-    link.tap()
-    p.wait_for_timeout(60)
-    link.tap()
-    events = result(p)[0]  # waits for the navigation request too
-    assert nav == ["/buy/outlier"]
-    assert p.locator(".mac-buy-note").count() == 1
-    assert [e[0] for e in events] == ["Buy note shown", "Buy Click"]
 
 
 MAC_VISITOR = """for (const [k, v] of Object.entries({userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
@@ -201,6 +166,36 @@ def test_a_mac_visitor_never_sees_the_note(load):
 
 
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
+def test_phone_buy_first_tap(load, path):
+    # M-014 and M-043, CEO 2026-12-21. The base failed test_first_tap_1221
+    # with no first navigation. No second tap or alternative link here.
+    p, nav = load(path)
+    links = p.locator('a[href*="/buy/outlier"]')
+    assert links.count() > 0 and p.locator("a[data-buy-anyway]").count() == 0
+    # The guidance is on the page before any tap, once per spot, with a way to send the Mac link.
+    guide = p.locator(".mac-only-note").first
+    assert guide.is_visible() and "Outlier runs on" in guide.inner_text() and guide.locator("button").count() == 1
+    assert p.locator(".mac-only-note + .mac-only-note").count() == 0
+    notes_shown = shown(p, path)
+    if path == "/":
+        assert notes_shown == []  # the home price card and tiers stay as they are
+    assert result(p) == [notes_shown, None, 0, 0] and nav == []
+    href = links.first.get_attribute("href")
+    links.first.tap()
+    assert result(p)[0][:len(notes_shown)] == notes_shown
+    assert nav == ["/buy/outlier"]
+    assert links.first.get_attribute("href") == href
+
+
+@pytest.mark.parametrize("place", ["hero", "hero-card", "hardware", "lifetime", "models", "compare", "bottom"])
+def test_every_home_buy_link_buys_on_the_first_tap(load, place):
+    p, nav = load()
+    p.locator(f'a[data-buy="{place}"]').tap()
+    assert result(p)[0] == [["Buy Click", {"placement": place}]]
+    assert nav == ["/buy/outlier"]
+
+
+@pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
 def test_boundary_requires_second_tap(load, path):
     p, nav = load(path)
     link = p.locator('a[href*="/buy/outlier?"]').first
@@ -208,16 +203,18 @@ def test_boundary_requires_second_tap(load, path):
         Date.now = () => Date.parse('2027-02-01T05:00:00Z');
         document.dispatchEvent(new Event('visibilitychange'));
     }, {once:true})""")
+    # M-014 and M-043, CEO 2026-12-21. test_first_tap_1221 reproduced
+    # the base dropping the first valid tap. Keep the price-boundary cancellation.
+    notes_shown = shown(p, path)
+    assert result(p) == [notes_shown, None, 0, 0] and nav == []
     link.tap()
-    assert result(p) == [[], None, 0, 0] and nav == []
-    # The second tap is the phone's first real one: the note, not the purchase.
+    assert result(p) == [notes_shown, None, 0, 0] and nav == []
     link.tap()
-    assert nav == [] and p.locator(".mac-buy-note").count() == 1
-    link.tap()
+    assert p.locator(".mac-buy-note").count() == len(notes_shown)
     events, stored, stamps, shares = result(p)
     assert nav == ["/buy/outlier"]
     if path == "/":
-        assert stored and events == [NOTE, ["Buy Click", {"placement": "hero"}]]
+        assert stored and events == notes_shown + [["Buy Click", {"placement": "hero"}]]
 
 
 @pytest.mark.parametrize("width", WIDTHS)
@@ -303,7 +300,7 @@ def test_cancelled_email(load):
     p, nav = load()
     p.evaluate("window.addEventListener('click', e => e.preventDefault())")
     p.locator(".hero-intro .mac-link-btn").tap()
-    assert result(p) == [[], None, 0, 0] and nav == []
+    assert result(p) == [shown(p), None, 0, 0] and nav == []
 
 
 @pytest.mark.parametrize("path", ["/", "/vs/outlier-vs-ollama/"])
@@ -325,11 +322,9 @@ def test_price_text_change_without_clock_jump(load):
         a.querySelector('[data-sale-offer]').firstChild.data = ', $99';
     }, {once:true})""")
     link.tap()
-    assert result(p) == [[], None, 0, 0] and nav == []
-    link.tap()  # the phone's note
-    assert result(p)[0] == [NOTE] and nav == []
+    assert result(p) == [shown(p), None, 0, 0] and nav == []
     link.tap()
-    assert result(p)[0] == [NOTE, ['Buy Click', {'placement':'hero'}]]
+    assert result(p)[0] == shown(p) + [['Buy Click', {'placement':'hero'}]]
     assert nav == ["/buy/outlier"]
 
 
@@ -342,12 +337,10 @@ def test_tap_safety_script_blocked_still_records(load, selector):
     link = p.locator(selector).first
     placement = link.evaluate("n => n.dataset.buy || n.closest('[id]').id")
     link.tap()
-    if selector == BUY:
-        # The phone's note comes first. Without the script, the page's own fallback records a Buy at once, and again on the tap that buys.
-        assert nav == [] and p.locator(".mac-buy-note").count() == 1
-        link.tap()
     events, stored, stamps, shares = result(p)
-    assert events[0] == ["Buy Click" if selector == BUY else "Download", {"placement": placement}]
+    notes_shown = shown(p)
+    assert events[:len(notes_shown)] == notes_shown
+    assert events[len(notes_shown)] == ["Buy Click" if selector == BUY else "Download", {"placement": placement}]
     assert nav == ["/buy/outlier" if selector == BUY else "/dl/outlier"]
 
 

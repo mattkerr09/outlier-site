@@ -16,6 +16,7 @@ from mac_pages_copy import BUYING_CHECKS, CHIP_NOTES, MAC_NOTES, RAM_NOTES, TIER
 from product_box import box, current_version, page_tag
 from sitemap_lastmod_from_content import main_text, sitemap_entries
 from stamp_sale_bar_version import SALE_BAR_TAG_PATTERN, sale_bar_tag
+from windows_switch import MAC_NOTE
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "https://outlier.host"
@@ -647,7 +648,7 @@ def render(page, day, version):
         f'  <p class="byline">Outlier · Figures as of <time datetime="{day}">{date_label}</time></p>\n'
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"
-        f'{page.body}</div></article>\n</main>\n{footer}\n<script src="/js/mac-only.js?v=20261216" defer></script>\n</body>\n</html>\n'
+        f'{page.body}</div></article>\n</main>\n{footer}\n{MAC_NOTE}\n</body>\n</html>\n'
     )
 
 

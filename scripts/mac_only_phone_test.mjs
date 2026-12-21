@@ -10,6 +10,7 @@
 // - a Mac: nothing at all.
 // CONTROL: MAC_ONLY_JS=<the 21 Nov js/mac-only.js> node scripts/mac_only_phone_test.mjs  -> every non-Mac case FAILs
 // (no phone button, and the lone a.cta's note lands after the whole page wrapper).
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -31,6 +32,9 @@ class Element {
     };
   }
   get href() { return this.attributes.href; }
+  set href(value) { this.attributes.href = value; }
+  hasAttribute(key) { return Object.hasOwn(this.attributes, key); }
+  getAttribute(key) { return this.attributes[key]; }
   get className() { return this.attributes.class || ''; }
   set className(value) { this.attributes.class = value; }
   get textContent() { return this.children.map(child => child.textContent).join(''); }
@@ -53,6 +57,11 @@ class Element {
     return child;
   }
   matches(selector) {
+    if (selector === 'a[href*="/buy/outlier"]') return this.tagName === 'A' && this.href.includes('/buy/outlier');
+    if (selector === 'a[data-buy-anyway]') return this.tagName === 'A' && this.hasAttribute('data-buy-anyway');
+    if (selector === 'a[data-windows-download]') return this.tagName === 'A' && this.hasAttribute('data-windows-download');
+    if (selector === 'a[data-phone-send]') return this.tagName === 'A' && this.hasAttribute('data-phone-send');
+    if (selector === '[data-pbox="top"]') return this.attributes['data-pbox'] === 'top';
     if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
     if (selector === 'a[href*=".dmg&"]') return this.tagName === 'A' && this.href.includes('.dmg&');
     if (selector.startsWith('.')) return this.classList.contains(selector.slice(1));
@@ -67,14 +76,15 @@ class Element {
     }
     return null;
   }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   querySelectorAll(selector) {
     return this.children.flatMap(child => child instanceof Element
       ? [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)] : []);
   }
-  addEventListener(name, handler, capture = false) { this.listeners[name] = { handler, capture }; }
+  addEventListener(name, handler, capture = false) { (this.listeners[name] ||= []).push({ handler, capture }); }
 }
 
-function fixture(navigator) {
+function fixture(navigator, pathname = '/phone-test/', schedule = setTimeout, windowsInstaller = false) {
   const document = new Element('document');
   document.documentElement = document.appendChild(new Element('html'));
   document.head = document.documentElement.appendChild(new Element('head'));
@@ -84,7 +94,12 @@ function fixture(navigator) {
   const links = [];
   const el = (parent, tag, attributes) => parent.appendChild(new Element(tag, attributes));
   const download = (parent, cls = 'btn') => { const a = el(parent, 'a', { class: cls, href: DMG }); links.push(a); return a; };
-  const buy = (parent, cls = 'btn') => { const a = el(parent, 'a', { class: cls, href: '/buy/outlier?src=test' }); links.push(a); return a; };
+  const buy = (parent, cls = 'btn') => {
+    const href = 'https://outlier.host/buy/outlier?src=' + cls.split(' ')[0] + '&ct=1&via=a%20b&via=c';
+    const a = el(parent, 'a', { class: cls, 'data-buy': cls, href });
+    links.push(a);
+    return a;
+  };
   const space = parent => parent.children.push({ textContent: ' ' });  // the " " between Download and Buy
 
   const skipped = ['nav', 'header', 'footer'].map(tag => { const c = el(body, tag); download(el(c, 'div')); return c; });
@@ -118,12 +133,25 @@ function fixture(navigator) {
   download(el(list, 'li'));
   expect.push(['list', wrap, list]);
 
+  // Buy with no Download beside it: a button row, then a price tier that must stay as it is on the home page only.
+  const buyRow = el(wrap, 'div', { class: 'cta-row' });
+  buy(buyRow, 'btn buy-only');
+  const tier = el(wrap, 'div', { class: 'tier' });
+  const tierBuy = buy(tier, 'btn tier-buy');
+  const expectBuy = [[wrap, buyRow], ...(pathname === '/' ? [] : [[tier, tierBuy]])];
+
+  if (windowsInstaller) el(wrap, 'a', { 'data-windows-download': '', href: '/dl/outlier?to=test.exe' });
   const events = [];
   const window = { plausible: (name, options) => events.push({ name, ...options }) };
-  const location = { pathname: '/phone-test/', href: 'https://outlier.host/phone-test/' };
+  const scripted = [];
+  let href = 'https://outlier.host' + pathname;
+  const location = { pathname, get href() { return href; }, set href(url) { scripted.push(url); href = url; },
+    assign(url) { this.href = url; }, replace(url) { this.href = url; } };
+  window.location = location;
+  window.open = url => scripted.push(url);
   const before = links.map(a => ({ ...a.attributes }));
-  runInNewContext(source, { document, navigator, window, location, setTimeout });
-  return { document, skipped, expect, links, before, events, window, location };
+  runInNewContext(source, { document, navigator, window, location, URL, setTimeout: schedule });
+  return { document, skipped, expect, expectBuy, links, before, events, window, location, scripted };
 }
 
 const mailto = url => 'mailto:?subject=' + encodeURIComponent('Outlier for Mac: download link') + '&body=' +
@@ -141,27 +169,77 @@ const cases = [
   { name: 'Mac', mac: true, navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel' } }
 ];
 
-for (const test of cases) {
+// Keep every capture handler. The base registers Buy and Download on the same document.
+function trace(test, path) {
+  const pending = [];
+  const f = fixture({ ...test.navigator }, path, fn => pending.push(fn));
+  const a = f.links.find(link => link.hasAttribute('data-buy'));
+  const markup = f.before[f.links.indexOf(a)].href;
+  const navigations = [], prevented = [], clickHrefs = [];
+  const tree = n => n instanceof Element
+    ? [n.tagName, n.attributes, n.type, n.rel, n.children.map(tree)] : n.textContent;
+  function snapshot() {
+    return structuredClone({ markup, navigations, prevented, clickHrefs, scripted: f.scripted, events: f.events,
+      notes: f.document.querySelectorAll('.mac-buy-note').length,
+      anyway: f.document.querySelectorAll('a[data-buy-anyway]').length,
+      dom: createHash('sha256').update(JSON.stringify(tree(f.document))).digest('hex') });
+  }
+  function tap() {
+    const e = { target: a, isTrusted: true, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    for (const node of [f.document, a]) {
+      for (const { handler } of node.listeners.click || []) handler(e);
+    }
+    clickHrefs.push(a.href);
+    prevented.push(e.defaultPrevented);
+    if (!e.defaultPrevented) navigations.push(a.href); // native anchor default
+    for (const fn of pending.splice(0)) fn();
+    return snapshot();
+  }
+  return [snapshot(), tap(), tap()];
+}
+
+if (process.argv.includes('--first-tap')) {
+  const traces = {};
+  for (const path of ['/', '/phone-test/']) {
+    traces[path] = Object.fromEntries(cases.map(test => [test.name, trace(test, path)]));
+  }
+  console.log(JSON.stringify(traces));
+} else for (const test of cases) {
   try {
     const kind = test.kind || test.name;
     const f = fixture({ ...test.navigator });
-    const notes = f.document.querySelectorAll('.mac-only-note');
+    // MISTAKES.md M-014 and M-043, CEO 2026-12-21: 08cd1cccc dropped
+    // tap one (test_first_tap_1221.py). Buy notes now precede any input.
+    const buyNotes = f.document.querySelectorAll('.mac-buy-note');
+    const notes = f.document.querySelectorAll('.mac-only-note').filter(n => !buyNotes.includes(n));
     const css = f.document.head.textContent;
     f.links.forEach((a, i) => assert.deepEqual(a.attributes, f.before[i], 'Download and Buy links are never changed'));
     for (const c of f.skipped) assert.equal(c.querySelectorAll('.mac-only-note').length, 0, 'skip nav, header and footer');
     if (test.mac) {
       assert.equal(notes.length, 0);
+      assert.equal(buyNotes.length, 0);
       assert.equal(css, '');
       assert.equal(f.document.documentElement.className, '');
       assert.deepEqual(f.document.listeners, {});
       console.log(`PASS ${test.name}`);
       continue;
     }
+    assert.equal(buyNotes.length, 2, 'a note under each Buy that has no Download note, before the first tap');
+    assert.equal(f.document.querySelectorAll('a[data-buy-anyway]').length, 0);
+    const withWindows = fixture({ ...test.navigator }, '/phone-test/', setTimeout, true);
+    const withWindowsNotes = withWindows.document.querySelectorAll('.mac-buy-note');
+    assert.equal(withWindowsNotes.length, kind === 'Windows' ? 0 : 2);
+    for (const n of withWindowsNotes) {
+      assert.ok(n.textContent.startsWith('Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'));
+    }
+    const shown = buyNotes.map(() => ({ name: 'Buy note shown', props: { platform: kind, page: '/phone-test/' }, interactive: false }));
+    assert.equal(JSON.stringify(f.events), JSON.stringify(shown));
     assert.equal(notes.length, f.expect.length, 'one note per Download group');
     assert.ok(f.document.documentElement.classList.contains('not-mac'));
     assert.ok(css.includes('html.not-mac .phone-link{display:none !important;}'), 'the pages\' own phone line hides');
     for (const [where, parent, follows] of f.expect) {
       const note = parent.children[parent.children.indexOf(follows) + 1];
+      assert.ok(!buyNotes.includes(note.nextSibling), `${where}: never the same sentence twice`);
       assert.ok(note && notes.includes(note), `${where}: the note sits right after Download/Buy`);
       assert.equal(note.attributes.role, 'note');
       const button = note.querySelectorAll('button')[0];
@@ -177,6 +255,20 @@ for (const test of cases) {
         assert.equal(note.textContent, 'Outlier runs on Apple Silicon Macs (macOS 15+). Not at your Mac? Send yourself the Mac link.');
       }
     }
+    const home = fixture({ ...test.navigator }, '/');
+    for (const [page, wanted] of [[f, 2], [home, 1]]) {
+      assert.equal(page.document.querySelectorAll('.mac-buy-note').length, wanted);
+      assert.equal(page.expectBuy.length, wanted);
+      for (const [parent, follows] of page.expectBuy) {
+        const note = parent.children[parent.children.indexOf(follows) + 1];
+        assert.equal(note.className, 'mac-only-note mac-buy-note');
+        assert.equal(note.attributes.role, 'note');
+        assert.equal(note.textContent, 'Outlier runs on Apple Silicon Macs (macOS 15+). Not at your Mac? Send yourself the Mac link.');
+        assert.equal(note.querySelectorAll('button')[0].className, 'mac-link-line');
+        assert.equal(note.querySelectorAll('a').length, 0);
+      }
+    }
+    assert.match(css, /\.mac-buy-note\{flex:0 0 auto;width:100%;\}/, 'no tall gap in a column card');
     if (test.phone) {
       // full width, outlined (not filled), 44 px tall
       assert.match(css, /\.mac-only-phone \.mac-link-btn\{display:block;width:100%;min-height:44px;/);
@@ -190,7 +282,8 @@ for (const test of cases) {
     let shared = null;
     const s = fixture({ ...test.navigator, share: data => { shared = data; return Promise.resolve(); } });
     s.window.kcCarry = url => url + '&carried=1';
-    s.document.querySelectorAll('.mac-only-note')[0].querySelectorAll('button')[0].listeners.click.handler({ isTrusted: true });
+    const downloadNote = s.document.querySelectorAll('.mac-only-note').find(n => !n.classList.contains('mac-buy-note'));
+    downloadNote.querySelectorAll('button')[0].listeners.click[0].handler({ isTrusted: true });
     await new Promise(r => setTimeout(r, 5));
     const from = test.phone ? 'phone-button' : 'mac-only-note';
     if (test.phone) {
@@ -199,15 +292,22 @@ for (const test of cases) {
     } else {
       assert.equal(JSON.stringify(shared), JSON.stringify({ title: 'Outlier for Mac',
         text: 'Outlier for Mac is free to start. Open this on your Mac to download it.', url: SHARE_URL + '&carried=1' }));
-      notes[0].querySelectorAll('button')[0].listeners.click.handler({ isTrusted: true });
+      notes[0].querySelectorAll('button')[0].listeners.click[0].handler({ isTrusted: true });
       await new Promise(r => setTimeout(r, 5));     // no share sheet: an email
       assert.equal(f.location.href, mailto(SHARE_URL));
     }
-    assert.equal(JSON.stringify(s.events), JSON.stringify([{ name: 'Send Mac Link', props: { from, platform: kind } }]));
+    assert.equal(JSON.stringify(s.events), JSON.stringify([...shown, { name: 'Send Mac Link', props: { from, platform: kind } }]));
 
-    assert.equal(f.document.listeners.click.capture, true);
+    shared = null;
+    s.document.querySelectorAll('.mac-buy-note')[0].querySelectorAll('button')[0].listeners.click[0].handler({ isTrusted: true });
+    await new Promise(r => setTimeout(r, 5));
+    assert.equal(shared.url, SHARE_URL + '&carried=1');
+    assert.equal(JSON.stringify(s.events.at(-1)), JSON.stringify({ name: 'Send Mac Link', props: { from: 'mac-only-note', platform: kind } }));
+
+    assert.equal(f.document.listeners.click.length, 1, 'only the Download watcher remains');
+    assert.equal(f.document.listeners.click[0].capture, true);
     const hero = f.links[0];
-    f.document.listeners.click.handler({ isTrusted: true, target: hero.appendChild(new Element('svg')) });
+    f.document.listeners.click[0].handler({ isTrusted: true, target: hero.appendChild(new Element('svg')) });
     await new Promise(r => setTimeout(r, 5));
     assert.equal(JSON.stringify(f.events.at(-1)), JSON.stringify({ name: 'Download non-Mac', props: { platform: kind, page: '/phone-test/' } }));
     console.log(`PASS ${test.name}`);
