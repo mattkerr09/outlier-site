@@ -3,7 +3,7 @@
 let timer,d=document;
 function update(){
 let t=Date.now(),rows=[[1796545004000,1798174800000,"$19.50",", 50% off, $19.50 until December 24","$48.50 once through December 24"],[1798779600000,1801458000000,"$26.13",", 33% off, $26.13 until January 31","$64.99 once through January 31"]],
-[,,p,h,b]=rows.find(([s,e])=>s<=t&&t<e)||[0,0,...["$39", "", "$79 once"]];
+[,,p,h,b]=rows.find(([s,e])=>s<=t&&t<e)||[0,0,...["$39", "", "$69 once"]];
 clearTimeout(timer);
 let next=rows.flatMap(([s,e])=>[s,e]).find(x=>x>t);
 if(next)timer=setTimeout(update,Math.min(next-t,2147483647));

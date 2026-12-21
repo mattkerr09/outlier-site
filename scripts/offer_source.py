@@ -8,8 +8,9 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-# The kit has no bundle SKU. This is the checkout cap in cents.
-BUNDLE_CAP = 7900
+# The kit has no bundle SKU. This is the after-sale bundle price in cents, as the shared Buy page charges it:
+# a $97 cart less $28 with ALLTHREE (worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800).
+BUNDLE_CAP = 6900
 # Crisp lists at $19 (Dodo 1900, the hub's BUNDLE_LIST_CENTS and the kit master). The site's own sale-bar.js still carries
 # 2900 for Crisp, and any edit to that served file retags every page, so the bundle total takes Crisp's price from here.
 CRISP_LIST_CENTS = 1900
