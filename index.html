@@ -217,6 +217,8 @@
     .hero .cta-row{justify-content:flex-start;}
     .hero-top-cta [data-buy="hero"]{white-space:normal;text-align:center;line-height:1.3;max-width:100%;}
     .hero-top-cta [data-buy="hero"] > .btn-label{min-width:0;}
+    /* Buy keeps its place beside Download: its label wraps instead of dropping to a second row. */
+    @media (min-width:561px){.hero-top-cta [data-buy="hero"]{max-width:calc(100% - 17.5rem);}}
     .hero h1{max-width:19ch;}
     .hero .showcase{margin-left:0;margin-right:0;max-width:none;}
     .hero .showcase figcaption{text-align:center;}
@@ -227,13 +229,15 @@
       .hero .wrap > .eyebrow{order:0;align-self:flex-start;}
       .hero .wrap > .future-line{order:1;margin-top:1.25rem;}
       .hero .wrap > .hero-shot{order:1;}
+      .hero .wrap > .nosub{order:2;}
       .hero-intro > .hero-top-cta,.hero-intro > .mac-only-note,.hero-intro > .hero-price,
       .hero-intro > .trust,.hero-intro > .phone-link,.hero-intro > .win-link{order:1;}
     }
     .hero-intro{display:contents;}
     .hero-intro > h1{order:1;}
-    .hero-intro > .hero-maker,.hero-intro > .hero-proof{order:3;}
-    .hero-intro > .hero-details{order:1;margin:.65rem 0 0;color:var(--text-mid);}
+    .hero .wrap > .hero-more{order:3;margin-top:1.6rem;}
+    .hero-details{margin:.65rem 0 0;color:var(--text-mid);}
+    .hero-more > .hero-after{margin-top:.65rem;}
     .hero-details p + p{margin-top:.25rem;}
     .hero-details a{color:var(--v0);text-decoration:underline;text-underline-offset:2px;}
     .trust{margin-top:1.2rem;font-family:var(--mono);font-size:0.77rem;color:var(--text-dim);letter-spacing:.01em;}
@@ -267,19 +271,21 @@
       .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 3;}
       .hero-intro > h1{margin-bottom:0;
         font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
-      .hero-intro > .hero-top-cta{margin-top:1rem;}
-      .hero-intro > .hero-maker{margin-top:1.6rem;}
-      .hero-intro > .hero-proof{margin-top:1rem;}
+      .hero-intro > .hero-top-cta{margin-top:1rem;row-gap:.6rem;}
+      .hero-intro > .win-link{margin-top:.35rem;}
+      .hero-more > .hero-maker{margin-top:1.6rem;}
+      .hero-more > .hero-proof{margin-top:1rem;}
       .hero .wrap > .hero-shot{grid-column:2;grid-row:2;margin:.5rem 0 0;}
       .hero .wrap > .future-line{grid-column:2;grid-row:3;margin:1.1rem 0 0;max-width:none;}
-      .hero .wrap > p.sub{grid-column:2;grid-row:4;margin:.9rem 0 1.1rem;max-width:none;}
+      .hero .wrap > p.sub{grid-column:2;grid-row:6;margin:1.6rem 0 0;max-width:none;}
+      .hero .wrap > .hero-more{grid-column:1;grid-row:6;}
       /* The cards share a row, with the price on the left away from the chat button. */
       .hero .wrap > .nosub{grid-row:5;margin:1rem 0 0;max-width:none;}
       .hero .wrap > [data-price-card]{grid-column:1;}
       .hero .wrap > .nosub.whypay{grid-column:2;}
-      .hero .showcase{grid-column:1 / -1;grid-row:6;}
-      .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:7;}
-      .hero .wrap > .checks{grid-column:1 / -1;grid-row:8;}
+      .hero .showcase{grid-column:1 / -1;grid-row:7;}
+      .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:8;}
+      .hero .wrap > .checks{grid-column:1 / -1;grid-row:9;}
     }
     .real-screens{margin:1.5rem 0 0;}
     .real-screens ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;}
@@ -1171,7 +1177,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
           Download for Mac
         </a>
-        <p class="hero-fits">Free to start: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both).</p>
         <a class="btn btn-ghost" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" rel="noopener noreferrer nofollow"><span class="btn-label">Buy Outlier Pro<span data-sale-offer>, 50% off, $19.50 until December 24</span></span></a>
         <p class="hero-fund">Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
         <nav class="hero-jobs" aria-label="Start with the job you need Outlier for">
@@ -1179,31 +1184,12 @@
           <a class="hero-job" data-job="no-data-centers" href="/learn/fighting-data-centers/">No data centers</a>
           <a class="hero-job" data-job="coding-offline" href="/run/offline-ai-coding-apple-silicon/">Coding offline</a>
         </nav>
-        <p class="hero-after">After you pay, Dodo Payments emails you a license key. Paste it into Outlier under Settings, then License, and Pro unlocks.</p>
-        <p class="hero-who">For people who want AI chat on a Mac or Windows PC and a coding assistant on a Mac, and to keep client files or code on their own disk.</p>
-      </div>
-      <div class="hero-details">
-        <p><a href="/pricing/">Free: Nano and Lite, 8K context. Pro on Mac, <span data-pbox-regular>$19.50 once</span>: the 27B and 397B models, the coding agent, 128K context.</a></p>
-        <p>Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">On 18 Aug 2026, 0 of 21 socket samples left the Mac.</a></p>
-      <p>Join the movement: fight data centers, data-centerless AI. <a href="/learn/fighting-data-centers/">What one Mac changes, and what it doesn't.</a></p>
       </div>
       <p class="hero-price">Free to download. Pro is <span data-pbox-regular>$19.50 once</span>, with a 30-day refund.</p>
       <p class="trust">v1.11.1022 · Free · M1 or newer · macOS 15+ · 277 MB</p>
       <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
       <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>.</p>
         <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
-        <!-- The benchmark did not record whether the network was on. -->
-      <div class="hero-maker reveal d2 in">
-        <p class="maker-line">I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 92.6 tokens a second.</p>
-        <p class="maker-src">Outlier 1.11.1020, measured 22 Nov 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
-      </div>
-      <!-- Link the benchmark figures to the pages that show how they were measured. -->
-      <div class="hero-proof reveal d2 in">
-        <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
-        <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
-        <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
-        <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
-      </div>
     </div>
       <p class="future-line reveal d2 in">AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.</p>
     <p class="sub reveal d2 in">With Pro, Outlier can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends. Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
@@ -1245,6 +1231,30 @@
       </div>
 
     <!-- product render: Outlier chat, on macOS -->
+    <!-- 2026-12-21: on 2 December Buy sat beside Download and the price card came right after the buttons. The lines added
+         since then stay on the page, word for word, but below the card. -->
+    <div class="hero-more">
+      <p class="hero-fits">Free to start: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both).</p>
+      <p class="hero-after">After you pay, Dodo Payments emails you a license key. Paste it into Outlier under Settings, then License, and Pro unlocks.</p>
+      <p class="hero-who">For people who want AI chat on a Mac or Windows PC and a coding assistant on a Mac, and to keep client files or code on their own disk.</p>
+      <div class="hero-details">
+        <p><a href="/pricing/">Free: Nano and Lite, 8K context. Pro on Mac, <span data-pbox-regular>$19.50 once</span>: the 27B and 397B models, the coding agent, 128K context.</a></p>
+        <p>Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">On 18 Aug 2026, 0 of 21 socket samples left the Mac.</a></p>
+      <p>Join the movement: fight data centers, data-centerless AI. <a href="/learn/fighting-data-centers/">What one Mac changes, and what it doesn't.</a></p>
+      </div>
+        <!-- The benchmark did not record whether the network was on. -->
+      <div class="hero-maker reveal d2 in">
+        <p class="maker-line">I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 92.6 tokens a second.</p>
+        <p class="maker-src">Outlier 1.11.1020, measured 22 Nov 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
+      </div>
+      <!-- Link the benchmark figures to the pages that show how they were measured. -->
+      <div class="hero-proof reveal d2 in">
+        <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
+        <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
+      </div>
+    </div>
     <figure class="showcase reveal d2 in">
       <div class="macwin">
         <div class="macbar">

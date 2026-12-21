@@ -210,7 +210,8 @@ def test_three_job_chips_go_to_their_own_pages_and_are_counted():
 def test_the_job_chips_sit_in_the_first_screen_button_row_under_the_funding_line():
     h = hero()
     assert h.index('class="hero-fund"') < h.index('class="hero-jobs"') < h.index('class="hero-after"') < h.index('class="hero-who"')
-    assert h.index('class="hero-jobs"') < h.index('class="hero-details"') < h.index('class="hero-price"')   # the pinned details-then-price run is untouched
+    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): the price line and the price card come before the detail lines, as on 2 December.
+    assert h.index('class="hero-jobs"') < h.index('class="hero-price"') < h.index("data-price-card") < h.index('class="hero-details"')
     assert 'class="hero-jobs"' in row()
 
 

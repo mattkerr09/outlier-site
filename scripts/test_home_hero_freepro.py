@@ -15,10 +15,12 @@ MEASUREMENT = "/data/outlier-tier-benchmarks-2026-08/"
 
 def check(page, pricing, measurement):
     markup = hero(page)
-    details = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*'
-                        r'<div class="hero-details">\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*</div>',
+    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): the three lines sit in the block
+    # below the price card, so the card is back where it was on 2 December.
+    details = re.search(r'data-price-card>.*?<div class="hero-more">\s*<p class="hero-fits">[^<]*</p>\s*'
+                        r'<p class="hero-after">[^<]*</p>\s*<p class="hero-who">[^<]*</p>\s*<div class="hero-details">\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*</div>',
                         markup, re.S)
-    assert details, "expected the three lines directly after the hero buttons"
+    assert details, "expected the three lines at the top of the block below the price card"
     plans, proof, movement = details.groups()
     price = re.search(REGULAR_PRICE, markup)
     assert price and price[1] == current().once, "missing the current price below the hero buttons"

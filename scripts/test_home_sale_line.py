@@ -154,13 +154,16 @@ def test_home_has_only_one_hero_offer():
     tag, markup = hero_buy(page)
     assert tag == BUY_TAG
     # 16 Dec (CEO lever L13): Download is the first button, so the offer sits in the second one, then the funding line.
-    # 18 Dec (CEO, Matthew): one plain-words line (free, no account, which Macs) sits under Download and before the Buy button.
+    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): Buy follows Download with nothing between them, as on
+    # 2 December. The 18 Dec plain-words line (free, no account, which Macs) opens the block below the price card; the version
+    # line above the card still says free, M1 or newer and macOS 15+.
     assert re.search(
         r'<div class="cta-row hero-top-cta">\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
-        r'<p class="hero-fits">[^<]*</p>\s*'
         + re.escape(tag + markup) + r'</a>\s*<p class="hero-fund">',
         hero(page), re.S,
     )
+    assert re.search(r'<div class="hero-more">\s*<p class="hero-fits">[^<]*no account[^<]*</p>', hero(page))
+    assert re.search(r'<p class="trust">[^<]*Free[^<]*M1 or newer[^<]*macOS 15\+', hero(page))
 
 
 def test_hero_offer_shares_the_buy_label_text_flow():
@@ -193,7 +196,9 @@ def test_hero_holiday_offer_joins_the_buy_label():
     assert result == [[False, HOLIDAY, "Buy Outlier Pro, 50% off, $19.50 until December 24"]]
 
 
-@pytest.mark.parametrize("width, lines", [(375, 2), (1280, 1)])
+# 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): Buy is beside Download again, as on 2 December, so its label takes
+# two lines on a computer instead of a row of its own.
+@pytest.mark.parametrize("width, lines", [(375, 2), (1280, 2)])
 def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
     if not chrome:
