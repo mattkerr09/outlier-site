@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 from html import unescape
 from pathlib import Path
 import re
@@ -25,6 +26,21 @@ from touch_dateline import JSONLD, META
 
 BOX_ONLY_PAGES = {"privacy.html", "terms.html", "404.html"}
 TAG = '<script src="/js/offer-price.js" defer></script>\n'
+# Cloudflare and the visitor's browser keep /js/offer-price.js for four hours (max-age=14400), and an old copy rewrites the
+# bundle price in the browser. A page that carries the bundle span names the script by its content hash, as sale-bar.js does,
+# so a changed script is a new URL (2026-12-21: the corrected bundle price was turned back into the old one by a cached script).
+LOADER = re.compile(r'<script src="/js/offer-price\.js(?:\?v=[0-9a-f]{8})?" defer></script>\n?')
+
+
+def bundle_loader():
+    digest = hashlib.sha256(javascript().encode('utf-8')).hexdigest()[:8]
+    return TAG.replace('offer-price.js"', f'offer-price.js?v={digest}"')
+
+
+def loader(text):
+    return bundle_loader() if 'data-bundle-price' in text else TAG
+
+
 PRICE = r'\$\d+(?:\.\d\d)?'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
                      r'(?=[ >])[^<>]*>(?:: | of |Buy Outlier Lifetime Licence: )?)' + PRICE)
@@ -98,10 +114,10 @@ def render(text, offer, name=None):
     text = LINE.sub(sale_line(offer), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
-    text = text.replace(TAG, "")
+    text = LOADER.sub("", text)
     if name is None or wants_space(name):
         text = add_space(text)
-    return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
+    return text.replace("<head>", "<head>\n" + loader(text).rstrip(), 1)
 
 
 def dated(text, day, name):
@@ -113,7 +129,7 @@ def dated(text, day, name):
     if not JSONLD.search(text):
         schema = '<script type="application/ld+json">{"@context":"https://schema.org",' \
                  '"@type":"WebPage","dateModified":"' + day + '"}</script>\n'
-        text = text.replace(TAG, TAG + schema, 1)
+        text = LOADER.sub(lambda m: m[0].rstrip('\n') + '\n' + schema, text, count=1)
     text = re.sub(r'Last updated <time datetime="[^"]+">[^<]+</time>',
                   f'Last updated <time datetime="{day}">{day}</time>', text)
     text = re.sub(r'(?:Last updated |(?<=class="updated-pill">)Updated )'
@@ -161,7 +177,7 @@ def main():
         count += 1
         carriers += sum(len(rx.findall(marked)) for rx in (PRODUCT, HERO, PACK, LINE))
         new = render(raw, offer, name)
-        if new.count(TAG) != 1:
+        if len(LOADER.findall(new)) != 1:
             raise ValueError(f'{name}: missing offer loader')
         if new != raw:
             keep = name in OFFER_PAGES

@@ -11,7 +11,7 @@ import sys
 import pytest
 
 import apply_offer
-from apply_offer import HERO, LINE, PACK, PRODUCT, TAG, assigned, pages, render, unmarked
+from apply_offer import HERO, LINE, LOADER, PACK, PRODUCT, assigned, loader, pages, render, unmarked
 from offer_source import ROOT, current, javascript, offer_at
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
@@ -60,7 +60,7 @@ def test_static_inventory():
         count += 1
         total += len(PRODUCT.findall(raw)) + len(HERO.findall(raw)) + len(LINE.findall(raw)) + len(PACK.findall(raw))
         missed = unmarked(name, raw)
-        if missed or render(raw, offer, name) != raw or raw.count(TAG) != 1:
+        if missed or render(raw, offer, name) != raw or len(LOADER.findall(raw)) != 1:
             bad[name] = len(missed) + sum(offer.price not in m[0] for m in PRODUCT.finditer(raw))
     assert not bad, f"{len(bad)} pages, {sum(bad.values())} unmarked or stale Pro amounts: {list(bad)[:5]}"
     assert count >= 291 and total >= 633 + sum(ROOT_PRICES.values())
@@ -187,7 +187,7 @@ def test_browser(tmp_path):
     # Inject only the two production scripts under a controlled clock.
     fixtures = {}
     for name, raw in documents():
-        assert raw.count(TAG) == 1 and '<head>\n' + TAG in raw, name
+        assert len(LOADER.findall(raw)) == 1 and '<head>\n' + loader(raw) in raw, name
         fixtures[name] = re.sub(r'<script(?! type="application/ld\+json")[^>]*>.*?</script>'
                                 r'|<style[^>]*>.*?</style>', '', raw, flags=re.S)
     payload = json.dumps([fixtures, TIMES, (ROOT / 'js/offer-price.js').read_text(),

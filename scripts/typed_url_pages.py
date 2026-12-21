@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
-from apply_offer import TAG, render, sale_line  # noqa: E402
+from apply_offer import TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
@@ -215,8 +215,8 @@ def pricing_faq(privacy_box: str) -> str:
 
 
 def bundle_sale_script() -> str:
-    """The same deferred loader owns the bundle and the single licence."""
-    return TAG
+    """The same deferred loader owns the bundle and the single licence. Its address carries the script's content hash."""
+    return bundle_loader()
 
 
 def strip_page(path: str, text: str) -> str:
