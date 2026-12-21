@@ -56,16 +56,22 @@
       });
     }, true);
   }
-  // On a page that offers Windows its own installer, a Windows visitor's Download buttons name Windows and get that file
-  // (CEO, 21 Dec: the menu, hero and pricing buttons said "Download for Mac"). The address is the one on the page's own
-  // Windows button, so a page without one, or a site with the Windows release switched off, is left alone.
+  // On a page that offers Windows its own installer, a Windows visitor's Download buttons name Windows and get that file, and
+  // the short requirement line beside them names Windows too. The address is the one on the page's own Windows button, so a
+  // page without one, or a site with the Windows release switched off, is left alone. Links are read as addresses, not text:
+  // on a tagged visit (?utm_source=...) js/tap-safety.js has already re-encoded them.
   function offerWindows() {
-    var exe = /[?&]to=([^&]+\.exe)/.exec(winLink.href);
-    if (!exe) return;
-    function words(s) { return s.replace(/\bfor (Mac|macOS)\b/, 'for Windows').replace(/\s*\(\d+ MB\)/, ''); }
-    function relabel(node) {
+    var exe = new URL(winLink.href, location.href).searchParams.get('to');
+    if (!/\.exe$/.test(exe || '')) return;
+    function button(s) { return s.replace(/\bfor (Mac|macOS)\b/, 'for Windows').replace(/\s*\(\d+ MB\)/, ''); }
+    function caption(s) {
+      return s.replace(/macOS 15\+\. (?=Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
+        .replace(/M1 or newer · macOS 15\+(?: \(free update\))?(?: · \d+ MB)?/, 'Windows 10 22H2 or 11 · 64-bit with AVX2')
+        .replace(/(AVX2\.) Intel Macs are not supported\./, '$1');
+    }
+    function reword(node, words) {
       if (node.nodeType === 3) { var s = words(node.nodeValue); if (s !== node.nodeValue) node.nodeValue = s; }
-      else Array.prototype.forEach.call(node.childNodes, relabel);
+      else Array.prototype.forEach.call(node.childNodes, function (n) { reword(n, words); });
     }
     Array.prototype.forEach.call(links, function (a) {
       var row = a.parentNode, beside = Array.prototype.slice.call(row.children);
@@ -77,14 +83,17 @@
         }
         return;
       }
-      a.setAttribute('href', a.getAttribute('href')
-        .replace(/([?&]src=)([^&]*)/, function (_, key, tag) { return key + tag.slice(0, 52).replace(/-+$/, '') + '-windows'; })
-        .replace(/https:\/\/github\.com\/[^&]*\.dmg/, function () { return exe[1]; }));
+      var url = new URL(a.href, location.href), tag = url.searchParams.get('src');
+      if (!/\.dmg$/.test(url.searchParams.get('to') || '')) return;   // not a counted installer link: its label stays true
+      url.searchParams.set('to', exe);
+      if (tag) url.searchParams.set('src', tag.slice(0, 52).replace(/-+$/, '') + '-windows');
+      a.setAttribute('href', url.href);
       a.setAttribute('data-windows-download', '');
       var name = a.getAttribute('aria-label');
-      if (name) a.setAttribute('aria-label', words(name));
-      relabel(a);
+      if (name) a.setAttribute('aria-label', button(name));
+      reword(a, button);
     });
+    Array.prototype.forEach.call(document.querySelectorAll('p, .payterms-sub'), function (p) { reword(p, caption); });
   }
   if (kind === 'Windows' && win) { offerWindows(); watchMacClicks(); return; }
   function macUrl() {

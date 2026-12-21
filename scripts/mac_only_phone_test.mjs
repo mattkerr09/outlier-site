@@ -212,7 +212,7 @@ function trace(test, path) {
 function windowsLabels(test) {
   const EXE = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier_9.8.7_x64-setup.exe';
   const MAC = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier-9.8.7-arm64.dmg';
-  const build = (navigator, exe = EXE) => {
+  const build = (navigator, exe = EXE, tagged = false) => {
     const document = new Element('document');
     document.documentElement = document.appendChild(new Element('html'));
     document.head = document.documentElement.appendChild(new Element('head'));
@@ -233,25 +233,44 @@ function windowsLabels(test) {
     row.children.push(new Text(' '));
     const win = exe && button(row, 'Download for Windows', { 'data-windows-download': '', href: `https://outlier.host/dl/outlier?src=box-windows&to=${exe}` });
     const buy = button(row, 'Buy Pro', { href: 'https://outlier.host/buy/outlier?src=box' });
+    const captions = ['v9.8.7 · Free · M1 or newer · macOS 15+ · 277 MB', 'M1 or newer · macOS 15+ (free update) · 277 MB',
+      'Free · M1 or newer · macOS 15+ (free update) · 277 MB. Intel Macs are not supported. Pro is ',
+      '. macOS 15+. Refund window: 30 days.', 'Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11.', 'It needs macOS 15+.']
+      .map(text => { const p = body.appendChild(new Element('p')); p.textContent = text; return p; });
+    // js/tap-safety.js rewrites every hub link through URL on a tagged visit, before this script runs.
+    if (tagged) for (const a of [nav, hero, mac, win]) {
+      const url = new URL(a.href);
+      url.searchParams.set('ls', 'google');
+      a.setAttribute('href', url.href);
+    }
     const location = { pathname: '/', href: 'https://outlier.host/' };
     runInNewContext(source, { document, navigator: { ...navigator }, window: { location }, location, URL, setTimeout });
-    return { nav, hero, row, mac, win, buy, links: row.children.filter(n => n instanceof Element && n.tagName === 'A') };
+    return { captions: captions.map(p => p.textContent), nav, hero, row, mac, win, buy, links: row.children.filter(n => n instanceof Element && n.tagName === 'A') };
   };
   const p = build(test.navigator);
   assert.equal(p.mac.href, `https://outlier.host/dl/outlier?src=box&to=${MAC}`, 'the Mac button in a row with both stays');
   assert.equal(p.mac.textContent, 'Download for Mac');
   if (test.name !== 'Windows') {
     assert.equal(p.nav.textContent, 'Download for Mac');
+    assert.ok(!p.captions.some(text => text.includes('AVX2')));
     assert.ok(p.nav.href.includes('.dmg') && p.hero.href.includes('.dmg'));
     assert.deepEqual(p.links, [p.mac, p.win, p.buy]);
     return;
   }
   assert.equal(p.nav.textContent, 'Download for Windows');
   assert.equal(p.nav.getAttribute('aria-label'), 'Download for Windows, in the menu bar');
-  assert.equal(p.nav.href, `https://outlier.host/dl/outlier?src=home-nav-windows&to=${EXE}&ls=abc`);
   assert.equal(p.hero.textContent, ' Download for Windows ', 'the Mac file size goes with the Mac file');
   assert.equal(p.hero.children[0].tagName, 'SVG', 'the icon stays');
-  assert.equal(p.hero.href, `https://outlier.host/dl/outlier?src=home-top-windows&to=${EXE}`);
+  const parts = a => Object.fromEntries(new URL(a.href).searchParams);
+  assert.deepEqual(parts(p.nav), { src: 'home-nav-windows', to: EXE, ls: 'abc' });
+  assert.deepEqual(parts(p.hero), { src: 'home-top-windows', to: EXE });
+  const tagged = build(test.navigator, EXE, true);
+  assert.deepEqual(parts(tagged.nav), { src: 'home-nav-windows', to: EXE, ls: 'google' }, 'a tagged visit gets the same file');
+  assert.deepEqual(parts(tagged.hero), { src: 'home-top-windows', to: EXE, ls: 'google' });
+  assert.equal(tagged.nav.textContent, 'Download for Windows');
+  assert.deepEqual(p.captions, ['v9.8.7 · Free · Windows 10 22H2 or 11 · 64-bit with AVX2', 'Windows 10 22H2 or 11 · 64-bit with AVX2',
+    'Free · Windows 10 22H2 or 11 · 64-bit with AVX2. Pro is ', '. Windows 10 22H2 or 11, 64-bit with AVX2. Refund window: 30 days.',
+    'Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11.', 'It needs macOS 15+.'], 'the line beside the button names Windows');
   assert.deepEqual(p.links, [p.win, p.mac, p.buy], 'Windows first where both are offered');
   const off = build(test.navigator, null);
   assert.equal(off.nav.textContent, 'Download for Mac', 'no Windows button on the page: nothing is promised');
