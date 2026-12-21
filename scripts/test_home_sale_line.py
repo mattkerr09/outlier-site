@@ -27,12 +27,14 @@ TIMES = (
     ("2026-12-06T08:16:43.999Z", ""),
     ("2026-12-06T08:16:44Z", HOLIDAY),
     ("2026-12-15T12:00:00Z", HOLIDAY),
-    ("2026-12-25T04:59:59Z", HOLIDAY),
-    ("2026-12-25T04:59:59.999Z", HOLIDAY),
-    ("2027-01-01T05:00:00Z", NEW_YEAR),
+    ("2026-12-25T04:59:58.999Z", HOLIDAY),
+    # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
+    # Each sale ends when Dodo stops taking its code (kit PORT-2026-12-16-last-second.md, 20 Dec update).
+    ("2026-12-25T04:59:59Z", ""),
+    ("2026-12-25T05:00:00Z", NEW_YEAR),
     ("2027-01-15T12:00:00Z", NEW_YEAR),
-    ("2027-02-01T04:59:59Z", NEW_YEAR),
-    ("2027-02-01T04:59:59.999Z", NEW_YEAR),
+    ("2027-02-01T04:59:58.999Z", NEW_YEAR),
+    ("2027-02-01T04:59:59Z", ""),
     ("2027-02-01T05:00:00Z", ""),
 )
 

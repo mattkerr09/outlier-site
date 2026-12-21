@@ -28,7 +28,7 @@ BANNED = re.compile(
     re.I,
 )
 APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
-LIST_PRICES = ("$29 once.", "$39 once.")
+LIST_PRICES = ("$19 once.", "$39 once.")  # Crisp lists at $19 since 18 Dec 2026 (dodo-facts.json 1900, kit 3ee7715a10)
 HOLIDAY_LINES = ("Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 24 at midnight Eastern.",) * 2
 NEW_YEAR_LINES = ("New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
 
@@ -156,12 +156,13 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
             ("2026-12-06T08:16:43.999Z", LIST_PRICES),
             ("2026-12-06T08:16:44Z", HOLIDAY_LINES),
             ("2026-12-06T09:00:00Z", HOLIDAY_LINES),
-            ("2026-12-25T04:59:59Z", HOLIDAY_LINES),
-            ("2026-12-25T04:59:59.001Z", HOLIDAY_LINES),
-            ("2026-12-25T04:59:59.999Z", HOLIDAY_LINES),
-            ("2027-01-01T05:00:00Z", NEW_YEAR_LINES),
-            ("2027-02-01T04:59:59Z", NEW_YEAR_LINES),
-            ("2027-02-01T04:59:59.999Z", NEW_YEAR_LINES),
+            ("2026-12-25T04:59:58.999Z", HOLIDAY_LINES),
+            # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
+            # Each sale ends when Dodo stops taking its code (kit PORT-2026-12-16-last-second.md, 20 Dec update).
+            ("2026-12-25T04:59:59Z", LIST_PRICES),
+            ("2026-12-25T05:00:00Z", NEW_YEAR_LINES),
+            ("2027-02-01T04:59:58.999Z", NEW_YEAR_LINES),
+            ("2027-02-01T04:59:59Z", LIST_PRICES),
             ("2027-02-01T05:00:00Z", LIST_PRICES),
             ("2027-02-01T08:00:00Z", LIST_PRICES),
         ):

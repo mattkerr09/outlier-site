@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 from tap_space import add_space, wants_space
-from offer_source import BUNDLE, COPY, PAID, ROOT, STANDARD, SALES, javascript, offer_at, offer_date
+from offer_source import BUNDLE, COPY, DATED, PAID, ROOT, STANDARD, SALES, javascript, offer_at, offer_date
 from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
 
@@ -106,7 +106,8 @@ def render(text, offer, name=None):
     """Keep the page byte-for-byte outside the marked fields and loader."""
     def metadata(match):
         s = re.sub(COPY, lambda m: m[1] + offer.price, match[0])
-        s = re.sub(PAID, lambda m: m[1] + offer.price[1:], s)
+        s = re.sub(PAID, lambda m: m[1] + offer.schema, s)
+        s = re.sub(DATED, lambda m: m[1] + (offer.until and ' ' + offer.until), s)
         return re.sub(BUNDLE, lambda m: m[1] + offer.bundle, s)
 
     text = META_COPY.sub(metadata, mark_box(text))
@@ -186,7 +187,8 @@ def main():
             changes[path] = new
 
     llms = ROOT / "llms.txt"
-    copy, n = re.subn(PRICE + r'(?= once(?:, activates|\.))', offer.price, llms.read_text())
+    copy, n = re.subn(PRICE + r' once(?: until [A-Za-z]+ \d+)?(?=, activates|\.)',
+                      offer.once + (offer.until and ' ' + offer.until), llms.read_text())
     if n != 2:
         raise ValueError("Review llms.txt price lines")
     for path, new in [(llms, copy), (ROOT / 'js/offer-price.js', javascript())]:

@@ -65,7 +65,7 @@
     if (!/\.exe$/.test(exe || '')) return;
     function button(s) { return s.replace(/\bfor (Mac|macOS)\b/, 'for Windows').replace(/\s*\(\d+ MB\)/, ''); }
     function caption(s) {
-      return s.replace(/macOS 15\+\. (?=Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
+      return s.replace(/macOS 15\+(?:, Apple silicon)?\. (?=Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
         .replace(/M1 or newer · macOS 15\+(?: \(free update\))?(?: · \d+ MB)?/, 'Windows 10 22H2 or 11 · 64-bit with AVX2')
         .replace(/(AVX2\.) Intel Macs are not supported\./, '$1');
     }

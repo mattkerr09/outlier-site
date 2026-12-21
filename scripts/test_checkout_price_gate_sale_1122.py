@@ -185,6 +185,8 @@ def test_sale_copy(name):
     else:
         check_no_sale_copy(text)
         assert "Checkout charges the sale price." not in text
-        assert strip_llms(f"Pro adds every model for {current().once}." + LLMS_SENTENCE) in text
+        # CEO, 21 Dec 2026: a sale price says when it ends, so an assistant never repeats it as the regular price.
+        price = " ".join(filter(None, (current().once, current().until)))
+        assert strip_llms(f"Pro adds every model for {price}." + LLMS_SENTENCE) in text
         pricing = text.split("## Pricing", 1)[1].split("\n## ", 1)[0]
-        assert f"{current().once}, activates on up to 3 Macs, 30-day money-back guarantee." in pricing
+        assert f"{price}, activates on up to 3 Macs, 30-day money-back guarantee." in pricing

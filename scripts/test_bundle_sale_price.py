@@ -32,13 +32,13 @@ TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
     "2026-12-06T09:00:00Z": HOLIDAY,
-    "2026-12-25T04:59:59Z": HOLIDAY,
-    "2026-12-25T04:59:59.001Z": HOLIDAY,
-    "2026-12-25T04:59:59.999Z": HOLIDAY,
-    "2027-01-01T05:00:00Z": NEWYEAR,
-    "2027-02-01T04:59:59Z": NEWYEAR,
-    "2027-02-01T04:59:59.001Z": NEWYEAR,
-    "2027-02-01T04:59:59.999Z": NEWYEAR,
+    "2026-12-25T04:59:58.999Z": HOLIDAY,
+    # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
+    # Each sale ends when Dodo stops taking its code (kit PORT-2026-12-16-last-second.md, 20 Dec update).
+    "2026-12-25T04:59:59Z": REGULAR,
+    "2026-12-25T05:00:00Z": NEWYEAR,
+    "2027-02-01T04:59:58.999Z": NEWYEAR,
+    "2027-02-01T04:59:59Z": REGULAR,
     "2027-02-01T05:00:00Z": REGULAR,
 }
 LINKS = re.compile(rb"<a(?=[\s>])[^>]*>.*?</a>|<link(?=[\s/>])[^>]*>", re.I | re.S)

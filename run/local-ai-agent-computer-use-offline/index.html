@@ -12,10 +12,10 @@
   <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
-                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+                   ["NEWYEAR", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();
-        var sale = sales.find(function (s) { return s[1] <= now && now < s[2] + 1000; });
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
         return sale ? sale[0] : "";
       };
       document.outlierShowSale = function () {
@@ -154,7 +154,7 @@
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can an AI control my Mac offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. With screen perception from Vision 3.8 27B and macOS Accessibility permission, the agent can see the screen and click or type, fully locally."}}, {"@type": "Question", "name": "How good is local computer use versus cloud?", "acceptedAnswer": {"@type": "Answer", "text": "It works but trails on visual reasoning for crowded or unusual interfaces, and each look, decide, act loop takes a few seconds."}}, {"@type": "Question", "name": "Is computer use safe?", "acceptedAnswer": {"@type": "Answer", "text": "Every action with side effects is gated behind an approval prompt by default; you can scope-grant a single workflow to run uninterrupted."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
-<script src="/sale-bar.js?v=172b78e1" data-app="outlier" defer></script>
+<script src="/sale-bar.js?v=bcb6e51c" data-app="outlier" defer></script>
 </head>
 <body>
 <nav>
@@ -302,6 +302,6 @@ document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
   });
 });
 </script>
-<script src="/js/mac-only.js?v=09332ee1" defer></script>
+<script src="/js/mac-only.js?v=49725558" defer></script>
 </body>
 </html>

@@ -12,10 +12,10 @@
   <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
-                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+                   ["NEWYEAR", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();
-        var sale = sales.find(function (s) { return s[1] <= now && now < s[2] + 1000; });
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
         return sale ? sale[0] : "";
       };
       document.outlierShowSale = function () {
@@ -173,7 +173,7 @@
 .pbox .pbox-buy{border:1px solid currentColor}
 .pbox .pbox-req{font-size:.85rem;opacity:.75}
 </style>
-<script src="/sale-bar.js?v=172b78e1" data-app="outlier" defer></script>
+<script src="/sale-bar.js?v=bcb6e51c" data-app="outlier" defer></script>
 </head>
 <body>
 <nav>
@@ -313,7 +313,7 @@
 <script>
 (function () {
   var script = document.createElement('script');
-  script.src = '/js/mac-only.js?v=09332ee1';
+  script.src = '/js/mac-only.js?v=49725558';
   document.head.appendChild(script);
 })();
 </script>

@@ -256,7 +256,8 @@ def buyer_copy(rel: str, src: str, over: bool = False, now=None) -> list[str]:
                 if v.get("@type") == "Offer" and v.get("name") == "Outlier Lifetime Licence":
                     expected = ("16.99", "2026-12-02", "USD")
                     if over:
-                        expected = (offer_at(now or dt.datetime.now(dt.timezone.utc)).price[1:], None, "USD")
+                        offer = offer_at(now or dt.datetime.now(dt.timezone.utc))
+                        expected = (offer.price[1:], offer.valid or None, "USD")
                     got = (v.get("price"), v.get("priceValidUntil"), v.get("priceCurrency"))
                     # 2026-11-21 (Dec 3 price sweep row 42): during the sale a page may ALSO carry the after-sale offer,
                     # exactly $39 with validFrom 2026-12-03 and no priceValidUntil, so search engines see both dates.

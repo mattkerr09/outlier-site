@@ -38,7 +38,7 @@
     // Check a cold restore after a price change and a second load of the
     // already-current DOM. Neither a second write nor a link change is needed.
     const cached = parser.parseFromString(html,'text/html');
-    const jan = '2027-01-01T05:00:00Z';
+    const jan = '2026-12-25T05:00:00Z';
     const noop = ()=>{};
     const restore = ()=>install(cached,{now:()=>Date.parse(jan)},noop,noop,noop);
     restore();

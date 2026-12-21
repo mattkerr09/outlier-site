@@ -24,14 +24,14 @@ TIMES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
     "2026-12-16T00:00:00Z": HOLIDAY,
-    "2026-12-24T23:59:59-05:00": HOLIDAY,
-    "2026-12-25T04:59:59.001Z": HOLIDAY,
-    "2026-12-25T04:59:59.999Z": HOLIDAY,
-    "2026-12-25T05:00:00Z": LIST,
-    "2026-12-31T23:59:59-05:00": LIST,
-    "2027-01-01T05:00:00Z": NEW_YEAR,
-    "2027-02-01T04:59:59Z": NEW_YEAR,
-    "2027-02-01T04:59:59.999Z": NEW_YEAR,
+    "2026-12-24T23:59:58-05:00": HOLIDAY,
+    # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
+    # Each sale ends when Dodo stops taking its code (kit PORT-2026-12-16-last-second.md, 20 Dec update).
+    "2026-12-24T23:59:59-05:00": LIST,
+    "2026-12-25T05:00:00Z": NEW_YEAR,
+    "2026-12-31T23:59:59-05:00": NEW_YEAR,
+    "2027-02-01T04:59:58.999Z": NEW_YEAR,
+    "2027-02-01T04:59:59Z": LIST,
     "2027-02-01T05:00:00Z": LIST,
 }
 
@@ -108,7 +108,7 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
     (tmp_path / name).write_bytes(raw)
     box = b'<span data-pbox-regular>: ' + current().price.encode() + b' once</span>'
     assert raw.count(box) == 1
-    for when, price in (("2027-01-01T05:00:00Z", NEW_YEAR[0]), ("2027-02-01T05:00:00Z", LIST[0])):
+    for when, price in (("2026-12-25T05:00:00Z", NEW_YEAR[0]), ("2027-02-01T05:00:00Z", LIST[0])):
         written = write_offer(tmp_path, monkeypatch, name, when)
         expected = b'<span data-pbox-regular>: ' + price.encode() + b' once</span>'
         assert written == raw.replace(box, expected)
@@ -120,14 +120,13 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
         assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == "2026-12-16"
 
 
-@pytest.mark.parametrize("month,price", [("01", NEW_YEAR[0]), ("02", LIST[0])])
-def test_late_write_uses_boundary_day(tmp_path, monkeypatch, month, price):
+@pytest.mark.parametrize("late,day,price", [("2027-01-02", "2026-12-25", NEW_YEAR[0]), ("2027-02-02", "2027-02-01", LIST[0])])
+def test_late_write_uses_boundary_day(tmp_path, monkeypatch, late, day, price):
     name = "index.html"
     december = offer_at(datetime.fromisoformat("2026-12-16T00:00:00+00:00"))
     (tmp_path / name).write_text(render((ROOT / name).read_text(), december, name))
-    written = write_offer(tmp_path, monkeypatch, name, f"2027-{month}-02T05:00:00Z").decode()
+    written = write_offer(tmp_path, monkeypatch, name, f"{late}T05:00:00Z").decode()
     assert f'data-lt-price>{price}' in written
-    day = f"2027-{month}-01"
     assert sorted(declared_dates(written)) == sorted([
         ("visible", day), ("JSON-LD dateModified", day), ("meta last-modified", day),
     ])

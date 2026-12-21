@@ -1,4 +1,4 @@
-"""Read the shipped sale bar, including its exact cent rounding and the last-second end edge."""
+"""Read the shipped sale bar, including its exact cent rounding and end edge."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,9 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # The kit has no bundle SKU. This is the after-sale bundle price in cents, as the shared Buy page charges it:
 # a $97 cart less $28 with ALLTHREE (worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800).
 BUNDLE_CAP = 6900
-# Crisp lists at $19 (Dodo 1900, the hub's BUNDLE_LIST_CENTS and the kit master). The site's own sale-bar.js still carries
-# 2900 for Crisp, and any edit to that served file retags every page, so the bundle total takes Crisp's price from here.
-CRISP_LIST_CENTS = 1900
 
 # Use the exported API so changes to the kit's maths also reach the static pages.
 READ = """
@@ -21,7 +18,7 @@ const kit = require('./sale-bar.js');
 const list = kit.APPS.outlier[1];
 const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
   const state = kit.state(starts,'outlier');
-  const total = [kit.APPS.outlier[1], @CRISP@, kit.APPS.checkengine[1]].reduce(
+  const total = [kit.APPS.outlier[1], kit.APPS.crisp[1], kit.APPS.checkengine[1]].reduce(
     (sum,list) => sum + kit.priceWith(list,bp), 0);
   if (!state || state.name !== name || !endsShort || state.ends !== ends ||
       kit.offer(starts,'outlier') !== state.pct+' off, '+state.price+' until '+endsShort)
@@ -30,7 +27,7 @@ const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
 });
 console.log(JSON.stringify([list,rows]));
 """
-LIST, SALES = json.loads(subprocess.check_output(["node", "-e", READ.replace("@CRISP@", str(CRISP_LIST_CENTS))], cwd=ROOT))
+LIST, SALES = json.loads(subprocess.check_output(["node", "-e", READ], cwd=ROOT))
 if not isinstance(LIST, int) or LIST <= 0:
     raise ValueError("Missing Outlier list price")
 previous = -1
@@ -49,10 +46,16 @@ class Offer:
     price: str
     until: str
     bundle: str
+    valid: str = ""          # the sale's last day in New York, for priceValidUntil
 
     @property
     def hero(self):
         return f", {self.percent}% off, {self.price} {self.until}" if self.name else ""
+
+    @property
+    def schema(self):
+        """The price in search markup, with the sale's last day."""
+        return self.price[1:] + '"' + (self.valid and f', "priceValidUntil": "{self.valid}"')
 
     @property
     def once(self):
@@ -60,8 +63,13 @@ class Offer:
 
 
 def end_edge(end):
-    """A sale ends at xx:59:59.000 and runs through that whole second, as the sale bar does."""
-    return end + 1000
+    """A sale ends at xx:59:59.000, when checkout stops taking the code, as the sale bar does."""
+    return end
+
+
+def last_day(end):
+    """The last New York day of a sale. Five hours back is right in winter and names the same day in summer."""
+    return datetime.fromtimestamp(end / 1000 - 5 * 3600, timezone.utc).date().isoformat()
 
 
 def money(cents):
@@ -75,7 +83,7 @@ def at_ms(now):
     for start, end, name, pct, cents, price, short, total in SALES:
         if start <= now < end_edge(end):
             bundle = f"${total / 100:.2f} once through {short}" if total < BUNDLE_CAP else STANDARD.bundle
-            return Offer(name, pct, cents, price, "until " + short, bundle)
+            return Offer(name, pct, cents, price, "until " + short, bundle, last_day(end))
     return STANDARD
 
 
@@ -100,21 +108,25 @@ def current():
 
 # Restrict schema and social copy to the audited Outlier phrases, even in FAQs
 # quoting other prices. The same expressions run in Python and in the browser.
-COPY = (r'(Lifetime Licence (?:at |\()|paying me |Outlier is (?:a one-time )?|'
-        r'Outlier Pro is a one-time purchase: |lifetime Pro is a one-time |Free to start\. Pro is |Plus tiers for |The (?=\$[\d.]+ lifetime licence))'
+COPY = (r'(Lifetime Licence (?:at |\()|paying me |Outlier is (?:a (?:one-time|Mac app for) )?|'
+        r'Pro is a one-time (?:purchase: )?|Free to start\. Pro is |Plus tiers for |The (?=\$[\d.]+ lifetime licence))'
         r'\$\d+(?:\.\d\d)?')
-PAID = r'("name":\s*"Outlier Lifetime Licence",\s*"price":\s*")\d+(?:\.\d\d)?'
-BUNDLE = r'(the bundle is )\$\d+(?:\.\d\d)? once(?: through [A-Za-z]+ \d+)?'
+PAID = (r'("name":\s*"Outlier Lifetime Licence",\s*"price":\s*")[\d.]+"'
+        r'(?:,\s*"priceValidUntil":\s*"[\d-]+")?')
+# CEO, 21 Dec 2026: a sale price with no end reads as the regular price. These two descriptions and the home offer say when
+# it ends, and lose the date by themselves when no sale runs. FAQ answers are left out: they must match the visible text.
+DATED = r'((?:Plus tiers|Mac app) for \$[\d.]+ once)(?: until \w+ \d+)?'
+BUNDLE = r'(the bundle is )\$[\d.]+ once(?: through \w+ \d+)?'
 
 
 def javascript():
     def values(o):
-        return [o.price, o.hero, o.bundle]
+        return [o.price, o.hero, o.bundle, o.valid]
 
     rows = [[start, end_edge(end), *values(at_ms(start))] for start, end, *_ in SALES]
     template = (ROOT / "scripts/offer-price.template.js").read_text()
     for key, value in (("ROWS", json.dumps(rows, separators=(",", ":"))),
                        ("DEFAULT", json.dumps(values(STANDARD))), ("COPY", COPY),
-                       ("PAID", PAID), ("BUNDLE", BUNDLE)):
+                       ("PAID", PAID), ("DATED", DATED), ("BUNDLE", BUNDLE)):
         template = template.replace("@" + key + "@", value)
     return "\n".join(line.strip() for line in template.splitlines() if line.strip()) + "\n"

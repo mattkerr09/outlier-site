@@ -6,7 +6,7 @@ offer that is on at the moment of the write. Visitors with JavaScript are correc
 crawlers and readers without JavaScript see the stored text, so a sale boundary needs a rewrite and a push.
 
     python3 scripts/verify_live_offer.py                 reads https://outlier.host now
-    OUTLIER_OFFER_NOW=2027-01-01T05:00:00Z python3 scripts/verify_live_offer.py
+    OUTLIER_OFFER_NOW=2026-12-25T05:00:00Z python3 scripts/verify_live_offer.py
                                                          proves the check FAILS before a boundary rewrite
 
 Ends with "LIVE ok" or "LIVE FAIL" and exits 0 or 1. Reading the live site, not the checkout, is the point.

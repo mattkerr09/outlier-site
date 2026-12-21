@@ -11,7 +11,7 @@ import pytest
 PAGE = Path(__file__).resolve().parents[1] / "thank-you.html"
 NODE = Path("/opt/homebrew/bin/node")
 HUB = "https://kerr-affiliate-hub.kerrco.workers.dev"
-CRISP_PRICE = "$29 once"
+CRISP_PRICE = "$19 once"  # Crisp lists at $19 since 18 Dec 2026 (dodo-facts.json 1900, kit 3ee7715a10)
 CODE = "OWNABCDEFGHJ"
 
 HARNESS = r"""

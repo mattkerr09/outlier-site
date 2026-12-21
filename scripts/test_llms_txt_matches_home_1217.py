@@ -44,9 +44,13 @@ def home_facts(home: str) -> dict:
             "macos": trust and trust.group(1), "no_account": bool(re.search(r"no account", home, re.I))}
 
 
-# The price the home page shows today. apply_offer.py moves it on 2027-01-01, so the tests below read it
+# The price the home page shows today. apply_offer.py moves it on 2026-12-25, so the tests below read it
 # instead of typing a figure that would stop being in the files and fail with nothing wrong.
 CUR = home_facts((ROOT / "index.html").read_text(encoding="utf-8"))["price"]
+
+
+# CEO, 21 Dec 2026: a sale price says when it ends, so an assistant never repeats it as the regular price.
+UNTIL = r"(?: until [A-Z][a-z]+ \d+)?"
 
 
 def problems(llms: str, home: str, min_macos: str) -> list[str]:
@@ -62,7 +66,7 @@ def problems(llms: str, home: str, min_macos: str) -> list[str]:
     if not facts["no_account"]:
         out.append("home page no longer says there is no account")
 
-    price = re.search(r"^On Mac, Pro adds every model for (" + MONEY + r") once\.$", block, re.M)
+    price = re.search(r"^On Mac, Pro adds every model for (" + MONEY + r") once" + UNTIL + r"\.$", block, re.M)
     free = re.search(r"^([A-Z][a-z]+ and [A-Z][a-z]+) are free\. No account\.", block, re.M)
     macos = re.search(r"^On Mac it needs Apple silicon \(M1 or newer\) and macOS (\d+) or later\.$", block, re.M)
     if not price:
@@ -88,7 +92,7 @@ def problems(llms: str, home: str, min_macos: str) -> list[str]:
         out.append(f"llms.txt block must stay plain, but it says {m.group(0)!r}")
 
     pricing = llms.split("\n## Pricing", 1)[1].split("\n## ", 1)[0] if "\n## Pricing" in llms else ""
-    pro = re.search(r"(" + MONEY + r") once, activates on up to 3 Macs", pricing)
+    pro = re.search(r"(" + MONEY + r") once" + UNTIL + r", activates on up to 3 Macs", pricing)
     if not pro:
         out.append("llms.txt Pricing section: the '$X once, activates on up to 3 Macs' line is missing")
     elif facts["price"] and pro.group(1) != facts["price"]:
@@ -135,7 +139,7 @@ def test_unaltered_copy_passes(tmp_path):
 
 
 def test_other_price_in_llms_fails(tmp_path):
-    root = _copy(tmp_path, **{"llms.txt": (f"Pro adds every model for {CUR} once.", "Pro adds every model for $7.77 once.")})
+    root = _copy(tmp_path, **{"llms.txt": (f"Pro adds every model for {CUR} once", "Pro adds every model for $7.77 once")})
     assert any("price differs" in p for p in check_tree(root))
 
 
@@ -146,7 +150,8 @@ def test_other_price_on_home_fails(tmp_path):
 
 
 def test_pricing_section_price_must_agree(tmp_path):
-    root = _copy(tmp_path, **{"llms.txt": (f"{CUR} once, activates", "$7.77 once, activates")})
+    PRICING = re.search(re.escape(CUR) + " once" + UNTIL + ", activates", (ROOT / "llms.txt").read_text(encoding="utf-8")).group(0)
+    root = _copy(tmp_path, **{"llms.txt": (PRICING, PRICING.replace(CUR, "$7.77"))})
     assert any("Pricing" in p for p in check_tree(root))
 
 
@@ -176,7 +181,7 @@ def test_missing_or_double_block_fails(tmp_path):
 
 def test_command_line_exit_codes(tmp_path):
     good = _copy(tmp_path / "good")
-    bad = _copy(tmp_path / "bad", **{"llms.txt": (f"Pro adds every model for {CUR} once.", "Pro adds every model for $7.77 once.")})
+    bad = _copy(tmp_path / "bad", **{"llms.txt": (f"Pro adds every model for {CUR} once", "Pro adds every model for $7.77 once")})
     assert main(["x", str(good)]) == 0
     assert main(["x", str(bad)]) == 1
 

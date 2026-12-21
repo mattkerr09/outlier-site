@@ -12,10 +12,10 @@
   <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
-                   ["NEWYEAR", Date.UTC(2027, 0, 1, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+                   ["NEWYEAR", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();
-        var sale = sales.find(function (s) { return s[1] <= now && now < s[2] + 1000; });
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
         return sale ? sale[0] : "";
       };
       document.outlierShowSale = function () {
@@ -154,7 +154,7 @@
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you need 512 GB of RAM to run Qwen3.5-397B?", "acceptedAnswer": {"@type": "Answer", "text": "No. With paged expert streaming the model runs on a 64 GB Mac. On our M1 Ultra it measured about 2.0 tok/s and roughly 18 GB peak RAM."}}, {"@type": "Question", "name": "Where are the model weights stored?", "acceptedAnswer": {"@type": "Answer", "text": "On your SSD as MLX 4-bit safetensors, about 209 GB. Experts stream into memory on demand as the router selects them."}}, {"@type": "Question", "name": "Does SSD speed matter?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Internal Apple Silicon NVMe sustaining 5 to 15 GB/s is needed; external Thunderbolt SSDs are roughly half the throughput and run correspondingly slower."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
-<script src="/sale-bar.js?v=172b78e1" data-app="outlier" defer></script>
+<script src="/sale-bar.js?v=bcb6e51c" data-app="outlier" defer></script>
 </head>
 <body>
 <nav>
@@ -298,6 +298,6 @@ document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
   });
 });
 </script>
-<script src="/js/mac-only.js?v=09332ee1" defer></script>
+<script src="/js/mac-only.js?v=49725558" defer></script>
 </body>
 </html>

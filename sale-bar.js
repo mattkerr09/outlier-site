@@ -10,12 +10,12 @@
       starts: Date.UTC(2026, 11, 6, 8, 16, 44), ends: Date.UTC(2026, 11, 25, 4, 59, 59),
       endsText: "December 24 at midnight Eastern", endsShort: "December 24" },
     { name: "New Year sale", code: "NEWYEAR", bp: 3300,
-      starts: Date.UTC(2027, 0, 1, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
+      starts: Date.UTC(2026, 11, 25, 5, 0, 0), ends: Date.UTC(2027, 1, 1, 4, 59, 59),
       endsText: "January 31 at midnight Eastern", endsShort: "January 31" }
   ];
 
   var APPS = {
-    crisp:          ["Crisp Pro", 2900],
+    crisp:          ["Crisp Pro", 1900],
     outlier:        ["Outlier", 3900],
     checkengine:    ["Check Engine SEO", 3900],
     gridhound:      ["Grid Hound Pro", 2900],
@@ -35,7 +35,7 @@
 
   function money(cents) { return "$" + (cents / 100).toFixed(2); }
   function priceWith(cents, bp) { return cents - Math.round(cents * bp / 10000); }
-  function endEdge(s) { return s.ends + 1000; }
+  function endEdge(s) { return s.ends; }
 
   function current(now) {
     for (var i = 0; i < SALES.length; i++) {
