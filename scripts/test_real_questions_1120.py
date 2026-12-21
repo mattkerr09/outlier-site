@@ -123,7 +123,7 @@ def check_page(raw, rel):
     assert STAMP in answer, 'missing measurement build/date'
     assert '1.11.1013' not in answer, 'unapproved measurement build'
     # 2026-12-17: the LM Studio page's claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
-    modified = offer_date() if rel == CURSOR else '2026-12-16' if rel == MSTY else '2026-12-17'
+    modified = offer_date() if rel == CURSOR else '2026-12-21' if rel == MSTY else '2026-12-17'
     visible_date = modified if rel == CURSOR else '16 December 2026' if rel == MSTY else '17 December 2026'
     assert f'name="last-modified" content="{modified}"' in raw, 'meta date'
     assert f'Last updated {visible_date}' in shown(raw), 'visible date'

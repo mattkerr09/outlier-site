@@ -34,7 +34,7 @@ DATE = "2026-11-20"
 # 2026-11-24: four pages changed (Nano 92.6 at the data source, RED row 26; "unlock" out, rule 11).
 # 2026-12-17: five pages were re-read against their rivals' own pages on 2026-12-16 and their datelines moved to the
 # day that edit landed (REREAD_PAGES below). 2026-12-18: the AI-referral edit (promise sentence, price row, retitles) moved three of them again. best-ai-assistant keeps following the offer date once that passes 12-17.
-PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-18",
+PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-21",
               "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-12-17",
               "best/free-local-ai-mac/index.html": "2026-12-18", "best/local-llm-2026/index.html": "2026-12-17",
               "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-18"),

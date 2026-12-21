@@ -131,15 +131,15 @@ def check(html):
     labels = [text((blocks(r, 'th') or blocks(r, 'td'))[0]) for r in blocks(html, 'tr')]
     assert all(r in labels for r in ORIGINAL_ROWS), 'Original table row removed'
     assert '<div class="receipts">' in html and '<div class="cta">' in html
-    assert 'Last updated 2026-12-17' in html
-    assert 'name="last-modified" content="2026-12-17"' in html
+    assert 'Last updated 2026-12-21' in html
+    assert 'name="last-modified" content="2026-12-21"' in html
     assert 'data-claims-checked="2026-12-16"' in html
     claim_set = re.search(r'data-claims-set="([^"]+)"', html).group(1)
     assert 'GGUF file read' in claim_set and 'Hugging Face GGUF model count' in claim_set
     articles = [json.loads(re.search(r'>(.*?)</script>', s, re.S).group(1))
                 for s in blocks(html, 'script') if 'application/ld+json' in s]
     article = next(a for a in articles if a.get('@type') == 'Article')
-    assert article['dateModified'] == '2026-12-17'
+    assert article['dateModified'] == '2026-12-21'
     assert article['datePublished'] == '2026-11-02'
     assert article['headline'] == H1
     assert 'FAQPage' not in html
