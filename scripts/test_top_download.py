@@ -141,15 +141,18 @@ function el(tag) {
   return e;
 }
 const parent = {insertBefore() {}};
-const row = {matches: (s) => s === '.pbox-btns', parentNode: parent, nextSibling: null};
-const link = {parentNode: row, closest: () => null, href: 'https://outlier.host/dl/outlier?src=x-top&to=a.dmg', nextElementSibling: null};
+const row = {matches: (s) => s === '.pbox-btns', parentNode: parent, nextSibling: null, insertBefore() {}};
+const link = {parentNode: row, closest: () => null, href: 'https://outlier.host/dl/outlier?src=x-top&to=a.dmg', nextElementSibling: null, hasAttribute: () => false};
+// A real Windows button is a link to the .exe; js/mac-only.js reads its address (21 Dec 2026).
+const winButton = {parentNode: row, href: 'https://outlier.host/dl/outlier?src=x-top-windows&to=a.exe', hasAttribute: (n) => n === 'data-windows-download'};
+row.children = __WINBTN__ ? [link, winButton] : [link];
 const body = {removeChild(c) { removed.push(c.name); }};
 const strip = [{name: 'strip-1', parentNode: body}, {name: 'strip-2', parentNode: body}];
 Object.defineProperty(global, 'navigator', {value: {userAgent: __UA__, platform: __PLATFORM__, maxTouchPoints: __TOUCH__}, configurable: true});
-global.location = {pathname: '/x/'};
+global.location = {pathname: '/x/', href: 'https://outlier.host/x/'};
 global.document = {
   createElement: el, createTextNode: (t) => { texts.push(t); return {}; }, head: {appendChild() {}}, documentElement: {classList: {add() {}}}, addEventListener(n) { listeners.push(n); },
-  querySelector: (s) => (s === 'a[data-windows-download]' && __WINBTN__) ? {} : null,
+  querySelector: (s) => (s === 'a[data-windows-download]' && __WINBTN__) ? winButton : null,
   querySelectorAll: (s) => s.indexOf('.dmg') >= 0 ? [link] : (s.indexOf('data-pbox="top"') >= 0 ? strip : []),
 };
 global.window = {};
