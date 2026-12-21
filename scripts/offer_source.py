@@ -10,6 +10,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 # The kit has no bundle SKU. This is the checkout cap in cents.
 BUNDLE_CAP = 7900
+# Crisp lists at $19 (Dodo 1900, the hub's BUNDLE_LIST_CENTS and the kit master). The site's own sale-bar.js still carries
+# 2900 for Crisp, and any edit to that served file retags every page, so the bundle total takes Crisp's price from here.
+CRISP_LIST_CENTS = 1900
 
 # Use the exported API so changes to the kit's maths also reach the static pages.
 READ = """
@@ -17,8 +20,8 @@ const kit = require('./sale-bar.js');
 const list = kit.APPS.outlier[1];
 const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
   const state = kit.state(starts,'outlier');
-  const total = ['outlier','crisp','checkengine'].reduce(
-    (sum,key) => sum + kit.priceWith(kit.APPS[key][1],bp), 0);
+  const total = [kit.APPS.outlier[1], @CRISP@, kit.APPS.checkengine[1]].reduce(
+    (sum,list) => sum + kit.priceWith(list,bp), 0);
   if (!state || state.name !== name || !endsShort || state.ends !== ends ||
       kit.offer(starts,'outlier') !== state.pct+' off, '+state.price+' until '+endsShort)
     throw Error('Unexpected Outlier sale');
@@ -26,7 +29,7 @@ const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
 });
 console.log(JSON.stringify([list,rows]));
 """
-LIST, SALES = json.loads(subprocess.check_output(["node", "-e", READ], cwd=ROOT))
+LIST, SALES = json.loads(subprocess.check_output(["node", "-e", READ.replace("@CRISP@", str(CRISP_LIST_CENTS))], cwd=ROOT))
 if not isinstance(LIST, int) or LIST <= 0:
     raise ValueError("Missing Outlier list price")
 previous = -1

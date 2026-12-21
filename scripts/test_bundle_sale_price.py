@@ -25,8 +25,8 @@ BUNDLE = "Or all three apps, Outlier, Crisp and Check Engine SEO, {price}. Get t
 FAQ = f"Outlier is {current().once} and the bundle is {{price}}. Nano and Lite stay free."
 PAGES = {"pricing/index.html": (BUNDLE, FAQ), "download/index.html": (BUNDLE,)}
 REGULAR = "$79 once"
-HOLIDAY = "$53.50 once through December 24"
-NEWYEAR = "$71.69 once through January 31"
+HOLIDAY = "$48.50 once through December 24"
+NEWYEAR = "$64.99 once through January 31"
 TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -102,7 +102,8 @@ def visible(markup):
 
 class BundleSalePrice(unittest.TestCase):
     def test_holiday_total(self):
-        total = Decimal("14.50") + Decimal("19.50") + Decimal("19.50")
+        # Crisp lists at $19 (Dodo 1900), Check Engine SEO and Outlier at $39; the hub charges $48.50 under HOLIDAY.
+        total = Decimal("9.50") + Decimal("19.50") + Decimal("19.50")
         self.assertEqual(HOLIDAY.split()[0], f"${total:.2f}")
 
     def test_bundle_prices(self):

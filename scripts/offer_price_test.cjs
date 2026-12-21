@@ -20,7 +20,7 @@ for(const width of [375,1280]){
   const inspect=()=>p.evaluate(()=>{let s=document.body.innerText;let a=[...document.links].filter(l=>l.href.includes('/buy/outlier'));return [s.match(/\$39(?!\d)/g)?.length||0,s.match(/\$19\.50/g)?.length||0,Math.round(a[0].getBoundingClientRect().bottom),document.documentElement.scrollWidth-innerWidth,a.map(l=>l.href)]});
   if (slug === 'pricing/' || slug === 'download/') {
     const bundles = await p.locator('[data-bundle-price]').allTextContents();
-    assert.ok(bundles.length && bundles.every(text=>text.startsWith('$53.50 once')));
+    assert.ok(bundles.length && bundles.every(text=>text.startsWith('$48.50 once')));
   }
   let before=await inspect();console.log(width,slug||'home',before.slice(0,4));
   if (!slug || slug === 'pricing/' || slug === 'download/') assert.ok(before[2] <= (width === 375 ? 667 : 850));
