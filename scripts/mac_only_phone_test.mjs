@@ -18,6 +18,12 @@ import { runInNewContext } from 'node:vm';
 const source = readFileSync(process.env.MAC_ONLY_JS || new URL('../js/mac-only.js', import.meta.url), 'utf8');
 const DMG = 'https://outlier.host/dl/outlier?src=phone-test&to=https://example.test/Outlier-1.11.1020-arm64.dmg';
 
+class Text {
+  constructor(value) { this.nodeType = 3; this.nodeValue = value; }
+  get textContent() { return this.nodeValue; }
+  hasAttribute() { return false; }
+}
+
 class Element {
   constructor(tag, attributes = {}) {
     this.tagName = tag.toUpperCase();
@@ -31,6 +37,8 @@ class Element {
       add: name => { if (!self.classList.contains(name)) self.className = `${self.className} ${name}`.trim(); }
     };
   }
+  get nodeType() { return 1; }
+  get childNodes() { return this.children; }
   get href() { return this.attributes.href; }
   set href(value) { this.attributes.href = value; }
   hasAttribute(key) { return Object.hasOwn(this.attributes, key); }
@@ -38,7 +46,7 @@ class Element {
   get className() { return this.attributes.class || ''; }
   set className(value) { this.attributes.class = value; }
   get textContent() { return this.children.map(child => child.textContent).join(''); }
-  set textContent(value) { this.children = [{ textContent: value }]; }
+  set textContent(value) { this.children = [new Text(value)]; }
   get nextSibling() {
     const siblings = this.parentNode.children;
     return siblings[siblings.indexOf(this) + 1] || null;
@@ -50,6 +58,7 @@ class Element {
   setAttribute(name, value) { this.attributes[name] = value; }
   appendChild(child) { return this.insertBefore(child, null); }
   insertBefore(child, reference) {
+    if (child.parentNode) child.parentNode.children = child.parentNode.children.filter(n => n !== child);   // a move, as in a browser
     const index = reference === null ? this.children.length : this.children.indexOf(reference);
     assert.ok(index >= 0, 'insertBefore reference must be a child');
     child.parentNode = this;
@@ -90,7 +99,7 @@ function fixture(navigator, pathname = '/phone-test/', schedule = setTimeout, wi
   document.head = document.documentElement.appendChild(new Element('head'));
   const body = document.documentElement.appendChild(new Element('body'));
   document.createElement = tag => new Element(tag);
-  document.createTextNode = textContent => ({ textContent });
+  document.createTextNode = value => new Text(value);
   const links = [];
   const el = (parent, tag, attributes) => parent.appendChild(new Element(tag, attributes));
   const download = (parent, cls = 'btn') => { const a = el(parent, 'a', { class: cls, href: DMG }); links.push(a); return a; };
@@ -100,7 +109,7 @@ function fixture(navigator, pathname = '/phone-test/', schedule = setTimeout, wi
     links.push(a);
     return a;
   };
-  const space = parent => parent.children.push({ textContent: ' ' });  // the " " between Download and Buy
+  const space = parent => parent.children.push(new Text(' '));  // the " " between Download and Buy
 
   const skipped = ['nav', 'header', 'footer'].map(tag => { const c = el(body, tag); download(el(c, 'div')); return c; });
   const wrap = el(body, 'div', { class: 'wrap' });
@@ -198,6 +207,57 @@ function trace(test, path) {
   return [snapshot(), tap(), tap()];
 }
 
+// Windows visitors (CEO, 21 Dec 2026, buying-path finding 6): on a page with a Windows button, every Mac download button takes
+// the Windows name and file, a row that holds both puts Windows first, and nobody else's page changes.
+function windowsLabels(test) {
+  const EXE = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier_9.8.7_x64-setup.exe';
+  const MAC = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier-9.8.7-arm64.dmg';
+  const build = (navigator, exe = EXE) => {
+    const document = new Element('document');
+    document.documentElement = document.appendChild(new Element('html'));
+    document.head = document.documentElement.appendChild(new Element('head'));
+    const body = document.documentElement.appendChild(new Element('body'));
+    document.createElement = tag => new Element(tag);
+    document.createTextNode = value => new Text(value);
+    const button = (parent, text, attributes) => {
+      const a = parent.appendChild(new Element('a', attributes));
+      a.textContent = text;
+      return a;
+    };
+    const nav = button(body.appendChild(new Element('nav')), 'Download for Mac',
+      { href: `https://outlier.host/dl/outlier?src=home-nav&to=${MAC}&ls=abc`, 'aria-label': 'Download for Mac, in the menu bar' });
+    const hero = button(body.appendChild(new Element('div')), '', { href: `https://outlier.host/dl/outlier?src=home-top&to=${MAC}` });
+    hero.children = [new Element('svg'), new Text(' Download for Mac (277 MB) ')];
+    const row = body.appendChild(new Element('p'));
+    const mac = button(row, 'Download for Mac', { href: `https://outlier.host/dl/outlier?src=box&to=${MAC}` });
+    row.children.push(new Text(' '));
+    const win = exe && button(row, 'Download for Windows', { 'data-windows-download': '', href: `https://outlier.host/dl/outlier?src=box-windows&to=${exe}` });
+    const buy = button(row, 'Buy Pro', { href: 'https://outlier.host/buy/outlier?src=box' });
+    const location = { pathname: '/', href: 'https://outlier.host/' };
+    runInNewContext(source, { document, navigator: { ...navigator }, window: { location }, location, URL, setTimeout });
+    return { nav, hero, row, mac, win, buy, links: row.children.filter(n => n instanceof Element && n.tagName === 'A') };
+  };
+  const p = build(test.navigator);
+  assert.equal(p.mac.href, `https://outlier.host/dl/outlier?src=box&to=${MAC}`, 'the Mac button in a row with both stays');
+  assert.equal(p.mac.textContent, 'Download for Mac');
+  if (test.name !== 'Windows') {
+    assert.equal(p.nav.textContent, 'Download for Mac');
+    assert.ok(p.nav.href.includes('.dmg') && p.hero.href.includes('.dmg'));
+    assert.deepEqual(p.links, [p.mac, p.win, p.buy]);
+    return;
+  }
+  assert.equal(p.nav.textContent, 'Download for Windows');
+  assert.equal(p.nav.getAttribute('aria-label'), 'Download for Windows, in the menu bar');
+  assert.equal(p.nav.href, `https://outlier.host/dl/outlier?src=home-nav-windows&to=${EXE}&ls=abc`);
+  assert.equal(p.hero.textContent, ' Download for Windows ', 'the Mac file size goes with the Mac file');
+  assert.equal(p.hero.children[0].tagName, 'SVG', 'the icon stays');
+  assert.equal(p.hero.href, `https://outlier.host/dl/outlier?src=home-top-windows&to=${EXE}`);
+  assert.deepEqual(p.links, [p.win, p.mac, p.buy], 'Windows first where both are offered');
+  const off = build(test.navigator, null);
+  assert.equal(off.nav.textContent, 'Download for Mac', 'no Windows button on the page: nothing is promised');
+  assert.ok(off.nav.href.includes('.dmg'));
+}
+
 if (process.argv.includes('--first-tap')) {
   const traces = {};
   for (const path of ['/', '/phone-test/']) {
@@ -206,6 +266,7 @@ if (process.argv.includes('--first-tap')) {
   console.log(JSON.stringify(traces));
 } else for (const test of cases) {
   try {
+    windowsLabels(test);
     const kind = test.kind || test.name;
     const f = fixture({ ...test.navigator });
     // MISTAKES.md M-014 and M-043, CEO 2026-12-21: 08cd1cccc dropped

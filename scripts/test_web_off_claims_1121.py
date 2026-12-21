@@ -160,7 +160,8 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                   'Auto never starts Research with web search off.',
                   'Search words go to search sites when web search is on or you ask for a search directly. '
                   'Research needs web search on and can send several searches.'],
- 'thank-you.html': ["Nothing you type leaves your Mac unless you use web search or Pro's Research mode, or "
+ # "computer", not "Mac": this page also serves people who bought for Windows (CEO, 21 Dec 2026, buying-path finding 6).
+ 'thank-you.html': ["Nothing you type leaves your computer unless you use web search or Pro's Research mode, or "
                     'pick a cloud model with your own API key.',
                     'Web search and external API keys are off by default, and Research runs only with web '
                     'search on.'],

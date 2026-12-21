@@ -14,7 +14,8 @@
   if (!kind) return;                                   // a Mac, or not sure: show nothing
   var phone = kind === 'iPhone' || kind === 'iPad' || kind === 'Android';
   // Whether the page offers Windows its own installer (read before the top strip goes, which carries one such button).
-  var win = !!document.querySelector('a[data-windows-download]');
+  var winLink = document.querySelector('a[data-windows-download]');
+  var win = !!winLink;
   // A phone or tablet can install neither, so it gets no Download strip (the strip's own inline script removes it
   // before it paints; this is the same removal for a page whose inline script did not run). The email button then
   // sits under the answer box's Download, where it always was.
@@ -55,8 +56,37 @@
       });
     }, true);
   }
-  // A page that offers Windows its own installer says nothing about "Mac only" to a Windows visitor.
-  if (kind === 'Windows' && win) { watchMacClicks(); return; }
+  // On a page that offers Windows its own installer, a Windows visitor's Download buttons name Windows and get that file
+  // (CEO, 21 Dec: the menu, hero and pricing buttons said "Download for Mac"). The address is the one on the page's own
+  // Windows button, so a page without one, or a site with the Windows release switched off, is left alone.
+  function offerWindows() {
+    var exe = /[?&]to=([^&]+\.exe)/.exec(winLink.href);
+    if (!exe) return;
+    function words(s) { return s.replace(/\bfor (Mac|macOS)\b/, 'for Windows').replace(/\s*\(\d+ MB\)/, ''); }
+    function relabel(node) {
+      if (node.nodeType === 3) { var s = words(node.nodeValue); if (s !== node.nodeValue) node.nodeValue = s; }
+      else Array.prototype.forEach.call(node.childNodes, relabel);
+    }
+    Array.prototype.forEach.call(links, function (a) {
+      var row = a.parentNode, beside = Array.prototype.slice.call(row.children);
+      var own = beside.filter(function (e) { return e.hasAttribute('data-windows-download'); })[0];
+      if (own) {                                       // both buttons are here: Windows first, the Mac one stays
+        if (beside.indexOf(own) > beside.indexOf(a)) {
+          row.insertBefore(own, a);
+          row.insertBefore(document.createTextNode(' '), a);
+        }
+        return;
+      }
+      a.setAttribute('href', a.getAttribute('href')
+        .replace(/([?&]src=)([^&]*)/, function (_, key, tag) { return key + tag.slice(0, 52).replace(/-+$/, '') + '-windows'; })
+        .replace(/https:\/\/github\.com\/[^&]*\.dmg/, function () { return exe[1]; }));
+      a.setAttribute('data-windows-download', '');
+      var name = a.getAttribute('aria-label');
+      if (name) a.setAttribute('aria-label', words(name));
+      relabel(a);
+    });
+  }
+  if (kind === 'Windows' && win) { offerWindows(); watchMacClicks(); return; }
   function macUrl() {
     var url = 'https://outlier.host/?utm_source=phone-share&utm_medium=share';
     if (typeof window.kcCarry === 'function') { try { url = window.kcCarry(url); } catch (e) {} }

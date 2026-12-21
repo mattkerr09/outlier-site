@@ -24,8 +24,6 @@ MAC_VERSION = mac_only.version(ROOT / mac_only.SOURCE)
 MAC_NOTE = f'<script src="/js/mac-only.js?v={MAC_VERSION}" defer></script>'
 MAC_LINK_HELPER = """<script>
 (function () {
-  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  if (/Win/i.test(platform) || /Windows/.test(navigator.userAgent || '')) return;
   var script = document.createElement('script');
   script.src = '/js/mac-only.js?v={version}';
   document.head.appendChild(script);
@@ -150,8 +148,18 @@ EDITS = {
          "- Run on an Intel Mac, on Linux, or on a phone. See Requirements for supported systems."),
     ),
 }
+# 21 Dec (CEO, buying-path finding 6): a Windows buyer finished paying and was offered only the Mac file.
+EDITS["thank-you.html"] = (
+    (MAC_NOTE, MAC_LINK_HELPER),
+    ("<p>An Apple Silicon Mac (M1 or newer) on macOS 15 or later, which is a free update. The\n"
+     "      build is signed and notarized by Apple.</p>",
+     "<p>Mac: Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. The\n"
+     "      build is signed and notarized by Apple.</p>\n"
+     f"    <p>Windows: {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>"),
+)
 BUTTONS = {
     "index.html": ("home-hardware", "btn btn-primary btn-sm"),
+    "thank-you.html": ("thank-you", "btn"),
     "download/index.html": ("download-page", "pbox-dl"),
     "pricing/index.html": ("pricing-page", "pbox-dl"),
 }

@@ -126,7 +126,14 @@ class ThankYouSaleLines(unittest.TestCase):
         expected = [anchor.replace(b'rel="nofollow"', b'rel="nofollow noopener"')
                     if anchor.startswith(b'<a href="https://kerr-affiliate-hub.kerrco.workers.dev/') else anchor
                     for anchor in map(_current_dmg, ANCHOR.findall(base))]
-        self.assertEqual(ANCHOR.findall(self.page), expected)
+        # CEO, 21 Dec 2026 (buying-path finding 6): a Windows buyer was offered only the Mac file, so the page now carries
+        # both installers with matching names. Every other link still matches the base.
+        expected = [a.replace(b">Download Outlier for Mac<", b">Download for Mac<") for a in expected]
+        found = ANCHOR.findall(self.page)
+        windows = [a for a in found if b"data-windows-download" in a]
+        self.assertEqual(len(windows), 1)
+        self.assertIn(b"?src=thank-you-windows&amp;to=", windows[0])
+        self.assertEqual([a for a in found if a not in windows], expected)
 
     def test_sales_match_master(self):
         sources = [self.script, MASTER.read_text(encoding="utf-8")]

@@ -89,7 +89,10 @@ def test_switch_undo_and_restore():
         assert 'data-windows-download' not in off
         if name == "index.html":
             assert "No: Apple Silicon Macs only" in off
-        if name in windows_switch.BUTTONS and name != "index.html":
+        if name == "thank-you.html":
+            assert "An Apple Silicon Mac (M1 or newer) on macOS 15 or later" in off
+            assert windows_switch.MAC_NOTE in off
+        elif name in windows_switch.BUTTONS and name != "index.html":
             assert "Free to start (Nano and Lite). macOS 15+, Apple silicon." in off
             assert windows_switch.MAC_NOTE in off
         if name in windows_switch.ARTICLE_EDITS:
