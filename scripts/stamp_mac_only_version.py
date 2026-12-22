@@ -14,6 +14,11 @@ def version(source: Path) -> str:
     return sha256(source.read_bytes()).hexdigest()[:8]
 
 
+def mac_only_tag(source: Path) -> str:
+    """The one exact tag a page may carry; page tests take out this tag and no other link with a query."""
+    return f'<script src="/js/mac-only.js?v={version(source)}" defer></script>'
+
+
 def stamp(text: str, digest: str) -> str:
     match = URL.search(text)
     if not match or text.lower().count("mac-only.js") != 1:

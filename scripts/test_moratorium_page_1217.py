@@ -10,6 +10,7 @@ from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 from test_question_pages_1202 import visible
 from test_route2_pages_1210 import (BANNED, DATE_LINE, FOOTER_LINE, HOST, QUICK, RELATED, anchor_paths, capture,
@@ -104,7 +105,7 @@ def check_page(raw):
     sale = sale_bar_tag(ROOT / "sale-bar.js")
     assert raw.count(sale) == 1, "missing or incorrect sale-bar tag"
     external = set()
-    for href in visible(raw.replace(sale, "", 1)).links:
+    for href in visible(raw.replace(sale, "", 1).replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1)).links:
         dest = urlsplit(href)
         assert not dest.query, f"tracking parameters in {href}"
         if dest.netloc and dest.netloc != "outlier.host":

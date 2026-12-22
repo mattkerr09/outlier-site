@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -119,7 +120,8 @@ def check_page(raw, home, rel):
     all_text = text + " " + unescape(raw).replace("’", "'").casefold()
     for phrase in BANNED:
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
-    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1))
+    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
+                   .replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1))
     for href in page.links:
         url = urlsplit(href)
         assert not url.query, f"link has query parameters: {href}"
@@ -176,6 +178,10 @@ class PrivateAIPages(unittest.TestCase):
                 self.assertIn(sale_tag, raw)
                 with self.assertRaisesRegex(AssertionError, "query parameters"):
                     check_page(raw.replace(sale_tag, sale_tag.replace('?v=', '?tracking='), 1), home, rel)
+                mac_tag = mac_only_tag(ROOT / "js/mac-only.js")
+                self.assertIn(mac_tag, raw)
+                with self.assertRaisesRegex(AssertionError, "query parameters"):
+                    check_page(raw.replace(mac_tag, mac_tag.replace('?v=', '?tracking='), 1), home, rel)
                 quick = QUICK.search(raw).group()
                 moved = raw.replace(quick, "", 1).replace("</article>", quick + "</article>", 1)
                 with self.assertRaisesRegex(AssertionError, "precede the first h2"):
