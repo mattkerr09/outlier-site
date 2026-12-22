@@ -93,6 +93,9 @@ class Page(HTMLParser):
         _, answer_end = self.quick_answers[0]
         boxes = [(start, end, attrs) for start, end, attrs in self.boxes
                  if answer_end <= start < end <= self.first_h2]
+        # The phone's Buy row joins this box from above (2026-12-22) and is hidden on a computer; the two are one box to a reader.
+        if len(boxes) == 2 and boxes[0][2].get("data-pbox") == "topbuy" and not self.raw[answer_end:boxes[0][0]].strip():
+            answer_end = boxes.pop(0)[1]
         assert len(boxes) == 1, f"{self.path}: expected one box between the answer and first h2"
         start, end, attrs = boxes[0]
         assert attrs.get("data-pbox") == "answer", f"{self.path}: missing answer box marker"

@@ -12,6 +12,7 @@ from wrap_counting_links import DL_WORKER
 import top_download
 import stamp_mac_only_version as mac_only
 from windows_buy_line import NEEDS
+import product_box
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -345,7 +346,10 @@ def render(text: str, page: str, url: str | None) -> str:
         text = mac_only.stamp(text, MAC_VERSION)
     text = top_download.remove(text)
     text = FIT_WINDOWS.sub(FIT_MARK, text)
-    text = top_download.add(_render(text, page, url), page, url)
+    # The phone's Buy row repeats the answer box's requirements: take it off for the edits below, then write it from their result.
+    joined = product_box.PHONE_ONLY in text
+    text = _render(product_box._TOP_BUY_BLOCK.sub("", text) if joined else text, page, url)
+    text = top_download.add(product_box.join_row(text, page) if joined else text, page, url)
     return text.replace(FIT_MARK, fit_windows_box(url)) if url else text
 
 

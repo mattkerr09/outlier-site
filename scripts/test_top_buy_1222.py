@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A phone meets a Buy link early on every page in the sitemap (CEO, 2026-12-22).
+"""A phone meets a Buy link early, or right after the Quick answer, on every page in the sitemap (CEO, 2026-12-22).
 
 Measured in a browser at 390 px, 112 pages had their first Buy link lower than 1,200 px. This check opens nothing: it
 counts the characters a phone shows before the first Buy link in the page's content.
@@ -15,8 +15,8 @@ import top_download
 
 ROOT = Path(__file__).resolve().parents[1]
 #: Characters of visible text a reader passes before Buy. About 1,100 px of a 390 px screen. A long Quick answer comes first
-#: all the same: there Buy is the next thing after it.
-LIMIT = 900
+#: all the same: there Buy is the next thing after it, and may be ANSWER_LIMIT characters down (the longest today: 1,463).
+LIMIT, ANSWER_LIMIT = 900, 1500
 EXCEPTIONS = {
     "index.html": "the home page is frozen and has its own checks",
     "privacy.html": "legal page",
@@ -78,7 +78,7 @@ def late(read):
         if rel not in EXCEPTIONS:
             raw = read(rel)
             at = before_buy(raw, rel)
-            if at is None or (at > LIMIT and not product_box.top_buy_follows_answer(raw)):
+            if at is None or at > (ANSWER_LIMIT if product_box.top_buy_follows_answer(raw) else LIMIT):
                 bad[rel] = at
     return bad
 
@@ -115,6 +115,9 @@ def test_two_boxes_never_touch():
         after = re.match(r'\s*<div class="pbox" data-pbox="(?!top")(\w+)', raw[block.end():])
         assert (product_box.PHONE_ONLY in block[0]) == (where == "join") == bool(after), rel
         assert not after or after[1] == "answer", rel
+        if after:   # the requirements stand under the Buy a phone sees, word for word those of the box below
+            words = re.findall(r'<p class="pbox-req">.*?</p>', raw[block.start():product_box._div_end(raw, block.end() + raw[block.end():].index("<div"))])
+            assert len(words) == 2 and words[0] == words[1], rel
 
 
 def test_the_answer_comes_before_the_box():
