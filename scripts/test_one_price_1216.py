@@ -118,7 +118,8 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
     else:
         # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the terms reworded where the key is stored, so that page's
         # visible date, its dateModified and its sitemap date all moved together.
-        edited = "2026-12-22" if name == "terms.html" else "2026-12-16"
+        # privacy.html moved the same day: the question box also loads on /pricing/, and its sentence says what the box sends.
+        edited = "2026-12-22" if name in ("terms.html", "privacy.html") else "2026-12-16"
         assert f"Last updated: {edited}".encode() in raw and f'"dateModified":"{edited}"'.encode() in raw
         assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == edited
 

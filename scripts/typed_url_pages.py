@@ -82,7 +82,8 @@ def after_download_panel(windows: bool) -> str:
     )
 
 
-# The question box the home page has. It sends only what a visitor types; privacy.html names the pages that load it.
+# The question box the home page has. Nothing is sent until Send; then the question goes with the box's earlier turns.
+# privacy.html names the pages that load it.
 ASSISTANT = '<script src="https://kerr-lead-agent.kerrco.workers.dev/embed.js" defer></script>\n'
 AFTER_DOWNLOAD_SCRIPT = '''<script>
 (function () {
