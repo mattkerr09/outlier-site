@@ -215,6 +215,8 @@
       nextStep(note, true);
       if (kind === 'Windows' && a.firstChild && a.firstChild.nodeType === 3) {     // the Mac file says so beside the Windows button
         a.firstChild.nodeValue = a.firstChild.nodeValue.replace(/Download free(?! for)/, 'Download for Mac');
+        var said = a.getAttribute('aria-label');
+        if (said) a.setAttribute('aria-label', said.replace(/Download free(?! for)/, 'Download for Mac'));
       }
     }
     box.parentNode.insertBefore(note, box.nextSibling);

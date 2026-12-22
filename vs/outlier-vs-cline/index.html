@@ -225,13 +225,14 @@
     <h2>Cline is joining Replit: what changes</h2>
     <p>Cline announced that its team is joining Replit. <a href="https://cline.bot/">Cline's notice</a>, read on 2026-12-22, says new account sign-ups closed as of December 16, 2026. Subscriptions to the Cline provider and ClinePass will not renew next month. Credits and ClinePass you already have work until January 15, 2027.</p>
     <p>The agent itself stays. Cline is Apache 2.0, and the notice says the source code and documentation remain on GitHub. It also says the new local model setup needs no account and no API key. If you relied on ClinePass or Cline credits, choose another model provider, or a local model, before January 15.</p>
+    <p>Cline says its refund policy is in your account dashboard and that ClinePass users get a coupon for one free month of Replit Core. It says user data is deleted over the 60 days after the announcement, except what it must keep for legal, tax or security reasons. Enterprise customers will be contacted about moving off its platform.</p>
 
     <h2>Where each one lives</h2>
     <p>Cline is a passenger. Documented install targets include VS Code, Cursor, Windsurf, VSCodium, Antigravity and JetBrains. There's also a real CLI (<code>npm i -g cline</code>, Node 20+) that runs interactively or headless (headless triggers automatically with <code>--json</code> or piped stdin, which makes it usable in CI) plus an <code>--acp</code> flag the CLI reference describes as "Agent Client Protocol (ACP) mode for editor integration," and Cline's ACP page (docs.cline.bot/usage/acp, read 2026-12-16) shows setup for Zed, JetBrains IDEs, Neovim and Emacs. There's also Cline Desktop, a native app for macOS, Windows and Linux that needs no editor, but there's no mobile app.</p>
     <p>Outlier is the opposite shape: a native Mac app for Apple Silicon (M1 or later, macOS 15+). No Intel Mac, no Linux, no mobile, and no editor extension. Its agent doesn't ride along in VS Code; it works inside the app. You attach a code folder to a project, Outlier indexes it, then the agent reads, searches and edits those files, runs shell commands, and stages and commits, each destructive action approved one at a time. So it does touch your files. It just doesn't do it from inside your editor, which means no inline diffs in your gutter and no awareness of what you have open.</p>
 
     <h2>Does your code leave the machine?</h2>
-    <p>Cline's enterprise page says that when you run Cline in your own VPC, requests go straight to your model providers and Cline doesn't see your code or prompts. That's true about <em>Cline's</em> servers. It is not a claim that your code stays on your laptop, unless you run a local model, file contents get packed into prompts and sent to a third-party API. That's how the agent works.</p>
+    <p>With your own API key, Cline packs file contents into prompts and sends them to the model provider you picked. That's how the agent works. Run a local model and that step stays on your computer.</p>
     <p>The privacy notice draws the line: with your own API key, on prompts and outputs, "we do not collect it." With Cline-provided keys it does collect them "in order to facilitate your requests to third-party AI model providers on your behalf." And Cline can't offer a training opt-out because it doesn't hold the model: the ToS and privacy notice both defer to providers, who "may use User Content for training unless you have explicitly opted out where such an option is offered by that AI model provider."</p>
     <p>The local path is real, Ollama and LM Studio are documented providers, and Cline's notice says it now checks your hardware, recommends open models that will run well on it, and downloads and sets one up in one click, with no account or API key. That closes much of the setup gap with Outlier. Cline's local-models guide puts mid-size coding models at 32-64GB of RAM. Outlier runs local models by default, with no account, and chats work with the Wi-Fi off. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key.</p>
 
@@ -267,7 +268,6 @@
       <li><strong>It's model-agnostic.</strong> When a better model ships you change a dropdown, never locked to one lab, including mine.</li>
       <li><strong>Repo context comes free.</strong> It already sits in your working tree, with multi-root workspaces and <code>.clinerules</code> for standing instructions.</li>
       <li><strong>It reaches past the IDE.</strong> Headless CLI for CI, an <code>@cline/sdk</code> Agent Core to build on, Kanban for parallel agents.</li>
-      <li><strong>Governance without a hosted data plane.</strong> SSO/OIDC with WorkOS just-in-time provisioning, RBAC (Member/Admin/Owner), OpenTelemetry, and VPC, on-prem or air-gapped deployment: inference stays on the customer's accounts. Telemetry is narrow, excludes code and conversations, and admins can't force it on.</li>
     </ul>
     <p>If your job is shipping code inside an editor, on any OS, with the best model available that week, Cline is built for exactly that and Outlier isn't.</p>
 
@@ -277,7 +277,7 @@
     <p><strong>Pick both</strong> if you're like most developers I talk to: Cline in the editor when you want a frontier model driving your working tree, Outlier for thinking, drafting, and the work you'd rather not send to anyone's API.</p>
 
     <div class="receipts">
-      <strong>Sources and receipts:</strong> the Replit move, account and ClinePass dates are from <a href="https://cline.bot/">cline.bot</a>, read 2026-12-22. Other Cline claims were checked against <a href="https://cline.bot/enterprise">cline.bot/enterprise</a>, <a href="https://cline.bot/privacy">cline.bot/privacy</a>, <a href="https://cline.bot/tos">cline.bot/tos</a> (both effective September 2025), <a href="https://docs.cline.bot/home">docs.cline.bot</a>, <a href="https://github.com/cline/cline">github.com/cline/cline</a>, and the VS Code Marketplace listing (about 6.03M installs as of 2026-11-24; the GitHub star count is from the repository API on the same day). The $6.80 figure is user-reported in issue #7558, not a vendor statement. Outlier tier specs, the SWE-bench Verified slice (23/50, build 1.11.757, 2026-08-09) and HumanEval 0.951 were measured by me on an M1 Ultra Mac Studio. Competitor pricing and policies change often: check Cline's pages before deciding. Written by Outlier's founder; I have a commercial interest in one of these products.
+      <strong>Sources and receipts:</strong> the Replit move, account and ClinePass dates are from <a href="https://cline.bot/">cline.bot</a>, read 2026-12-22. Other Cline claims were checked against <a href="https://cline.bot/privacy">cline.bot/privacy</a>, <a href="https://cline.bot/tos">cline.bot/tos</a> (both effective September 2025), <a href="https://docs.cline.bot/home">docs.cline.bot</a>, <a href="https://github.com/cline/cline">github.com/cline/cline</a>, and the VS Code Marketplace listing (about 6.03M installs as of 2026-11-24; the GitHub star count is from the repository API on the same day). The $6.80 figure is user-reported in issue #7558, not a vendor statement. Outlier tier specs, the SWE-bench Verified slice (23/50, build 1.11.757, 2026-08-09) and HumanEval 0.951 were measured by me on an M1 Ultra Mac Studio. Competitor pricing and policies change often: check Cline's pages before deciding. Written by Outlier's founder; I have a commercial interest in one of these products.
     </div>
 
     <div class="cta">
@@ -352,7 +352,7 @@ document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
 <script>
 (function () {
   var script = document.createElement('script');
-  script.src = '/js/mac-only.js?v=e3b7757a';
+  script.src = '/js/mac-only.js?v=54c46583';
   document.head.appendChild(script);
 })();
 </script>
