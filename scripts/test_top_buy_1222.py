@@ -14,7 +14,8 @@ import product_box
 import top_download
 
 ROOT = Path(__file__).resolve().parents[1]
-#: Characters of visible text a reader passes before Buy. About 1,100 px of a 390 px screen.
+#: Characters of visible text a reader passes before Buy. About 1,100 px of a 390 px screen. A long Quick answer comes first
+#: all the same: there Buy is the next thing after it.
 LIMIT = 900
 EXCEPTIONS = {
     "index.html": "the home page is frozen and has its own checks",
@@ -75,8 +76,9 @@ def late(read):
     bad = {}
     for rel in sitemap_files():
         if rel not in EXCEPTIONS:
-            at = before_buy(read(rel), rel)
-            if at is None or at > LIMIT:
+            raw = read(rel)
+            at = before_buy(raw, rel)
+            if at is None or (at > LIMIT and not product_box.top_buy_follows_answer(raw)):
                 bad[rel] = at
     return bad
 
@@ -106,12 +108,18 @@ def test_every_listed_page_holds_the_generators_box_once_with_its_own_tag():
 
 
 def test_two_boxes_never_touch():
-    """A box under the headline is for phones; a computer keeps the box it already had, further down."""
+    """The row that joins the box after the answer is for phones, and there the two show one border and one Buy."""
     for rel, where in product_box.TOP_BUY.items():
         raw = (ROOT / rel).read_text(encoding="utf-8")
         block = product_box._TOP_BUY_BLOCK.search(raw)
-        assert (product_box.PHONE_ONLY in block[0]) == (where == "head"), rel
-        # The only box that may follow is the Download strip, which a phone removes.
-        assert not re.match(r'\s*<div class="pbox" data-pbox="(?!top")', raw[block.end():]), rel
-        if 'data-pbox="top"' in raw:
-            assert where != "head" or rel not in top_download.PHONE_SEND_PAGES, rel
+        after = re.match(r'\s*<div class="pbox" data-pbox="(?!top")(\w+)', raw[block.end():])
+        assert (product_box.PHONE_ONLY in block[0]) == (where == "join") == bool(after), rel
+        assert not after or after[1] == "answer", rel
+
+
+def test_the_answer_comes_before_the_box():
+    """Under the headline the box pushed the answer off the first phone screen on about 60 pages (review, 2026-12-22)."""
+    for rel, where in product_box.TOP_BUY.items():
+        raw = (ROOT / rel).read_text(encoding="utf-8")
+        answer = re.search(r'<div class="(?:quick-answer|qa)"', raw)
+        assert where not in ("join", "answer") or answer.start() < raw.index(product_box.TOP_BUY_MARK), rel

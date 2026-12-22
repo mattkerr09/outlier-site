@@ -455,8 +455,8 @@ def seo_targets() -> list[str]:
 #: 2026-12-22 (CEO): a phone must meet a Buy link within about 1,100 px on every live page. Measured at 390 px, 112 pages
 #: had their first one lower. Each gets a small box: Buy with the sale words, and the requirements under it. Where it goes:
 #:   "answer"  right after the Quick answer (no other box there, and the answer ends high enough);
-#:   "head"    under the headline block, on phones only: the page already has its box after a long Quick answer, so a
-#:             computer keeps that one alone and never shows two boxes together;
+#:   "join"    on phones only, as the first row of the box that already follows the Quick answer: that box had its Buy at the
+#:             bottom. The two read as one box with one Buy, and the answer stays where it was. A computer sees no change;
 #:   "h2"      before the first section heading (hub pages, after their introduction);
 #:   "lead"    after the page's lead paragraph;
 #:   "#id"     before the section heading with that id (/help/: after its first answer).
@@ -465,13 +465,14 @@ TOP_BUY_MARK = 'data-pbox="topbuy"'
 _TOP_BUY = {
     "answer": """docs data/mac-ram-to-model-size for/accountants for/finance for/lawyers for/students for/writers
         run/claude-code-style-agents-offline run/local-ai-agent-computer-use-offline run/offline-ai-coding-apple-silicon
-        run/qwen35-397b-on-mac-without-512gb-ram run/run-397b-on-64gb-mac-studio will-it-run will-it-run/gpt-oss-20b
+        run/qwen35-397b-on-mac-without-512gb-ram run/run-397b-on-64gb-mac-studio vs/gguf-vs-ggml will-it-run
+        will-it-run/gpt-oss-20b
         will-it-run/mac-16gb will-it-run/mac-24gb will-it-run/mac-8gb will-it-run/qwen3-14b will-it-run/qwen3-8-27b
         will-it-run/qwen3-8b""",
     "h2": "about best data developers for how-to learn run vs",
     "lead": "tools/can-my-mac-run-it",
     "#activate": "help",
-    "head": """ai-assistants best/best-ai-assistant-mac-2026 
+    "join": """ai-assistants best/best-ai-assistant-mac-2026 
         best/local-llm-for-coding data/can-a-local-27b-model-code-like-claude
         data/local-ai-benchmarks-mac-2026 data/local-ai-math-word-problems-mac data/local-ai-same-answer-every-time-mac
         data/local-ai-time-to-first-token-mac data/outlier-vs-claude-54-prompt-benchmark
@@ -482,7 +483,7 @@ _TOP_BUY = {
         learn/how-an-ai-agent-checks-its-own-work learn/what-a-local-ai-coding-agent-can-actually-build
         learn/what-is-a-system-prompt learn/what-is-ai-reasoning learn/what-is-prefix-caching
         learn/why-ai-agents-repeat-the-same-command vs/apple-intelligence-vs-local-ai
-        vs/best-chatgpt-alternative-mac-offline vs/gemma-4-vs-qwen-3-6 vs/gemma-vs-llama vs/gguf-vs-ggml
+        vs/best-chatgpt-alternative-mac-offline vs/gemma-4-vs-qwen-3-6 vs/gemma-vs-llama
         vs/grammarly-vs-local-ai vs/jan-vs-ollama vs/lm-studio-vs-jan vs/local-ai-vs-api-for-developers
         vs/local-ai-vs-claude-code vs/m1-vs-m4-for-local-ai vs/mac-mini-vs-mac-studio-local-ai 
         vs/mistral-vs-qwen vs/msty-alternatives vs/notion-ai-vs-local-ai vs/ollama-vs-lm-studio
@@ -496,7 +497,13 @@ _TOP_BUY = {
 }
 TOP_BUY = {f"{page}/index.html": where for where, pages in _TOP_BUY.items() for page in pages.split()}
 _TOP_BUY_BLOCK = re.compile(r'<div class="pbox" data-pbox="topbuy">\n.*?\n</div>\n', re.S)
-PHONE_ONLY = '<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}</style>\n'
+PHONE_ONLY = (
+    '<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}'
+    '@media (max-width:560px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}'
+    # The box it joins offers the Mac link by email, so mac-only.js's note under this Buy would be the same offer twice.
+    '.pbox[data-pbox="topbuy"] .mac-only-note{display:none}'
+    '.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}'
+    '.pbox[data-pbox="topbuy"]+.pbox .pbox-buy{display:none}}</style>\n')
 
 
 def top_buy_src(rel: str) -> str:
@@ -509,14 +516,20 @@ def top_buy_box(rel: str, twin: bool = False) -> str:
     hero = "" if AFTER_SALE and not offer_at(_now).hero else offer_at(_now).hero
     hidden = "" if hero else " hidden"
     where = f'<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">, {PLACE["top"]}</span>' if twin else ""
+    joined = TOP_BUY[rel] == "join"   # its terms are in the box it joins
     return (
         '<div class="pbox" data-pbox="topbuy">\n'
-        + (PHONE_ONLY if TOP_BUY[rel] == "head" else "")
+        + (PHONE_ONLY if joined else "")
         + f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={top_buy_src(rel)}" rel="nofollow">'
           f'Buy Outlier Pro<span data-sale-offer{hidden}>{hero}</span>{where}</a></p>\n'
-        + f'<p class="pbox-req">{WINDOWS_LINE} {REFUND} {TAX}</p>\n'
+        + ("" if joined else f'<p class="pbox-req">{WINDOWS_LINE} {REFUND} {TAX}</p>\n')
         + '</div>\n'
     )
+
+
+def top_buy_follows_answer(s: str) -> bool:
+    m = re.search(r'<div class="(?:quick-answer|qa)"', s)
+    return bool(m) and s[_div_end(s, m.start()):].lstrip().startswith(f'<div class="pbox" {TOP_BUY_MARK}>')
 
 
 def _line_start(s: str, at: int) -> int:
@@ -536,10 +549,10 @@ def top_buy(s: str, rel: str) -> str:
         if m:
             at = _div_end(out, m.start())
             at += out[at:at + 1] == "\n"
-    elif where == "head":
-        m = re.search(r"<!-- /phone-send-top -->\n", out)
+    elif where == "join":
+        m = re.search(r'<div class="pbox" data-pbox="answer">', out)
         if m:
-            at = m.end()
+            at = m.start()
     elif where == "lead":
         m = re.search(r'<p class="lead">.*?</p>\n', out, re.S)
         if m:
