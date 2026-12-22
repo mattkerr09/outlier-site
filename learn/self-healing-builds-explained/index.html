@@ -155,7 +155,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px}
 <p>A 10-file app has 10 chances for one mechanical slip to break the whole build. On our 64&nbsp;GB test Mac Studio, the on-device Core tier writes a 13-module application whose files all compile and whose tests pass in about 8 minutes, but roughly one file in six, on a first attempt, used to carry a slip like an indentation drift. Cloud assistants hide this class with raw model strength; a local assistant has to engineer around it. Outlier&rsquo;s answer is a repair ladder: catch each mechanical class with an objective detector, fix it with the narrowest possible transformation, and let the test suite be the judge.</p>
 
 <h2>The repair ladder</h2>
-<div class="table-scroll" style="overflow-x:auto"><table>
+<div style="overflow-x:auto"><table>
 <tr><th>Failure class</th><th>Objective signal</th><th>Repair</th></tr>
 <tr><td>File doesn&rsquo;t compile</td><td>compile check on every written file</td><td>deterministic re-indent, then a full regeneration of just that file</td></tr>
 <tr><td>Statement dedented out of its function</td><td><code>IndentationError</code>, or a <code>return</code> at module level</td><td>snap the statement back into its enclosing function: proven AST-identical on valid code</td></tr>
