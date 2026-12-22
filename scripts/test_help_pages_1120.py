@@ -15,7 +15,7 @@ import typed_url_pages
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://outlier.host"
 ANCHORS = ("install", "activate", "refund", "contact", "privacy", "troubleshoot", "updates", "faq")
-SAFETY = {"support": "contact", "faq": "faq", "docs": "install",
+SAFETY = {"support": "contact", "faq": "faq",
           "contact": "contact", "refund": "refund", "changelog": "updates"}
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases"
 GUIDES = ("fix-local-ai-wont-load-mac", "how-much-ram-for-local-ai",
@@ -223,6 +223,14 @@ class HelpPages(unittest.TestCase):
             planted = sitemap.replace('</urlset>', f'<url><loc>{SITE}/{slug}/</loc></url></urlset>')
             self.control(lambda value: check_safety(slug, raw, value), sitemap, planted,
                          "safety-net page is in sitemap", f"/{slug}/ in sitemap")
+
+    def test_docs_is_a_real_page(self):
+        # 2026-12-22: /docs/ stopped being a hidden stub and became the facts page.
+        page = Page(read("docs/index.html"))
+        self.assertFalse(page.noindex)
+        canonical(page, "docs")
+        self.assertIn(f"{SITE}/docs", sitemap_urls(read("sitemap.xml")))
+        self.assertIn(f"{SITE}/help/#install", page.links)
 
     def test_incoming_links(self):
         home, about = Page(read("index.html")), Page(read("about/index.html"))

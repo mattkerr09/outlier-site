@@ -1,17 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/js/offer-price.js?v=6acea48b" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Outlier tap space -->
+  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
+                   ["NEWYEAR", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
+      // gets the Send buttons wired and the Buy and Download events recorded.
+      document.onOutlierSend = function (b, f) { b.addEventListener("click", f); };
+      document.afterOutlierClick = function (e, f) { if (e.isTrusted && !e.defaultPrevented) f(); };
+      if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+  <style>
+    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    .kc-sale-preview { display: grid; place-items: center; background: #111827; color: white;
+      text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
+    .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
+      border: 0; color: white; cursor: pointer; font-size: 18px; }
+    @media (max-width: 1220px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+  </style>
+  <script src="/js/tap-safety.js"></script>
+<!-- End Outlier tap space -->
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
-  <title>Outlier docs | Outlier</title>
-  <meta name="description" content="Find install steps and guides on the Outlier help page.">
+  <title>Outlier docs: system requirements, models and local API</title>
+  <meta name="description" content="Outlier on Mac and Windows: system requirements, model formats, models by memory, the local OpenAI-compatible API, licence and what goes online.">
   <meta name="theme-color" content="#07060b">
+  <meta name="last-modified" content="2026-12-22">
   <link rel="canonical" href="https://outlier.host/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Outlier docs: system requirements, models and local API">
+  <meta property="og:description" content="Outlier on Mac and Windows: system requirements, model formats, models by memory, the local OpenAI-compatible API, licence and what goes online.">
+  <meta property="og:url" content="https://outlier.host/docs/">
+  <meta property="og:site_name" content="Outlier">
+  <meta property="og:image" content="https://outlier.host/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://outlier.host/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Outlier docs: system requirements, models and local API">
+  <meta name="twitter:description" content="Outlier on Mac and Windows: system requirements, model formats, models by memory, the local OpenAI-compatible API, licence and what goes online.">
   <style>
     :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #6e6880; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
     .subscribe-strip{border-top:1px solid var(--border);padding:2.6rem 0;}
@@ -46,11 +100,17 @@
     .byline-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
     .byline { font-family: var(--mono); font-size: 0.82rem; color: var(--text-dim); }
     .updated-pill { font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--green-light); padding: 0.2rem 0.6rem; border: 1px solid rgba(52,211,153,0.25); border-radius: 100px; background: rgba(52,211,153,0.06); display: inline-flex; align-items: center; }
+    .quick-answer { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+    .quick-answer .qa-label { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
+    .quick-answer ul { margin: 0 0 0 1.2rem; padding: 0; }
+    .quick-answer li { color: var(--text); margin-bottom: 0.35rem; line-height: 1.5; }
+    .quick-answer li:last-child { margin-bottom: 0; }
     .lead { font-size: 1.12rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 2rem; }
     article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
     article p { margin-bottom: 1.1rem; }
     article p strong { font-weight: 600; }
-    article ul { margin: 0.8rem 0 1.2rem 1.4rem; }
+    article ul, article ol { margin: 0.8rem 0 1.2rem 1.4rem; }
     article li { margin-bottom: 0.4rem; }
     article code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 4px; color: var(--accent-light); }
     /* A long unbreakable token in inline code pushed the page sideways: a
@@ -58,6 +118,23 @@
        12px of horizontal scroll after the tables were contained. Scoped away
        from pre > code, which should scroll as a block rather than rewrap. */
     @media (max-width:640px){article :not(pre) > code{overflow-wrap:anywhere}}
+    article pre { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; margin: 1rem 0 1.4rem; font-size: 0.82rem; line-height: 1.5; }
+    article pre code { background: none; padding: 0; color: var(--text); font-size: inherit; }
+    article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: 0.92rem; }
+    /* These pages carry no scroll wrapper, so a table wider than the column
+       pushed the whole page sideways on a phone. Measured at 375px:
+       /vs/outlier-vs-chatgpt/ overflowed by 88px and
+       /data/outlier-vs-claude-54-prompt-benchmark/ by 185px - the page itself
+       slid, not just the table. display:block makes the table its own scroll
+       container; the content keeps its full width (measured 447px scrolling
+       inside a 343px box) instead of being squeezed. The two pinned layers
+       are an edge shadow and the two local ones scroll with the content, so
+       an edge shows only on a side that still has columns behind it. Alpha
+       zero is spelled with the background colour, not `transparent`, which
+       some engines interpolate through transparent-black as a grey smear. */
+    @media (max-width:640px){article table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;background-image:linear-gradient(to right,var(--bg),rgba(7,6,11,0)),linear-gradient(to left,var(--bg),rgba(7,6,11,0)),linear-gradient(to right,rgba(255,255,255,.14),rgba(255,255,255,0)),linear-gradient(to left,rgba(255,255,255,.14),rgba(255,255,255,0));background-position:0 0,100% 0,0 0,100% 0;background-repeat:no-repeat;background-size:26px 100%,26px 100%,18px 100%,18px 100%;background-attachment:local,local,scroll,scroll}}
+    article th, article td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    article th { color: var(--text-mid); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
     .receipts { padding: 1rem 1.2rem; background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.20); border-radius: var(--radius); margin: 1.4rem 0; font-size: 0.9rem; color: var(--text-mid); }
     .receipts strong { color: var(--amber); }
     .cta { margin-top: 3rem; padding: 1.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); text-align: center; }
@@ -71,12 +148,23 @@
     footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
     footer a { color: var(--text-dim); }
     footer a:hover { color: var(--accent-light); text-decoration: none; }
+    .faq { margin-top: 1rem; }
+    .faq-item { margin-bottom: 1.3rem; }
+    .faq-item h3 { margin: 0 0 0.35rem; font-size: 1.05rem; font-weight: 600; color: var(--text); }
+    .faq-item p { margin-bottom: 0; color: var(--text-mid); }
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
-  </style>
+  .phone-link{margin:.9rem 0 0;font-size:.9rem;color:var(--text-mid);}
+.phone-link button{font:inherit;color:var(--text);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+</style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "Outlier docs: system requirements, models and local API", "description": "Outlier on Mac and Windows: system requirements, model formats, models by memory, the local OpenAI-compatible API, licence and what goes online.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/docs/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}, "image": "https://outlier.host/og-card.png"}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Outlier docs: system requirements, models and local API", "item": "https://outlier.host/docs/"}]}
+  </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
-  <meta name="robots" content="noindex">
 <style data-pbox-style>
 .pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
 .pbox p{margin:.3rem 0}
@@ -86,6 +174,7 @@
 .pbox .pbox-dl{background:#0071e3;color:#fff}
 .pbox .pbox-buy{border:1px solid currentColor}
 .pbox .pbox-req{font-size:.85rem;opacity:.75}
+.pbox .pbox-buy-main{background:#0071e3;border-color:#0071e3;color:#fff}
 </style>
 <script src="/sale-bar.js?v=d7d3ddad" data-app="outlier" defer></script>
 </head>
@@ -103,12 +192,103 @@
 <main id="main">
 <article>
   <div class="wrap">
-    <h1>Outlier docs</h1>
-    <p>Find install steps and guides on the Outlier help page.</p>
-    <p><a href="/help/#install">Install Outlier</a></p>
+    <div class="crumb"><a href="https://outlier.host/">Outlier</a> &nbsp;&rsaquo;&nbsp; docs</div>
+    <h1>Outlier docs: system requirements, models and local API</h1>
+    <div class="byline-row">
+      <span class="byline">Matthew Kerr &middot; built in Grand Rapids &middot; published 2026-12-22</span>
+      <span class="updated-pill">Last updated 2026-12-22</span>
+    </div>
+
+<div class="pbox" data-pbox="top">
+<p class="pbox-price">Free to start on Mac and Windows</p>
+<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=docs-top&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1025/Outlier-1.11.1025-arm64.dmg" rel="nofollow" aria-label="Download for Mac, at the top of the page">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=docs-top-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1025/Outlier_1.11.1025_x64-setup.exe" rel="nofollow" aria-label="Download for Windows, at the top of the page">Download for Windows</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2.</p>
+<script>(function(){var u=navigator.userAgent||'';if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){var e=document.currentScript.parentNode;e.parentNode.removeChild(e);}})();</script>
+</div>
+
+    <div class="quick-answer">
+      <span class="qa-label">Quick answer</span>
+      <p>Outlier is a local AI app for Mac and Windows. It runs on macOS 15 or later with Apple silicon, and on Windows 10 22H2 or 11, 64-bit with AVX2. Nano and Lite are free with no account.</p>
+    </div>
+    <p>Checked in Outlier 1.11.1025, 22 December 2026.</p>
+
+    <h2>Facts at a glance</h2>
+    <table>
+      <thead><tr><th scope="col">Fact</th><th scope="col">Mac</th><th scope="col">Windows</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">System</th><td>macOS 15 or later</td><td>Windows 10 22H2 or 11, 64-bit</td></tr>
+        <tr><th scope="row">Processor</th><td>Apple silicon, M1 or newer. Intel Macs are not supported.</td><td>64-bit x86 with AVX2</td></tr>
+        <tr><th scope="row">Model format</th><td>MLX</td><td>GGUF</td></tr>
+        <tr><th scope="row">Import your own model</th><td>MLX models from Hugging Face, in Settings, Advanced. Free.</td><td>Uses the built-in Nano and Lite</td></tr>
+        <tr><th scope="row">Local API</th><td colspan="2">OpenAI-compatible, <code>http://127.0.0.1:8766/v1</code></td></tr>
+        <tr><th scope="row">API setup</th><td colspan="2">Pro. Off until you turn it on in Settings, Advanced, Developer. Needs the API key Outlier makes. This computer only.</td></tr>
+        <tr><th scope="row">Free plan</th><td>Nano and Lite, no account</td><td>Nano and Lite, no account</td></tr>
+        <tr><th scope="row">Pro plan</th><td>Paid once. All six models, web search, Research, the coding agent, projects, memory and longer chats.</td><td>Paid once. Adds web search, Research, projects, memory and longer chats, with Nano and Lite.</td></tr>
+        <tr><th scope="row">Licence</th><td colspan="2">Closed source. One Pro licence covers up to 3 Macs or PCs at a time.</td></tr>
+      </tbody>
+    </table>
+    <p>While Outlier is open, its own engine also uses port 8766. The chat models are under Apache 2.0, including Quick, which is built on Gemma 4. See the <a href="https://outlier.host/terms.html">terms</a>.</p>
+
+    <h2>Models by memory</h2>
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Mac memory</th><th scope="col">Download</th><th scope="col">Plan</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nano</th><td>8 GB</td><td>2.37 GB (2.74 GB on Windows)</td><td>Free</td></tr>
+        <tr><th scope="row">Lite</th><td>16 GB</td><td>5.04 GB (5.68 GB on Windows)</td><td>Free</td></tr>
+        <tr><th scope="row">Quick</th><td>16 GB (24 GB is better)</td><td>15.61 GB</td><td>Pro</td></tr>
+        <tr><th scope="row">Core</th><td>24 GB</td><td>15.13 GB</td><td>Pro</td></tr>
+        <tr><th scope="row">Vision 3.8</th><td>24 GB</td><td>About 16 GB</td><td>Pro</td></tr>
+        <tr><th scope="row">Plus</th><td>64 GB</td><td>About 224 GB. It streams from the SSD.</td><td>Pro</td></tr>
+      </tbody>
+    </table>
+    <p>On Windows, only Nano and Lite run, even with Pro.</p>
+
+    <h2>What goes online, and when</h2>
+    <p>With a local model in Chat or Code and optional online tools off, your chats, answers, attached files and saved memory stay on your computer. These are the times Outlier goes online:</p>
+    <ul>
+      <li><strong>App updates.</strong> Automatic updates are on by default. Outlier asks GitHub for release details about a minute after launch and then about every 30 minutes, and tries outlier.host if GitHub does not answer. It can download the update in the background. You can turn this off in Settings.</li>
+      <li><strong>Pro licence.</strong> Activation sends your key and a short install label to Dodo, or to Polar for older keys. Outlier checks the licence at startup and once a day.</li>
+      <li><strong>Model downloads.</strong> Hugging Face gets model and file details when you download or import a model, including models for document tools or sorting search results. The first voice use in a session can also request the speech model. Adding documents to Knowledge Stacks can download a search model from Hugging Face in the background. If your Mac is missing Apple's language files, Outlier asks macOS to get them from Apple when it starts.</li>
+      <li><strong>Web search and Research.</strong> Search words go to search sites when web search is on or you ask for a search. Research needs web search on. If you save your own Google search key, Research sends that key and the search words to Google.</li>
+      <li><strong>Pages, weather and videos.</strong> Sites get the links Outlier opens. Weather lookups send a place name and location. YouTube gets the video ID for transcripts. Web search, Research, Computer Use, Autonomy and cloud models can load link previews without a click.</li>
+      <li><strong>Cloud models.</strong> Only when you pick a cloud model and add your own API key. That provider gets your prompts, chat history and any file text in the request. In Code, if you pick Claude or turn on Claude retries, Anthropic can also get your task, instructions, file text and command output.</li>
+      <li><strong>Connectors and sharing.</strong> A connector you add gets sign-in details and what the tool needs, which can include parts of a chat or file. It can contact its sign-in service and package server. GitHub gets a chat you share as a Gist, or the Gist ID when you import one.</li>
+      <li><strong>Agent commands.</strong> A command that goes online can send what you give it. With web search off, Outlier asks first when it sees that a command needs the internet.</li>
+    </ul>
+    <p>Crash and bug reports stay on your computer unless you send them. The <a href="https://outlier.host/privacy.html">privacy policy</a> has the full details.</p>
+
+<div class="pbox" data-pbox="answer">
+<p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off.</p>
+<p class="pbox-price">Outlier Pro<span data-pbox-regular>: $19.50 once</span></p>
+<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=docs-box-answer&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1025/Outlier-1.11.1025-arm64.dmg" rel="nofollow" aria-label="Download for Mac, in the answer box">Download for Mac</a> <a class="pbox-buy pbox-buy-main" href="https://outlier.host/buy/outlier?src=docs-box-answer" rel="nofollow">Buy Outlier Pro<span data-sale-offer>, 50% off, only $19.50 until December 24</span></a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
+
+    <div class="cta">
+      <h3>Try Outlier free</h3>
+      <p>Free: Nano + Lite. Pro<span data-pbox-regular>: $19.50 once</span>. macOS 15+. On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+      <a class="btn" href="https://outlier.host/dl/outlier?src=docs&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1025/Outlier-1.11.1025-arm64.dmg" rel="nofollow">Download for Mac (277 MB)</a> <a class="btn" href="https://outlier.host/buy/outlier?src=docs-end" rel="nofollow" style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--border);margin:.5rem 0 0 .5rem">Buy Pro</a>
+      <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
+    </div>
+
+    <div class="related">More: <a href="https://outlier.host/help/#install">Install Outlier</a> &middot; <a href="https://outlier.host/download/">Download</a> &middot; <a href="https://outlier.host/pricing/">Outlier price</a> &middot; <a href="https://outlier.host/how-to/run-a-local-openai-api-on-mac/">Run a local OpenAI-compatible API on your Mac</a> &middot; <a href="https://outlier.host/privacy.html">Privacy</a></div>
   </div>
 </article>
 </main>
+<section class="subscribe-strip">
+  <div class="wrap">
+    <h2>New models worth running</h2>
+    <p class="subscribe-strip-why">Open weights ship constantly and most are not worth your disk. When one beats a tier Outlier already has, on hardware you already own, we say so and what it replaces. That is the only reason we email.</p>
+    <form class="subscribe-strip-form" method="post" action="https://kerr-subscribe.kerrco.workers.dev">
+      <input type="hidden" name="source" value="outlier-host">
+      <label class="subscribe-strip-label" for="sub-email">Email</label>
+      <input class="subscribe-strip-input" id="sub-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="subscribe-strip-btn" type="submit">Keep me posted</button>
+    </form>
+    <p class="subscribe-strip-note" role="status" aria-live="polite">Your address and which of our sites you sent it from. We use your address for this email and nothing else. Nothing is sent until you press the button. <a href="https://outlier.host/privacy.html">Privacy</a>.</p>
+  </div>
+</section>
 
 <footer>
   <div class="wrap">
@@ -116,9 +296,40 @@
     <span><a href="/pricing/" aria-label="Pricing, in the footer">Pricing</a> · <a href="/download/" aria-label="Download, in the footer">Download</a> · <a href="https://outlier.host/#faq">FAQ</a> · <a href="https://outlier.host/#support">Support</a></span>
   </div>
   <div class="wrap">
-    <span>Made by <a href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">Kerr &amp; Company</a></span>
+    <span>Made by Kerr &amp; Company</span>
   </div>
 </footer>
+<script>
+(function(){
+  var f=document.querySelector('.subscribe-strip-form'); if(!f) return;
+  var n=document.querySelector('.subscribe-strip-note');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var b=f.querySelector('button'); b.disabled=true;
+    fetch(f.action,{method:'POST',body:new FormData(f)})
+      .then(function(r){return r.json().catch(function(){return {};})
+        .then(function(d){return {ok:r.ok&&d&&d.ok,err:d&&d.error};});})
+      .then(function(res){
+        if(res.ok){ n.textContent="You're on the list. I'll write when a model is worth your disk."; f.style.display='none'; }
+        else { n.textContent=res.err||'That did not save. Try again, or email matt@outlier.host.'; b.disabled=false; }
+      })
+      .catch(function(){ n.textContent='Could not reach the server. Try again, or email matt@outlier.host.'; b.disabled=false; });
+  });
+})();
+</script>
+<script>
+/* Send the Mac link to yourself: the link carries the visitor's source and any affiliate id (kcCarry). */
+function kcCarry(url){try{var s=JSON.parse(localStorage.getItem('kc_aff')||'null');var v=(s&&s.exp>Date.now()&&s.v)||{};var q=[];var r=v.ref||v.landing_source;if(r)q.push('ref='+encodeURIComponent(r));['via','rekomi_ref','affonso_referral','awc','cjevent','irclickid'].forEach(function(k){if(v[k])q.push(k+'='+encodeURIComponent(v[k]));});return q.length?url+'&'+q.join('&'):url;}catch(e){return url;}}
+document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
+  document.onOutlierSend(b, function () {
+    var url = kcCarry('https://outlier.host/?utm_source=phone-share&utm_medium=share&utm_campaign=docs');
+    var text = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
+    if (window.plausible) { try { window.plausible('Send Mac Link'); } catch (e) {} }
+    if (navigator.share) { navigator.share({ title: 'Outlier for Mac', text: text, url: url }).catch(function () {}); }
+    else { location.href = 'mailto:?subject=' + encodeURIComponent('Outlier for Mac: download link') + '&body=' + encodeURIComponent(text + '\n\n' + url); }
+  });
+});
+</script>
 <script src="/js/mac-only.js?v=54c46583" defer></script>
 </body>
 </html>
