@@ -43,18 +43,15 @@ PAGE_DATES.update({"best/local-llm-2026/index.html": "2026-12-22", "best/local-l
 EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
     "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",
-], "best/local-ai-for-mac/index.html": [
-    # 2026-12-22: the recorded same-prompt run of 22 and 23 November (ops research/articles/data-2026-11-22/gpu-bench/).
-    "Ollama 0.40.17", "Outlier 1.11.1020 (Nano)",
-]}
+]}   # 2026-12-22: the Ollama speed table left best/local-ai-for-mac/ (CEO: both must run the same test on the same day first).
 # 2026-12-22: Ollama was timed on our M1 Ultra on 2026-11-23 (data/local-ai-benchmarks-mac-2026/ prints the figures), so
 # "We have not run the other apps on the same Mac" is false. Each page now says which app was timed, or which were not.
 FALSE_LIMIT = "We have not run the other apps on the same Mac"
 # 2026-12-22 (owner: no line that puts a buyer off): three pages say whose speeds they print instead of what was not timed.
 # The other pages keep the older sentence. No page may rank: every ranking check below stays.
-NEW_LIMITS = ("Speeds here are Outlier's own.", "The speeds here are for Outlier and Ollama.")
-TEST_LIMITS = ("Ollama is the only other app we have timed on that Mac",
-               "We have not timed GPT4All, Jan or LM Studio on the same Mac") + NEW_LIMITS
+# 2026-12-22, later: no page prints an Ollama speed of ours any more, so the two sentences about timing Ollama are out.
+NEW_LIMITS = ("Speeds here are Outlier's own.", "The speeds here are for Outlier.")
+TEST_LIMITS = NEW_LIMITS
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
 
 # 2026-12-17: the claims1 re-read. On 2026-12-16 the rivals' own pages were read again for these five pages and every

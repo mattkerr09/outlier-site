@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WAS = ("best/local-ai-for-mac", "vs/outlier-vs-ollama", "data/local-ai-benchmarks-mac-2026")
-SPEEDS = ("Outlier 1.11.1025, 22 December 2026, on a Mac Studio with an M1 Ultra and 64 GB and a 4,162-token prompt: "
+SPEEDS = ("Outlier 1.11.1025, 22 December 2026, on a Mac Studio with an M1 Ultra and 64 GB and a prompt of about 4,000 to 4,300 tokens plus the app's own instructions: "
           "Nano 82.3 tokens per second, Lite 62.2, Quick 57.9, Core 23.7 and Vision 3.8 23.6.")
 
 

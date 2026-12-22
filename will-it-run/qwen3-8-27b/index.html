@@ -48,7 +48,7 @@
   <link rel="canonical" href="https://outlier.host/will-it-run/qwen3-8-27b/">
   <meta property="og:url" content="https://outlier.host/will-it-run/qwen3-8-27b/">
   <title>Can a Mac run Qwen3.8 27B?</title>
-  <meta name="description" content="Qwen3.8 27B has a measured minimum of 24 GB. See measurement details and which Macs can run it.">
+  <meta name="description" content="Qwen3.8 27B has a measured minimum of 24 GB. See measurement details, Macs and speeds.">
   <meta name="theme-color" content="#07060b">
   <style>
     /* Colours, type, article width and answer box follow the supplied learn template. */
@@ -119,20 +119,21 @@
   <div class="quick-answer" id="answer">
     <span class="qa-label">Quick answer</span>
     <p>Yes. <span data-fact="model:Qwen3.8-27B:display-name">Qwen3.8 27B</span> has a measured minimum of <span data-fact="model:Qwen3.8-27B:min_ram_gb">24</span> GB, from build <span data-fact="measurement:Qwen3.8-27B:build">1.11.792</span> on <span data-fact="measurement:Qwen3.8-27B:date">2026-08-19</span>.</p>
-    <p>It is a dense model, so each word uses all 27 billion parameters. A chip with more memory bandwidth writes it faster.</p>
+    <p><span data-lead-speed-mac="m1-ultra-mac-studio">We measured <span data-fact="lead-speed:m1-ultra-mac-studio">23.6 tokens/s</span> on our <span data-fact="mac:m1-ultra-mac-studio:name">Mac Studio M1 Ultra</span>.</span> <span data-lead-speed-mac="m1-pro-macbook-pro">On the <span data-fact="mac:m1-pro-macbook-pro:name">MacBook Pro M1 Pro</span>, expect <span data-fact="lead-speed:m1-pro-macbook-pro">about 4.7 to 11 tokens/s</span>, estimated.</span></p>
   </div>
-  <p class="byline">Outlier · Figures as of <span data-fact="data-date">22 November 2026</span> · Model date <span data-fact="model:Qwen3.8-27B:source_date">2026-08-19</span> · Last updated 2026-12-22</p>
+  <p class="byline">Outlier · Figures as of <span data-fact="data-date">22 December 2026</span> · Model date <span data-fact="model:Qwen3.8-27B:source_date">2026-12-22</span> · Last updated 2026-12-22</p>
   <h2>Size and tasks</h2>
   <p>It can <span data-fact="tasks:Qwen3.8-27B">chat, help with code, and read images</span>. Allow <span data-fact="model:Qwen3.8-27B:disk_gb">15.5</span> GB on disk for the download. Its size is <span data-fact="model:Qwen3.8-27B:params">27B dense</span>.
       By total parameter count, our list includes <span data-fact="smaller-count">19</span> smaller models and <span data-fact="larger-count">11</span> larger models.
     Dense means the whole model is used for each token.</p>
   <p>This Qwen model can help with code, talk through a question and read images. That combination
-    gives you a reason to consider it when you want to keep those jobs in the same download. The memory requirement rules
+    gives you a reason to consider it when you want to keep those jobs in the same download. It has
+    a measured reference speed, so the pace on our test Mac is known. The memory requirement rules
     out the smallest configurations. Among nearby models, check the supported work as closely as the
     file size. Sharing a total parameter count does not guarantee that another download can handle
     the same pictures or coding requests.</p>
   <p>The exact model ID is <span data-fact="model:Qwen3.8-27B:base_model">Qwen3.8-27B</span>.</p>
-  <p id="measurement-source">How we know: measured by us. <span data-fact="model:Qwen3.8-27B:source">measured 2026-08-19 on M1 Ultra via mlx_vlm 0.6.15 (48-token short-run aggregate); ships in 1.11.792; verified against the shipped sidecar, /health reports 8 tiers including vision38</span></p>
+  <p id="measurement-source">How we know: measured by us. Speed: <span data-fact="model:Qwen3.8-27B:source">measured 2026-12-22 on M1 Ultra through the shipped 1.11.1025 app (prompt of about 4,000 to 4,300 tokens plus the app&#39;s own instructions, three timed runs, median)</span>. Memory minimum: <span data-fact="model:Qwen3.8-27B:ram_source">measured 2026-08-19 on M1 Ultra via mlx_vlm 0.6.15 (48-token short-run aggregate); ships in 1.11.792; verified against the shipped sidecar, /health reports 8 tiers including vision38</span></p>
 
   <h2>Which Macs can run it</h2>
   <p>The memory checks below use the measured minimum.</p>
@@ -140,168 +141,360 @@
       of the <span data-fact="mac-count">38</span> Mac models with a suitable memory option. That leaves <span data-fact="incompatible-mac-count">five</span>
       Macs without enough memory in any configuration shown.
       Where a result says tight, the model fits with little room left.</p>
-  <div class="table-scroll" role="region" aria-label="Mac configurations" tabindex="0">
+  <p>Our <span data-fact="test-machine">M1 Ultra, 64 GB, 800 GB/s</span> test gives the <span data-fact="reference-chip">M1 Ultra</span> measurement shown here.
+    </p>
+  <div class="table-scroll" role="region" aria-label="Mac configurations and speed" tabindex="0">
     <table id="model-macs"><caption>Macs grouped by their smallest fitting memory option</caption>
-      <thead><tr><th scope="col">Mac and chip</th><th scope="col">Every listed memory option</th></tr></thead>
+      <thead><tr><th scope="col">Mac and chip</th><th scope="col">Every listed memory option</th><th scope="col">Chip speed source</th></tr></thead>
       
 
 
-<tbody data-memory-group="24"><tr><th colspan="2" scope="rowgroup">First fitting configuration <span data-fact="group-memory:24">24</span> GB</th></tr><tr data-mac="m2-macbook-air">
+<tbody data-memory-group="24"><tr><th colspan="3" scope="rowgroup">First fitting configuration <span data-fact="group-memory:24">24</span> GB</th></tr><tr data-mac="m2-macbook-air">
         <th scope="row"><span data-fact="mac:m2-macbook-air:name">MacBook Air M2</span> <span class="chip"><span data-fact="mac:m2-macbook-air:chip">Apple M2</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m2-macbook-air:8">8</span> GB does not fit. Next <span data-fact="upgrade:m2-macbook-air:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m2-macbook-air:16">16</span> GB does not fit. Next <span data-fact="upgrade:m2-macbook-air:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m2-macbook-air:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.9 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.9 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m2-macbook-pro-13">
         <th scope="row"><span data-fact="mac:m2-macbook-pro-13:name">MacBook Pro 13 M2</span> <span class="chip"><span data-fact="mac:m2-macbook-pro-13:chip">Apple M2</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m2-macbook-pro-13:8">8</span> GB does not fit. Next <span data-fact="upgrade:m2-macbook-pro-13:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m2-macbook-pro-13:16">16</span> GB does not fit. Next <span data-fact="upgrade:m2-macbook-pro-13:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m2-macbook-pro-13:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.9 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.9 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m2-mac-mini">
         <th scope="row"><span data-fact="mac:m2-mac-mini:name">Mac mini M2</span> <span class="chip"><span data-fact="mac:m2-mac-mini:chip">Apple M2</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m2-mac-mini:8">8</span> GB does not fit. Next <span data-fact="upgrade:m2-mac-mini:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m2-mac-mini:16">16</span> GB does not fit. Next <span data-fact="upgrade:m2-mac-mini:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m2-mac-mini:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.9 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.9 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m3-macbook-air-13">
         <th scope="row"><span data-fact="mac:m3-macbook-air-13:name">MacBook Air 13 M3</span> <span class="chip"><span data-fact="mac:m3-macbook-air-13:chip">Apple M3</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m3-macbook-air-13:8">8</span> GB does not fit. Next <span data-fact="upgrade:m3-macbook-air-13:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m3-macbook-air-13:16">16</span> GB does not fit. Next <span data-fact="upgrade:m3-macbook-air-13:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m3-macbook-air-13:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.7 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.73 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m3-macbook-air-15">
         <th scope="row"><span data-fact="mac:m3-macbook-air-15:name">MacBook Air 15 M3</span> <span class="chip"><span data-fact="mac:m3-macbook-air-15:chip">Apple M3</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m3-macbook-air-15:8">8</span> GB does not fit. Next <span data-fact="upgrade:m3-macbook-air-15:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m3-macbook-air-15:16">16</span> GB does not fit. Next <span data-fact="upgrade:m3-macbook-air-15:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m3-macbook-air-15:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.7 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.73 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m3-imac">
         <th scope="row"><span data-fact="mac:m3-imac:name">iMac M3</span> <span class="chip"><span data-fact="mac:m3-imac:chip">Apple M3</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m3-imac:8">8</span> GB does not fit. Next <span data-fact="upgrade:m3-imac:8">24</span> GB configuration.</span><br><span data-configuration="16"><span data-fact="configuration:m3-imac:16">16</span> GB does not fit. Next <span data-fact="upgrade:m3-imac:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m3-imac:24">24</span> GB tight.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.4 to 6.7 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.36 to 6.73 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 100 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-macbook-pro-14">
         <th scope="row"><span data-fact="mac:m4-macbook-pro-14:name">MacBook Pro 14 M4</span> <span class="chip"><span data-fact="mac:m4-macbook-pro-14:chip">Apple M4</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m4-macbook-pro-14:16">16</span> GB does not fit. Next <span data-fact="upgrade:m4-macbook-pro-14:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m4-macbook-pro-14:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m4-macbook-pro-14:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.8 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.83 to 7.6 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 120 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-imac">
         <th scope="row"><span data-fact="mac:m4-imac:name">iMac M4</span> <span class="chip"><span data-fact="mac:m4-imac:chip">Apple M4</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m4-imac:16">16</span> GB does not fit. Next <span data-fact="upgrade:m4-imac:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m4-imac:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m4-imac:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.8 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.83 to 7.6 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 120 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-mac-mini">
         <th scope="row"><span data-fact="mac:m4-mac-mini:name">Mac mini M4</span> <span class="chip"><span data-fact="mac:m4-mac-mini:chip">Apple M4</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m4-mac-mini:16">16</span> GB does not fit. Next <span data-fact="upgrade:m4-mac-mini:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m4-mac-mini:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m4-mac-mini:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.8 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.83 to 7.6 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 120 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-pro-mac-mini">
         <th scope="row"><span data-fact="mac:m4-pro-mac-mini:name">Mac mini M4 Pro</span> <span class="chip"><span data-fact="mac:m4-pro-mac-mini:chip">Apple M4 Pro</span></span></th>
         <td data-configurations><span data-configuration="24"><span data-fact="configuration:m4-pro-mac-mini:24">24</span> GB tight.</span><br><span data-configuration="48"><span data-fact="configuration:m4-pro-mac-mini:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m4-pro-mac-mini:64">64</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 6.4 to 16 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>6.44 to 15.98 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 273 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-pro-macbook-pro">
         <th scope="row"><span data-fact="mac:m4-pro-macbook-pro:name">MacBook Pro M4 Pro</span> <span class="chip"><span data-fact="mac:m4-pro-macbook-pro:chip">Apple M4 Pro</span></span></th>
         <td data-configurations><span data-configuration="24"><span data-fact="configuration:m4-pro-macbook-pro:24">24</span> GB tight.</span><br><span data-configuration="48"><span data-fact="configuration:m4-pro-macbook-pro:48">48</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 6.4 to 16 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>6.44 to 15.98 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 273 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-air-13">
         <th scope="row"><span data-fact="mac:m4-air-13:name">MacBook Air 13 M4</span> <span class="chip"><span data-fact="mac:m4-air-13:chip">Apple M4</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m4-air-13:16">16</span> GB does not fit. Next <span data-fact="upgrade:m4-air-13:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m4-air-13:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m4-air-13:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.8 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.83 to 7.6 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 120 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-air-15">
         <th scope="row"><span data-fact="mac:m4-air-15:name">MacBook Air 15 M4</span> <span class="chip"><span data-fact="mac:m4-air-15:chip">Apple M4</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m4-air-15:16">16</span> GB does not fit. Next <span data-fact="upgrade:m4-air-15:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m4-air-15:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m4-air-15:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 2.8 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>2.83 to 7.6 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 120 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-macbook-air-13">
         <th scope="row"><span data-fact="mac:m5-macbook-air-13:name">MacBook Air 13 M5</span> <span class="chip"><span data-fact="mac:m5-macbook-air-13:chip">Apple M5</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m5-macbook-air-13:16">16</span> GB does not fit. Next <span data-fact="upgrade:m5-macbook-air-13:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m5-macbook-air-13:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m5-macbook-air-13:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.6 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.61 to 7.56 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 153 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-macbook-air-15">
         <th scope="row"><span data-fact="mac:m5-macbook-air-15:name">MacBook Air 15 M5</span> <span class="chip"><span data-fact="mac:m5-macbook-air-15:chip">Apple M5</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m5-macbook-air-15:16">16</span> GB does not fit. Next <span data-fact="upgrade:m5-macbook-air-15:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m5-macbook-air-15:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m5-macbook-air-15:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.6 to 7.6 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.61 to 7.56 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 153 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m6-macbook-pro-14">
         <th scope="row"><span data-fact="mac:m6-macbook-pro-14:name">MacBook Pro 14 M6</span> <span class="chip"><span data-fact="mac:m6-macbook-pro-14:chip">Apple M6</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m6-macbook-pro-14:16">16</span> GB does not fit. Next <span data-fact="upgrade:m6-macbook-pro-14:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m6-macbook-pro-14:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m6-macbook-pro-14:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.6 to 8.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.61 to 8.48 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 153-170 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-pro-macbook-pro">
         <th scope="row"><span data-fact="mac:m5-pro-macbook-pro:name">MacBook Pro M5 Pro</span> <span class="chip"><span data-fact="mac:m5-pro-macbook-pro:chip">Apple M5 Pro</span></span></th>
         <td data-configurations><span data-configuration="24"><span data-fact="configuration:m5-pro-macbook-pro:24">24</span> GB tight.</span><br><span data-configuration="48"><span data-fact="configuration:m5-pro-macbook-pro:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m5-pro-macbook-pro:64">64</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 7.2 to 16 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>7.24 to 15.72 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 307 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m6-mac-mini">
         <th scope="row"><span data-fact="mac:m6-mac-mini:name">Mac mini M6</span> <span class="chip"><span data-fact="mac:m6-mac-mini:chip">Apple M6</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m6-mac-mini:16">16</span> GB does not fit. Next <span data-fact="upgrade:m6-mac-mini:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m6-mac-mini:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m6-mac-mini:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.6 to 8.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.61 to 8.48 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 153-170 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-pro-mac-mini">
         <th scope="row"><span data-fact="mac:m5-pro-mac-mini:name">Mac mini M5 Pro</span> <span class="chip"><span data-fact="mac:m5-pro-mac-mini:chip">Apple M5 Pro</span></span></th>
         <td data-configurations><span data-configuration="24"><span data-fact="configuration:m5-pro-mac-mini:24">24</span> GB tight.</span><br><span data-configuration="48"><span data-fact="configuration:m5-pro-mac-mini:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m5-pro-mac-mini:64">64</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 7.2 to 16 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>7.24 to 15.72 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 307 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m6-imac">
         <th scope="row"><span data-fact="mac:m6-imac:name">iMac M6</span> <span class="chip"><span data-fact="mac:m6-imac:chip">Apple M6</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m6-imac:16">16</span> GB does not fit. Next <span data-fact="upgrade:m6-imac:16">24</span> GB configuration.</span><br><span data-configuration="24"><span data-fact="configuration:m6-imac:24">24</span> GB tight.</span><br><span data-configuration="32"><span data-fact="configuration:m6-imac:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.6 to 8.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.61 to 8.48 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 153-170 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr></tbody>
-<tbody data-memory-group="32"><tr><th colspan="2" scope="rowgroup">First fitting configuration <span data-fact="group-memory:32">32</span> GB</th></tr><tr data-mac="m1-pro-macbook-pro">
+<tbody data-memory-group="32"><tr><th colspan="3" scope="rowgroup">First fitting configuration <span data-fact="group-memory:32">32</span> GB</th></tr><tr data-mac="m1-pro-macbook-pro">
         <th scope="row"><span data-fact="mac:m1-pro-macbook-pro:name">MacBook Pro M1 Pro</span> <span class="chip"><span data-fact="mac:m1-pro-macbook-pro:chip">Apple M1 Pro</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m1-pro-macbook-pro:16">16</span> GB does not fit. Next <span data-fact="upgrade:m1-pro-macbook-pro:16">32</span> GB configuration.</span><br><span data-configuration="32"><span data-fact="configuration:m1-pro-macbook-pro:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 4.7 to 11 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>4.72 to 11.47 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 200 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m1-max-macbook-pro">
         <th scope="row"><span data-fact="mac:m1-max-macbook-pro:name">MacBook Pro M1 Max</span> <span class="chip"><span data-fact="mac:m1-max-macbook-pro:chip">Apple M1 Max</span></span></th>
         <td data-configurations><span data-configuration="32"><span data-fact="configuration:m1-max-macbook-pro:32">32</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m1-max-macbook-pro:64">64</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 9.4 to 19 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>9.44 to 19.29 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 400 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m2-pro-macbook-pro">
         <th scope="row"><span data-fact="mac:m2-pro-macbook-pro:name">MacBook Pro M2 Pro</span> <span class="chip"><span data-fact="mac:m2-pro-macbook-pro:chip">Apple M2 Pro</span></span></th>
         <td data-configurations><span data-configuration="16"><span data-fact="configuration:m2-pro-macbook-pro:16">16</span> GB does not fit. Next <span data-fact="upgrade:m2-pro-macbook-pro:16">32</span> GB configuration.</span><br><span data-configuration="32"><span data-fact="configuration:m2-pro-macbook-pro:32">32</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 4.7 to 12 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>4.72 to 12.25 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 200 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m2-max-macbook-pro">
         <th scope="row"><span data-fact="mac:m2-max-macbook-pro:name">MacBook Pro M2 Max</span> <span class="chip"><span data-fact="mac:m2-max-macbook-pro:chip">Apple M2 Max</span></span></th>
         <td data-configurations><span data-configuration="32"><span data-fact="configuration:m2-max-macbook-pro:32">32</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m2-max-macbook-pro:64">64</span> GB fits.</span><br><span data-configuration="96"><span data-fact="configuration:m2-max-macbook-pro:96">96</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 9.4 to 21 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>9.44 to 20.77 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 400 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr></tbody>
-<tbody data-memory-group="36"><tr><th colspan="2" scope="rowgroup">First fitting configuration <span data-fact="group-memory:36">36</span> GB</th></tr><tr data-mac="m3-pro-macbook-pro">
+<tbody data-memory-group="36"><tr><th colspan="3" scope="rowgroup">First fitting configuration <span data-fact="group-memory:36">36</span> GB</th></tr><tr data-mac="m3-pro-macbook-pro">
         <th scope="row"><span data-fact="mac:m3-pro-macbook-pro:name">MacBook Pro M3 Pro</span> <span class="chip"><span data-fact="mac:m3-pro-macbook-pro:chip">Apple M3 Pro</span></span></th>
         <td data-configurations><span data-configuration="18"><span data-fact="configuration:m3-pro-macbook-pro:18">18</span> GB does not fit. Next <span data-fact="upgrade:m3-pro-macbook-pro:18">36</span> GB configuration.</span><br><span data-configuration="36"><span data-fact="configuration:m3-pro-macbook-pro:36">36</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 3.5 to 9.7 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>3.54 to 9.68 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 150 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m3-max-macbook-pro">
         <th scope="row"><span data-fact="mac:m3-max-macbook-pro:name">MacBook Pro M3 Max</span> <span class="chip"><span data-fact="mac:m3-max-macbook-pro:chip">Apple M3 Max</span></span></th>
         <td data-configurations><span data-configuration="36"><span data-fact="configuration:m3-max-macbook-pro:36">36</span> GB fits.</span><br><span data-configuration="48"><span data-fact="configuration:m3-max-macbook-pro:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m3-max-macbook-pro:64">64</span> GB fits.</span><br><span data-configuration="96"><span data-fact="configuration:m3-max-macbook-pro:96">96</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m3-max-macbook-pro:128">128</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 7.1 to 21 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>7.08 to 20.89 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 300-400 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m4-max-macbook-pro">
         <th scope="row"><span data-fact="mac:m4-max-macbook-pro:name">MacBook Pro M4 Max</span> <span class="chip"><span data-fact="mac:m4-max-macbook-pro:chip">Apple M4 Max</span></span></th>
         <td data-configurations><span data-configuration="36"><span data-fact="configuration:m4-max-macbook-pro:36">36</span> GB fits.</span><br><span data-configuration="48"><span data-fact="configuration:m4-max-macbook-pro:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m4-max-macbook-pro:64">64</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m4-max-macbook-pro:128">128</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 9.7 to 26 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>9.67 to 26.18 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 410-546 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-max-macbook-pro">
         <th scope="row"><span data-fact="mac:m5-max-macbook-pro:name">MacBook Pro M5 Max</span> <span class="chip"><span data-fact="mac:m5-max-macbook-pro:chip">Apple M5 Max</span></span></th>
         <td data-configurations><span data-configuration="36"><span data-fact="configuration:m5-max-macbook-pro:36">36</span> GB fits.</span><br><span data-configuration="48"><span data-fact="configuration:m5-max-macbook-pro:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m5-max-macbook-pro:64">64</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m5-max-macbook-pro:128">128</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 11 to 28 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>10.85 to 28.44 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 460-614 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-max-mac-studio">
         <th scope="row"><span data-fact="mac:m5-max-mac-studio:name">Mac Studio M5 Max</span> <span class="chip"><span data-fact="mac:m5-max-mac-studio:chip">Apple M5 Max</span></span></th>
         <td data-configurations><span data-configuration="36"><span data-fact="configuration:m5-max-mac-studio:36">36</span> GB fits.</span><br><span data-configuration="48"><span data-fact="configuration:m5-max-mac-studio:48">48</span> GB fits.</span><br><span data-configuration="64"><span data-fact="configuration:m5-max-mac-studio:64">64</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m5-max-mac-studio:128">128</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 11 to 28 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>10.85 to 28.44 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 460-614 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr></tbody>
 
-<tbody data-memory-group="64"><tr><th colspan="2" scope="rowgroup">First fitting configuration <span data-fact="group-memory:64">64</span> GB</th></tr><tr data-mac="m1-ultra-mac-studio">
+<tbody data-memory-group="64"><tr><th colspan="3" scope="rowgroup">First fitting configuration <span data-fact="group-memory:64">64</span> GB</th></tr><tr data-mac="m1-ultra-mac-studio">
         <th scope="row"><span data-fact="mac:m1-ultra-mac-studio:name">Mac Studio M1 Ultra</span> <span class="chip"><span data-fact="mac:m1-ultra-mac-studio:chip">Apple M1 Ultra</span></span></th>
         <td data-configurations><span data-configuration="64"><span data-fact="configuration:m1-ultra-mac-studio:64">64</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m1-ultra-mac-studio:128">128</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>23.6 tokens/s</span>
+    <span class="source-label" data-speed-label>measured on our M1 Ultra</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>23.6 tokens/s measured on an M1 Ultra 64 GB, 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m2-ultra-mac-studio">
         <th scope="row"><span data-fact="mac:m2-ultra-mac-studio:name">Mac Studio M2 Ultra</span> <span class="chip"><span data-fact="mac:m2-ultra-mac-studio:chip">Apple M2 Ultra</span></span></th>
         <td data-configurations><span data-configuration="64"><span data-fact="configuration:m2-ultra-mac-studio:64">64</span> GB fits.</span><br><span data-configuration="128"><span data-fact="configuration:m2-ultra-mac-studio:128">128</span> GB fits.</span><br><span data-configuration="192"><span data-fact="configuration:m2-ultra-mac-studio:192">192</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 19 to 30 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>18.88 to 29.69 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 800 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr></tbody>
-<tbody data-memory-group="96"><tr><th colspan="2" scope="rowgroup">First fitting configuration <span data-fact="group-memory:96">96</span> GB</th></tr><tr data-mac="m3-ultra-mac-studio">
+<tbody data-memory-group="96"><tr><th colspan="3" scope="rowgroup">First fitting configuration <span data-fact="group-memory:96">96</span> GB</th></tr><tr data-mac="m3-ultra-mac-studio">
         <th scope="row"><span data-fact="mac:m3-ultra-mac-studio:name">Mac Studio M3 Ultra</span> <span class="chip"><span data-fact="mac:m3-ultra-mac-studio:chip">Apple M3 Ultra</span></span></th>
         <td data-configurations><span data-configuration="96"><span data-fact="configuration:m3-ultra-mac-studio:96">96</span> GB fits.</span><br><span data-configuration="256"><span data-fact="configuration:m3-ultra-mac-studio:256">256</span> GB fits.</span><br><span data-configuration="512"><span data-fact="configuration:m3-ultra-mac-studio:512">512</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 19 to 29 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>19.32 to 29.03 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 819 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m5-ultra-mac-studio">
         <th scope="row"><span data-fact="mac:m5-ultra-mac-studio:name">Mac Studio M5 Ultra</span> <span class="chip"><span data-fact="mac:m5-ultra-mac-studio:chip">Apple M5 Ultra</span></span></th>
         <td data-configurations><span data-configuration="96"><span data-fact="configuration:m5-ultra-mac-studio:96">96</span> GB fits.</span><br><span data-configuration="256"><span data-fact="configuration:m5-ultra-mac-studio:256">256</span> GB fits.</span><br><span data-configuration="512"><span data-fact="configuration:m5-ultra-mac-studio:512">512</span> GB fits.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 28 to 42 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>28.32 to 42.48 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 1200 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr></tbody>
 
 
 
 
-<tbody data-memory-group="unavailable"><tr><th colspan="2" scope="rowgroup">No fitting configuration listed</th></tr><tr data-mac="m1-macbook-air">
+<tbody data-memory-group="unavailable"><tr><th colspan="3" scope="rowgroup">No fitting configuration listed</th></tr><tr data-mac="m1-macbook-air">
         <th scope="row"><span data-fact="mac:m1-macbook-air:name">MacBook Air M1</span> <span class="chip"><span data-fact="mac:m1-macbook-air:chip">Apple M1</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m1-macbook-air:8">8</span> GB does not fit. Next <span data-fact="upgrade:m1-macbook-air:8">24</span> GB on a different listed Mac.</span><br><span data-configuration="16"><span data-fact="configuration:m1-macbook-air:16">16</span> GB does not fit. Next <span data-fact="upgrade:m1-macbook-air:16">24</span> GB on a different listed Mac.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 1.6 to 4.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>1.61 to 4.47 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 68.25 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m1-macbook-pro-13">
         <th scope="row"><span data-fact="mac:m1-macbook-pro-13:name">MacBook Pro 13 M1</span> <span class="chip"><span data-fact="mac:m1-macbook-pro-13:chip">Apple M1</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m1-macbook-pro-13:8">8</span> GB does not fit. Next <span data-fact="upgrade:m1-macbook-pro-13:8">24</span> GB on a different listed Mac.</span><br><span data-configuration="16"><span data-fact="configuration:m1-macbook-pro-13:16">16</span> GB does not fit. Next <span data-fact="upgrade:m1-macbook-pro-13:16">24</span> GB on a different listed Mac.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 1.6 to 4.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>1.61 to 4.47 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 68.25 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m1-mac-mini">
         <th scope="row"><span data-fact="mac:m1-mac-mini:name">Mac mini M1</span> <span class="chip"><span data-fact="mac:m1-mac-mini:chip">Apple M1</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m1-mac-mini:8">8</span> GB does not fit. Next <span data-fact="upgrade:m1-mac-mini:8">24</span> GB on a different listed Mac.</span><br><span data-configuration="16"><span data-fact="configuration:m1-mac-mini:16">16</span> GB does not fit. Next <span data-fact="upgrade:m1-mac-mini:16">24</span> GB on a different listed Mac.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 1.6 to 4.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>1.61 to 4.47 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 68.25 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="m1-imac">
         <th scope="row"><span data-fact="mac:m1-imac:name">iMac M1</span> <span class="chip"><span data-fact="mac:m1-imac:chip">Apple M1</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:m1-imac:8">8</span> GB does not fit. Next <span data-fact="upgrade:m1-imac:8">24</span> GB on a different listed Mac.</span><br><span data-configuration="16"><span data-fact="configuration:m1-imac:16">16</span> GB does not fit. Next <span data-fact="upgrade:m1-imac:16">24</span> GB on a different listed Mac.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 1.6 to 4.5 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>1.61 to 4.47 tokens/s; estimate: low end from memory bandwidth less a 20% margin (Mac bandwidth 68.25 GB/s against 800 GB/s), high end from this chip&#39;s speed in llama.cpp&#39;s public Apple-silicon benchmark; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s</samp></details>
+  </td>
       </tr>
 <tr data-mac="a18-pro-macbook-neo">
         <th scope="row"><span data-fact="mac:a18-pro-macbook-neo:name">MacBook Neo</span> <span class="chip"><span data-fact="mac:a18-pro-macbook-neo:chip">Apple A18 Pro</span></span></th>
         <td data-configurations><span data-configuration="8"><span data-fact="configuration:a18-pro-macbook-neo:8">8</span> GB does not fit. Next <span data-fact="upgrade:a18-pro-macbook-neo:8">24</span> GB on a different listed Mac.</span></td>
+        <td data-speed-model="Qwen3.8-27B">
+    <span class="speed-value" data-speed-range>about 1.4 to 1.9 tokens/s</span>
+    <span class="source-label" data-speed-label>estimate, not measured by us</span>
+    <details><summary>How we estimate speed</summary> <samp data-speed-source>1.41 to 1.95 tokens/s; estimate from memory bandwidth, the low end less a 20% margin; measured on an M1 Ultra 64 GB: 23.6 tokens/s at 800 GB/s; Mac bandwidth 60 GB/s</samp></details>
+  </td>
       </tr></tbody>
     </table></div>
   <h2>Nearby models by total parameter count</h2>
@@ -314,9 +507,10 @@
   <h2>Context and data dates</h2>
   <p><span data-fact="context-note">Rule minimums use 8,192 tokens for short chats and 32,768 tokens for long work, shown as 32,000-token work. Longer contexts need more memory.</span> This model starts with a <span data-fact="model:Qwen3.8-27B:context_default">32768</span>-token context. That is the text it can keep in view as you talk.
       When planning longer conversations, leave more memory available than the minimum shown here.</p>
-  <p>The model source date is <span data-fact="model:Qwen3.8-27B:source_date">2026-08-19</span>. Figures as of <span data-fact="data-date">22 November 2026</span>.</p>
+  <p>The model source date is <span data-fact="model:Qwen3.8-27B:source_date">2026-12-22</span>. Figures as of <span data-fact="data-date">22 December 2026</span>.</p>
   <div class="receipts">
     <p>Mac source.</p><samp><span data-fact="mac-provenance">Apple technical specifications (apple.com/mac and the specs page of each Mac, read 2026-11-07; the iMac M6 page says only &quot;up to 170GB/s&quot;, so its low end, 153 GB/s, is the 16 GB figure for the same M6 chip on the Mac mini page); table last changed 2026-11-07</span></samp>
+    <p>Chip ratio source.</p><samp><span data-fact="chip-provenance">llama.cpp&#39;s public Apple-silicon benchmark (github.com/ggml-org/llama.cpp/discussions/4167, read 2026-11-07): LLaMA 7B Q4_0 text generation, as a ratio to the M1 Ultra 48-core GPU</span></samp>
     <p>Model date source.</p><samp><span data-fact="model-provenance">Dates come from each source text; otherwise table last changed 2026-10-19</span></samp>
   </div>
   <div class="pbox" data-pbox="end">

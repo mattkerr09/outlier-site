@@ -49,7 +49,8 @@ FILES = {"index.html": 0,
 # unrecognised version mention still stops the bump for review.
 HISTORY_RE = re.compile(
     r"Captured \d{4}-\d{2}-\d{2} on Outlier 1\.11\.\d+"
-    r"|Outlier [\d.]+, measured 22 Nov 2026"
+    r"|Outlier [\d.]+, measured 22 (?:Nov|Dec) 2026"
+    r"|Outlier [\d.]+, 22 December 2026"
     r"|Real screens: Outlier [\d.]+ on a clean macOS 15\.7\.7 virtual machine"
     r"|through the shipped [\d.]+ app on 2026-11-22"
     r"|Nano&rsquo;s speed is from build [\d.]+, measured on 2026-11-22"
