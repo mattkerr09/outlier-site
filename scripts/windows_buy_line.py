@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 LINE = "On Windows, only Nano and Lite run, even with Pro."
-NEEDS = "On Mac, Quick needs 16 GB of memory and Core 24 GB; each is about a 16 GB download."
+NEEDS = "On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download."
 BUY_LINES = f"{NEEDS} {LINE}"
 SAYS = re.compile(r"even with Pro|Windows: Nano and Lite only|on Windows it offers Nano and Lite|Runs Nano and Lite on Windows")
 BUY = re.compile(r'<a\b[^>]*href="[^"]*/buy/outlier[^"]*"', re.I)
