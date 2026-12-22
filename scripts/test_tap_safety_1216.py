@@ -63,6 +63,33 @@ def browser():
 
 @pytest.fixture
 def load(browser):
+    yield from opener(browser)
+
+
+COMPUTERS = {
+    "Mac": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15", "MacIntel"),
+    "Windows": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Win32"),
+}
+
+
+def visitor(browser, system, touch=False):
+    """Someone at a computer: a mouse, or a finger for a Windows tablet."""
+    agent, platform = COMPUTERS[system]
+    context = browser.browser.new_context(offline=True, service_workers="block", has_touch=touch, is_mobile=touch, user_agent=agent)
+    context.add_init_script("""for (const [k, v] of Object.entries({platform: '%s', userAgentData: undefined, maxTouchPoints: %d}))
+        Object.defineProperty(navigator, k, {get: () => v});""" % (platform, 5 if touch else 0))
+    return context
+
+
+@pytest.fixture(params=["Mac", "Windows"])
+def computer(browser, request):
+    context = visitor(browser, request.param)
+    for open_page in opener(context):
+        yield request.param, open_page
+    context.close()
+
+
+def opener(browser):
     page = browser.new_page()
     page.set_default_timeout(4000)
     nav = []
@@ -166,6 +193,47 @@ def test_a_mac_visitor_never_sees_the_note(load):
     assert p.locator(".mac-buy-note").count() == 0
     assert nav == ["/buy/outlier"]
     assert [e[0] for e in events] == ["Buy Click"]
+
+
+def test_top_download_on_a_computer(computer):
+    """The first button a Mac or Windows visitor sees gives them their own file, once, and is counted once."""
+    system, load = computer
+    p, nav = load(width=1280)
+    top = p.locator(".hero-top-cta .hero-download")
+    assert top.is_visible()
+    place, kind = ("home-top", ".dmg") if system == "Mac" else ("home-top-windows", ".exe")
+    assert top.evaluate("n => { const q = new URL(n.href).searchParams; return [q.get('src'), q.get('to').slice(-4)]; }") == [place, kind]
+    assert top.inner_text().startswith("Download for " + system)
+    top.click()
+    events, stored, stamps, shares = result(p)
+    assert [e for e in events if e[0].startswith("Download")] == [["Download", {"placement": "main"}]]
+    assert not any(e[0] == "Buy Click" for e in events)
+    assert nav == ["/dl/outlier"]
+    assert not stored and stamps == shares == 0
+
+
+@pytest.mark.parametrize("cancel", ["late", "pointercancel"])
+def test_cancelled_top_download_on_a_computer(computer, cancel):
+    _, load = computer
+    p, nav = load(width=1280)
+    if cancel == "late":
+        p.evaluate("window.addEventListener('click', e => e.preventDefault())")
+    else:
+        p.evaluate("""document.addEventListener('pointerdown', e =>
+            e.target.dispatchEvent(new Event('pointercancel', {bubbles:true})), {once:true})""")
+    p.locator(".hero-top-cta .hero-download").click()
+    events, stored, stamps, shares = result(p)
+    assert not any(e[0].startswith("Download") for e in events) and nav == []
+    assert not stored and stamps == shares == 0
+
+
+def test_a_windows_tablet_keeps_the_top_download(browser):
+    context = visitor(browser, "Windows", touch=True)       # d60499a8b: it can install the Windows app
+    for load in opener(context):
+        p, _ = load(width=1024)
+        top = p.locator(".hero-top-cta .hero-download")
+        assert top.is_visible() and ".exe" in top.get_attribute("href")
+    context.close()
 
 
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
