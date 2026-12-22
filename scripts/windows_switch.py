@@ -318,13 +318,26 @@ def replace(text: str, before: str, after: str, count: int = 1) -> str:
     return text.replace(before, after)
 
 
+# The Windows download inside the Mac vs PC page's "Which one do you own?" section.
+FIT_MARK = "<!-- windows fit download -->"
+FIT_WINDOWS = re.compile(r'<div class="pbox" data-pbox="fit-windows">.*?</div>', re.S)
+
+
+def fit_windows_box(url: str) -> str:
+    return ('<div class="pbox" data-pbox="fit-windows">\n<p class="pbox-btns"><a class="pbox-dl" '
+            f'href="{DL_WORKER}?src=vs-mac-vs-pc-for-local-ai-fit-windows&amp;to={quote(url, safe=":/")}" rel="nofollow" '
+            'aria-label="Download free for Windows, in the PC fit check">Download free for Windows</a></p>\n</div>')
+
+
 def render(text: str, page: str, url: str | None) -> str:
     """The page switched on (a `url`) or off, with the strip above the Quick answer following the switch."""
     # The typed pricing and download templates still supply a dated direct tag.
     if page != "index.html" and (page in BUTTONS or page in ARTICLE_EDITS):
         text = mac_only.stamp(text, MAC_VERSION)
     text = top_download.remove(text)
-    return top_download.add(_render(text, page, url), page, url)
+    text = FIT_WINDOWS.sub(FIT_MARK, text)
+    text = top_download.add(_render(text, page, url), page, url)
+    return text.replace(FIT_MARK, fit_windows_box(url)) if url else text
 
 
 def _render(text: str, page: str, url: str | None) -> str:
