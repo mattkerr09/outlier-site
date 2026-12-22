@@ -36,12 +36,19 @@ DATE = "2026-11-20"
 PAGE_DATES = {"best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-21"),
               "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-12-17",
               "best/free-local-ai-mac/index.html": max(offer_date(), "2026-12-18"), "best/local-llm-2026/index.html": "2026-12-17",
-              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-21"),
+              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-22"),
               "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-21")}
 EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
     "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",
+], "best/local-ai-for-mac/index.html": [
+    # 2026-12-22: the recorded same-prompt run of 22 and 23 November (ops research/articles/data-2026-11-22/gpu-bench/).
+    "Ollama 0.40.17", "Outlier 1.11.1020 (Nano)",
 ]}
+# 2026-12-22: Ollama was timed on our M1 Ultra on 2026-11-23, so "We have not run the other apps on the same Mac" is
+# false on a page that covers Ollama. Such a page may name the apps we have not timed instead; it must still state a limit.
+TEST_LIMITS = ("We have not run the other apps on the same Mac",
+               "We have not timed GPT4All, Jan or LM Studio on the same Mac")
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
 
 # 2026-12-17: the claims1 re-read. On 2026-12-16 the rivals' own pages were read again for these five pages and every
@@ -160,7 +167,7 @@ def check_unranked(raw):
     assert "M1 Ultra" in method and "64 GB" in method and "Outlier" in method, "missing measured hardware"
     assert '/data/' in section[1], "missing measurement source"
     assert "own" in method and "pages" in method and "date" in method, "missing vendor source limits"
-    assert "We have not run the other apps on the same Mac" in method, "missing test limit"
+    assert any(limit in method for limit in TEST_LIMITS), "missing test limit"
     assert "there is no speed ranking" in method, "missing speed limit"
     assert raw.index('<h1') < section.start(), "method must follow title"
     first_options = re.search(r'<(?:table|div class="cards")', raw)
@@ -212,6 +219,11 @@ class BestPagesUnranked(unittest.TestCase):
                 before = before.replace(
                     'data-claims-checked="2026-11-20" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-11-20',
                     'data-claims-checked="2026-12-16" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-12-16')
+                if path == "best/local-ai-for-mac/index.html":
+                    # 2026-12-22: the same four rivals' own pages were read again, and Private LLM's price was added.
+                    before = before.replace(
+                        'data-claims-checked="2026-12-16" data-claims-set="Ollama, LM Studio, Jan, GPT4All">Ollama, LM Studio, Jan and GPT4All prices and licences checked 2026-12-16',
+                        'data-claims-checked="2026-12-22" data-claims-set="Ollama, LM Studio, Jan, GPT4All, Private LLM">Ollama, LM Studio, Jan and GPT4All prices and licences, and the Private LLM price, checked 2026-12-22')
                 before = reread_1216(before, path)  # 2026-12-17: the claims1 re-read moved five claim sets to 2026-12-16
                 self.assertEqual(CLAIMS.findall(before), CLAIMS.findall(after))
                 for byline in re.findall(r'<span class="byline">.*?</span>', before):
