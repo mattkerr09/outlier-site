@@ -226,6 +226,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('a[href*="/buy/outlier"]'), function (a) {
       if (!a.href || !a.parentNode) return;
       if (location.pathname === '/' && a.closest('.price-card, .tier')) return;
+      var strip = a.closest('[data-pbox="top"]');
+      if (strip && strip.querySelector('a[data-phone-send]')) return;   // the strip's own button already sends the Mac link
       var box = anchorOf(a);
       if (done.indexOf(box) !== -1) return;
       done.push(box);

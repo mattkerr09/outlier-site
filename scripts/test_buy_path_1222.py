@@ -39,13 +39,38 @@ def test_only_a_windows_visitor_sees_the_line():
 
 
 def test_buy_leads_on_a_touch_only_device_and_download_stays_everywhere_else():
-    block = re.search(r"@media \(hover:none\) and \(pointer:coarse\)\{\s*\.hero-top-cta \.hero-download\{display:none;\}\s*"
-                      r'\.hero-top-cta \[data-buy="hero"\]\{([^}]*)\}', HOME)
+    block = re.search(r'@media \(hover:none\) and \(pointer:coarse\)\{\s*\.hero-top-cta \.hero-download:not\(\[href\*="\.exe"\]\)\{display:none;\}\s*'
+                      r'\.hero-top-cta \.hero-download:not\(\[href\*="\.exe"\]\) ~ \[data-buy="hero"\]\{([^}]*)\}', HOME)
     assert block and "width:100%" in block[1] and "background:var(--grad-btn)" in block[1]
-    assert len(re.findall(r"\.hero-download\{display:none", HOME)) == 1
+    # A Windows tablet's Download points at the .exe by then, so it stays.
+    assert len(re.findall(r"\.hero-download[^{}\n]*\{display:none", HOME)) == 1
     # It has to come after the base rules it overrides.
     assert block.start() > HOME.index('.hero-top-cta [data-buy="hero"]{max-width:calc(100% - 17.5rem)')
 
 
 def test_the_line_under_the_links_has_room_between_phone_and_desktop():
     assert "@media (max-width:1199px){.hero .wrap > .future-line{margin-top:1.25rem;}}" in HOME
+
+
+@pytest.mark.skipif(NODE is None, reason="needs node")
+def test_a_strip_that_sends_the_mac_link_gets_no_second_note_under_its_buy():
+    """The note repeats "Send yourself the Mac link", which that strip's own button already does; other Buy links keep it."""
+    script = (ROOT / "js/mac-only.js").read_text(encoding="utf-8")
+    harness = r"""
+const events = [], el = () => ({style: {}, children: [], classList: {add() {}}, setAttribute() {}, addEventListener() {}, appendChild(c) { return c; }});
+const row = () => ({matches: (s) => s === '.pbox-btns', nextSibling: null, parentNode: {insertBefore() {}}});
+const buy = (strip) => ({href: 'https://outlier.host/buy/outlier?src=x', parentNode: row(), nextElementSibling: null,
+  closest: (s) => s === '[data-pbox="top"]' ? strip : null});
+const strip = (sends) => ({querySelector: (s) => s === 'a[data-phone-send]' && sends ? {} : null});
+const links = [buy(strip(true)), buy(strip(false)), buy(null)];
+Object.defineProperty(global, 'navigator', {value: {userAgent: 'iPhone', platform: 'iPhone', maxTouchPoints: 5}, configurable: true});
+global.location = {pathname: '/learn/x/'};
+global.document = {createElement: el, createTextNode: () => ({}), head: {appendChild() {}}, documentElement: {classList: {add() {}}}, addEventListener() {},
+  querySelector: () => null, querySelectorAll: (s) => s.indexOf('.dmg') >= 0 ? [{closest: () => ({})}] : s.indexOf('/buy/outlier') >= 0 ? links : []};
+global.window = {plausible(name) { events.push(name); }};
+(function () { __SCRIPT__ })();
+console.log(JSON.stringify(events));
+"""
+    out = subprocess.run([NODE, "-e", harness.replace("__SCRIPT__", script)], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr[-600:]
+    assert json.loads(out.stdout) == ["Buy note shown"] * 2

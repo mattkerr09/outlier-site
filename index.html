@@ -252,10 +252,11 @@
        are small chips, not a third ask. */
     .hero-download{padding:1.05rem 2.1rem;font-size:1.2rem;min-height:3.6rem;}
     .hero-fund{color:var(--text);font-weight:500;}
-    /* A phone or tablet cannot install either build: Buy leads there, and the Mac link goes to their computer by email. */
+    /* A phone or an iPad cannot install the Mac app: Buy leads there, and the Mac link goes to their computer by email. A Windows
+       tablet keeps its Download button, which the page has pointed at the Windows installer (.exe). */
     @media (hover:none) and (pointer:coarse){
-      .hero-top-cta .hero-download{display:none;}
-      .hero-top-cta [data-buy="hero"]{max-width:none;width:100%;padding:1.05rem 1.5rem;font-size:1.1rem;min-height:3.6rem;
+      .hero-top-cta .hero-download:not([href*=".exe"]){display:none;}
+      .hero-top-cta .hero-download:not([href*=".exe"]) ~ [data-buy="hero"]{max-width:none;width:100%;padding:1.05rem 1.5rem;font-size:1.1rem;min-height:3.6rem;
         background:var(--grad-btn);color:#fff;border-color:transparent;}
     }
     .hero-jobs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:.5rem;margin:.15rem 0 0;}
@@ -2159,7 +2160,7 @@ document.addEventListener('click', function (e) {
 <script>
 (function () {
   var script = document.createElement('script');
-  script.src = '/js/mac-only.js?v=a1f80bcb';
+  script.src = '/js/mac-only.js?v=b0e1da24';
   document.head.appendChild(script);
 })();
 </script>
