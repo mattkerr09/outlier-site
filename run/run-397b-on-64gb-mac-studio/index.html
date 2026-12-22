@@ -151,7 +151,7 @@
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "How to run a 397B-parameter model on a 64 GB Mac Studio", "item": "https://outlier.host/run/run-397b-on-64gb-mac-studio/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can you really run a 397B model on a 64 GB Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Outlier's V9 paged engine runs Qwen3.5-397B-A17B on a 64 GB Mac Studio; on our M1 Ultra it measured about 2.0 tokens per second, using roughly 18 GB of peak memory by streaming expert weights from the SSD on demand."}}, {"@type": "Question", "name": "How much disk space does the 397B model need?", "acceptedAnswer": {"@type": "Answer", "text": "About 209 GB for the MLX 4-bit weights. They download once, then inference streams from those local files with no further network use."}}, {"@type": "Question", "name": "Why does a 397B MoE model fit when a 70B dense model might not?", "acceptedAnswer": {"@type": "Answer", "text": "Because a Mixture-of-Experts model activates only a fraction of its parameters per token (17B of 397B here), so the engine keeps active experts in RAM and pages the rest from disk."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can you really run a 397B model on a 64 GB Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Outlier's V9 paged engine runs Qwen3.5-397B-A17B on a 64 GB Mac Studio; on our M1 Ultra it measured about 2.0 tokens per second, using roughly 18 GB of peak memory by streaming expert weights from the SSD on demand."}}, {"@type": "Question", "name": "How much disk space does the 397B model need?", "acceptedAnswer": {"@type": "Answer", "text": "About 224 GB for the MLX 4-bit weights. They download once, then inference streams from those local files with no further network use."}}, {"@type": "Question", "name": "Why does a 397B MoE model fit when a 70B dense model might not?", "acceptedAnswer": {"@type": "Answer", "text": "Because a Mixture-of-Experts model activates only a fraction of its parameters per token (17B of 397B here), so the engine keeps active experts in RAM and pages the rest from disk."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <script src="/sale-bar.js?v=d7d3ddad" data-app="outlier" defer></script>
@@ -187,17 +187,17 @@
     <div class="quick-answer">
       <span class="qa-label">Quick answer</span>
       <ul>
-        <li>Qwen3.5-397B-A17B is a <strong>209 GB MoE model</strong> at MLX 4-bit. Big.</li>
+        <li>Qwen3.5-397B-A17B is a <strong>224 GB MoE model</strong> at MLX 4-bit. Big.</li>
         <li>Outlier's V9 paged engine runs it on a <strong>64 GB Mac Studio</strong>; it measured <strong>2.0 tok/s</strong> on an M1 Ultra.</li>
-        <li>Generation peaks at <strong>~18 GB</strong> of OS-level RSS. Not 209 GB.</li>
+        <li>Generation peaks at <strong>~18 GB</strong> of OS-level RSS. Not 224 GB.</li>
         <li>You need Apple Silicon (M1+). SSD bandwidth is what actually holds you back.</li>
       </ul>
     </div>
 
-    <p class="lead">A 397-billion-parameter model has no business running on a 64 GB Mac. The full Qwen3.5-397B-A17B weights eat about 209 GB on disk, and every rule of thumb says you want a server with hundreds of GB of RAM and a fat GPU to touch it. Then you actually try it on the Mac, and it runs anyway.</p>
+    <p class="lead">A 397-billion-parameter model has no business running on a 64 GB Mac. The full Qwen3.5-397B-A17B weights eat about 224 GB on disk, and every rule of thumb says you want a server with hundreds of GB of RAM and a fat GPU to touch it. Then you actually try it on the Mac, and it runs anyway.</p>
 
     <h2>The naive math</h2>
-    <p>Start with the obvious approach. Qwen3.5-397B-A17B at MLX 4-bit quantization. The HuggingFace repo (<code>mlx-community/Qwen3.5-397B-A17B-4bit</code>) weighs in at ~209 GB. Loading every parameter into unified memory at once means a Mac with at least that much RAM, plus a real margin on top for the KV cache and the activation tensors. The OS needs to breathe too. In practice you're looking at a Mac Studio Ultra with 256 GB of memory, far beyond a 64 GB machine.</p>
+    <p>Start with the obvious approach. Qwen3.5-397B-A17B at MLX 4-bit quantization. The HuggingFace repo (<code>mlx-community/Qwen3.5-397B-A17B-4bit</code>) weighs in at ~224 GB. Loading every parameter into unified memory at once means a Mac with at least that much RAM, plus a real margin on top for the KV cache and the activation tensors. The OS needs to breathe too. In practice you're looking at a Mac Studio Ultra with 256 GB of memory, far beyond a 64 GB machine.</p>
     <p>A 64 GB Mac Studio can't hold the whole thing resident. No chance. The capacity engine, which is the blunt load-everything-into-RAM path, just refuses to start. So you've got two options. Don't run the model, or change the rules.</p>
 
     <h2>Why MoE makes this tractable</h2>
@@ -218,10 +218,10 @@
     <p>None of this works without the hardware underneath it. Apple Silicon gives you fast unified-memory bandwidth, and on M1 Pro/Max/Ultra and newer the NVMe SSDs hold several GB/s of sequential read. That's what makes paging fast enough to bother with. So what does Outlier actually ask for to run Plus?</p>
     <ul>
       <li><strong>RAM:</strong> 64 GB unified memory. 32 GB runs out of headroom once the active expert set and the KV cache both grow during a long conversation.</li>
-      <li><strong>Storage:</strong> 250 GB free for the model download. The full 209 GB of weights comes down once, and after that everything streams from those local files. The network's out of the loop.</li>
+      <li><strong>Storage:</strong> 250 GB free for the model download. The full 224 GB of weights comes down once, and after that everything streams from those local files. The network's out of the loop.</li>
       <li><strong>CPU/GPU:</strong> Apple Silicon, M1 or newer. The MLX backend won't touch an Intel Mac.</li>
     </ul>
-    <p>Set this against the capacity engine and the trade is clean. V9 paged inference burns ~10× less peak memory, but now SSD bandwidth is your ceiling instead of memory bandwidth. Long context with lots of cache reuse, and the gap shrinks. Fresh prompt with cold experts, and it opens right back up.</p>
+    <p>Set this against the capacity engine and the trade is clean. V9 paged inference burns ~12× less peak memory, but now SSD bandwidth is your ceiling instead of memory bandwidth. Long context with lots of cache reuse, and the gap shrinks. Fresh prompt with cold experts, and it opens right back up.</p>
 
     <h2>When to use it</h2>
     <p>Reach for Plus 397B on the V9 paged engine when you want the strongest local reasoning in the lineup and you're willing to wait for it. Long-form analysis. Code review across a big diff. The kind of architectural back-and-forth where a few minutes of generation buys you something actually worth reading. If you want a reply in seconds, this is the wrong tool. Drop down to Core 27B or Lite 9B instead. Outlier ships all of them, and you can swap mid-conversation without losing your place.</p>
@@ -234,7 +234,7 @@
       </div>
       <div class="faq-item">
         <h3>How much disk space does the 397B model need?</h3>
-        <p>About 209 GB for the MLX 4-bit weights. They download once, then inference streams from those local files with no further network use.</p>
+        <p>About 224 GB for the MLX 4-bit weights. They download once, then inference streams from those local files with no further network use.</p>
       </div>
       <div class="faq-item">
         <h3>Why does a 397B MoE model fit when a 70B dense model might not?</h3>

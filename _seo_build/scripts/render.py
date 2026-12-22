@@ -595,7 +595,7 @@ def build_run_pages(models, macs) -> list[dict]:
         #
         # 2026-11-04 (audit): "fits comfortably" printed beside "Headroom over the 24 GB Core minimum is 0 GB" (Core on a
         # 24 GB Mac) and "... Plus minimum is 0 GB" (Plus on a 64 GB Mac Studio), and Plus got it on every Mac at or above
-        # its 64 GB floor although its 209 GB of weights are never held in memory below 256 GB. A base model that sits
+        # its 64 GB floor although its 224 GB of weights are never held in memory below 256 GB. A base model that sits
         # exactly on the floor has nothing to spare, and the sentence now says so.
         _base_ram = int(mac["unified_ram_gb"].split("|")[0])
         if tier_id == "plus":
@@ -605,7 +605,7 @@ def build_run_pages(models, macs) -> list[dict]:
                 ram_ok = (f"runs at the {m['min_ram_gb']} GB minimum by streaming experts from the SSD, "
                           f"with no spare memory on the base model")
             else:
-                # the engine's own recommendation: only a 256 GB Mac holds the 209 GB of weights fully in memory
+                # the engine's own recommendation: only a 256 GB Mac holds the 224 GB of weights fully in memory
                 ram_ok = (f"runs by streaming experts from the SSD on the {_base_ram} GB base model "
                           f"(the {m['disk_gb']} GB of weights fit fully in memory only on a 256 GB Mac)")
         elif _base_ram == int(m["min_ram_gb"]) and _base_ram >= float(m["disk_gb"]) + WORKING_SET_GB:
@@ -880,7 +880,7 @@ MEASURE_NOTE = {
     "plus": "M1 Ultra 64 GB, MLX 4-bit, the K=20 sweep of 2026-05-01: 5 prompts of 80 tokens, fresh process",
 }
 TIER_DISK_GB = {"nano": 2.37, "lite": 5.04, "quick": 15.61, "compact": 15.13,
-                "code": 15.13, "vision": 19.0, "plus": 209.0}
+                "code": 15.13, "vision": 19.0, "plus": 224.0}
 TIER_QUALITY_NOTE = {
     "nano": "Nano is the smallest tier, tuned over a 4B base; it scored 52.0% on a 200-question MMLU sample (build 1.11.804), a modest score that suits quick, light tasks. Strong fluency for its size.",
     "lite": "Lite sits on a 9B base, a step up in reasoning and code over Nano while still fitting a 16 GB Mac.",
@@ -1203,7 +1203,7 @@ def build_howto_pages() -> list[dict]:
           ("Open the DMG", "Double-click. macOS verifies the notarization ticket; the first-open prompt is normal for Developer ID apps."),
           ("Drag Outlier.app to Applications", "The app is self-contained; no separate Python install is required."),
           ("Launch Outlier", "The first launch takes longer while the bundled Python framework warms up; later launches skip that step."),
-          ("Pick a tier", "The model picker downloads from Hugging Face on first run; tiers range from 2.4 GB (Nano) to 209 GB (Plus).")]),
+          ("Pick a tier", "The model picker downloads from Hugging Face on first run; tiers range from 2.4 GB (Nano) to 224 GB (Plus).")]),
         ("download-a-model-tier", "How to download an Outlier model tier",
          "Trigger the Hugging Face pull for any tier from inside the app.",
          [("Open Settings &gt; Models", "Each tier shows its disk size and minimum RAM."),
@@ -1223,7 +1223,7 @@ def build_howto_pages() -> list[dict]:
           ("Use Little Snitch or LuLu to verify", "The chat path makes no outbound requests once the model is downloaded. You will still see the app&rsquo;s own connections: the update check (GitHub), the price check while an upgrade window is open, and on Pro the licence check. None of them carries what you typed."),
           ("Audit the traffic", "The app&rsquo;s source is not public, so a network monitor is the audit. " + _weight_sources_sentence())]),
         ("free-up-disk-space-for-large-models", "How to free up disk space for large local models",
-         "The Plus tier is 209 GB. Strategies for finding the room without losing your real data.",
+         "The Plus tier is 224 GB. Strategies for finding the room without losing your real data.",
          [("Inspect Hugging Face cache", "<code>~/.cache/huggingface/</code> often holds duplicate snapshots."),
           ("Move Photos library to external SSD", "Modern Macs handle this gracefully; the Photos app remembers the path."),
           ("Clear Xcode derived data", "<code>~/Library/Developer/Xcode/DerivedData</code> can be tens of GB."),
@@ -1274,8 +1274,8 @@ def build_howto_pages() -> list[dict]:
              f"{_weight_tiers(False)} are not: the app pulls Plus from <code>{_weight_repo('plus')}</code> at "
              f"{_weight_gb('plus')} GB and Vision 3.8 from <code>{_weight_repo('vision38')}</code> at "
              f"{_weight_gb('vision38')} GB, public community conversions of Qwen&rsquo;s models.</p>"
-               "<p>Check free space before starting rather than during: the picker lists each tier&rsquo;s size next to its minimum RAM, and the gap between them is wide. Nano is 2.37 GB and will sit on almost any machine; Core is 15.13 GB, Quick 15.61 GB, and Plus is 209 GB, which is more than the entire internal drive on a good many Macs still in daily use.</p>",
-             "Tier sizes range from 2.37 GB (Nano) to 209 GB (Plus); the Quick tier is 15.61 GB and Core is 15.13 GB."),
+               "<p>Check free space before starting rather than during: the picker lists each tier&rsquo;s size next to its minimum RAM, and the gap between them is wide. Nano is 2.37 GB and will sit on almost any machine; Core is 15.13 GB, Quick 15.61 GB, and Plus is 224 GB, which is more than the entire internal drive on a good many Macs still in daily use.</p>",
+             "Tier sizes range from 2.37 GB (Nano) to 224 GB (Plus); the Quick tier is 15.61 GB and Core is 15.13 GB."),
         "run-a-local-coding-assistant-on-mac":
             ("<p>Code mode was renamed from Agent mode. The system prompt is tuned for "
              "code-first responses, default temperature is lowered, and the autonomy mode toggles "
@@ -1288,7 +1288,7 @@ def build_howto_pages() -> list[dict]:
              "<code>tauri.conf.json</code> denies remote <code>connect-src</code> origins by default.</p>",
              "Turning web off stops your search queries leaving; the connections that remain are the update check and, on Pro, the licence check."),
         "free-up-disk-space-for-large-models":
-            ("<p>The Plus tier alone is 209 GB on disk. A typical Mac with 512 GB total storage will "
+            ("<p>The Plus tier alone is 224 GB on disk. A typical Mac with 512 GB total storage will "
              "feel pressure once the OS, Xcode, Photos, and Plus weights are all present.</p>"
                "<p>Reclaim in that order, because it runs cheapest-first. The Hugging Face cache is the usual surprise: it keeps a full snapshot per revision, so trying two versions of one tier leaves two complete copies on disk with nothing warning you. Xcode derived data is the next-largest easy win and is safe to delete outright, since it rebuilds on demand. Deleting a tier from Settings &gt; Models is instant and reversible: the only cost of getting it wrong is downloading it again, which is why it belongs last rather than first.</p>",
              "Hugging Face cache duplicates can hide tens of GB; <code>du -sh ~/.cache/huggingface/hub/</code> usually reveals the surprise."),
@@ -1355,7 +1355,7 @@ def build_howto_pages() -> list[dict]:
         "free-up-disk-space-for-large-models":
             "<h2>How big is each Outlier tier on disk?</h2>"
             "<p>Nano 2.37 GB, Lite 5.04 GB, Quick 15.61 GB, Core 15.13 GB, Vision 3.8 15.5 GB, "
-            "Plus 209 GB. Plus alone is about 40% of a 512 GB drive (209 \u00f7 512) before the OS is accounted for; the v1.9 streaming "
+            "Plus 224 GB. Plus alone is about 44% of a 512 GB drive (224 \u00f7 512) before the OS is accounted for; the v1.9 streaming "
             "engine improvements only reduce the working RAM requirement, not the disk requirement.</p>",
         "write-unit-tests-with-local-ai":
             "<h2>What is the right tier for test writing?</h2>"
@@ -1409,7 +1409,7 @@ def build_howto_pages() -> list[dict]:
         # Per-slug, varied wording on the failure modes that matter for THIS guide.
         slug_pitfalls = {
             "install-outlier-on-mac": "<li>Gatekeeper prompts on first launch surprise users; the DMG is Developer-ID-signed (cert <code>9N3Z6J63T4</code>), so right-click + Open clears it permanently.</li><li>Some macOS versions move the app to a quarantine folder; <code>xattr -d com.apple.quarantine /Applications/Outlier.app</code> bypasses this.</li>",
-            "download-a-model-tier": "<li>Hugging Face download interrupted partway leaves a half-checkpoint; the picker UI detects this on next launch and offers to resume.</li><li>Slow networks make the Plus tier&rsquo;s 209 GB pull effectively a multi-hour task.</li>",
+            "download-a-model-tier": "<li>Hugging Face download interrupted partway leaves a half-checkpoint; the picker UI detects this on next launch and offers to resume.</li><li>Slow networks make the Plus tier&rsquo;s 224 GB pull effectively a multi-hour task.</li>",
             "run-a-local-coding-assistant-on-mac": "<li>The coding agent is a Pro feature: the free tiers (Nano and Lite) are chat only. For the agent, and for top code quality, you need Pro, which includes Core.</li><li>Project chip context can blow the window if the folder is large.</li>",
             "keep-prompts-private-on-mac": "<li>If web search is left enabled, the search backend (DDG with Wikipedia fallback) reaches the network even though chat itself does not.</li><li>Telemetry: this marketing site runs two third-party scripts (Plausible (no cookies, no IP storage) and the Meta pixel, which sets an <code>_fbp</code> cookie and does track across sites), and the Tauri auto-updater makes external calls. Neither script is in the desktop app. Turn the auto-updater off and stay on Free if you want no network at all after the download; on Pro the app re-checks its licence key once a day and keeps working if that check cannot connect. The full list is on the <a href='/privacy.html'>privacy page</a>.</li>",
             "free-up-disk-space-for-large-models": "<li>Hugging Face cache may hold prior tier snapshots after an update.</li><li>The model picker&rsquo;s Delete button removes weights but leaves their config metadata; safe to ignore.</li>",
@@ -1457,11 +1457,11 @@ def build_howto_pages() -> list[dict]:
         # accurate history but reads stale (458 builds old) on a v1.11.469 launch site.
         _ = v181_blurbs  # retained for reference; intentionally not emitted
         related_tier_lines = {
-            "install-outlier-on-mac": "After install, the model picker shows six tiers in display order: Nano (2.37 GB), Lite (5.04 GB), Quick (15.61 GB), Core (15.13 GB), Vision 3.8 (15.5 GB), and Plus (209 GB). Tiers above the Mac&rsquo;s unified-memory headroom appear greyed out.",
-            "download-a-model-tier": "The Plus tier is the outlier on size: 209 GB versus the next-largest Quick at 15.61 GB. Most users start with Nano or Lite, then graduate to Core once they have a use case that exercises the heavier weights.",
+            "install-outlier-on-mac": "After install, the model picker shows six tiers in display order: Nano (2.37 GB), Lite (5.04 GB), Quick (15.61 GB), Core (15.13 GB), Vision 3.8 (15.5 GB), and Plus (224 GB). Tiers above the Mac&rsquo;s unified-memory headroom appear greyed out.",
+            "download-a-model-tier": "The Plus tier is the outlier on size: 224 GB versus the next-largest Quick at 15.61 GB. Most users start with Nano or Lite, then graduate to Core once they have a use case that exercises the heavier weights.",
             "run-a-local-coding-assistant-on-mac": "Code mode pairs naturally with the project chip. A typical session opens a single file, asks for a refactor or test scaffold, then iterates inline; the chat history persists across mode switches.",
             "keep-prompts-private-on-mac": "If your threat model excludes even outbound HTTPS, disable the auto-updater (Settings &gt; General &gt; Updates) and leave the 🌐 web switch off. Once both are off, the chat path touches only loopback (on Pro the app still re-checks its licence key once a day), and an agent command that downloads from the internet asks you first.",
-            "free-up-disk-space-for-large-models": "A clean Outlier install with Nano + Lite costs about 8 GB. Adding Core lifts that to 23 GB, Vision 3.8 adds 15.5 GB, Quick adds 16 GB, Plus alone adds 209 GB. Quick numbers in the model picker.",
+            "free-up-disk-space-for-large-models": "A clean Outlier install with Nano + Lite costs about 8 GB. Adding Core lifts that to 23 GB, Vision 3.8 adds 15.5 GB, Quick adds 16 GB, Plus alone adds 224 GB. Quick numbers in the model picker.",
             "write-unit-tests-with-local-ai": "Lite is good enough for most pytest scaffolds; Core is the upgrade for tricky fixtures or property-based tests. Quick is not the tier for agent-driven test work: it produced no patch in any of 50 blind SWE-bench Verified tries.",
             "review-a-pull-request-locally": "For a 500-line diff, Core&rsquo;s context window holds the diff plus surrounding source. For longer diffs, paste the diff alone and reference the surrounding files by name; Outlier loads them via the project chip if needed.",
             "draft-shell-scripts-with-the-nano-tier": "Nano&rsquo;s context (8K on Free, 32K on Pro) is enough for shell-script generation. The 6 GB unified-memory minimum means even an entry-level M1 Air handles this; the M4 Air is comfortable headroom.",
@@ -1476,7 +1476,7 @@ def build_howto_pages() -> list[dict]:
         faq = [
             ("Do I need to create an account?", "No. The free tiers (Nano, Lite) work without any account or license key."),
             ("Will my code or prompts be sent anywhere?", "No. After the one-time model download, the chat path makes no network requests."),
-            ("How big is the download?", f"The DMG itself is about {DMG_MB} MB. Model tiers range from 2.4 GB (Nano) to 209 GB (Plus)."),
+            ("How big is the download?", f"The DMG itself is about {DMG_MB} MB. Model tiers range from 2.4 GB (Nano) to 224 GB (Plus)."),
         ]
         related = [
             {"url": "/learn/mlx-explained/", "label": "What is MLX?"},
@@ -1543,7 +1543,7 @@ def build_learn_pages() -> list[dict]:
             "with all submodules collected at build time. The Tauri front end speaks to the sidecar "
             "over <code>http://127.0.0.1:8766</code>; the sidecar in turn calls into mlx_lm for the "
             "standard tiers (Nano, Lite, Quick, Core, Vision 3.8).</p>"
-            "<p>The Plus tier is the exception. mlx_lm cannot stream a 209 GB checkpoint that does "
+            "<p>The Plus tier is the exception. mlx_lm cannot stream a 224 GB checkpoint that does "
             "not fit in unified memory, so the V9 paged loader sits next to it and intercepts the "
             "model-load and SwitchGLU forward paths. From the front end&rsquo;s point of view, both "
             "engines look the same.</p>",
@@ -1564,7 +1564,7 @@ def build_learn_pages() -> list[dict]:
             f"the M1 Ultra (800 GB/s); Core at 15 GB runs at {toks('compact')} tok/s on the same machine. So "
             f"Nano decodes {float(toks('nano')) / float(toks('compact')):.2f} times faster while its weights are 6.25 times smaller (15 / 2.4): "
             "weight size alone does not explain the measured speeds.</p>"
-            "<p>For the Plus tier (209 GB on disk), the bottleneck shifts. Even a 128 GB Mac "
+            "<p>For the Plus tier (224 GB on disk), the bottleneck shifts. Even a 128 GB Mac "
             "cannot hold the whole model in unified memory, so reads spill to NVMe. That is why "
             "fan-out <code>pread()</code> is the Plus-tier optimization "
             "to chase: it parallelises the disk-read step that bandwidth alone cannot fix.</p>",
@@ -1604,7 +1604,7 @@ def build_learn_pages() -> list[dict]:
              "signed DMG.</p>",
              "<p>The 4-bit quantization in <code>mlx_lm</code> is the canonical format for every "
              "Outlier tier except Plus, which stretches the unified-memory budget with a paged loader.</p>",
-             "<p>The Plus tier&rsquo;s custom V9 paged loader sits beside <code>mlx_lm</code>, not inside it; mlx_lm cannot stream a 209 GB checkpoint out of the box.</p>"),
+             "<p>The Plus tier&rsquo;s custom V9 paged loader sits beside <code>mlx_lm</code>, not inside it; mlx_lm cannot stream a 224 GB checkpoint out of the box.</p>"),
         "k-override-explained":
             ("<p>K_override sets the resident expert pool size on Outlier&rsquo;s Plus tier. The "
              "model&rsquo;s declared <code>num_experts_per_tok</code> is 10; K_override is how many "
@@ -1671,7 +1671,7 @@ def build_learn_pages() -> list[dict]:
             }.get(slug, "<p>This concept is general across the Outlier lineup.</p>"),
             f"<h2>What is the smallest configuration that exercises this concept?</h2>",
             {
-                "paged-moe-explained": "<p>You need a 64 GB Mac plus 209 GB of free disk to load the Plus tier and reproduce the paging behavior. There is no smaller-tier proxy for the routed-expert page-fault path.</p>",
+                "paged-moe-explained": "<p>You need a 64 GB Mac plus 224 GB of free disk to load the Plus tier and reproduce the paging behavior. There is no smaller-tier proxy for the routed-expert page-fault path.</p>",
                 "ternary-quantization-explained": "<p>None of the shipping Outlier tiers run ternary. To exercise the concept today you would run a separate ternary-quantized checkpoint outside Outlier; the shipping app does not surface this.</p>",
                 "mlx-explained": "<p>A 6 GB M1 Mac running the Nano tier is sufficient to exercise everything MLX provides for Outlier&rsquo;s standard tiers. The Plus-tier additions ride on top.</p>",
                 "k-override-explained": "<p>Plus needs a 64 GB Mac (its minimum RAM) to load with K_override=20. K_override=4 is testable at lower RAM but fails coherence; the locked production knob is K=20 and that is what the bench machine runs.</p>",

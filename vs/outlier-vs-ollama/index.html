@@ -250,7 +250,7 @@
 
     <h2>Where Outlier wins</h2>
     <ul>
-      <li><strong>Running models bigger than your RAM.</strong> On a 64 GB Mac, Ollama is comfortable up to about 50 GB of model once you account for OS overhead. Plus 397B weighs 209 GB. llama.cpp can memory-map a file that big, but it would reread weights from disk on nearly every token and crawl. The V9 paged engine runs the whole 397B model at roughly 18 GB peak OS RSS, streaming individual expert tensors off the SSD as they're needed. This is the thing Outlier was built to do.</li>
+      <li><strong>Running models bigger than your RAM.</strong> On a 64 GB Mac, Ollama is comfortable up to about 50 GB of model once you account for OS overhead. Plus 397B weighs 224 GB. llama.cpp can memory-map a file that big, but it would reread weights from disk on nearly every token and crawl. The V9 paged engine runs the whole 397B model at roughly 18 GB peak OS RSS, streaming individual expert tensors off the SSD as they're needed. This is the thing Outlier was built to do.</li>
       <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama has an MLX backend too: a preview from March 2026, and the default on Apple silicon for supported models since version 0.40.0 (September 2026).</li>
       <li><strong>Bundled UX.</strong> Chat is free; agent mode, project memory, file editing and vision come with Pro. It's all one app. Nothing to wire up.</li>
       <li><strong>Models tuned for the lineup.</strong> Core 27B scored 0.951 on HumanEval pass@1 in <a href="/data/outlier-tier-benchmarks-2026-08/">our August run</a>, and every tier is calibrated so the experience stays coherent across all 6.</li>

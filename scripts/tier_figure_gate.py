@@ -8,7 +8,7 @@ Vision, 32 GB for Plus". Plus needs 64. models.csv said 64, the home page tier
 table said 64, and four comparison pages said 64 — ten pages said 32, for months.
 
 This is the expensive kind of wrong. A reader with a 32 GB Mac follows a how-to,
-buys Pro at $249, downloads 209 GB of weights and finds the tier will not load.
+buys Pro at $249, downloads 224 GB of weights and finds the tier will not load.
 Unlike a marketing figure being slightly off, a hardware minimum is acted on
 before the customer can discover it is false.
 
@@ -184,7 +184,7 @@ def main(root_arg: str = ".") -> int:
         if len(bad) > 25:
             print(f"  ... and {len(bad) - 25} more")
         print("\n  A hardware minimum is acted on before it can be disproved — a reader")
-        print("  buys, downloads 209 GB, and only then finds the tier will not load.")
+        print("  buys, downloads 224 GB, and only then finds the tier will not load.")
         return 1
     print("\nPASS — every stated RAM floor matches models.csv.")
     return 0

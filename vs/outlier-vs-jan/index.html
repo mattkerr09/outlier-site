@@ -248,7 +248,7 @@
 
     <h2>The core difference</h2>
     <p>Two differences, really, and they're the whole story.</p>
-    <p><strong>RAM-bound vs paged streaming.</strong> Jan, like other GGUF tools, loads the model into memory to run it. That's a sane, fast design, and it means the largest model you can run at a usable speed is the one that fits in your RAM. On a 64 GB Mac, once you leave room for the OS, that's roughly 50 GB of weights. Outlier takes the other road: it pages experts off disk, so the model on screen can be far larger than the memory in the machine. The 209 GB of weights behind Plus 397B run at ~18 GB peak RSS because most of those experts sit on the SSD until they're actually called. Different trade, streaming a giant model is slower per token than a model living in RAM, but it's the trade that lets the giant model run at all.</p>
+    <p><strong>RAM-bound vs paged streaming.</strong> Jan, like other GGUF tools, loads the model into memory to run it. That's a sane, fast design, and it means the largest model you can run at a usable speed is the one that fits in your RAM. On a 64 GB Mac, once you leave room for the OS, that's roughly 50 GB of weights. Outlier takes the other road: it pages experts off disk, so the model on screen can be far larger than the memory in the machine. The 224 GB of weights behind Plus 397B run at ~18 GB peak RSS because most of those experts sit on the SSD until they're actually called. Different trade, streaming a giant model is slower per token than a model living in RAM, but it's the trade that lets the giant model run at all.</p>
     <p><strong>Chat GUI vs full app.</strong> Jan is, at its core, a clean front end for chatting with a model you supply. Outlier ships the model lineup and wraps it in an agent that can edit files, do multi-step research, read images, and drive your screen. Neither is automatically better. If you already have your GGUF picked out and you just want to talk to it, Jan's focus is a feature. If you want the whole workflow handed to you on a Mac, that's Outlier.</p>
 
     <div class="receipts">
@@ -256,7 +256,7 @@
       <ul>
         <li>DDR5 memory has been getting more expensive as an AI-driven shortage squeezes PC building. Buying your way to more RAM got expensive.</li>
         <li>Outlier's answer is to run the big model on the Mac you already own, with no data center in the loop. Its marginal water and energy is your wall socket.</li>
-        <li>Model sizes in the lineup span roughly 2.4 to 209 GB. The paged engine is what keeps the top end from needing a workstation.</li>
+        <li>Model sizes in the lineup span roughly 2.4 to 224 GB. The paged engine is what keeps the top end from needing a workstation.</li>
       </ul>
     </div>
 
