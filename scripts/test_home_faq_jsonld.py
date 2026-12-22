@@ -22,7 +22,7 @@ def test_every_visible_faq_item_is_a_question_and_no_price_is_frozen_in():
     visible = faq[:faq.index("</section>")].count("<details")
     blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)]
     page = [b for b in blocks if b.get("@type") == "FAQPage"]
-    assert len(page) == 1 and len(page[0]["mainEntity"]) == visible == 11   # 16 Dec: + "How much does it cost?" and "Who is it for?"
+    assert len(page) == 1 and len(page[0]["mainEntity"]) == visible == 10   # 16 Dec: + "How much does it cost?" and "Who is it for?"; 22 Dec: the "What doesn't work yet?" item was taken off by Matthew's order (RULES 121)
     text = json.dumps(page[0])
     assert "$16.99" not in text and "$39" not in text      # prices live in the dated Offers, not in a frozen answer
 
