@@ -84,7 +84,8 @@ def test_end_box_after_faq(pricing):
     assert buy and buy[1] == "https://outlier.host/buy/outlier?src=pricing-box-end"
 
 
-@pytest.mark.parametrize("slug,expected", [("pricing", offer_date()), ("download", offer_date())])
+# CEO 2026-12-22: the pricing page was retitled that day.
+@pytest.mark.parametrize("slug,expected", [("pricing", max(offer_date(), "2026-12-22")), ("download", offer_date())])
 def test_page_dates_agree(slug, expected):
     raw = page_path(slug).read_text(encoding="utf-8")
     assert_sitemap_lastmod(ROOT, f"https://outlier.host/{slug}/")

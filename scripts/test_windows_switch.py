@@ -188,7 +188,12 @@ def test_live_site_routes_downloads_and_shows_plan_requirements(live_site):
         }
         if page != "index.html":  # 16 Dec (Matthew's order): the home title and description lead with the data-center angle and name no platform
             assert "Mac and Windows" in re.search(r"<title>.*?</title>", raw)[0]
-            assert "Mac and Windows" in re.search(r'<meta name="description" content="[^"]+">', raw)[0]
+            description = re.search(r'<meta name="description" content="[^"]+">', raw)[0]
+            if page == "pricing/index.html":  # CEO 2026-12-22: his description names no platform, so pin it word for word
+                assert description == ('<meta name="description" content="Run AI models on your own computer. Nano and Lite are free. '
+                                       'Pro is a one-time purchase with no subscription and a 30-day refund.">')
+            else:
+                assert "Mac and Windows" in description
         assert "Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2." in raw
         assert "16 GB RAM recommended" not in raw and "NVIDIA or AMD GPU optional" not in raw
         assert "Windows version is in testing" not in raw

@@ -123,8 +123,12 @@ EDITS = {
          "<p>On Mac, Pro adds Quick, Core, Vision and Plus."),
     ),
     "pricing/index.html": PBOX + (
-        ("<title>Outlier pricing | Outlier</title>", "<title>Outlier pricing for Mac and Windows</title>"),
-        ("Compare Outlier Free and Pro for Mac.", "Compare Outlier Free and Pro for Mac and Windows."),
+        # CEO 2026-12-22: the title, description and H1 are the CEO's words.
+        ("<title>Outlier pricing | Outlier</title>", "<title>Outlier price: local AI app for Mac and Windows, pay once</title>"),
+        ("Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund.",
+         "Run AI models on your own computer. Nano and Lite are free. Pro is a one-time purchase with no subscription and a 30-day refund."),
+        ("<h1>Outlier pricing</h1>", "<h1>Outlier pricing: local AI you pay for once</h1>"),
+        ('"name": "Outlier pricing"', '"name": "Outlier price: local AI app for Mac and Windows, pay once"'),
         ("Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. "
          "Both plans run local AI on your own Mac.",
          "Start with Free for everyday chat. On Mac, choose Pro for the other four model tiers and every feature. "

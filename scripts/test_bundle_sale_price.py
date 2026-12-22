@@ -153,6 +153,11 @@ class BundleSalePrice(unittest.TestCase):
         expected_schema = JSON_LD.findall(base)
         old_date = b"2026-12-03" if page == "pricing/index.html" else b"2026-11-20"
         new_date = offer_date().encode()
+        if page == "pricing/index.html":
+            # CEO 2026-12-22: new title (the WebPage name) and date.
+            new_date = max(offer_date(), "2026-12-22").encode()
+            expected_schema[0] = expected_schema[0].replace(b'"name": "Outlier pricing"',
+                b'"name": "Outlier price: local AI app for Mac and Windows, pay once"')
         expected_schema[0] = expected_schema[0].replace(old_date, new_date)
         if page == "pricing/index.html":
             webpage, faq = expected_schema

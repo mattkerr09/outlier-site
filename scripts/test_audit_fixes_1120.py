@@ -192,8 +192,9 @@ class AuditFixes(unittest.TestCase):
         self.control(check_pricing, raw, raw.replace('<h3>Is it a subscription?</h3>',
                      '<h3>Another question?</h3>'), "FAQ not visible")
         for price in ("$16.99", "$34.99"):
-            self.control(check_pricing, raw, raw.replace('<h1>Outlier pricing</h1>',
-                         f'<h1>Outlier pricing</h1><p>{price}</p>'), f"static pricing {price}")
+            # CEO 2026-12-22: the pricing H1 changed.
+            self.control(check_pricing, raw, raw.replace('<h1>Outlier pricing: local AI you pay for once</h1>',
+                         f'<h1>Outlier pricing: local AI you pay for once</h1><p>{price}</p>'), f"static pricing {price}")
         if typed_url_pages.is_sale("pricing/index.html", raw):
             planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
         else:
@@ -210,7 +211,7 @@ class AuditFixes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             write_generator_fixture(Path(tmp))
             target = Path(tmp) / "pricing/index.html"
-            planted = target.read_text().replace("Outlier pricing</h1>", "Old pricing</h1>")
+            planted = target.read_text().replace("you pay for once</h1>", "Old pricing</h1>")  # CEO 2026-12-22: new H1
             self.assertNotEqual(planted, target.read_text())
             with patch.object(typed_url_pages, "ROOT", Path(tmp)):
                 self.assertEqual(typed_url_pages.main(["--check"]), 0)
