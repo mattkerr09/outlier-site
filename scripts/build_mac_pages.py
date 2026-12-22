@@ -202,6 +202,12 @@ def related(links):
     ) + "  </ul>\n"
 
 
+def other_downloads(tiers):
+    """Download sizes for the tiers with no speed on record (models.csv m1_ultra_toks is blank)."""
+    rest = [f"{tier.short_name} {tier.disk} GB" for tier in tiers if not tier.speed]
+    return p(f"Download sizes for the other tiers: {join(rest)}.") if rest else ""
+
+
 def speed(mac, tier, baseline):
     if mac.chip == BASELINE_CHIP:
         value = "1 token per second" if float(tier.speed) == 1 else f"{tier.speed} tokens/s"
@@ -326,7 +332,7 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
     rates = [
         (a(tier.path, tier.name), f"{tier.disk} GB, catalog",
          speed(mac, tier, baseline) if tier.status(max(mac.ram)) != "no" else "No supported configuration")
-        for tier in tiers
+        for tier in tiers if tier.speed
     ]
     notes = (
         "Speed means how fast a model writes after it starts answering. The figures for this chip are Outlier's M1 "
@@ -361,13 +367,14 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
         + p(details[1])
         + h("How fast it writes") + p(notes)
         + table(f"Download and writing speed for {name}", ["Outlier tier", "Download", "Writing speed"], rates)
+        + other_downloads(tiers)
         + f'  <p>Read the {a(BENCH, "M1 Ultra measurements")} behind the writing rates.</p>\n'
         + (h("Before you buy") + p(buying_check) if buying_check else "")
         + related(links)
     )
     article = "an" if name.startswith("iMac") else "a"
     return Page("Mac", mac.path, f"Can {article} {name} run local AI?",
-                f"Check which Outlier tiers fit a {name} with {gb(mac.ram)} of memory. See what to buy and how fast each tier may write.",
+                f"Check which Outlier tiers fit a {name} with {gb(mac.ram)} of memory. See what to buy and how fast Nano may write.",
                 label, lead, body)
 
 
@@ -396,7 +403,8 @@ def tier_page(tier, macs, tiers, baseline):
         by_status = [gb(ram for ram, fit in fits.items() if fit.status == status
                         and (memory is None or fit.memory == memory)) or "None" for status, memory in columns]
         examples.append((a(mac.path, mac.name), *by_status, f"Apple specs + {tier.short_name} catalog entry"))
-    speed_note = speed(next(mac for mac in macs if mac.chip == BASELINE_CHIP), tier, baseline)
+    speed_note = (" " + speed(next(mac for mac in macs if mac.chip == BASELINE_CHIP), tier, baseline) + "."
+                  if tier.speed else "")
     other = next(other for other in tiers if other.key == {
         "nano": "lite", "lite": "nano", "quick": "lite", "compact": "vision38",
         "vision38": "compact", "plus": "compact",
@@ -419,7 +427,7 @@ def tier_page(tier, macs, tiers, baseline):
     body = (
         h(f"Before you download {tier.short_name}") + p(notes[0])
         + p(f"The tier catalog lists {tier.model} as the base model. Its reported peak is {tier.peak} GB "
-            f"of memory and its download is {tier.disk} GB. {speed_note}.")
+            f"of memory and its download is {tier.disk} GB.{speed_note}")
         + h("Check the memory on the listing")
         + method
         + table(f"Qualifying memory options for {tier.name}",
@@ -427,7 +435,8 @@ def tier_page(tier, macs, tiers, baseline):
         + h("If your Mac has too little room") + p(notes[1]) + related(links)
     )
     return Page("Tier", tier.path, f"Which Macs can run {tier.name}?",
-                f"See how {tier.name} fits each Mac and memory option, with the {tier.minimum} GB minimum, disk size and an M1 Ultra speed measurement.",
+                f"See how {tier.name} fits each Mac and memory option, with the {tier.minimum} GB minimum"
+                + (", disk size and an M1 Ultra speed measurement." if tier.speed else " and disk size."),
                 tier.name, lead, body)
 
 
@@ -446,7 +455,7 @@ def chip_page(chip, macs, tiers, baseline):
     rates = [
         (a(tier.path, tier.name), f"{tier.disk} GB in the Outlier catalog",
          speed(high, tier, baseline), estimate_source(high, tier, baseline))
-        for tier in tiers if tier.status(max(ram)) != "no"
+        for tier in tiers if tier.speed and tier.status(max(ram)) != "no"
     ]
     notes = CHIP_NOTES[chip]
     body = (
@@ -463,6 +472,7 @@ def chip_page(chip, macs, tiers, baseline):
             "It shows how fast the model writes once an answer starts. The table leaves out differences "
             "due to cooling, storage or what else your Mac is doing.")
         + table(f"Projected writing rates on {short}", ["Model", "Download", "Writing speed", "Evidence"], rates)
+        + other_downloads([tier for tier in tiers if tier.status(max(ram)) != "no"])
         + related([(HUB, SECTION_TITLE), (CHECKER, "Check your Mac"),
                    (ram_path(ram[-1]), f"Compare Macs at {ram[-1]} GB"),
                    *((mac.path, mac.name) for mac in macs)])

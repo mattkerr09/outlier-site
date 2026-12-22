@@ -111,13 +111,18 @@ def test_mac_page_copy_and_number_sources():
 
     for tier in tiers:
         guide = guides[tier.path]
-        assert f'measured on m1 ultra, {tier.measured_date}: {tier.speed} tokens/s' in guide.lower()
+        if tier.speed:
+            assert f'measured on m1 ultra, {tier.measured_date}: {tier.speed} tokens/s' in guide.lower()
+        else:  # 2026-12-22: no speed on record, so the page states none
+            assert 'measured on m1 ultra' not in guide.lower(), tier.path
         assert f"{tier.disk} GB" in guide and f"{tier.minimum} GB" in guide and f"{tier.peak} GB" in guide
 
     studio = guides["/macs/m1-ultra-mac-studio/"]
     assert "Bandwidth estimate" not in studio
-    for tier in tiers:
+    measured = [tier for tier in tiers if tier.speed]
+    for tier in measured:
         assert f"Measured on M1 Ultra, {tier.measured_date}: {tier.speed} tokens/s" in studio
+    assert studio.count("Measured on M1 Ultra,") == len(measured)
     # Check both ends of a ranged chip, and a Mac that never meets the Plus floor.
     assert "Bandwidth estimate: 34.7 to 46.3 tokens/s" in guides["/macs/m3-max-macbook-pro/"]
     air = guides["/macs/m2-macbook-air/"]

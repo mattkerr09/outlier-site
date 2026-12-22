@@ -43,7 +43,9 @@ for block in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</scrip
 check(ld == vis_faq, "FAQ JSON-LD differs from the visible FAQ")
 check("Can a 16 GB Mac run local AI?" in vis_faq and len(vis_faq) == 6, "16 GB FAQ missing or FAQ count wrong")
 
-check('<meta name="last-modified" content="2026-12-21">' in PAGE and "Last updated 2026-12-21" in PAGE and '"dateModified": "2026-12-21"' in PAGE, "install dates not 21 December 2026 (re-read of LM Studio, Ollama and Msty Studio versions)")
+# 2026-12-22: the speed paragraph changed (withdrawn Lite and Core figures), so the page date moved.
+# LM Studio, Ollama and Msty Studio versions were last re-read on 2026-12-21.
+check('<meta name="last-modified" content="2026-12-22">' in PAGE and "Last updated 2026-12-22" in PAGE and '"dateModified": "2026-12-22"' in PAGE, "install dates not 22 December 2026")
 body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", PAGE, flags=re.S)
 check(not re.search("[–—]", body), "em or en dash in the page")
 for word in [" best ", "fastest", "#1", "unlike ", "only app"]:

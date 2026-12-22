@@ -21,7 +21,9 @@ PORT, BANDWIDTH, AIR = PAGES = (
     "learn/apple-silicon-memory-bandwidth/index.html",
     "learn/is-the-macbook-air-good-for-on-device-ai/index.html",
 )
-EDIT_DATES = {AIR: "2026-12-10"}
+EDIT_DATES = {AIR: "2026-12-10",
+              # 2026-12-22: the withdrawn speeds came out of this page
+              "learn/apple-silicon-memory-bandwidth/index.html": "2026-12-22"}
 NEWSROOM = "https://www.apple.com/newsroom/"
 M1_PRO_MAX = NEWSROOM + "2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/"
 M1_ULTRA = NEWSROOM + "2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/"

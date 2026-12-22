@@ -254,7 +254,9 @@ def check_plus_decode_sitewide(root):
 
 #: A figure a later measurement replaced. Any page still stating it next to a speed unit is stale, whichever tier
 #: the prose names (a lineup table can put it far from the name). Filled when models.csv takes a new measurement.
-RETIRED_TOKS: dict[str, list[str]] = {}
+# 2026-12-22: taken down. The pages said 256-token runs; the record says 50 tokens or fewer, Quick's file
+# names no app version, and Vision's file says 22.4. None may come back without a new measurement.
+RETIRED_TOKS: dict[str, list[str]] = {"lite": ["53.4"], "quick": ["43.6"], "compact": ["20.7"], "vision38": ["17.2"]}
 
 _SITE_TIER = {"nano": "nano", "lite": "lite", "quick": "quick", "core": "compact", "code": "compact",
               "compact": "compact", "vision": "vision38",
@@ -353,7 +355,9 @@ def check_tier_decode_sitewide(root):
                 bad.append(f"{rel}: {name.title()} stated at {fig} tok/s on an M1 Ultra, models.csv says {want[tid]}")
     if scanned < 120:
         return [f"VACUITY: only {scanned} pages scanned; expected 120+"]
-    if checked < 50:
+    # 2026-12-22: was 50. Lite, Quick, Core and Vision no longer publish a speed, which removed their claims
+    # (120 before, 49 after). The retired list above now fails any page that brings one back.
+    if checked < 40:
         return [f"VACUITY: only {checked} tier decode claims matched; the scan is likelier broken than the site"]
     print(f"tier decode sitewide: {checked} M1 Ultra claims checked on {scanned} pages")
     return bad

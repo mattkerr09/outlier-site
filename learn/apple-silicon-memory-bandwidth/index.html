@@ -47,7 +47,7 @@
   <title>Apple silicon memory bandwidth for local AI | Outlier</title>
   <meta name="description" content="See Apple silicon memory bandwidth from M1 to M5, how it limits local AI speed, and what we measured on a Mac Studio with M1 Ultra.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-02">
+  <meta name="last-modified" content="2026-12-22">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="canonical" href="https://outlier.host/learn/apple-silicon-memory-bandwidth/">
   <meta property="og:type" content="article">
@@ -109,7 +109,7 @@
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
 </style>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "Article", "headline": "What is memory bandwidth on Apple silicon, and why does it limit local AI speed?", "description": "See Apple silicon memory bandwidth from M1 to M5, how it limits local AI speed, and what we measured on a Mac Studio with M1 Ultra.", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/learn/apple-silicon-memory-bandwidth/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
+  {"@context": "https://schema.org", "@type": "Article", "headline": "What is memory bandwidth on Apple silicon, and why does it limit local AI speed?", "description": "See Apple silicon memory bandwidth from M1 to M5, how it limits local AI speed, and what we measured on a Mac Studio with M1 Ultra.", "datePublished": "2026-12-02", "dateModified": "2026-12-22", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/learn/apple-silicon-memory-bandwidth/"}, "author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "What is memory bandwidth on Apple silicon, and why does it limit local AI speed?", "item": "https://outlier.host/learn/apple-silicon-memory-bandwidth/"}]}
@@ -147,7 +147,7 @@
     <h1>What is memory bandwidth on Apple silicon, and why does it limit local AI speed?</h1>
     <div class="byline-row">
       <span class="byline"><a href="/about/">Matthew Kerr</a> &middot; Outlier &middot; published 2026-12-02</span>
-      <span class="updated-pill">Last updated <time datetime="2026-12-02">2026-12-02</time></span>
+      <span class="updated-pill">Last updated <time datetime="2026-12-22">2026-12-22</time></span>
     </div>
     <div class="quick-answer">
       <span class="qa-label">Quick answer</span>
@@ -194,7 +194,7 @@
     <p>Take Nano. Its weights take up 2.4 GB on disk according to our <a href="/data/mac-ram-to-model-size/">model size table</a>. If each token took a 2.4 GB read and the model could use the M1 Ultra's full 800 GB/s, the arithmetic would be 800 divided by 2.4, or about 333 tokens per second. That is the ceiling in this simple example. The model still has other work to do, and the file size is only a stand-in for the bytes it reads. <a href="https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/">Apple’s M1 Ultra release</a>, read 2 December 2026.</p>
 
     <h2>What we measured</h2>
-    <p>On our Mac Studio with an M1 Ultra and 64 GB of memory, Nano wrote 92.6 tokens per second, Lite wrote 53.4 and Core wrote 20.7. Read the <a href="/data/local-ai-benchmarks-mac-2026/">local AI benchmark table</a> for the runs and how each was timed. These measurements cover the part where the model writes its reply after it reads your prompt.</p>
+    <p>On our Mac Studio with an M1 Ultra and 64 GB of memory, Nano wrote 92.6 tokens per second. Read the <a href="/data/local-ai-benchmarks-mac-2026/">local AI benchmark table</a> for the runs and how each was timed. That measurement covers the part where the model writes its reply after it reads your prompt.</p>
 
     <h2>Choose enough memory first</h2>
     <p>The model needs room for its weights and the working space it uses during a chat. macOS and open apps also use that same <a href="/learn/what-is-unified-memory/">unified memory</a>. Start with the <a href="/data/mac-ram-to-model-size/">RAM to model size table</a> to see which models fit, then use bandwidth to make sense of how fast a model may be able to write.</p>

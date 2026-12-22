@@ -93,6 +93,10 @@ def verdict(tier, m, ram):
     return fit.status, fit.reason
 
 
+def speed_cell(v):
+    return f"{v} tok/s" if v else "-"
+
+
 def main(date):
     tiers = {r["tier_id"]: r for r in rows("models.csv")}
     order = json.loads((ROOT / "seo" / "_data" / "app_tiers.json").read_text())["tier_display_order"]
@@ -106,7 +110,7 @@ def main(date):
     for t in order:
         m = tiers[t]
         data["tiers"].append({"id": t, "name": m["display_name"], "min": int(m["min_ram_gb"]), "disk": float(m["disk_gb"]),
-                              "m1u": float(m["m1_ultra_toks"]), "params": m["params"]})
+                              "m1u": float(m["m1_ultra_toks"]) if m["m1_ultra_toks"] else None, "params": m["params"]})
     for x in macs:
         lo, hi = bw_range(x["memory_bandwidth_gbs"])
         rams = [int(v) for v in str(x["unified_ram_gb"]).split("|") if v.strip().isdigit()]
@@ -116,13 +120,15 @@ def main(date):
             for t in order:
                 m = tiers[t]
                 v, why = verdict(t, m, ram)
-                m1u = float(m["m1_ultra_toks"])
-                if x["chip"] == "Apple M1 Ultra":
+                m1u = float(m["m1_ultra_toks"] or 0)
+                if not m1u:
+                    speed = None
+                elif x["chip"] == "Apple M1 Ultra":
                     speed = {"kind": "measured", "lo": m1u, "hi": m1u}
                 else:
                     speed = {"kind": "estimate", "lo": round(m1u * lo / 800.0, 1), "hi": round(m1u * hi / 800.0, 1)}
                 # render.py's one measured exception: Nano on the 16 GB M4 Air (benchmarks.csv, operator-reported)
-                if t == "nano" and x["slug"] == "m4-air-13" and air_nano:
+                if speed and t == "nano" and x["slug"] == "m4-air-13" and air_nano:
                     speed["seen"] = air_nano
                 per[str(ram)][t] = {"v": v, "why": why, "speed": speed}
         data["macs"].append({"slug": x["slug"], "name": x["name"], "chip": x["chip"], "bw": x["memory_bandwidth_gbs"],
@@ -142,7 +148,7 @@ def main(date):
     steps = [f"{ram} GB {'runs' if i == 0 else 'adds'} {_and(by_ram[ram])}"
              for i, ram in enumerate(sorted(k for k in by_ram if k))]
     answer = ("Any Apple Silicon Mac (M1 or newer) on macOS 15 runs Outlier, and memory decides which models: "
-              + "; ".join(steps) + ". Pick your Mac below to see every model and how fast it writes.")
+              + "; ".join(steps) + ". Pick your Mac below to see which models run on it.")
 
     shell = SHELL.read_text(encoding="utf-8")
     style = re.search(r"  <style>\n.*?\n  </style>\n", shell, re.S).group(0)
@@ -159,7 +165,7 @@ def main(date):
                       pbox.replace('data-pbox="answer"', f'data-pbox="{where}"'))
 
     title = "Can my Mac run local AI? Free checker (2026)"
-    desc = ("Pick your Mac and its memory to see which Outlier models run and how fast, from our own measurements. "
+    desc = ("Pick your Mac and its memory to see which Outlier models run on it, from their file sizes and memory minimums. "
             "Runs in your browser; your picks aren’t sent.")
     ld_article = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Can my Mac run it?",
                   "url": URL, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (runs in the browser)",
@@ -171,7 +177,7 @@ def main(date):
         {"@type": "ListItem", "position": 3, "name": "Can my Mac run it?", "item": URL}]}
     m1u_rows = "".join(
         f"<tr><td>{html.escape(tiers[t]['display_name'])}</td><td>{tiers[t]['params']}</td><td>{tiers[t]['min_ram_gb']} GB</td>"
-        f"<td>{tiers[t]['disk_gb']} GB</td><td>{tiers[t]['m1_ultra_toks']} tok/s</td></tr>" for t in order)
+        f"<td>{tiers[t]['disk_gb']} GB</td><td>{speed_cell(tiers[t]['m1_ultra_toks'])}</td></tr>" for t in order)
     labels = ", ".join(f"{status}: {FIT_LABELS[status]!r}" for status in ("yes", "tight", "partial", "no"))
 
     page = f"""<!DOCTYPE html>
@@ -263,7 +269,7 @@ def main(date):
     800 GB/s), and it says so. We have not measured another Mac yet. {"One unlogged single-prompt observation, Nano at about " + format(air_nano, "g") + " tok/s on a 16 GB M4 Air, was about " + str(round(air_nano / air_proj)) + "&times; the " + format(air_proj, ".1f") + " tok/s the projection gives, so the estimates may be conservative." if air_nano else "No other Mac has been checked against the projection."}</p>
 
     <h2>Where the numbers come from</h2>
-    <p>Each model's minimum memory, download size and speed on an M1 Ultra (800 GB/s), measured by Outlier:</p>
+    <p>Each model's minimum memory and download size. We list speed for Nano and Plus, measured by Outlier on an M1 Ultra (800 GB/s):</p>
     <div class="chk-wrap"><table class="src"><thead><tr><th>Model</th><th>Size</th><th>Minimum memory</th><th>Download</th>
     <th>Speed on M1 Ultra</th></tr></thead><tbody>{m1u_rows}</tbody></table></div>
     <p>The memory options and bandwidth of each Mac are Apple's published figures. The same data drives the per-Mac pages
@@ -299,7 +305,7 @@ def main(date):
       var f = fit[t.id], tr = document.createElement('tr'), a = el('td'), b = el('td'), c = el('td');
       a.appendChild(el('strong', null, t.name)); a.appendChild(el('br')); a.appendChild(el('span', 'chk-note', t.params + ', ' + t.disk + ' GB download'));
       b.appendChild(el('span', VCLS[f.v], LABEL[f.v])); b.appendChild(el('br')); b.appendChild(el('span', 'chk-note', f.why));
-      c.textContent = f.v === 'no' ? '—' : speedText(f.speed);
+      c.textContent = f.v === 'no' || !f.speed ? '-' : speedText(f.speed);
       tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); body.appendChild(tr);
     }});
     note.textContent = m.chip === 'Apple M1 Ultra' ? 'Speeds on this chip are our own measurements.' :
