@@ -103,9 +103,8 @@ MAC_NOTES = {
         "the same at that bandwidth, but the status is different. The M1 Ultra numbers came from a "
         "timed run. The M2 Ultra rates come from arithmetic. Buy the larger memory option if you want "
         "the space, rather than assuming it changes the rate in the table.",
-        "All listed configurations start Plus. Even the largest one here has less memory than the "
-        "size of the Plus download, so consider the M3 Ultra Studio options if keeping its weights "
-        "fully in memory is part of the purchase.",
+        "All listed configurations start Plus. It streams from the SSD on each of them, so more memory "
+        "leaves more room for your other apps.",
     ),
     "m3-macbook-air-13": (
         "This guide covers both screen sizes of the M3 Air. Either size has the same memory choices "
@@ -204,13 +203,11 @@ MAC_NOTES = {
         "different Mac. The biggest Air in this pair still falls short.",
     ),
     "m4-ultra-mac-studio": (
-        "Every M3 Ultra Studio in our catalog starts Plus. The buying choice here is whether "
-        "you want its weights to fit fully in unified memory. The smallest option clears "
-        "the tier floor and uses the SSD for experts. Both of the larger listed options "
-        "can hold the weights. The table shows the bandwidth estimate for this chip, which "
-        "does not time the difference between streaming and holding the weights in memory.",
-        "If Plus is the reason for the purchase, give the disk figure its own check. Even "
-        "a Studio with enough memory to hold the weights needs space for the model download.",
+        "Every M3 Ultra Studio in our catalog starts Plus. It streams from the SSD on all of them, so the larger options buy room for your "
+        "other apps. For everyday chat and coding, pick Core on any of these: it runs fully "
+        "in memory and writes much faster.",
+        "If Plus is the reason for the purchase, give the disk figure its own check. Every Studio needs free SSD space for the model download, and Plus reads from that "
+        "drive as it writes.",
     ),
 }
 
@@ -271,11 +268,10 @@ TIER_NOTES = {
         "Plus has two hardware checks before you start. It needs enough unified memory to meet "
         "the catalog floor and enough free disk space to store the model. The reported peak "
         "is from a run. It does not replace the floor on a listing, because the app is streaming "
-        "model experts from the SSD at these smaller capacities. If you have the supported memory "
+        "model experts from the SSD as it writes. If you have the supported memory "
         "but a nearly full drive, fix that before you start a download.",
-        "Most eligible Macs use the SSD for some of the model. If you specifically want all "
-        "the weights in memory, look for the Studio configurations called out in the table. "
-        "For a laptop that meets the floor, try Core on the task as well. Compare the answers "
+        "Every eligible Mac uses the SSD for some of the model, so Plus is the slow one. Try "
+        "Core on the task as well. Compare the answers "
         "and how long you wait before deciding which model to keep on disk.",
     ),
 }
@@ -369,8 +365,7 @@ RAM_NOTES = {
         "Max laptops and an Ultra desktop in the catalog. If you need to take the machine "
         "with you, start with the laptops in the table. If you have a desk setup already, "
         "also check the Studio's other options before deciding what to buy.",
-        "At this capacity Plus still uses the SSD for experts. The M3 Ultra Studio has "
-        "larger choices if you want its weights to sit fully in memory. If all you need "
+        "At this capacity Plus uses the SSD for experts, as it does on every Mac. If all you need "
         "is Core or Vision, use the room above their floors as part of your decision "
         "and compare the available prices yourself.",
     ),
@@ -379,25 +374,19 @@ RAM_NOTES = {
         "start all of the Outlier tiers in this list. When comparing a Studio with a "
         "laptop, look for the exact chip in the listing. The capacity gives the same "
         "fit results, but the bandwidth differs and so does the projection.",
-        "The main point for a Plus buyer is that the model files still exceed this "
-        "capacity. The SSD is still part of running the model. Buying this amount can "
+        "For a Plus buyer, the SSD is still part of running the model. Buying this amount can "
         "make sense if you want extra room for other apps while Plus streams.",
     ),
     256: (
-        "This is the first configuration in this Mac list that the checker marks as "
-        "able to hold Plus's weights fully in memory. Earlier Plus-capable options "
-        "can start the model through SSD streaming. If you are shopping around that "
-        "distinction, check the exact Studio chip and memory amount rather than "
-        "assuming any Ultra label is enough.",
-        "The largest memory option on this Studio also holds the same weights and "
-        "adds no new tier in the catalog. Choose it if you need the room for other "
-        "work. For the Outlier tier list alone, the configuration on this page "
-        "is the first one that passes the full-weight check. There is still a disk "
-        "download to plan for before you can use the model. Base your choice on "
-        "the memory behavior you need. A lower-memory Studio can already use "
-        "Plus through streaming. The Nano estimate below helps compare the chip "
-        "with other Macs on a small model. It cannot tell you how much faster "
-        "Plus will write when it no longer needs to stream its experts.",
+        "Every Outlier tier runs here, and there is a lot of memory left for your other work. "
+        "Core is the one to use every day: it runs fully in memory and writes much faster "
+        "than Plus. Plus is the biggest model, and it streams from the SSD on this Mac as it "
+        "does on a smaller one.",
+        "The largest memory option on this Studio adds no new tier in the catalog. Choose it "
+        "if you need the room for other work. A lower-memory Studio already runs the same "
+        "Outlier tiers, Plus included, so you do not need this much memory for Outlier alone. "
+        "Plus is a large download, so leave space for it on the SSD. The Nano estimate below "
+        "helps compare the chip with other Macs on a small model.",
     ),
 }
 

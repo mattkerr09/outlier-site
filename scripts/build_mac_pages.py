@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 
-from build_mac_checker import FIT_LABELS, PLUS_FULL_RAM, WORKING_SET_GB, fit_details, full_memory_ram
+from build_mac_checker import FIT_LABELS, WORKING_SET_GB, fit_details, full_memory_ram
 from mac_pages_copy import BUYING_CHECKS, CHIP_NOTES, MAC_NOTES, RAM_NOTES, TIER_NOTES
 from product_box import box, current_version, page_tag
 from sitemap_lastmod_from_content import main_text, sitemap_entries
@@ -62,7 +62,7 @@ INDEX_LINKS = {
 SECTION_TITLE = "Pages by Mac, chip and RAM"
 SHELL = ROOT / "will-it-run/mac-16gb/index.html"
 BANDWIDTH_LINKS = re.compile(r"(?ms)^ *<!-- chip-bandwidth:start -->\n.*?^ *<!-- chip-bandwidth:end -->\n\n+")
-MEMORY_LABELS = {"ssd": "Streams from the SSD", "full": "Weights in memory"}
+MEMORY_LABELS = {"ssd": "Streams from the SSD"}
 
 
 @dataclass(frozen=True)
@@ -234,7 +234,7 @@ def fit_cell(tier, ram):
     label = FIT_LABELS[fit.status]
     if fit.memory == "ssd":
         return f"{label}<br>{MEMORY_LABELS['ssd']}. Slow by design."
-    if fit.memory == "swap" or (tier.key == "plus" and fit.memory == "full"):
+    if fit.memory == "swap":
         detail = fit.reason[0].upper() + fit.reason[1:]
         return f"{label}<br>{escape(detail)}."
     return label
@@ -250,8 +250,6 @@ def fit_label(status, memory=None):
 def memory_note(tier, fit):
     if fit.memory == "ssd":
         return f"{tier.short_name} streams experts from the SSD"
-    if tier.key == "plus" and fit.memory == "full":
-        return f"{tier.short_name} holds its weights in memory"
     return ""
 
 
@@ -396,7 +394,7 @@ def tier_page(tier, macs, tiers, baseline):
         lead += f"The smallest option in the Mac catalog that fits comfortably has {first_config} GB."
     columns = [(status, None) for status in FIT_LABELS]
     if tier.key == "plus":
-        columns = [("no", None), ("tight", "ssd"), ("yes", "ssd"), ("yes", "full")]
+        columns = [("no", None), ("tight", "ssd"), ("yes", "ssd")]
     examples = []
     for mac in macs:
         fits = {ram: tier.fit(ram) for ram in mac.ram}
@@ -419,8 +417,7 @@ def tier_page(tier, macs, tiers, baseline):
     if tier.key in TIER_SETUP:
         links.insert(1, TIER_SETUP[tier.key])
     if tier.key == "plus":
-        method = p(f"Plus streams experts from the SSD on supported Macs below {PLUS_FULL_RAM} GB. "
-                   f"At {PLUS_FULL_RAM} GB, {tier.fit(PLUS_FULL_RAM).reason}.")
+        method = p("Plus streams experts from the SSD on every supported Mac, from 64 GB up. It is slow by design.")
     else:
         method = fit_explanation()
     notes = TIER_NOTES[tier.key]

@@ -36,7 +36,6 @@ URL = "https://outlier.host/tools/can-my-mac-run-it/"
 #: markup differs, so the shell is now this page's own last build: it carries every sitewide change made since (phone
 #: link, sale line), and a rebuild changes only what the data changes.
 SHELL = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
-PLUS_FULL_RAM = 256
 FIT_LABELS = {
     "no": "Not on this memory",
     "partial": "Loads, expect it to swap",
@@ -71,13 +70,11 @@ def fit_details(tier, m, ram):
     if tier == "plus":
         if ram < need:
             return Fit("no", f"needs at least {need} GB", "no")
-        if ram >= PLUS_FULL_RAM:
-            return Fit("yes", f"its {disk} GB of weights fit fully in memory", "full")
         if ram == need:
             return Fit("tight", f"runs at its {need} GB minimum by streaming experts from the SSD, "
                        "with no memory to spare; slow by design", "ssd")
-        return Fit("yes", f"runs by streaming experts from the SSD (its {disk} GB of weights fit fully in memory only "
-                   f"on a {PLUS_FULL_RAM} GB Mac); slow by design", "ssd")
+        # The app reads Plus from the SSD on every Mac; nobody has measured a whole load in memory (2026-12-22).
+        return Fit("yes", "runs by streaming experts from the SSD; slow by design", "ssd")
     full = full_memory_ram(disk)
     if ram < full:
         if ram < need:

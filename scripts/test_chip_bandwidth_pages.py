@@ -160,7 +160,7 @@ def test_swap_reason_and_plus_streaming():
         ]
     route = "/macs/m3-ultra-memory-bandwidth/"
     assert rows[route, "/macs/outlier-plus/"] == [
-        "Runs<br>Streams from the SSD", "Runs<br>Weights in memory", "Runs<br>Weights in memory",
+        "Runs<br>Streams from the SSD", "Runs<br>Streams from the SSD", "Runs<br>Streams from the SSD",  # the app always reads Plus from the SSD, 2026-12-22
     ]
     assert "Plus streams experts from the SSD to fit." in local_path(route).read_text(encoding="utf-8")
 

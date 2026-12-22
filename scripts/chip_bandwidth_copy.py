@@ -113,10 +113,9 @@ NOTES = {
         "M3 Ultra moves a little more data per second than M2 Ultra in the catalog. The upper RAM options "
         "are the bigger change when choosing a Mac Studio for a large model. Within M3, the Max sits below "
         "it on bandwidth and shares part of its memory range.",
-        "If you are comparing Studio builds for Plus, read the memory row before the speed row. The smaller "
-        "M3 Ultra option starts Plus with SSD streaming. The larger options can hold all the weights in RAM "
-        "under Outlier's fit rules. They share a catalog bandwidth figure, but disk reads can change what you "
-        "see in use. The estimate cannot measure that difference.",
+        "If you are comparing Studio builds for Plus, each M3 Ultra option runs it by "
+        "streaming from the SSD. They share a catalog bandwidth figure, but disk reads can "
+        "change what you see in use. The estimate cannot measure that difference.",
     ),
     "M4": (
         "On an M4 Mac, that helps set how fast an answer keeps coming after the model fits.",
@@ -305,9 +304,9 @@ READING_NOTES = {
     ),
     "M3 Ultra": (
         "Choosing a Studio for Plus and other work",
-        "The small M3 Ultra in this catalog can run Plus without keeping all of its weights in memory. On "
-        "the larger Studio options, Outlier's fit rules say the weights fit in RAM. That is a choice about "
-        "where the model reads its data. It does not change the figure in the chip's bandwidth row. If you "
+        "Every M3 Ultra in this catalog can run Plus without keeping all of its weights in "
+        "memory. The rest is read from the SSD. That does not change the figure in the chip's "
+        "bandwidth row. If you "
         "can test more than one Studio, use a Plus question that needs a long enough answer for you to see "
         "how steadily text arrives. Compare the wait for the first words separately from the rest of the reply.",
         "If the Studio is mostly for shorter jobs, pick one of those jobs and run it in the tier you expect "

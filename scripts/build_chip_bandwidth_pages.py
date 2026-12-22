@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import re
 
-from build_mac_checker import PLUS_FULL_RAM, WORKING_SET_GB, full_memory_ram
+from build_mac_checker import WORKING_SET_GB, full_memory_ram
 from build_mac_pages import (
     BANDWIDTH_LINKS, BASELINE_CHIP, BENCH, CHECKER, HOST, HUB, INDEX_LINKS, ROOT, SECTION_TITLE,
     Page, a, bandwidth, bandwidth_anchor, bw_range, catalogs, chip_path,
@@ -158,7 +158,7 @@ def bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers):
         links.append((COMPARISON, "How the base M1 bandwidth was estimated"))
     plus = next(tier for tier in tiers if tier.key == "plus")
     if any(plus.fit(ram).memory == "ssd" for ram in capacities):
-        storage = p(f"On supported Macs below {PLUS_FULL_RAM} GB, Plus streams experts from the SSD to fit. "
+        storage = p("On supported Macs, Plus streams experts from the SSD to fit. "
                     "Disk reads can slow replies.")
     else:
         storage = ""
