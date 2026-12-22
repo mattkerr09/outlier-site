@@ -280,9 +280,20 @@ def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
     return h + product_box.STYLE + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
 
 
+# The footer comes from /about/, which carries the partner link. A page may hold one company link (test_sister_links_nofollow), and
+# only these pages swap theirs for "Earn with us" (CEO, 2026-12-22); every other page keeps the link to the company site.
+PARTNER_FOOTER = 'Made by Kerr &amp; Company · <a href="https://kerrandcompanyholdings.com/affiliates/" rel="nofollow noopener">Earn with us</a>'
+COMPANY_FOOTER = 'Made by <a href="https://kerrandcompanyholdings.com/" rel="nofollow noopener">Kerr &amp; Company</a>'
+PARTNER_PAGES = {"pricing", "contact", "support"}
+
+
 def build(slug: str) -> str:
     meta = PAGES[slug] if slug in PAGES else HELP_PAGES[slug]
     head, nav, footer, tail = _shell()
+    if footer.count(PARTNER_FOOTER) != 1:
+        raise ValueError("/about/ no longer carries the partner footer")
+    if slug not in PARTNER_PAGES:
+        footer = footer.replace(PARTNER_FOOTER, COMPANY_FOOTER)
     if slug in HELP_PAGES:
         releases = ('    <p><a href="https://github.com/Outlier-host/outlier-app-releases/releases">GitHub releases</a></p>\n'
                     if slug == "changelog" else "")
