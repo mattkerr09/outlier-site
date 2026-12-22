@@ -11,7 +11,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (320, 375, 390, 430)
 BUY = '[data-buy="hero"]'
-MAC = '.hero-top-cta a[href*="/dl/"]'
+# Since b5430c4fa (2026-12-21) a phone sees Buy first and an email-the-link button; the top Download is hidden there on purpose
+# (index.html, "A phone or an iPad cannot install the Mac app"). The first Download a phone shows is the one in the hardware section.
+TOP_MAC = '.hero-top-cta a[href*="/dl/"]'
+MAC = 'a[href*="/dl/"][href*="src=home-hardware"]'
 # MISTAKES.md M-014 and M-043, CEO 2026-12-21. test_first_tap_1221.py
 # reproduced a cancelled first tap and zero navigations on 08cd1cccc.
 # The CEO extended the fix to the home page the same day: the first tap goes to checkout on
@@ -220,8 +223,9 @@ def test_boundary_requires_second_tap(load, path):
 @pytest.mark.parametrize("width", WIDTHS)
 def test_first_download_hits_all_edges(load, width):
     p, _ = load(width=width)
+    assert p.locator(TOP_MAC).first.is_hidden()
     first = p.locator('a[href*="/dl/"]:visible').first
-    assert first.evaluate("n => new URL(n.href).searchParams.get('src')") == "home-top"
+    assert first.evaluate("n => new URL(n.href).searchParams.get('src')") == "home-hardware"
     first.evaluate("n => n.scrollIntoView({block:'center',behavior:'instant'})")
     assert first.evaluate("""n => {
         const r=n.getBoundingClientRect(), x=Math.round(r.left+r.width/2);
