@@ -36,14 +36,16 @@
     : kind === 'Windows' ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'
     : 'Outlier runs on Apple Silicon Macs (macOS 15+).';
   // What a computer's note offers next: the Windows download, or the Mac link by email.
-  function nextStep(note) {
+  // Under a page's only Download, a Mac one, the Windows way is a button of its own: a PC visitor sees it beside "Download for Mac".
+  function nextStep(note, asButton) {
     if (kind === 'Windows') {
-      note.appendChild(document.createTextNode(RUNS + ' '));
       var get = document.createElement('a');
-      get.className = 'mac-link-line';
+      get.className = asButton ? 'mac-link-btn mac-win-btn' : 'mac-link-line';
       get.href = '/download/';
-      get.textContent = 'Get Outlier for Windows.';
-      note.appendChild(get);
+      get.textContent = asButton ? 'Get Outlier for Windows' : 'Get Outlier for Windows.';
+      if (asButton) note.appendChild(get);
+      note.appendChild(document.createTextNode(RUNS + (asButton ? '' : ' ')));
+      if (!asButton) note.appendChild(get);
       return;
     }
     note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
@@ -163,6 +165,9 @@
     'background:transparent;border:1.5px solid currentColor;border-color:color-mix(in srgb,currentColor 45%,transparent);' +
     'border-radius:10px;cursor:pointer;}' +
     '.mac-only-phone .mac-link-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}' +
+    '.mac-only-note a.mac-win-btn{display:table;box-sizing:border-box;min-height:44px;margin:0 0 .5rem;padding:.65rem 1.1rem;font-weight:600;' +
+    'line-height:1.3;text-decoration:none;color:var(--text,inherit);border:1.5px solid currentColor;border-radius:10px;}' +
+    '.mac-only-note a.mac-win-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;}' +
     '.mac-only-phone .mac-only-req{display:block;margin:.45rem 0 0;font-size:.85rem;}' +
     '.mac-buy-note{flex:0 0 auto;width:100%;}' +         // a price tier is a column: a 100% basis there is a tall blank gap
     '.mac-buy-note a.mac-link-line{font-weight:600;}' +
@@ -207,7 +212,10 @@
       note.appendChild(req);
     } else {
       note.className = 'mac-only-note';
-      nextStep(note);
+      nextStep(note, true);
+      if (kind === 'Windows' && a.firstChild && a.firstChild.nodeType === 3) {     // the Mac file says so beside the Windows button
+        a.firstChild.nodeValue = a.firstChild.nodeValue.replace(/Download free(?! for)/, 'Download for Mac');
+      }
     }
     box.parentNode.insertBefore(note, box.nextSibling);
   });
