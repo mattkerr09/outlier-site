@@ -76,17 +76,12 @@ PLAIN_PAGES = frozenset({
 })
 #: The two pages where most visitors land also carry one Buy link in the strip, first on a phone (CEO, 2026-12-22). It names no
 #: price, so the sale and the price carriers stay in the answer box below.
-#: 2026-12-22 (CEO): a phone meets Buy within about 1,100 px on every page. Six more pages whose strip a phone keeps had
-#: their first Buy link lower than 1,200 px (1,326 to 11,060), so their strips carry it too.
+#: 2026-12-22 (CEO): /vs/deepseek-vs-qwen/ joined them: its first Buy link was far down, and a short answer stands above its
+#: strip. Pages without one keep a short strip, so the Quick answer stays high; their Buy is under it (product_box.TOP_BUY).
 BUY_PAGES = frozenset({
     "learn/what-is-127-0-0-1-8766/index.html",
     "vs/mac-vs-pc-for-local-ai/index.html",
-    "learn/does-chatgpt-use-a-data-center/index.html",
     "vs/deepseek-vs-qwen/index.html",
-    "vs/mac-vs-nvidia-gpu-local-ai/index.html",
-    "vs/4-bit-vs-8-bit-quantization/index.html",
-    "vs/gguf-vs-mlx-model-formats/index.html",
-    "how-to/run-ai-on-8gb-mac/index.html",
 })
 #: Five more guides keep the phone version of the strip (CEO, 2026-12-22): /learn/what-is-127-0-0-1-8766/, which has it on the first
 #: phone screen, gave all 4 link sends in 14 days, and these showed no send button there. Nothing changes for a computer.

@@ -460,19 +460,21 @@ def seo_targets() -> list[str]:
 #:   "h2"      before the first section heading (hub pages, after their introduction);
 #:   "lead"    after the page's lead paragraph;
 #:   "#id"     before the section heading with that id (/help/: after its first answer).
-#: Pages with a Download strip that a phone keeps take their Buy in the strip instead (top_download.BUY_PAGES).
+#: The pages whose short answer stands above their Download strip take their Buy in the strip instead (top_download.BUY_PAGES).
 TOP_BUY_MARK = 'data-pbox="topbuy"'
 _TOP_BUY = {
     "answer": """docs data/mac-ram-to-model-size for/accountants for/finance for/lawyers for/students for/writers
         run/claude-code-style-agents-offline run/local-ai-agent-computer-use-offline run/offline-ai-coding-apple-silicon
-        run/qwen35-397b-on-mac-without-512gb-ram run/run-397b-on-64gb-mac-studio vs/gguf-vs-ggml will-it-run
+        run/qwen35-397b-on-mac-without-512gb-ram run/run-397b-on-64gb-mac-studio vs/gguf-vs-ggml
+        vs/gguf-vs-mlx-model-formats will-it-run
         will-it-run/gpt-oss-20b
         will-it-run/mac-16gb will-it-run/mac-24gb will-it-run/mac-8gb will-it-run/qwen3-14b will-it-run/qwen3-8-27b
         will-it-run/qwen3-8b""",
     "h2": "about best data developers for how-to learn run vs",
     "lead": "tools/can-my-mac-run-it",
     "#activate": "help",
-    "join": """ai-assistants best/best-ai-assistant-mac-2026 
+    "join": """ai-assistants best/best-ai-assistant-mac-2026 how-to/run-ai-on-8gb-mac
+        learn/does-chatgpt-use-a-data-center vs/4-bit-vs-8-bit-quantization vs/mac-vs-nvidia-gpu-local-ai
         best/local-llm-for-coding data/can-a-local-27b-model-code-like-claude
         data/local-ai-benchmarks-mac-2026 data/local-ai-math-word-problems-mac data/local-ai-same-answer-every-time-mac
         data/local-ai-time-to-first-token-mac data/outlier-vs-claude-54-prompt-benchmark
