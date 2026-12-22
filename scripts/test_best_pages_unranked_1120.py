@@ -37,7 +37,7 @@ DATE = "2026-11-20"
 PAGE_DATES = {"best/private-ai-no-cloud/index.html": "2026-12-21",
               "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-12-17",
               "best/free-local-ai-mac/index.html": "2026-12-18", "best/local-llm-2026/index.html": "2026-12-17",
-              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-18"),
+              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-21"),
               "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-17")}
 EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
     "Your Mac, using the local apps below",

@@ -16,19 +16,6 @@
   // Whether the page offers Windows its own installer (read before the top strip goes, which carries one such button).
   var winLink = document.querySelector('a[data-windows-download]');
   var win = !!winLink;
-  // On Windows, Pro runs Nano and Lite only. Say so under every Buy button whose own box does not say it already, before
-  // anyone pays (2026-12-22). The button, its price and its link stay as they are.
-  if (kind === 'Windows') {
-    Array.prototype.forEach.call(document.querySelectorAll('a[href*="/buy/outlier"]'), function (a) {
-      var box = a.closest('.pbox, [data-price-card], .tier'), row = a.closest('.hero-top-cta, .cta-row, .pbox-btns') || a;
-      if (/even with Pro/.test((box || row).textContent) || (row.nextElementSibling && row.nextElementSibling.hasAttribute('data-win-pro'))) return;
-      var p = document.createElement('p');
-      p.setAttribute('data-win-pro', '');
-      p.style.cssText = 'margin:.6rem 0 0;font-size:.9rem;line-height:1.45';
-      p.textContent = 'On Windows, only Nano and Lite run, even with Pro. Pro adds web search, projects and memory. The larger models need a Mac.';
-      row.parentNode.insertBefore(p, row.nextSibling);
-    });
-  }
   // A phone or tablet can install neither, so it gets no Download strip (the strip's own inline script removes it
   // before it paints; this is the same removal for a page whose inline script did not run). The email button then
   // sits under the answer box's Download, where it always was.
@@ -43,10 +30,44 @@
   // An attributed hub URL ends in &ls=... or &ct=1, after the installer.
   var mac = 'a[href$=".dmg"], a[href*=".dmg&"]';
   var links = document.querySelectorAll(mac);
+  // On Windows, Pro runs Nano and Lite only. Say so under every Buy button whose own box does not say it already, before
+  // anyone pays (2026-12-22). The button, its price and its link stay as they are.
+  // A page whose Download note (below) already says it to a Windows visitor is left to that note.
+  if (kind === 'Windows' && (win || !links.length)) {
+    Array.prototype.forEach.call(document.querySelectorAll('a[href*="/buy/outlier"]'), function (a) {
+      var box = a.closest('.pbox, .price-card, .tier'), row = a.closest('.hero-top-cta, .cta-row, .pbox-btns') || a;
+      if (/even with Pro/.test((box || row).textContent) || (row.nextElementSibling && row.nextElementSibling.hasAttribute('data-win-pro'))) return;
+      var p = document.createElement('p');
+      p.setAttribute('data-win-pro', '');
+      p.setAttribute('style', 'margin:.6rem 0 0;font-size:.9rem;line-height:1.45');
+      p.textContent = 'On Windows, only Nano and Lite run, even with Pro. Pro adds web search, projects and memory. The larger models need a Mac.';
+      row.parentNode.insertBefore(p, row.nextSibling);
+    });
+  }
   if (!links.length) return;
   // What the note says the app runs on: the Mac, and Windows too wherever the page offers a Windows installer.
   var RUNS = win ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'
+    : kind === 'Windows' ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2). On Windows, only Nano and Lite run, even with Pro.'
     : 'Outlier runs on Apple Silicon Macs (macOS 15+).';
+  // What a computer's note offers next: the Windows download, or the Mac link by email.
+  function nextStep(note) {
+    if (kind === 'Windows') {
+      note.appendChild(document.createTextNode(RUNS + ' '));
+      var get = document.createElement('a');
+      get.className = 'mac-link-line';
+      get.href = '/download/';
+      get.textContent = 'Get Outlier for Windows.';
+      note.appendChild(get);
+      return;
+    }
+    note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
+    var send = document.createElement('button');
+    send.type = 'button';
+    send.className = 'mac-link-line';
+    send.textContent = 'Send yourself the Mac link.';
+    send.addEventListener('click', function (e) { after(e, sendLink); });
+    note.appendChild(send);
+  }
 
   // Legacy pages without the offer loader also use this helper.
   var after = document.afterOutlierClick || function (e, fn) {
@@ -200,11 +221,7 @@
       note.appendChild(req);
     } else {
       note.className = 'mac-only-note';
-      note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
-      b.className = 'mac-link-line';
-      b.textContent = 'Send yourself the Mac link.';
-      b.addEventListener('click', function (e) { after(e, sendLink); });
-      note.appendChild(b);
+      nextStep(note);
     }
     box.parentNode.insertBefore(note, box.nextSibling);
   });
@@ -213,13 +230,7 @@
     var note = document.createElement('p');
     note.setAttribute('role', 'note');
     note.className = 'mac-only-note mac-buy-note';
-    note.appendChild(document.createTextNode(RUNS + ' Not at your Mac? '));
-    var send = document.createElement('button');
-    send.type = 'button';
-    send.className = 'mac-link-line';
-    send.textContent = 'Send yourself the Mac link.';
-    send.addEventListener('click', function (ev) { after(ev, sendLink); });
-    note.appendChild(send);
+    nextStep(note);
     return note;
   }
 
