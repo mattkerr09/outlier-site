@@ -189,7 +189,8 @@ def test_a_windows_visitor_with_a_windows_button_gets_no_mac_only_note():
     with_button = run_mac_only(WINDOWS_PC, True)
     without = run_mac_only(WINDOWS_PC, False)
     assert with_button["created"] == [], "no style or note is created"
-    assert with_button["listeners"] == ["click"], "a Windows click on a Mac installer is still counted (Download non-Mac)"
+    # 2026-12-22: the first is "Buy Click", now counted on every page and device (test_buy_click_on_every_page_1222.py)
+    assert with_button["listeners"] == ["click", "click"], "a Windows click on a Mac installer is still counted (Download non-Mac)"
     assert "p" in without["created"] and "style" in without["created"], "a Windows visitor on a page with no Windows button still gets the note"
 
 
@@ -198,7 +199,7 @@ def test_a_phone_gets_no_strip_and_keeps_its_email_button():
     phone = run_mac_only(IPHONE, True)
     assert phone["removed"] == ["strip-1", "strip-2"], "the strip is taken out of the page"
     assert "button" in phone["created"], "the email button is still built, under the answer box's own Download"
-    assert run_mac_only(MAC, True) == {"created": [], "removed": [], "texts": [], "listeners": []}, "a Mac visitor is left alone"
+    assert run_mac_only(MAC, True) == {"created": [], "removed": [], "texts": [], "listeners": ["click"]}, "a Mac visitor is left alone, only a press on Buy is counted"
     assert run_mac_only(WINDOWS_PC, False)["removed"] == [], "a PC keeps the strip"
     assert run_mac_only(WINDOWS_PC, True)["removed"] == []
 
