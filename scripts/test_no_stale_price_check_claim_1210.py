@@ -34,10 +34,9 @@ HISTORICAL_POLICY_SENTENCE = (
     "(an MCP server, a Google Custom Search key, a Gist import)."
 )
 FAQ_QUESTION = "Do I need an internet connection?"
-CORRECTED_FAQ = (
-    "It checks for updates on its own without sending anything you wrote. "
-    "Until 3 December 2026, Outlier went online for the price when you opened an upgrade window."
-)
+# CEO 2026-12-22, ops launch/ORG/putoff/outlier.md
+# The history sentence left the home FAQ; privacy.html keeps it.
+CORRECTED_FAQ = "It checks for updates on its own without sending anything you wrote."
 
 
 def test_site_has_no_stale_price_check_claim():

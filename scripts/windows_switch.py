@@ -100,8 +100,8 @@ EDITS = {
         # 16 Dec (CEO sales to-do): the who-is-it-for lines name Windows only while the Windows download is live.
         ("For people who want AI chat and a coding assistant on their own Mac, and to keep client files or code on their own disk.",
          "For people who want AI chat on a Mac or Windows PC and a coding assistant on a Mac, and to keep client files or code on their own disk."),
-        ("People who want AI chat and a coding assistant on their own Mac: writers, students, developers, and anyone who keeps client files or code on their own disk. It needs Apple Silicon (M1 or newer) and macOS 15 or later. It is not as good as the best cloud coding agents yet.",
-         "People who want AI chat on their own Mac or Windows PC, a coding assistant on their Mac, or both: writers, students, developers, and anyone who keeps client files or code on their own disk. On Mac it needs Apple Silicon (M1 or newer) and macOS 15 or later. On Windows it needs Windows 10 22H2 or 11, 64-bit with AVX2, and offers Nano and Lite. It is not as good as the best cloud coding agents yet.", 2),
+        ("People who want AI chat and a coding assistant on their own Mac: writers, students, developers, and anyone who keeps client files or code on their own disk. It needs Apple Silicon (M1 or newer) and macOS 15 or later.",
+         "People who want AI chat on their own Mac or Windows PC, a coding assistant on their Mac, or both: writers, students, developers, and anyone who keeps client files or code on their own disk. On Mac it needs Apple Silicon (M1 or newer) and macOS 15 or later. On Windows it needs Windows 10 22H2 or 11, 64-bit with AVX2, and offers Nano and Lite.", 2),
     ),
     "download/index.html": PBOX + (
         ("<title>Download Outlier | Outlier</title>", "<title>Download Outlier for Mac and Windows</title>"),
@@ -111,7 +111,7 @@ EDITS = {
          "Download Outlier for local AI chat on Mac and Windows."),
         (f"<h2>Before you download</h2>\n    <p>{MAC_REQ}</p>",
          f"<h2>Before you download</h2>\n    <p>Mac: {MAC_REQ}</p>\n"
-         f"    <p><strong>Windows</strong> · {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>"),
+         f"    <p><strong>Windows</strong> · {WINDOWS_REQ} Runs Nano and Lite.</p>"),
         ("<p>Current version:", "<p><strong>Mac.</strong> Current version:"),
         ("<h2>How to install Outlier</h2>", "<h2>How to install Outlier on Mac</h2>"),
         ("Download the DMG using the Download for Mac button above.", "Select Download for Mac above."),
@@ -134,8 +134,8 @@ EDITS = {
         # Only Nano and Lite have tested Windows downloads (gguf_pins.py).
         # A hardware fit alone does not make another tier available.
         ("<p>The licence activates on up to 3 Macs at a time.",
-         "<p>On Windows, Nano and Lite are the only models available, even with Pro, with 8K of context per chat. "
-         "Quick, Core, Vision 3.8 and Plus require a Mac.</p>\n"
+         "<p>On Windows, Pro adds web search, projects and memory, with the Nano and Lite models and 8K of context per chat. "
+         "The bigger models need a Mac.</p>\n"
          "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"
          "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>",

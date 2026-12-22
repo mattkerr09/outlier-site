@@ -59,7 +59,7 @@ def check(page, pricing, measurement):
     # Matthew Kerr's line, 2026-12-16. The link goes to the page that says what one Mac does and does not change.
     assert movement == (
         'Join the movement: fight data centers, data-centerless AI. '
-        '<a href="/learn/fighting-data-centers/">What one Mac changes, and what it doesn\'t.</a>'
+        '<a href="/learn/fighting-data-centers/">What one Mac changes.</a>'
     )
 
 

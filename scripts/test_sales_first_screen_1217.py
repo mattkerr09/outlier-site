@@ -176,9 +176,10 @@ def test_the_funding_goal_sits_by_buy_and_in_the_support_line_and_stays_a_goal()
     assert has_fund(HOME)
     assert not has_fund(HOME.replace('<p class="hero-fund">', '<p class="x">', 1))
     assert not has_fund(HOME.replace(FUND + "</p>\n", "</p>\n", 1))
-    # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ still says it is not as good as the best cloud coding agents).
+    # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ gives measured scores).
     assert not re.search(r"\d|Claude|ChatGPT|GPT|Gemini|as good as|matches|parity", FUND)
-    assert "not as good as the best cloud coding agents yet" in HOME
+    # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the home page no longer says this; it gives the measured scores.
+    assert "fixed 23 of 50 real bugs in a blind SWE-bench sample" in HOME
 
 
 def test_the_owner_second_app_line_is_left_out_while_a_better_public_offer_runs():
