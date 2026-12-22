@@ -116,10 +116,10 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
         assert b'<meta name="robots" content="noindex">' in raw
         assert b"Last updated" not in raw and b"application/ld+json" not in raw
     else:
-        assert b"Last updated: 2026-12-16" in raw and b'"dateModified":"2026-12-16"' in raw
-        # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the terms reworded where the key is stored, so the sitemap
-        # date of that page moved. Its visible date stays.
+        # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the terms reworded where the key is stored, so that page's
+        # visible date, its dateModified and its sitemap date all moved together.
         edited = "2026-12-22" if name == "terms.html" else "2026-12-16"
+        assert f"Last updated: {edited}".encode() in raw and f'"dateModified":"{edited}"'.encode() in raw
         assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == edited
 
 

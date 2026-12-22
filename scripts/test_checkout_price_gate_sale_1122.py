@@ -189,4 +189,4 @@ def test_sale_copy(name):
         price = " ".join(filter(None, (current().once, current().until)))
         assert strip_llms(f"Pro adds every model for {price}." + LLMS_SENTENCE) in text
         pricing = text.split("## Pricing", 1)[1].split("\n## ", 1)[0]
-        assert f"{price}, activates on up to 3 Macs, 30-day money-back guarantee." in pricing
+        assert f"{price}, activates on up to 3 Macs or PCs, 30-day money-back guarantee." in pricing
