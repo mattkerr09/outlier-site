@@ -69,6 +69,8 @@ def test_llms_txt_dates_both_prices():
     # CEO, 22 Dec 2026: both sales, each with its last day and year, so a copy read in January is still right.
     text = (ROOT / "llms.txt").read_text()
     assert re.findall(apply_offer.LLMS_PRICES, text) == [apply_offer.dated_prices(datetime.now(timezone.utc))] * 2
+    # An Outlier price anywhere else in the file would not follow the sale.
+    assert not re.search(r"\$(19\.50|26\.13|39)(?!\d|\.\d)", re.sub(apply_offer.LLMS_PRICES, "", text))
 
 
 @pytest.mark.parametrize("when,want", [
