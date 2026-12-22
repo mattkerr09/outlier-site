@@ -38,7 +38,8 @@ def bundle_loader():
 
 
 def loader(text):
-    return bundle_loader() if 'data-bundle-price' in text else TAG
+    # The same holds for the sale line beside Buy: on 22 December 2026 an old copy would have put the old words back on the home page.
+    return bundle_loader() if re.search(r'data-(?:bundle-price|sale-offer|hero-sale)', text) else TAG
 
 
 PRICE = r'\$\d+(?:\.\d\d)?'

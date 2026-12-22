@@ -42,6 +42,14 @@ class OfferLoaderVersion(unittest.TestCase):
             loaders = LOADER.findall((ROOT / name).read_text(encoding="utf-8"))
             self.assertEqual(loaders, [f"/js/offer-price.js?v={self.digest()}"], name)
 
+    def test_sale_line_pages_load_the_script_by_its_hash(self):
+        """22 Dec 2026: a cached script would have put the old sale words back beside Buy on the home page."""
+        texts = {n: (ROOT / n).read_text(encoding="utf-8") for n in pages()}
+        sale = [n for n, t in texts.items() if "data-sale-offer" in t or "data-hero-sale" in t]
+        self.assertIn("index.html", sale)
+        for name in sale:
+            self.assertEqual(LOADER.findall(texts[name]), [f"/js/offer-price.js?v={self.digest()}"], name)
+
     def test_every_page_has_at_most_one_loader(self):
         for name in pages():
             found = LOADER.findall((ROOT / name).read_text(encoding="utf-8"))
