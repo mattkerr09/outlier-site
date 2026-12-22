@@ -52,7 +52,7 @@
   <title>What a local AI coding agent can actually build (measured)</title>
   <meta name="description" content="What can an offline 27B coding agent build and test on its own? Measured: a bank class at 13/13 tests, a 5-file library, a sqlite app, a 33-file build.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-11-04">
+  <meta name="last-modified" content="2026-12-22">
   <link rel="canonical" href="https://outlier.host/learn/what-a-local-ai-coding-agent-can-actually-build/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="What a local AI coding agent can actually build (measured)">
@@ -158,13 +158,13 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"What a local AI coding agent can actually build (measured)","description":"Measured results from a real session with an offline 27B coding agent: the apps it built and tested on its own, and the honest failure modes.","datePublished":"2026-07-01","dateModified":"2026-11-04","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/what-a-local-ai-coding-agent-can-actually-build/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"What a local AI coding agent can actually build (measured)","description":"Measured results from a real session with an offline 27B coding agent: the apps it built and tested on its own, and the honest failure modes.","datePublished":"2026-07-01","dateModified":"2026-12-22","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/what-a-local-ai-coding-agent-can-actually-build/"}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "What a local AI coding agent can actually build", "item": "https://outlier.host/learn/what-a-local-ai-coding-agent-can-actually-build/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What can a local AI coding agent actually build?", "acceptedAnswer": {"@type": "Answer", "text": "Bounded, testable programs. In a real measured session an offline 27B built and self-tested a bank account class (13/13 tests passing), a 5-file library management system, a sqlite-backed contacts app, a precedence-correct arithmetic evaluator, and a 33-file build where every file compiled."}}, {"@type": "Question", "name": "How good is a local 27B at coding compared to Claude?", "acceptedAnswer": {"@type": "Answer", "text": "On a blind slice of SWE-bench Verified it measured 46% (23/50, build 1.11.757, 2026-08-09). On bounded, in-distribution, testable tasks it already matches a cloud flagship. On breadth-bound tasks, flawless multi-step novel reasoning with no test, and 40+-step autonomous runs, it doesn't match locally, those are the cases to escalate."}}, {"@type": "Question", "name": "Does the local agent verify its own work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs the tests, and when one fails it computes the true answer itself and fixes whichever side is actually wrong (the code, or a test asserting a wrong value) with a guard that blocks weakening a good test to fake a pass. Selecting on run-the-tests, not on \"compiles\" or self-approval, is the single biggest quality lever."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What can a local AI coding agent actually build?", "acceptedAnswer": {"@type": "Answer", "text": "Bounded, testable programs. In a real measured session an offline 27B built and self-tested a bank account class (13/13 tests passing), a 5-file library management system, a sqlite-backed contacts app, a precedence-correct arithmetic evaluator, and a 33-file build where every file compiled."}}, {"@type": "Question", "name": "How good is a local 27B at coding compared to Claude?", "acceptedAnswer": {"@type": "Answer", "text": "In our separate test script, not the app, the Core 27B model scored 46% on a blind slice of SWE-bench Verified (23/50, build 1.11.757, 2026-08-09). On bounded, in-distribution, testable tasks it already matches a cloud flagship. On breadth-bound tasks, flawless multi-step novel reasoning with no test, and 40+-step autonomous runs, it doesn't match locally, those are the cases to escalate."}}, {"@type": "Question", "name": "Does the local agent verify its own work?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It runs the tests, and when one fails it computes the true answer itself and fixes whichever side is actually wrong (the code, or a test asserting a wrong value) with a guard that blocks weakening a good test to fake a pass. Selecting on run-the-tests, not on \"compiles\" or self-approval, is the single biggest quality lever."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
@@ -197,7 +197,7 @@
     <h1>What a local AI coding agent can actually build</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-07-01</span>
-      <span class="updated-pill">Last updated 2026-11-04</span>
+      <span class="updated-pill">Last updated 2026-12-22</span>
     </div>
 
 <div class="pbox" data-pbox="top">
@@ -212,7 +212,7 @@
       <ul>
         <li>Offline, on a Mac, a 27B agent builds <strong>bounded, testable programs</strong> and verifies them by running the tests, not by "the code looks right."</li>
         <li>In one measured session it shipped a bank account class (<strong>13/13 tests passing</strong>), a 5-file library system, a sqlite contacts app, a precedence-correct math evaluator, and a <strong>33-file build with every file compiling</strong>.</li>
-        <li>On a blind slice of SWE-bench Verified it measured <strong>46% (23/50, build 1.11.757, 2026-08-09)</strong>: real, honest, and not a leaderboard number.</li>
+        <li>On a blind slice of SWE-bench Verified the Core model scored <strong>46% (23/50, build 1.11.757, 2026-08-09)</strong> in our separate test script, not in the app. It is not a leaderboard number.</li>
         <li>Where it doesn't match a cloud flagship: breadth-bound tasks, flawless novel reasoning with no test, and 40+-step autonomous runs. That gap is real and this page doesn't hide it.</li>
         <li>It is <strong>truthful about failure</strong>: a build with failing tests reports failure rather than claiming a false success.</li>
       </ul>
@@ -260,7 +260,7 @@
     <p>Which points at the single biggest lever in local coding: <strong>the execution oracle.</strong> Select the agent's work on <em>run-the-tests</em>, not on "it compiles" and not on "the model approved itself." Compiling is necessary and nowhere near sufficient; a model grading its own homework is worth even less. Running the tests is the only signal that survives contact with reality, and it's why the local agent can be trusted on the tasks above.</p>
 
     <h2>The honest number: 46% on a blind SWE-bench slice</h2>
-    <p>Bounded toy programs are one thing; real repository bugs are another. On a blind subset of SWE-bench Verified, the standard "fix this real GitHub issue in a real codebase" benchmark, the local 27B measured <strong>46% (23 of 50, build 1.11.757, 2026-08-09)</strong>.</p>
+    <p>Bounded toy programs are one thing; real repository bugs are another. On a blind subset of SWE-bench Verified, the standard "fix this real GitHub issue in a real codebase" benchmark, the Core 27B model scored <strong>46% (23 of 50, build 1.11.757, 2026-08-09)</strong>. A separate test script of ours ran it, not the app&rsquo;s own agent.</p>
     <p>Read that honestly. Fifty tasks is a slice, not the full 500-task Verified set, so <strong>46% is not a leaderboard number</strong> and I won't present it as one. It's a measured, blind, offline data point: a local 27B, no cloud, resolves close to half of a real-bug sample. That's a genuinely useful floor, and it's the number the marketing usually won't give you.</p>
 
     <h2>Where a local 27B already matches a cloud flagship</h2>
@@ -302,7 +302,7 @@
       </div>
       <div class="faq-item">
         <h3>How good is a local 27B at coding compared to Claude?</h3>
-        <p>On a blind slice of SWE-bench Verified it measured 46% (23/50, build 1.11.757, 2026-08-09). On bounded, in-distribution, testable tasks it already matches a cloud flagship. On breadth-bound tasks, flawless multi-step novel reasoning with no test, and 40+-step autonomous runs, it doesn't match locally, those are the cases to escalate.</p>
+        <p>In our separate test script, not the app, the Core 27B model scored 46% on a blind slice of SWE-bench Verified (23/50, build 1.11.757, 2026-08-09). On bounded, in-distribution, testable tasks it already matches a cloud flagship. On breadth-bound tasks, flawless multi-step novel reasoning with no test, and 40+-step autonomous runs, it doesn't match locally, those are the cases to escalate.</p>
       </div>
       <div class="faq-item">
         <h3>Does the local agent verify its own work?</h3>
