@@ -50,8 +50,11 @@ EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
 # 2026-12-22: Ollama was timed on our M1 Ultra on 2026-11-23 (data/local-ai-benchmarks-mac-2026/ prints the figures), so
 # "We have not run the other apps on the same Mac" is false. Each page now says which app was timed, or which were not.
 FALSE_LIMIT = "We have not run the other apps on the same Mac"
+# 2026-12-22 (owner: no line that puts a buyer off): three pages say whose speeds they print instead of what was not timed.
+# The other pages keep the older sentence. No page may rank: every ranking check below stays.
+NEW_LIMITS = ("Speeds here are Outlier's own.", "The speeds here are for Outlier and Ollama.")
 TEST_LIMITS = ("Ollama is the only other app we have timed on that Mac",
-               "We have not timed GPT4All, Jan or LM Studio on the same Mac")
+               "We have not timed GPT4All, Jan or LM Studio on the same Mac") + NEW_LIMITS
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
 
 # 2026-12-17: the claims1 re-read. On 2026-12-16 the rivals' own pages were read again for these five pages and every
@@ -92,6 +95,8 @@ REREAD_1216 = (
 
 def reread_1216(raw, path):
     """The base text as it reads after the 2026-12-16 re-read: rival changes applied, claim dates moved."""
+    # 2026-12-22: the four "(not timed by us)" notes came out of the rival cells; the cells' facts are unchanged.
+    raw = raw.replace("Pages from disk (not timed by us)", "Pages from disk")
     for old, new in REREAD_1216:
         raw = raw.replace(old, new)
     if path in REREAD_PAGES:
@@ -172,7 +177,8 @@ def check_unranked(raw):
     assert "own" in method and "pages" in method and "date" in method, "missing vendor source limits"
     assert any(limit in method for limit in TEST_LIMITS), "missing test limit"
     assert FALSE_LIMIT not in raw, "says no other app was run, but Ollama was"
-    assert "there is no speed ranking" in method, "missing speed limit"
+    assert any(limit in method for limit in ("there is no speed ranking",) + NEW_LIMITS), "missing speed limit"
+    assert not re.search(r"\b(?:fastest|faster than)\b", method, re.I), "speed ranking without same-Mac runs"
     assert raw.index('<h1') < section.start(), "method must follow title"
     first_options = re.search(r'<(?:table|div class="cards")', raw)
     if first_options:
@@ -381,7 +387,7 @@ class BestPagesUnranked(unittest.TestCase):
             raw.replace('GPT4All: simple', 'GPT4All: best overall'),
             raw.replace('GPT4All: simple', 'GPT4All: #1'),
             raw.replace(METHOD, 'Method removed'),
-            raw.replace('there is no speed ranking', 'speed details'),
+            raw.replace('speeds here are', 'speed details').replace('there is no speed ranking', 'speed details'),
         ):
             with self.assertRaises(AssertionError):
                 check_unranked(plant)

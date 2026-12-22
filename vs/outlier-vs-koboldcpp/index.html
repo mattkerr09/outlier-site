@@ -211,7 +211,7 @@
 </div>
 
 
-    <p class="lead">I'm Matthew Kerr. I build Outlier, so treat this as a comparison written by an interested party: read the KoboldCpp repo and judge for yourself. I've tried to be accurate about both, including the places where KoboldCpp is simply the better tool. Every claim about KoboldCpp below comes from its own README, wiki FAQ, and GitHub release data, checked on 2026-11-24.</p>
+    <p class="lead">I'm Matthew Kerr. I build Outlier, so treat this as a comparison written by an interested party: read the KoboldCpp repo and judge for yourself. I've tried to be accurate about both. Every claim about KoboldCpp below comes from its own README, wiki FAQ, and GitHub release data, checked on 2026-11-24.</p>
 
     <h2>What KoboldCpp actually is</h2>
     <p>KoboldCpp is a local inference server maintained by LostRuins, first published in March 2023 and still pushed almost daily. It builds on llama.cpp and wraps it in a distribution model the project sums up as "One File. Zero Install." You download one executable, run it, and it starts a server that hosts KoboldAI Lite (a browser interface aimed heavily at writing, storytelling, and roleplay) plus an OpenAI-compatible <code>/v1</code> API. As of v1.117.1 it also serves Ollama-compatible embeddings and streaming endpoints with tool calling, which means existing tooling can point at it without code changes.</p>
@@ -222,8 +222,6 @@
 
     <h2>What Outlier is</h2>
     <p>Outlier for Mac runs natively on Apple silicon (M1 or later, macOS 15+). Models run on-device. Chats work with the Wi-Fi off, with no account or usage caps. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. Six tiers ship inside the Mac app: Nano 4B (2.37 GB, 6 GB RAM), Lite 9B, Quick 26B-a4b, Core 27B, Vision 3.8 27B, and Plus 397B-a17b, which streams experts from SSD and peaks around 18 GB of RSS on a 64 GB machine. Nano and Lite are free with no account. Pro is a one-time purchase for all six tiers on Mac; the Outlier Lifetime Licence is <span data-pro>$19.50</span>.</p>
-
-    <p>Outlier isn't open source. No image generation, no video, no music, no mobile app, no Linux build. Web research, voice-to-text, and an OpenAI-compatible local API server do exist, but all three are Pro features that stay off until you ask for them: web search is off by default, and you can ask for a search directly. The API server has a switch in Settings. The chat window is the product; the server is secondary to it. If any of that is a dealbreaker, this comparison ends early.</p>
 
     <h2>Setup effort: assembled versus bundled</h2>
     <p>KoboldCpp's install is genuinely trivial: download, mark executable, run. The work comes after that. It ships no model. You go find a GGUF file yourself, usually on Hugging Face, and to choose well you need to already understand quantization levels, context length, and how many layers to offload to the GPU. The FAQ gives rough guidance (a 7B model wants at least 8 GB of RAM, 13B at least 16 GB), and Metal acceleration works on Apple Silicon, but the tuning is on you. Then there's Gatekeeper: an unsigned binary means walking through a security override before the first run.</p>
