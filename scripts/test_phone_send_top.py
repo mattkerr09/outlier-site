@@ -18,14 +18,18 @@ def read(rel):
 
 
 def test_the_list():
-    # Phone order of 2026-12-22: the 255 pages measured with no send button on the first 390x844 screen.
-    assert len(PAGES) == len(set(PAGES)) == 255
+    # Phone order of 2026-12-22: the pages with no send button on the first 390x844 screen. The first list held 255; the review
+    # loaded them all as an iPhone and found nine whose Download strip already shows one there.
+    assert len(PAGES) == len(set(PAGES)) == 246
     assert not {"index.html", "privacy.html", "terms.html", "pricing/index.html", "download/index.html", "404.html"} & set(PAGES)
 
 
 @pytest.mark.parametrize("rel", PAGES)
 def test_page_has_one_hidden_block_and_a_handler(rel):
     text = read(rel)
+    assert "data-phone-send" not in text, "the Download strip already shows a Send button on a phone"
+    # The date checks skip this class: one element per page, and the last line of this test pins every byte of it.
+    assert len(re.findall(r'class="[^"]*phone-send-top', text)) == 1
     blocks = BLOCK.findall(text)
     assert len(blocks) == 1 and text.count(top.OPEN) == 1
     assert blocks[0].startswith('<div class="phone-send-top" hidden>')

@@ -11,6 +11,9 @@ the h1 when there is none): a single 44 px button, styled like the phone button 
 The block is `hidden` and its inline script shows it only on a phone or tablet, while the page is parsed, so nothing jumps
 after paint. A computer, or a browser without JavaScript, never sees it. Nothing else on the page changes.
 
+A page whose Download strip already shows a Send button on a phone (data-phone-send, scripts/top_download.py) stays off
+the list: two of the same button on one phone screen.
+
 A page that already wires [data-send-mac-link] keeps its own handler. A page that does not gets a second marked block
 before </body> with the same handler the article pages carry (scripts/add_phone_link.py), utm_campaign = the page's path.
 
@@ -116,8 +119,8 @@ def emit(page: str, rel: str) -> str:
 
 
 def stray(root: Path) -> list[str]:
-    """Tracked pages that carry the block without being on the list."""
-    found = subprocess.run(["git", "grep", "-l", "-F", OPEN, "--", "*.html"], cwd=root, capture_output=True, text=True)
+    """Tracked pages that use the button's class without being on the list. The date checks skip that class, so text in it goes unseen."""
+    found = subprocess.run(["git", "grep", "-l", "-F", "phone-send-top", "--", "*.html"], cwd=root, capture_output=True, text=True)
     return sorted(set(found.stdout.split()) - set(listed(root)))
 
 
