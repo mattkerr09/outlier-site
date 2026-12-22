@@ -193,7 +193,7 @@ class FreeLocalAIAnswer(unittest.TestCase):
             # The phone order of 2026-12-22 added its own marked blocks (the closing one falls inside the last pin);
             # without them every block is byte for byte what was reviewed.
             # CEO 2026-12-22: the footer (inside the last pin) gained these two links; take out exactly them.
-            return FOOTER_LINKS.sub("", release_neutral(top_download.relabel(BLOCKS.sub("", markup), PAGE_PATH, False)))
+            return FOOTER_LINKS.sub("", release_neutral(top_download.relabel(BLOCKS.sub("", markup), PAGE_PATH, False)), count=1)
 
         for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):
