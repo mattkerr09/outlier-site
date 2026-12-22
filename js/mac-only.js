@@ -1,5 +1,16 @@
 /* Give visitors on other devices a way to send themselves the Mac link without blocking downloads.
    Plausible events: "Download non-Mac" with platform and page, and "Send Mac Link" with platform and from, set to "phone-button" or "mac-only-note". */
+/* "Buy Click" on every page and device, as the home page has always sent it; its own buttons carry data-buy and are left to it. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href*="/buy/"]');
+  if (!a || a.hasAttribute('data-buy')) return;
+  var send = function () {
+    var src = /[?&]src=([^&]+)/.exec(a.href);
+    if (window.plausible) { try { window.plausible('Buy Click', { props: { placement: src ? src[1] : 'page' } }); } catch (err) {} }
+  };
+  if (document.afterOutlierClick) document.afterOutlierClick(e, send);
+  else if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) send(); }, 0);
+}, true);
 (function () {
   var ua = navigator.userAgent || '';
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
