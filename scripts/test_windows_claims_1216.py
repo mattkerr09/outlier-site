@@ -53,8 +53,10 @@ def test_published_copy():
 
 def test_plan_limits():
     for name, phrase in (
-        ("pricing/index.html", "On Windows, Nano and Lite are the only models available, even with Pro. Pro chats there hold more than 8K of context when the PC has the memory for it."),
-        ("download/index.html", "Only Nano and Lite are available, even with Pro."),
+        # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md
+        ("pricing/index.html", "On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Pro chats there hold more than 8K of context when the PC has the memory for it. The bigger models need a Mac."),
+        # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md
+        ("download/index.html", "Runs Nano and Lite."),
         ("index.html", "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),
         ("llms.txt", "On Windows these are the only models, even with Pro.\nOn Mac, Pro adds every model"),
     ):

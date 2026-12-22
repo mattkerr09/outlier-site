@@ -51,10 +51,14 @@ def has_who(page):
 
 def has_shot(page):
     h = hero(page)
-    match = re.search(r'<figure class="hero-shot[^"]*">\s*<img src="/shots/outlier-pick-model\.webp" width="520" height="325"'
-                      r'[^>]*alt="([^"]+)">\s*<figcaption>([^<]+)</figcaption>', h)
-    return bool(match and "virtual machine" in match[2] and "virtual machine" in match[1].lower()
-                and (ROOT / "shots/outlier-pick-model.webp").is_file())
+    match = re.search(r'<figure class="hero-shot[^"]*">\s*<video width="1040" height="888" autoplay muted loop playsinline'
+                      r' poster="/shots/outlier-core-loop-poster\.webp" aria-label="([^"]+)"><source src="/shots/outlier-core-loop\.mp4" type="video/mp4">'
+                      r'<img src="/shots/outlier-core-chat\.webp" width="520" height="444" alt="\1"></video>\s*<script>.*?prefers-reduced-motion.*?</script>'
+                      r'\s*<figcaption>([^<]+)<a href="/shots/outlier-core-chat-full\.webp">', h, re.S)
+    # CEO, 2026-12-22: a strong model giving a full answer, one plain line under it, no test notes.
+    return bool(match and "Outlier Core" in match[1] and "Outlier Core" in match[2] and "virtual" not in (match[1] + match[2]).lower()
+                and all((ROOT / "shots" / name).is_file() for name in ("outlier-core-chat.webp", "outlier-core-chat-full.webp",
+                                                               "outlier-core-loop.mp4", "outlier-core-loop-poster.webp")))
 
 
 def has_faq(page):
@@ -88,7 +92,7 @@ def test_first_screen_says_who_and_what_happens_after_paying():
 
 def test_real_screenshot_is_beside_the_headline_and_honestly_captioned():
     assert has_shot(HOME)
-    assert not has_shot(HOME.replace("clean macOS virtual machine", "Mac"))
+    assert not has_shot(HOME.replace("Outlier Core writes the code", "A test on a virtual machine writes the code"))
     phone = re.search(r"@media \(max-width:560px\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", HOME)[1]
     assert ".hero .wrap > .hero-shot{order:1;}" in phone
     assert not re.search(r"\.hero-shot\{order:1;\}", phone.replace(".hero .wrap > .hero-shot{order:1;}", ""))
@@ -176,9 +180,10 @@ def test_the_funding_goal_sits_by_buy_and_in_the_support_line_and_stays_a_goal()
     assert has_fund(HOME)
     assert not has_fund(HOME.replace('<p class="hero-fund">', '<p class="x">', 1))
     assert not has_fund(HOME.replace(FUND + "</p>\n", "</p>\n", 1))
-    # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ still says it is not as good as the best cloud coding agents).
+    # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ gives measured scores).
     assert not re.search(r"\d|Claude|ChatGPT|GPT|Gemini|as good as|matches|parity", FUND)
-    assert "not as good as the best cloud coding agents yet" in HOME
+    # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the home page no longer says this; it gives the measured scores.
+    assert "fixed 23 of 50 real bugs in a blind SWE-bench sample" in HOME
 
 
 def test_the_owner_second_app_line_is_left_out_while_a_better_public_offer_runs():
