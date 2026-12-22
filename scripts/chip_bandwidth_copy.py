@@ -256,8 +256,7 @@ READING_NOTES = {
         "If the reason for buying a Studio is to leave a model ready while you work, try the memory choice "
         "alongside the apps it will have to share the Mac with. For an M2 Ultra that will spend the day on "
         "Core, a whole work session is a better trial than opening a single empty chat. For a machine that "
-        "will also run Plus, check the storage needs before you buy. Even the largest M2 Ultra option listed "
-        "here sits below the memory needed to hold all of Plus in RAM. The table gives the same estimate "
+        "will also run Plus, check the storage needs before you buy: it reads from the SSD as it writes. The table gives the same estimate "
         "for both Studios at the same bandwidth, so use actual trials to judge the wait on Plus.",
     ),
     "M3": (

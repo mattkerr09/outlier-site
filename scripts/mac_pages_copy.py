@@ -270,7 +270,7 @@ TIER_NOTES = {
         "is from a run. It does not replace the floor on a listing, because the app is streaming "
         "model experts from the SSD as it writes. If you have the supported memory "
         "but a nearly full drive, fix that before you start a download.",
-        "Every eligible Mac uses the SSD for some of the model, so Plus is the slow one. Try "
+        "Every eligible Mac uses the SSD for some of the model, so keep Plus for your hardest questions. Try "
         "Core on the task as well. Compare the answers "
         "and how long you wait before deciding which model to keep on disk.",
     ),

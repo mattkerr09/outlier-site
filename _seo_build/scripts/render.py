@@ -595,7 +595,7 @@ def build_run_pages(models, macs) -> list[dict]:
         #
         # 2026-11-04 (audit): "fits comfortably" printed beside "Headroom over the 24 GB Core minimum is 0 GB" (Core on a
         # 24 GB Mac) and "... Plus minimum is 0 GB" (Plus on a 64 GB Mac Studio), and Plus got it on every Mac at or above
-        # its 64 GB floor although its 224 GB of weights are never held in memory below 256 GB. A base model that sits
+        # its 64 GB floor although the app reads its 224 GB of weights from the SSD on every Mac. A base model that sits
         # exactly on the floor has nothing to spare, and the sentence now says so.
         _base_ram = int(mac["unified_ram_gb"].split("|")[0])
         if tier_id == "plus":
@@ -605,9 +605,7 @@ def build_run_pages(models, macs) -> list[dict]:
                 ram_ok = (f"runs at the {m['min_ram_gb']} GB minimum by streaming experts from the SSD, "
                           f"with no spare memory on the base model")
             else:
-                # the engine's own recommendation: only a 256 GB Mac holds the 224 GB of weights fully in memory
-                ram_ok = (f"runs by streaming experts from the SSD on the {_base_ram} GB base model "
-                          f"(the {m['disk_gb']} GB of weights fit fully in memory only on a 256 GB Mac)")
+                ram_ok = (f"runs by streaming experts from the SSD on the {_base_ram} GB base model")
         elif _base_ram == int(m["min_ram_gb"]) and _base_ram >= float(m["disk_gb"]) + WORKING_SET_GB:
             ram_ok = (f"runs, but the {_base_ram} GB base model sits exactly on the {m['min_ram_gb']} GB minimum, "
                       f"so there is no spare memory")

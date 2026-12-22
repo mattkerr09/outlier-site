@@ -342,7 +342,7 @@ def mac_page(mac, all_macs, tiers, baseline, chip_pages):
         "This estimates writing speed once an answer starts."
     )
     if next(tier for tier in tiers if tier.key == "plus").status(max(mac.ram)) != "no":
-        notes += " For Plus, this method leaves out the effect of SSD streaming or keeping all the weights in memory."
+        notes += " For Plus, this method leaves out the effect of SSD streaming."
     links = [
         (HUB, SECTION_TITLE),
         (comparison[0].path, f"Compare with {comparison[0].name}"),
