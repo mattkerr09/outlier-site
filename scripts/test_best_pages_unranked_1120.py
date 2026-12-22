@@ -178,6 +178,8 @@ def check_unranked(raw):
     assert any(limit in method for limit in TEST_LIMITS), "missing test limit"
     assert FALSE_LIMIT not in raw, "says no other app was run, but Ollama was"
     assert any(limit in method for limit in ("there is no speed ranking",) + NEW_LIMITS), "missing speed limit"
+    # "Speeds here are Outlier's own" may not stand on a page that prints a speed of Ollama's.
+    assert NEW_LIMITS[0] not in method or not re.search(r"Ollama[^<]{0,80}\d tok(?:ens a second|/s)", raw), "prints an Ollama speed"
     assert not re.search(r"\b(?:fastest|faster than)\b", method, re.I), "speed ranking without same-Mac runs"
     assert raw.index('<h1') < section.start(), "method must follow title"
     first_options = re.search(r'<(?:table|div class="cards")', raw)

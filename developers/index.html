@@ -149,7 +149,7 @@
 
     <h2>Tested with</h2>
     <p><strong>Open WebUI</strong>, on 5 November 2026 (Outlier 1.11.994, Open WebUI 0.13.0 installed with pip on the Mac): it read Outlier's model list and answered through outlier-nano, and Outlier's log showed every request from 127.0.0.1 answered 200. <a href="https://outlier.host/how-to/use-open-webui-with-outlier/">The steps, with the screenshot</a>.</p>
-    <p><strong>Claude Code</strong>, on 6 November 2026 (Outlier 1.11.999, Claude Code 2.1.317, network blocked): Outlier also answers the Anthropic Messages API at <code>/v1/messages</code>, so Claude Code runs on outlier-compact with four environment variables. It works, and it is slow: 86.9 s for a one-word reply and 185.3 s for a small file-and-run task on an M1 Ultra. <a href="https://outlier.host/ai-assistants/">The setup for Claude Code, OpenCode, Goose and Qwen Code</a>.</p>
+    <p><strong>Claude Code</strong>, on 6 November 2026 (Outlier 1.11.999, Claude Code 2.1.317, network blocked): Outlier also answers the Anthropic Messages API at <code>/v1/messages</code>, so Claude Code runs on outlier-compact with four environment variables. It works, and it is slow: 86.9 s for a one-word reply and 185.3 s for a small file-and-run task on an M1 Ultra. <a href="https://outlier.host/ai-assistants/">The setup for Claude Code, OpenCode, Goose and Qwen Code</a>. For a coding agent in the terminal, use this one.</p>
     <p><strong>Will It Run</strong>: a free, read-only MCP helper at <code>https://mcp.outlier.host/mcp</code> that lets Claude or ChatGPT check whether an open model fits a Mac and roughly how fast it runs. <a href="https://outlier.host/will-it-run/">How to add it, and what it answers</a>.</p>
 
     <h2>Any app that takes an OpenAI-compatible base URL</h2>
@@ -241,8 +241,6 @@ print(msg.tool_calls)</code></pre>
     <h2>5 · Continue</h2>
     <p>In the model settings, add a custom OpenAI-compatible model: base URL <code>http://127.0.0.1:8766/v1</code>, your Outlier key, model <code>outlier-compact</code> (the Core tier, the strongest one that fits most Macs) or <code>outlier-nano</code> for speed.</p>
     <p>This does not work in Cursor. Cursor's own servers make the request, not your Mac, so a 127.0.0.1 address is out of their reach. <a href="https://outlier.host/learn/can-cursor-use-a-local-model-on-a-mac/">Why, and what to use instead</a>.</p>
-
-    <p>For a terminal coding agent, use Claude Code (tested above).</p>
 
     <h2>6 · LiteLLM</h2>
     <pre><code>import litellm
