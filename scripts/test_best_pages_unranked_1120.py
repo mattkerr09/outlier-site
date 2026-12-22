@@ -382,7 +382,8 @@ class BestPagesUnranked(unittest.TestCase):
         for plant in (
             raw.replace('<title>', '<title>Best '),
             raw.replace('<h1>', '<h1>Top picks: '),
-            raw.replace('content="Local AI apps for Mac compared in 2026"', 'content="Our pick: best overall"'),
+            # CEO 2026-12-22: the page was retitled.
+            raw.replace('content="Apps to run AI models locally on a Mac, compared (2026)"', 'content="Our pick: best overall"'),
             raw.replace('<h2>GPT4All:', '<h2>1. GPT4All:'),
             raw.replace('GPT4All: simple', 'GPT4All: winner'),
             raw.replace('GPT4All: simple', 'GPT4All: our pick'),
