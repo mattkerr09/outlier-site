@@ -24,7 +24,7 @@ class ProductBoxes(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag == "div":
             self.div_depth += 1
-            if ("class", "pbox") in attrs:
+            if ("class", "pbox") in attrs and ("data-pbox", "topbuy") not in attrs:  # the small Buy box has no lead
                 if self.first is None:
                     line, column = self.getpos()
                     self.first = line, column + len(self.get_starttag_text())

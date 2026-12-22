@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
-from apply_offer import TAG, bundle_loader, render, sale_line  # noqa: E402
+from apply_offer import LOADER, TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
 from windows_buy_line import BUY_LINES as WINDOWS_LINE  # noqa: E402
 import download_size  # noqa: E402
@@ -240,7 +240,8 @@ def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
     head = s[s.index("<head>") + len("<head>"):s.index("</head>")]
-    head = head.replace(TAG, "").replace(BLOCK, "")
+    # /about/ carries the box style and, with sale words, a hashed script name: these pages add their own.
+    head = LOADER.sub("", head.replace(product_box.STYLE, "")).replace(BLOCK, "")
     head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", head)
     nav = s[s.index("<nav>"):s.index("</nav>") + len("</nav>")]
     footer = s[s.index("<footer>"):s.index("</footer>") + len("</footer>")]

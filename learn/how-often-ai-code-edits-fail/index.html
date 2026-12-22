@@ -226,7 +226,7 @@
 
     <h2>The 25 failures, by cause</h2>
     <p>Sorted by the error returned, the whole tail fits in three rows:</p>
-    <table aria-label="The 25 failures, by cause: Cause, Count, What it means">
+    <div class="table-scroll" style="overflow-x:auto"><table aria-label="The 25 failures, by cause: Cause, Count, What it means">
       <thead>
         <tr><th>Cause</th><th>Count</th><th>What it means</th></tr>
       </thead>
@@ -236,7 +236,7 @@
         <tr><td>Bad arguments or file not found</td><td>3</td><td>A malformed call, or a path that was not there. The smallest slice.</td></tr>
         <tr><td><strong>Total</strong></td><td><strong>25</strong></td><td><strong>5.8% of 434 calls</strong></td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>The split is the useful part. The anchor causes are dead even at 11 apiece, all but three of the 25 between them, and both are failures of <em>quoting</em> rather than of reasoning: the agent knew the change it wanted and described the target badly, once too vaguely to be unique and once simply wrongly. Almost nothing here is the model misunderstanding the task, which is what people picture when they imagine an edit failing.</p>
 
     <h2>Why the rate is as high as it is</h2>
@@ -250,7 +250,7 @@
 
     <h2>The decision this number drove</h2>
     <p>Here is the part that makes measuring worth the effort, and it is not a boast. Our 2026-07-28 technique scan put Microsoft's SWE-Edit top of the shortlist. Microsoft's report describes lifting edit success on open reasoning models from a 75.6&ndash;82.0% band to 93.9&ndash;95.9%, using a viewer/editor subagent split plus a whole-file-rewrite fallback. A large, well-evidenced gain, and we did not adopt it.</p>
-    <table aria-label="The decision this number drove: Measurement, Edit success, Verdict">
+    <div class="table-scroll" style="overflow-x:auto"><table aria-label="The decision this number drove: Measurement, Edit success, Verdict">
       <thead>
         <tr><th>Measurement</th><th>Edit success</th><th>Verdict</th></tr>
       </thead>
@@ -260,7 +260,7 @@
         <tr><td>The same models after SWE-Edit (Microsoft's report)</td><td>93.9&ndash;95.9%</td><td>A band we are already inside</td></tr>
         <tr><td>SWE-Edit, adoption decision</td><td>n/a</td><td><strong>Dropped: no headroom for us</strong></td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>Read the rows together and the logic is plain. SWE-Edit's gain is almost entirely the distance from the low band to the high one, and we start inside the high one. Its benefit comes from lifting models off a floor we are not standing on, while the costs stay real: more model calls per edit, and a fallback that rewrites a file wholesale where three lines would have done.</p>
     <p>None of that was knowable without the baseline. With no number the shortlist item reads as a straightforward upgrade, you adopt it, and you pay for a gain you cannot collect. The most useful result of measuring your own system is finding out which improvements cannot help you.</p>
 

@@ -154,7 +154,8 @@ def has_article(s: str) -> bool:
 #: The Download strip between the dateline and the Quick answer (scripts/top_download.py) is product chrome, like the
 #: product box below the answer. Left in, it would sit between "Last updated ..." and "Quick answer" and the page-level
 #: dateline would stop matching, which dropped 46 dated pages out of the survey on 2026-12-16.
-_DOWNLOAD_STRIP = re.compile(r'<div class="pbox" data-pbox="top">.*?</div>', re.S)
+#: "topbuy" is the small Buy box of product_box.py --top-buy, which can sit in the same place.
+_DOWNLOAD_STRIP = re.compile(r'<div class="pbox" data-pbox="top(?:buy)?">.*?</div>', re.S)
 
 
 #: The phone order of 2026-12-22 put a Send button under the byline (scripts/phone_send_top.py). Chrome too: left in, it

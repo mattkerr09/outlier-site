@@ -614,6 +614,9 @@ def render(page, day, version):
     # shell's price correction script, because their boxes now carry price markers.
     from tap_space import BLOCK
     head = head.replace(BLOCK, "")
+    # A shell with sale words names the script by its hash; a Mac guide has price markers only.
+    from apply_offer import LOADER, TAG
+    head = LOADER.sub(lambda match: TAG, head)
     head = re.sub(r"<title>.*?</title>", f"<title>{escape(page.title)}</title>", head)
     head = re.sub(r'(<meta name="description" content=").*?(">)',
                   lambda match: match[1] + escape(page.description) + match[2], head)

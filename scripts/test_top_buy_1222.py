@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""A phone meets a Buy link early on every page in the sitemap (CEO, 2026-12-22).
+
+Measured in a browser at 390 px, 112 pages had their first Buy link lower than 1,200 px. This check opens nothing: it
+counts the characters a phone shows before the first Buy link in the page's content.
+"""
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+import product_box
+import top_download
+
+ROOT = Path(__file__).resolve().parents[1]
+#: Characters of visible text a reader passes before Buy. About 1,100 px of a 390 px screen.
+LIMIT = 900
+EXCEPTIONS = {
+    "index.html": "the home page is frozen and has its own checks",
+    "privacy.html": "legal page",
+    "terms.html": "legal page",
+    # Not fixed: the answer must come within 70 words of the headline (test_measured_answers*.py), so no box can sit above
+    # it, and one below it would touch the box that already follows the answer.
+    **{f"{page}/index.html": "answer-first rule" for page in (
+        "best/free-local-ai-mac", "best/local-ai-for-mac", "best/private-ai-no-cloud", "vs/lm-studio-alternative",
+        "vs/mac-native-ai-comparison")},
+}
+VOID = set("area base br col embed hr img input link meta source track wbr".split())
+
+
+class BeforeBuy(HTMLParser):
+    """Text length before the first content Buy link. Site chrome, hidden blocks and the strip a phone removes do not count."""
+
+    def __init__(self, rel):
+        super().__init__(convert_charrefs=True)
+        self.keep_strip = rel in top_download.PHONE_SEND_PAGES
+        self.stack, self.length, self.found = [], 0, None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        out = bool(self.stack and self.stack[-1][1])
+        out = (out or tag in {"head", "script", "style", "template", "nav", "header", "footer"} or "hidden" in a
+               or a.get("class") in ("foot", "kc-sale") or (a.get("data-pbox") == "top" and not self.keep_strip))
+        if tag == "a" and not out and self.found is None and "/buy/" in (a.get("href") or ""):
+            self.found = self.length
+        if tag not in VOID:
+            self.stack.append((tag, out))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                return
+
+    def handle_data(self, data):
+        if not (self.stack and self.stack[-1][1]):
+            self.length += len(" ".join(data.split()))
+
+
+def before_buy(raw, rel):
+    parser = BeforeBuy(rel)
+    parser.feed(raw)
+    parser.close()
+    return parser.found
+
+
+def sitemap_files():
+    for loc in re.findall(r"<loc>([^<]+)</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8")):
+        path = urlsplit(loc).path.lstrip("/")
+        yield path + "index.html" if not path or path.endswith("/") else path
+
+
+def late(read):
+    bad = {}
+    for rel in sitemap_files():
+        if rel not in EXCEPTIONS:
+            at = before_buy(read(rel), rel)
+            if at is None or at > LIMIT:
+                bad[rel] = at
+    return bad
+
+
+def test_every_page_offers_buy_early():
+    bad = late(lambda rel: (ROOT / rel).read_text(encoding="utf-8"))
+    assert not bad, f"{len(bad)} pages keep Buy too far down (characters before it): {dict(list(bad.items())[:12])}"
+
+
+def test_the_check_fails_a_page_without_its_top_box():
+    rel = "will-it-run/mac-16gb/index.html"
+    raw = (ROOT / rel).read_text(encoding="utf-8")
+    bare = product_box._TOP_BUY_BLOCK.sub("", raw)
+    assert bare != raw and before_buy(bare, rel) > LIMIT >= before_buy(raw, rel)
+
+
+def test_every_listed_page_holds_the_generators_box_once_with_its_own_tag():
+    tags = []
+    for rel in product_box.TOP_BUY:
+        raw = (ROOT / rel).read_text(encoding="utf-8")
+        assert raw.count(product_box.TOP_BUY_MARK) >= 1 and len(product_box._TOP_BUY_BLOCK.findall(raw)) == 1, rel
+        assert product_box.top_buy(raw, rel) == raw, f"{rel}: run python3 scripts/product_box.py --top-buy"
+        tag = product_box.top_buy_src(rel)
+        assert tag.endswith("-top-buy") and len(tag) <= product_box.SRC_MAX and raw.count(f"src={tag}\"") == 1, rel
+        tags.append(tag)
+    assert len(tags) == len(set(tags))
+
+
+def test_two_boxes_never_touch():
+    """A box under the headline is for phones; a computer keeps the box it already had, further down."""
+    for rel, where in product_box.TOP_BUY.items():
+        raw = (ROOT / rel).read_text(encoding="utf-8")
+        block = product_box._TOP_BUY_BLOCK.search(raw)
+        assert (product_box.PHONE_ONLY in block[0]) == (where == "head"), rel
+        # The only box that may follow is the Download strip, which a phone removes.
+        assert not re.match(r'\s*<div class="pbox" data-pbox="(?!top")', raw[block.end():]), rel
+        if 'data-pbox="top"' in raw:
+            assert where != "head" or rel not in top_download.PHONE_SEND_PAGES, rel

@@ -48,6 +48,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from windows_buy_line import BUY_LINES, LINE as WINDOWS_LINE  # noqa: E402
 from wrap_counting_links import DL_WORKER  # noqa: E402
+from product_box import REFUND  # noqa: E402
 
 #: The hub keeps 60 characters of a tag (product_box.SRC_MAX); the page part is shortened, never the suffix.
 SRC_MAX = 60
@@ -75,7 +76,18 @@ PLAIN_PAGES = frozenset({
 })
 #: The two pages where most visitors land also carry one Buy link in the strip, first on a phone (CEO, 2026-12-22). It names no
 #: price, so the sale and the price carriers stay in the answer box below.
-BUY_PAGES = frozenset({"learn/what-is-127-0-0-1-8766/index.html", "vs/mac-vs-pc-for-local-ai/index.html"})
+#: 2026-12-22 (CEO): a phone meets Buy within about 1,100 px on every page. Six more pages whose strip a phone keeps had
+#: their first Buy link lower than 1,200 px (1,326 to 11,060), so their strips carry it too.
+BUY_PAGES = frozenset({
+    "learn/what-is-127-0-0-1-8766/index.html",
+    "vs/mac-vs-pc-for-local-ai/index.html",
+    "learn/does-chatgpt-use-a-data-center/index.html",
+    "vs/deepseek-vs-qwen/index.html",
+    "vs/mac-vs-nvidia-gpu-local-ai/index.html",
+    "vs/4-bit-vs-8-bit-quantization/index.html",
+    "vs/gguf-vs-mlx-model-formats/index.html",
+    "how-to/run-ai-on-8gb-mac/index.html",
+})
 #: Five more guides keep the phone version of the strip (CEO, 2026-12-22): /learn/what-is-127-0-0-1-8766/, which has it on the first
 #: phone screen, gave all 4 link sends in 14 days, and these showed no send button there. Nothing changes for a computer.
 PHONE_SEND_PAGES = PLAIN_PAGES | {
@@ -238,7 +250,9 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
         buttons += (f' <a class="pbox-buy" href="{BUY_WORKER}?src={src(rel, "-top-buy")}" rel="nofollow" '
                     f'aria-label="Buy Pro, {PLACE}">Buy Pro</a>')
         if windows_url is not None:
-            req += " " + BUY_LINES
+            # The refund promise stands beside every Buy. It also keeps the tier names of BUY_LINES away from a speed
+            # figure in the Quick answer below, which figure_provenance_gate would read as that tier's.
+            req += f" {BUY_LINES} {REFUND}"
     return (
         '<div class="pbox" data-pbox="top">\n'
         f'<p class="pbox-price">{label}</p>\n'

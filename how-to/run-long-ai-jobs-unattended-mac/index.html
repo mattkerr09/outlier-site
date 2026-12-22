@@ -224,14 +224,14 @@
     <p>&ldquo;It self-limits&rdquo; is the sort of claim worth distrusting, so here are the limits
     as the shipping app enforces them. Each is a default you can raise or lower per job; none of
     them is advice.</p>
-    <table aria-label="The three rails, and their actual values: Rail, Default, Checked, What happens when it trips">
+    <div class="table-scroll" style="overflow-x:auto"><table aria-label="The three rails, and their actual values: Rail, Default, Checked, What happens when it trips">
       <thead><tr><th>Rail</th><th>Default</th><th>Checked</th><th>What happens when it trips</th></tr></thead>
       <tbody>
         <tr><td>Cycle budget</td><td><strong>200 iterations</strong></td><td>Before each iteration</td><td>Stops, reporting that it reached the cycle budget</td></tr>
         <tr><td>Time budget</td><td><strong>24 hours</strong> from the start</td><td>Before each iteration</td><td>Stops, reporting that it reached the hour budget</td></tr>
         <tr><td>Kill switch</td><td>None</td><td><strong>Every iteration</strong>, not only at start</td><td>Stops immediately and records the reason as the kill switch</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>The third row is the one that matters most and the easiest to get wrong. A kill switch read
     only at launch is decoration: by the time you want it, the job is already inside a loop that
     never looks at it again. Checking it before every iteration is what makes stopping a job one

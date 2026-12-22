@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/offer-price.js" defer></script>
+<script src="/js/offer-price.js?v=6acea48b" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -154,6 +154,16 @@
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can you really run a 397B model on a 64 GB Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Outlier's V9 paged engine runs Qwen3.5-397B-A17B on a 64 GB Mac Studio; on our M1 Ultra it measured about 2.0 tokens per second, using roughly 18 GB of peak memory by streaming expert weights from the SSD on demand."}}, {"@type": "Question", "name": "How much disk space does the 397B model need?", "acceptedAnswer": {"@type": "Answer", "text": "About 224 GB for the MLX 4-bit weights. They download once, then inference streams from those local files with no further network use."}}, {"@type": "Question", "name": "Why does a 397B MoE model fit when a 70B dense model might not?", "acceptedAnswer": {"@type": "Answer", "text": "Because a Mixture-of-Experts model activates only a fraction of its parameters per token (17B of 397B here), so the engine keeps active experts in RAM and pages the rest from disk."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
 <script src="/sale-bar.js?v=d7d3ddad" data-app="outlier" defer></script>
 </head>
 <body>
@@ -193,6 +203,10 @@
         <li>You need Apple Silicon (M1+). SSD bandwidth is what actually holds you back.</li>
       </ul>
     </div>
+<div class="pbox" data-pbox="topbuy">
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=run-run-397b-on-64gb-mac-studio-top-buy" rel="nofollow">Buy Outlier Pro<span data-sale-offer>, 50% off, only $19.50 until December 24</span></a></p>
+<p class="pbox-req">On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
 
     <p class="lead">A 397-billion-parameter model has no business running on a 64 GB Mac. The full Qwen3.5-397B-A17B weights eat about 224 GB on disk, and every rule of thumb says you want a server with hundreds of GB of RAM and a fat GPU to touch it. Then you actually try it on the Mac, and it runs anyway.</p>
 

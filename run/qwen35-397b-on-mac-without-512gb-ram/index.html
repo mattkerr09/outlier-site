@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/offer-price.js" defer></script>
+<script src="/js/offer-price.js?v=6acea48b" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -154,6 +154,16 @@
   {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you need 512 GB of RAM to run Qwen3.5-397B?", "acceptedAnswer": {"@type": "Answer", "text": "No. With paged expert streaming the model runs on a 64 GB Mac. On our M1 Ultra it measured about 2.0 tok/s and roughly 18 GB peak RAM."}}, {"@type": "Question", "name": "Where are the model weights stored?", "acceptedAnswer": {"@type": "Answer", "text": "On your SSD as MLX 4-bit safetensors, about 224 GB. Experts stream into memory on demand as the router selects them."}}, {"@type": "Question", "name": "Does SSD speed matter?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Internal Apple Silicon NVMe sustaining 5 to 15 GB/s is needed; external Thunderbolt SSDs are roughly half the throughput and run correspondingly slower."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
 <script src="/sale-bar.js?v=d7d3ddad" data-app="outlier" defer></script>
 </head>
 <body>
@@ -193,6 +203,10 @@
         <li>You'll want the internal NVMe SSD; I have not measured external drives.</li>
       </ul>
     </div>
+<div class="pbox" data-pbox="topbuy">
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=run-qwen35-397b-on-mac-without-512gb-ram-top-buy" rel="nofollow">Buy Outlier Pro<span data-sale-offer>, 50% off, only $19.50 until December 24</span></a></p>
+<p class="pbox-req">On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+</div>
 
     <p class="lead">Qwen3.5-397B-A17B is a Mixture-of-Experts model from Alibaba. At MLX 4-bit quantization the full weights weigh in around 224 GB. Everyone tells you to go buy a server, and for a 70B dense model they're right. Qwen's MoE design gives you an out. Keep the active experts in unified memory and stream the rest off your SSD as you need them.</p>
 

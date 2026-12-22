@@ -223,20 +223,20 @@
     <h2>What we ran</h2>
     <p>Two configurations, identical in every other respect: the same GSM8K problems, the same production weights of our Nano tier, greedy decoding both times so there was no sampling luck to argue about. The only difference was the chat template&rsquo;s native <code>enable_thinking</code> switch. We ran it first at n&nbsp;=&nbsp;30, saw a gap large enough to distrust, and re-ran it at n&nbsp;=&nbsp;60 to find out whether it survived.</p>
 
-    <table aria-label="What we ran: Setting, Correct (GSM8K, n=60), Accuracy, Wall time">
+    <div class="table-scroll" style="overflow-x:auto"><table aria-label="What we ran: Setting, Correct (GSM8K, n=60), Accuracy, Wall time">
       <thead><tr><th>Setting</th><th>Correct (GSM8K, n=60)</th><th>Accuracy</th><th>Wall time</th><th>Verdict</th></tr></thead>
       <tbody>
         <tr><td>Thinking <strong>on</strong>, greedy</td><td>33 / 60</td><td>55.0%</td><td>baseline</td><td>Slower and less accurate</td></tr>
         <tr><td>Thinking <strong>off</strong>, greedy</td><td><strong>46 / 60</strong></td><td><strong>76.7%</strong></td><td><strong>&minus;36%</strong></td><td><strong>&larr; Winner</strong></td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>It survived. +21.7 points, z&nbsp;=&nbsp;3.52: about three and a half standard deviations, which is not a result you get from thirty coin flips going your way. And it was faster, which is the part that should make you suspicious in a good way: the cheaper configuration won. Usually you pay for accuracy.</p>
 
     <h2>The n=30 run, including the part that failed</h2>
     <p>The earlier pass is worth showing because it tested something else at the same time and that something else did nothing. Self-consistency, sampling the model five times and taking the majority answer, is the standard way to buy accuracy with compute. Here it is against the free change:</p>
 
-    <table aria-label="The n=30 run, including the part that failed: Configuration, Correct (n=30), Accuracy, Generations spent">
+    <div class="table-scroll" style="overflow-x:auto"><table aria-label="The n=30 run, including the part that failed: Configuration, Correct (n=30), Accuracy, Generations spent">
       <thead><tr><th>Configuration</th><th>Correct (n=30)</th><th>Accuracy</th><th>Generations spent</th></tr></thead>
       <tbody>
         <tr><td>Thinking on, greedy</td><td>19 / 30</td><td>63.3%</td><td>30</td></tr>
@@ -244,7 +244,7 @@
         <tr><td>Thinking on, self-consistency &times;5</td><td>22 / 30</td><td>73.3%</td><td>150</td></tr>
         <tr><td>Thinking off, self-consistency &times;5</td><td>23 / 30</td><td>76.7%</td><td>150</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>Read the bottom two rows against the second. Five times the compute bought <em>nothing</em>: 23/30 against 24/30 for plain greedy with thinking off. Once the preamble stopped eating the budget, the extra samples had no error left to average away. That is worth knowing before you spend five times the electricity on a local model.</p>
 

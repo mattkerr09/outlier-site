@@ -5,6 +5,7 @@
     python3 scripts/product_box.py --seo [--check]    # /seo/: the box after the Quick answer
     python3 scripts/product_box.py --bare [--check]   # the price + Buy under a bare Download
     python3 scripts/product_box.py --std-cta [--check]  # "See Pro" -> Buy Pro in the standard end block
+    python3 scripts/product_box.py --top-buy [--check]  # Buy within a phone's first two screens (TOP_BUY below)
 
 WHY (CEO, 2026-09-28/29 — ops/search/WHAT-WORKS-2026-09-28.md, checklist item 1). A page
 that answers the question and then only offers the menu's Download button is a dead end.
@@ -451,6 +452,115 @@ def seo_targets() -> list[str]:
     return out
 
 
+#: 2026-12-22 (CEO): a phone must meet a Buy link within about 1,100 px on every live page. Measured at 390 px, 112 pages
+#: had their first one lower. Each gets a small box: Buy with the sale words, and the requirements under it. Where it goes:
+#:   "answer"  right after the Quick answer (no other box there, and the answer ends high enough);
+#:   "head"    under the headline block, on phones only: the page already has its box after a long Quick answer, so a
+#:             computer keeps that one alone and never shows two boxes together;
+#:   "h2"      before the first section heading (hub pages, after their introduction);
+#:   "lead"    after the page's lead paragraph;
+#:   "#id"     before the section heading with that id (/help/: after its first answer).
+#: Pages with a Download strip that a phone keeps take their Buy in the strip instead (top_download.BUY_PAGES).
+TOP_BUY_MARK = 'data-pbox="topbuy"'
+_TOP_BUY = {
+    "answer": """docs data/mac-ram-to-model-size for/accountants for/finance for/lawyers for/students for/writers
+        run/claude-code-style-agents-offline run/local-ai-agent-computer-use-offline run/offline-ai-coding-apple-silicon
+        run/qwen35-397b-on-mac-without-512gb-ram run/run-397b-on-64gb-mac-studio will-it-run will-it-run/gpt-oss-20b
+        will-it-run/mac-16gb will-it-run/mac-24gb will-it-run/mac-8gb will-it-run/qwen3-14b will-it-run/qwen3-8-27b
+        will-it-run/qwen3-8b""",
+    "h2": "about best data developers for how-to learn run vs",
+    "lead": "tools/can-my-mac-run-it",
+    "#activate": "help",
+    "head": """ai-assistants best/best-ai-assistant-mac-2026 
+        best/local-llm-for-coding data/can-a-local-27b-model-code-like-claude
+        data/local-ai-benchmarks-mac-2026 data/local-ai-math-word-problems-mac data/local-ai-same-answer-every-time-mac
+        data/local-ai-time-to-first-token-mac data/outlier-vs-claude-54-prompt-benchmark
+        data/v11-streaming-engine-benchmarks how-to/cancel-ai-subscriptions how-to/chat-with-a-pdf-or-csv-offline-on-mac
+        how-to/fix-local-ai-wont-load-mac how-to/install-local-ai-on-mac how-to/run-gemma-4-on-mac
+        how-to/run-qwen-3-6-27b-on-mac learn/ai-rationing learn/ai-subscription-stacking
+        learn/can-cursor-use-a-local-model-on-a-mac learn/cloud-ai-vs-local-ai-cost
+        learn/how-an-ai-agent-checks-its-own-work learn/what-a-local-ai-coding-agent-can-actually-build
+        learn/what-is-a-system-prompt learn/what-is-ai-reasoning learn/what-is-prefix-caching
+        learn/why-ai-agents-repeat-the-same-command vs/apple-intelligence-vs-local-ai
+        vs/best-chatgpt-alternative-mac-offline vs/gemma-4-vs-qwen-3-6 vs/gemma-vs-llama vs/gguf-vs-ggml
+        vs/grammarly-vs-local-ai vs/jan-vs-ollama vs/lm-studio-vs-jan vs/local-ai-vs-api-for-developers
+        vs/local-ai-vs-claude-code vs/m1-vs-m4-for-local-ai vs/mac-mini-vs-mac-studio-local-ai 
+        vs/mistral-vs-qwen vs/msty-alternatives vs/notion-ai-vs-local-ai vs/ollama-vs-lm-studio
+        vs/otter-ai-alternative-local vs/outlier-vs-aider vs/outlier-vs-anythingllm vs/outlier-vs-claude-code
+        vs/outlier-vs-continue-dev vs/outlier-vs-deepseek-app vs/outlier-vs-enchanted vs/outlier-vs-gemini
+        vs/outlier-vs-github-copilot vs/outlier-vs-gpt4all vs/outlier-vs-grok vs/outlier-vs-jan vs/outlier-vs-meta-ai
+        vs/outlier-vs-microsoft-copilot vs/outlier-vs-mistral-le-chat vs/outlier-vs-msty vs/outlier-vs-notebooklm
+        vs/outlier-vs-perplexity vs/outlier-vs-privategpt vs/outlier-vs-sourcegraph-cody vs/outlier-vs-tabnine
+        vs/outlier-vs-text-generation-webui vs/outlier-vs-windsurf vs/outlier-vs-zed-ai vs/qwen-vs-llama
+        vs/self-hosted-vs-on-device-ai""",
+}
+TOP_BUY = {f"{page}/index.html": where for where, pages in _TOP_BUY.items() for page in pages.split()}
+_TOP_BUY_BLOCK = re.compile(r'<div class="pbox" data-pbox="topbuy">\n.*?\n</div>\n', re.S)
+PHONE_ONLY = '<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}</style>\n'
+
+
+def top_buy_src(rel: str) -> str:
+    suffix = "-top-buy"
+    return page_tag(rel)[:SRC_MAX - len(suffix)].rstrip("-") + suffix
+
+
+def top_buy_box(rel: str, twin: bool = False) -> str:
+    """`twin`: the page already has a Buy link with these words, so this one's name also says where it sits (RULES 112)."""
+    hero = "" if AFTER_SALE and not offer_at(_now).hero else offer_at(_now).hero
+    hidden = "" if hero else " hidden"
+    where = f'<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">, {PLACE["top"]}</span>' if twin else ""
+    return (
+        '<div class="pbox" data-pbox="topbuy">\n'
+        + (PHONE_ONLY if TOP_BUY[rel] == "head" else "")
+        + f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={top_buy_src(rel)}" rel="nofollow">'
+          f'Buy Outlier Pro<span data-sale-offer{hidden}>{hero}</span>{where}</a></p>\n'
+        + f'<p class="pbox-req">{WINDOWS_LINE} {REFUND} {TAX}</p>\n'
+        + '</div>\n'
+    )
+
+
+def _line_start(s: str, at: int) -> int:
+    start = s.rfind("\n", 0, at) + 1
+    return start if not s[start:at].strip() else at
+
+
+def top_buy(s: str, rel: str) -> str:
+    """The page with its top Buy box written (again): the same bytes when it is already right."""
+    from apply_offer import LOADER, loader  # lazy: apply_offer is only needed here
+
+    out = _TOP_BUY_BLOCK.sub("", s)
+    where = TOP_BUY[rel]
+    at = -1
+    if where == "answer":
+        m = re.search(r'<div class="(?:quick-answer|qa)"', out)
+        if m:
+            at = _div_end(out, m.start())
+            at += out[at:at + 1] == "\n"
+    elif where == "head":
+        m = re.search(r"<!-- /phone-send-top -->\n", out)
+        if m:
+            at = m.end()
+    elif where == "lead":
+        m = re.search(r'<p class="lead">.*?</p>\n', out, re.S)
+        if m:
+            at = m.end()
+    else:
+        m = re.search(r"<h2\b" if where == "h2" else rf'<h2 id="{where[1:]}"', out[out.find("</h1>"):])
+        if m:
+            at = _line_start(out, out.find("</h1>") + m.start())
+    if at < 0:
+        raise ValueError(f"{rel}: no place for the top Buy box ({where})")
+    out = out[:at] + top_buy_box(rel, "Buy Outlier Pro<span data-sale-offer" in out) + out[at:]
+    # The style goes above the sale bar's tag, which must stay the last line of <head>.
+    bar = out.find('<script src="/sale-bar.js')
+    if "data-pbox-style" not in out and 0 <= bar < out.find("</head>"):
+        out = out[:bar] + STYLE + out[bar:]
+    out = _style_and_script(out)
+    # The sale words switch by themselves through /js/offer-price.js, named by its content hash as apply_offer names it.
+    tag = loader(out)
+    return LOADER.sub(lambda m: tag, out, count=1) if LOADER.search(out) else out.replace("<head>", "<head>\n" + tag.rstrip(), 1)
+
+
 def live_arms() -> set[str]:
     """outlier.host paths inside a registered experiment (the operator's ARMS registry) — never changed before their read."""
     f = pathlib.Path(os.environ.get("ARMS_REGISTRY", "")) if os.environ.get("ARMS_REGISTRY") else None
@@ -479,6 +589,19 @@ def main(argv: list[str]) -> int:
     check = "--check" in argv
     version = current_version()
     changed = 0
+    if "--top-buy" in argv:
+        for rel in TOP_BUY:
+            p = ROOT / rel
+            if not _present(rel):
+                continue
+            old = p.read_text(encoding="utf-8")
+            new = top_buy(old, rel)
+            if new != old:
+                changed += 1
+                if not check:
+                    p.write_text(new, encoding="utf-8")
+        print(f"  {changed} page(s) {'would change' if check else 'written'} with the top Buy box")
+        return 1 if check and changed else 0
     if "--std-cta" in argv:
         problems = []
         for rel in std_cta_targets():
