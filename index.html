@@ -887,6 +887,26 @@
        2026-09-25). While the hero's buttons are on screen the button steps aside; it comes
        back once they scroll away. Only the button part hides, so an open chat is unaffected. */
     @media (max-width:640px){html.hero-cta-on #kc-agent-host::part(button){visibility:hidden;}}
+    /* Phones (22 Dec): one real picture of the app right under the headline and the buttons. The button row gives up its
+       own box here, so the picture can sit between the buttons and the lines that follow them. */
+    .hero-phone-shot{display:none;}
+    @media (max-width:560px){
+      .hero-intro > h1,.hero-intro > .mac-only-note{order:0;}
+      .hero-intro > .hero-top-cta{display:contents;}
+      .hero-top-cta > .btn{order:0;}
+      .hero-top-cta > .hero-download{margin-bottom:.85rem;}
+      .hero-top-cta > p,.hero-top-cta > nav{order:1;flex:none;}
+      .hero-top-cta > p{margin-top:1rem;}
+      .hero-top-cta > nav{margin-top:1rem;}
+      .hero .wrap > .hero-phone-shot{display:block;order:0;margin:.85rem 0 0;}
+      .hero-phone-shot img{display:block;width:100%;height:auto;border:1px solid var(--border-lit);border-radius:var(--radius-sm);}
+      .hero-phone-shot figcaption{margin-top:.45rem;color:var(--text-mid);font-size:.85rem;line-height:1.45;}
+    }
+    /* The script for phone visitors adds the "Email yourself the Mac download link" block above the picture after first paint. Until it
+       has (html.not-mac), a touch phone holds that room, so the picture does not jump. Heights measured 22 Dec. */
+    @media (max-width:560px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:116px;}}
+    @media (max-width:374px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:136px;}}
+    @media (max-width:359px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:154px;}}
 
     /* ---------- 10-09 touches (BookBreaker's glow, dot field, card ring, 3D stage) ---------- */
     /* Hero glow + drifting dot field. z-index:1 puts them above the fixed .mesh/.grid-ovl (0)
@@ -1345,6 +1365,11 @@
       <script>(function(v){if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();}v.addEventListener("click",function(){v.paused?v.play():v.pause();});})(document.currentScript.previousElementSibling);</script>
       <figcaption>Outlier Core writes the code and explains it, running on the Mac. <a href="/shots/outlier-core-chat-full.webp">See the full screen</a></figcaption>
     </figure>
+      <!-- Phones only (CSS order lifts it under the buttons): a wider screen never downloads the file. -->
+      <figure class="hero-phone-shot">
+        <picture><source media="(max-width:560px)" srcset="/shots/outlier-nano-heat-pump-phone.webp" width="348" height="256"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="348" height="256" decoding="async" fetchpriority="high" alt="The Outlier app: asked how a heat pump works, Outlier Nano starts its answer about a refrigerant and a compressor"></picture>
+        <figcaption>Outlier Nano answering on an Apple M1 Ultra Mac.</figcaption>
+      </figure>
     <figure class="real-screens">
       <ul>
         <li><img src="/shots/outlier-first-launch.webp" srcset="/shots/outlier-first-launch-460.webp 460w, /shots/outlier-first-launch.webp 920w" sizes="(max-width: 920px) 100vw, 920px" width="920" height="611" loading="lazy" decoding="async" alt="First launch: the Outlier window says Ready"><span>Open it</span></li>
@@ -2110,7 +2135,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
   if (!row || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(function (es) {
     document.documentElement.classList.toggle('hero-cta-on', es[0].isIntersecting);
-  }).observe(row);
+  }).observe(row.querySelector('[data-buy="hero"]') || row);   // on phones the row has no box of its own
 })();
 /* Carry the visitor's source and any affiliate id into the link they send to their Mac (Product Hunt on a phone kept
    arriving on the Mac as phone-share; Outlier's walk of Saturday's path, 2026-09-29). */
