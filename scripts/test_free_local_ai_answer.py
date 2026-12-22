@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 from sitemap_test_helpers import assert_sitemap_lastmod
 
 import top_download
+from phone_send_top import BLOCKS
 from typed_url_pages import strip_page
 from windows_buy_line import BUY_LINES as WINDOWS_LINE
 from offer_source import offer_date
@@ -86,7 +87,8 @@ class FreeLocalAIAnswer(unittest.TestCase):
                        "Download the app and a model", "internet", "offline"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, answer)
-        self.assertLess(len(text(self.article.split(quick)[0]).split()), 70)
+        # The phone order of 2026-12-22: the Send button only a phone sees (scripts/phone_send_top.py) is not prose.
+        self.assertLess(len(text(BLOCKS.sub("", self.article.split(quick)[0])).split()), 70)
         self.assertLess(self.article.index(quick), self.article.index('data-pbox="answer"'))
         self.assertNotIn("zero setup", self.prose.lower())
         self.assertNotIn("zero-setup", self.prose.lower())
@@ -187,7 +189,9 @@ class FreeLocalAIAnswer(unittest.TestCase):
             # The Windows switch names the Mac button ("Download for Mac") while the Download strip offers Windows
             # and says "Download free" when it does not (top_download.relabel). Pin the block in the old, platform-
             # neutral form, so the pins do not move every time the switch flips.
-            return release_neutral(top_download.relabel(markup, PAGE_PATH, False))
+            # The phone order of 2026-12-22 added its own marked blocks (the closing one falls inside the last pin);
+            # without them every block is byte for byte what was reviewed.
+            return release_neutral(top_download.relabel(BLOCKS.sub("", markup), PAGE_PATH, False))
 
         for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):
