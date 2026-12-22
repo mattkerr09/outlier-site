@@ -305,7 +305,9 @@ if (process.argv.includes('--first-tap')) {
       assert.equal(buyNotes.length, 0);
       assert.equal(css, '');
       assert.equal(f.document.documentElement.className, '');
-      assert.deepEqual(f.document.listeners, {});
+      // 2026-12-22: one listener, the "Buy Click" count for every page (test_buy_click_on_every_page_1222.py); a Mac gets nothing else.
+      assert.deepEqual(Object.keys(f.document.listeners), ['click']);
+      assert.equal(f.document.listeners.click.length, 1);
       console.log(`PASS ${test.name}`);
       continue;
     }
