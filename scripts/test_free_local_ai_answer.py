@@ -50,6 +50,7 @@ MAC_ONLY_STAMP = re.compile(r"(mac-only\.js\?v=)[0-9a-f]{8}")
 # RULES 112 (17 Dec 2026): the engine reads the same words leading to two places as unclear, so buttons and tables carry an aria-label.
 # A label is a name, not wording: the pins compare the block without it, so every word, link and hash stays protected.
 ARIA_NAME = re.compile(r' aria-label="[^"]*"')
+FOOTER_LINKS = re.compile(r'<a href="/pricing/">Pricing</a> (?:·|&middot;) <a href="/download/">Download</a> (?:·|&middot;) ')
 
 
 def release_neutral(raw):
@@ -191,7 +192,8 @@ class FreeLocalAIAnswer(unittest.TestCase):
             # neutral form, so the pins do not move every time the switch flips.
             # The phone order of 2026-12-22 added its own marked blocks (the closing one falls inside the last pin);
             # without them every block is byte for byte what was reviewed.
-            return release_neutral(top_download.relabel(BLOCKS.sub("", markup), PAGE_PATH, False))
+            # CEO 2026-12-22: the footer (inside the last pin) gained these two links; take out exactly them.
+            return FOOTER_LINKS.sub("", release_neutral(top_download.relabel(BLOCKS.sub("", markup), PAGE_PATH, False)))
 
         for pattern, sale_pin, after_pin in protected:
             with self.subTest(block=pattern):

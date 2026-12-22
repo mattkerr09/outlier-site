@@ -112,6 +112,9 @@ def check_discovery(raw, slug, entries, hub, hosts):
     assert all(href.startswith("/") and HOST + href in entries and href.strip("/") not in PAGES for href in links),         "related links must point to existing sitemap pages"
 
 
+FOOTER_DOWNLOAD = '<a href="/download/" aria-label="Download, in the footer">Download</a>'
+
+
 def anchor_paths(raw):
     return [urlsplit(link).path for link in visible(raw).anchors]
 
@@ -157,7 +160,8 @@ def check_page(raw, slug):
 
     footer = capture(r'<footer>(.*?)</footer>', raw, "missing footer")
     assert FOOTER_LINE in visible(footer).text, "missing footer disclosure"
-    paths = anchor_paths(raw)
+    # CEO 2026-12-22: the footer's own Download link is extra; the page body still needs exactly one.
+    paths = anchor_paths(raw.replace(FOOTER_DOWNLOAD, "", 1))
     for required in ("/download/", "/privacy.html"):
         assert paths.count(required) == 1, f"expected one {required} link"
     assert LIMIT_HEADING in raw, "missing test limits heading"

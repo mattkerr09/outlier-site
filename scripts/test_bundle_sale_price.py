@@ -144,6 +144,9 @@ class BundleSalePrice(unittest.TestCase):
             company, = [i for i, link in enumerate(expected_links) if b'href="https://kerrandcompanyholdings.com/"' in link]
             expected_links[company] = (b'<a href="https://kerrandcompanyholdings.com/affiliates/" rel="nofollow noopener">'
                                        b'Earn with us</a>')
+        # CEO, 2026-12-22: every footer links the pricing and download pages, ahead of its other links.
+        faq_link, = [i for i, link in enumerate(expected_links) if b'href="https://outlier.host/#faq">FAQ</a>' in link]
+        expected_links[faq_link:faq_link] = [b'<a href="/pricing/">Pricing</a>', b'<a href="/download/">Download</a>']
         # RULES 112 (17 Dec 2026): a button may carry an aria-label naming its place on the page; the words and hrefs are what is pinned.
         named = [re.sub(rb' aria-label="[^"]*"', b"", link) for link in LINKS.findall(raw)]
         self.assertEqual(named, expected_links, "Links differ from the expected slots")

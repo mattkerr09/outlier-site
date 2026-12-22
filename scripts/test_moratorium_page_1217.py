@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 from test_question_pages_1202 import visible
-from test_route2_pages_1210 import (BANNED, DATE_LINE, FOOTER_LINE, HOST, QUICK, RELATED, anchor_paths, capture,
+from test_route2_pages_1210 import (BANNED, DATE_LINE, FOOTER_DOWNLOAD, FOOTER_LINE, HOST, QUICK, RELATED, anchor_paths, capture,
                                     meta, read_page, schema, sitemap_entries)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,7 +98,8 @@ def check_page(raw):
     assert [(i["name"], i["acceptedAnswer"]["text"]) for i in faq] == pairs, "FAQ schema must match visible questions and answers"
 
     assert FOOTER_LINE in visible(capture(r"<footer>(.*?)</footer>", raw, "missing footer")).text, "missing footer disclosure"
-    paths = anchor_paths(raw)
+    # CEO 2026-12-22: the footer's own Download link is extra; the page body still needs exactly one.
+    paths = anchor_paths(raw.replace(FOOTER_DOWNLOAD, "", 1))
     for required in ("/download/", "/privacy.html"):
         assert paths.count(required) == 1, f"expected one {required} link"
     assert "<h2>What I did not check</h2>" in raw, "missing limits heading"
