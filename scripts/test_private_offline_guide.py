@@ -18,7 +18,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from sitemap_test_helpers import assert_sitemap_lastmod
 
 from typed_url_pages import strip_page
-from windows_buy_line import LINE as WINDOWS_LINE
+from windows_buy_line import BUY_LINES as WINDOWS_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "how-to/keep-prompts-private-on-mac/index.html"

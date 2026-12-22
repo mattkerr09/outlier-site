@@ -18,7 +18,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 import top_download
 from typed_url_pages import strip_page
-from windows_buy_line import LINE as WINDOWS_LINE
+from windows_buy_line import BUY_LINES as WINDOWS_LINE
 from offer_source import offer_date
 
 ROOT = Path(__file__).resolve().parent.parent

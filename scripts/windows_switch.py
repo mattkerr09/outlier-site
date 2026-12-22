@@ -11,7 +11,7 @@ from urllib.parse import quote, unquote
 from wrap_counting_links import DL_WORKER
 import top_download
 import stamp_mac_only_version as mac_only
-from windows_buy_line import LINE as WINDOWS_LINE
+from windows_buy_line import NEEDS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,7 +183,7 @@ ARTICLE_REQ = (
     PBOX[2][0],
     "Nano and Lite are free on Mac and Windows. Windows runs just those two models, even with Pro. "
     "The larger models require a Mac. For Mac, you need Apple silicon and macOS 15 or later. "
-    "For Windows, you need " + WINDOWS_REQ + " ",
+    "For Windows, you need " + WINDOWS_REQ + " " + NEEDS + " ",
 )
 ARTICLE_EDITS = {
     "best/best-ai-assistant-mac-2026/index.html": (),

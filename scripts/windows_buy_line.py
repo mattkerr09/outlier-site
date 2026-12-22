@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Say beside every Buy button what Pro runs on Windows. Run from the site root.
+"""Say beside every Buy button what the models need and what Pro runs on Windows. Run from the site root.
 
     python3 scripts/windows_buy_line.py --write | --check
 
 Windows has Nano and Lite only, even with Pro (gguf_pins.py in the app pins no other Windows download). A buyer must read
-that before paying (CEO, 2026-12-22). The sentence goes into the box's own small print, so no box changes its layout.
+that before paying (CEO, 2026-12-22). A buyer whose laptop was too small paid and asked for a refund, so memory and
+download size stand there too (ops launch/ORG/CONFUSED-BUYERS.md; numbers: TIER_CATALOG in the app's server.py). The sentence goes into the box's own small print, so no box changes its layout.
 """
 import argparse
 import re
 from pathlib import Path
 
 LINE = "On Windows, only Nano and Lite run, even with Pro."
+NEEDS = "On Mac, Quick needs 16 GB of memory and Core 24 GB; each is about a 16 GB download."
+BUY_LINES = f"{NEEDS} {LINE}"
 SAYS = re.compile(r"even with Pro|Windows: Nano and Lite only|on Windows it offers Nano and Lite|Runs Nano and Lite on Windows")
 BUY = re.compile(r'<a\b[^>]*href="[^"]*/buy/outlier[^"]*"', re.I)
 BOX = re.compile(r'<div class="(?:pbox|cta|cta-band|pbox-after)"[^>]*>.*?</div>', re.S)
@@ -19,9 +22,14 @@ BOX = re.compile(r'<div class="(?:pbox|cta|cta-band|pbox-after)"[^>]*>.*?</div>'
 def add(text: str) -> str:
     def one(match):
         box = match[0]
-        if not BUY.search(box) or SAYS.search(box):
+        if not BUY.search(box):
             return box
-        return box.replace("Refund window:", f"{LINE} Refund window:", 1)
+        if not SAYS.search(box):
+            box = box.replace("Refund window:", f"{LINE} Refund window:", 1)
+        if NEEDS not in box:
+            at = LINE if LINE in box else "Refund window:"
+            box = box.replace(at, f"{NEEDS} {at}", 1)
+        return box
     return BOX.sub(one, text)
 
 

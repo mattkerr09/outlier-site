@@ -46,7 +46,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from windows_buy_line import LINE as WINDOWS_LINE  # noqa: E402
+from windows_buy_line import BUY_LINES, LINE as WINDOWS_LINE  # noqa: E402
 from wrap_counting_links import DL_WORKER  # noqa: E402
 
 #: The hub keeps 60 characters of a tag (product_box.SRC_MAX); the page part is shortened, never the suffix.
@@ -238,7 +238,7 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
         buttons += (f' <a class="pbox-buy" href="{BUY_WORKER}?src={src(rel, "-top-buy")}" rel="nofollow" '
                     f'aria-label="Buy Pro, {PLACE}">Buy Pro</a>')
         if windows_url is not None:
-            req += " " + WINDOWS_LINE
+            req += " " + BUY_LINES
     return (
         '<div class="pbox" data-pbox="top">\n'
         f'<p class="pbox-price">{label}</p>\n'

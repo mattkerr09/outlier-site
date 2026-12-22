@@ -22,7 +22,7 @@ import product_box  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
 from apply_offer import TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
-from windows_buy_line import LINE as WINDOWS_LINE  # noqa: E402
+from windows_buy_line import BUY_LINES as WINDOWS_LINE  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402

@@ -46,7 +46,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 from offer_source import STANDARD, offer_at
-from windows_buy_line import LINE as WINDOWS_LINE
+from windows_buy_line import BUY_LINES as WINDOWS_LINE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
