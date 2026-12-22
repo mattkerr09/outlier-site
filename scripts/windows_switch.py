@@ -36,6 +36,11 @@ HERO_FUND = '        <p class="hero-fund">Every purchase funds the next update. 
 HERO_WINDOWS_PRO = """        <p class="hero-fund" data-win-pro hidden>On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac.</p>
         <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-win-pro]").hidden=false;</script>
 """
+# CEO, 2026-12-22: what runs on Windows is a plain fact beside the Windows download, and a Mac visitor does not see it. The class
+# also hides the longer Windows lines further down the home page. A browser without scripts shows them to everyone.
+HERO_WINDOWS_RUNS = '<span data-not-mac>Runs Nano and Lite on Windows.</span>'
+MAC_VISITOR = ('<script>if(/Macintosh/.test(navigator.userAgent)'
+               '&&!(navigator.maxTouchPoints>1))document.documentElement.classList.add("on-mac");</script>')
 HOME_WAITLIST_NOTE = """      <!-- Show the waiting list link only on Windows and leave out a release date. -->
       <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>"""
 HOME_WAITLIST = """<!-- Windows waiting list. Renders into this div; the script does nothing if it
@@ -83,7 +88,7 @@ EDITS = {
          '"processorRequirements": "Mac: Apple Silicon (M1 or later). Windows: 64-bit x86 with AVX2."'),
         (HERO_FUND, HERO_WINDOWS_PRO + HERO_FUND),
         (HOME_WAITLIST_NOTE,
-         '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + WINDOWS_LINE + '</p>'),
+         '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + HERO_WINDOWS_RUNS + '</p>' + MAC_VISITOR),
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),
         (f'<p class="hw-foot reveal">{MAC_REQ}</p>',
          f'<p class="hw-foot reveal">Mac: {MAC_REQ}</p>\n'
