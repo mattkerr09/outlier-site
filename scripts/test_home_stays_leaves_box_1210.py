@@ -14,7 +14,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVACY_DATE = "2026-12-16"
+PRIVACY_DATE = "2026-12-22"  # the owner's wording pass edited the policy page
 WINDOWS_DATE = offer_date()
 PRICING_DATE = offer_date()
 STAYS = ("local-work", "local-models", "local-reports")

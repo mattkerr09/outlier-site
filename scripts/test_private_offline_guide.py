@@ -233,7 +233,8 @@ class PrivateOfflineGuide(unittest.TestCase):
             # re-pinned 2026-12-10: footer wording corrected for privacy accuracy.
             (r'<a class="cta".*',
              "e9fb5ad8e769961b1ee87e17ffe3db68d921d648189af16fb622628b98d959ff",
-             "01d06a4a769c398fea0b19131600d52627314d45005d69c8d93c16b3de787811"),
+             # re-pinned 2026-12-22: the signup note says "We use your address for this email and nothing else."
+             "a794429419ad572e17c1820951d4b2800cb11a4b15997b71efd80ffe3000dc71"),
             (r'<p>The chat path calls only .*?</p>',
              "0a5dc7e6a4df08f0c90e44428481c732df32e4854617878124bd4fc908bb2b39", None),
         )
