@@ -5,7 +5,7 @@
 
 Windows has Nano and Lite only, even with Pro (gguf_pins.py in the app pins no other Windows download). A buyer must read
 that before paying (CEO, 2026-12-22). A buyer whose laptop was too small paid and asked for a refund, so memory and
-download size stand there too (ops launch/ORG/CONFUSED-BUYERS.md; numbers: TIER_CATALOG in the app's server.py). The sentence goes into the box's own small print, so no box changes its layout.
+download size stand there too (ops launch/ORG/CONFUSED-BUYERS.md; numbers: TIER_CATALOG in the app's server.py); the /macs/ pages say it in their own text. The sentence goes into the box's own small print, so no box changes its layout.
 """
 import argparse
 import re
@@ -19,14 +19,14 @@ BUY = re.compile(r'<a\b[^>]*href="[^"]*/buy/outlier[^"]*"', re.I)
 BOX = re.compile(r'<div class="(?:pbox|cta|cta-band|pbox-after)"[^>]*>.*?</div>', re.S)
 
 
-def add(text: str) -> str:
+def add(text: str, needs: bool = True) -> str:
     def one(match):
         box = match[0]
         if not BUY.search(box):
             return box
         if not SAYS.search(box):
             box = box.replace("Refund window:", f"{LINE} Refund window:", 1)
-        if NEEDS not in box:
+        if needs and NEEDS not in box:
             at = LINE if LINE in box else "Refund window:"
             box = box.replace(at, f"{NEEDS} {at}", 1)
         return box
@@ -65,7 +65,7 @@ def main() -> int:
         if not BUY.search(text):
             continue
         seen += 1
-        if args.write and (new := add(text)) != text:
+        if args.write and (new := add(text, page.parts[0] != "macs")) != text:
             page.write_text(new, encoding="utf-8")
             text = new
         if missing := silent(text):

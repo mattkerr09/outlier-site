@@ -633,7 +633,7 @@ def render(page, day, version):
     footer = re.search(r"<footer>.*?</footer>", source, re.S)[0]
     date_label = datetime.fromisoformat(day).strftime("%-d %B %Y")
     tag = page_tag(local_path(page.path).relative_to(ROOT).as_posix())
-    offer = box(tag, "answer", version, src=f"{tag}-box")
+    offer = box(tag, "answer", version, src=f"{tag}-box", needs=False)
     screenshot = (
         '  <div class="quick-answer">\n'
         '    <img src="/shots/outlier-pick-model.webp" alt="The model picker in the Outlier app" '

@@ -46,7 +46,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 from offer_source import STANDARD, offer_at
-from windows_buy_line import BUY_LINES as WINDOWS_LINE
+from windows_buy_line import BUY_LINES as WINDOWS_LINE, LINE as PLAIN_WINDOWS_LINE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
@@ -196,8 +196,9 @@ SRC_MAX = 60
 PLACE = {"top": "at the top of the page", "answer": "in the answer box", "end": "in the closing box"}
 
 
-def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False) -> str:
-    """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page")."""
+def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_links: bool = False, needs: bool = True) -> str:
+    """The product box. `src` overrides the counting tag (typed_url_pages.py: "pricing-page"). `needs=False`: a page about one
+    Mac already says which models fit it, so its box does not repeat the memory line."""
     buy = f"{HUB}/buy/outlier"
     # /download/ is a real page of ours that should pass its weight on; the /dl and /buy links are redirects.
     dl_rel = "" if plain_links else ' rel="nofollow"'
@@ -221,7 +222,7 @@ def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_link
         f'<p class="pbox-btns"><a class="pbox-dl" href="{download}"{dl_rel}{dl_name}>Download free</a> '
         f'<a class="pbox-buy" href="{buy}" rel="nofollow"{buy_name}>Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
-        f'{WINDOWS_LINE} {REFUND} {TAX}</p>\n'
+        f'{WINDOWS_LINE if needs else PLAIN_WINDOWS_LINE} {REFUND} {TAX}</p>\n'
         f'</div>\n'
     )
 

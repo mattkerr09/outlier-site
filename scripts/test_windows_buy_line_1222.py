@@ -23,8 +23,8 @@ def test_a_silent_box_is_found_and_filled_once():
 
 def test_every_buy_box_names_memory_and_download_size():
     """A buyer whose laptop was too small paid and asked for a refund (Customer Success, 2026-12-22)."""
-    boxes = [(p, m[0]) for p in line.pages(ROOT) for m in line.BOX.finditer(p.read_text(encoding="utf-8")) if line.BUY.search(m[0])]
-    assert len(boxes) > 500
+    boxes = [(p, m[0]) for p in line.pages(ROOT) for m in line.BOX.finditer(p.read_text(encoding="utf-8")) if line.BUY.search(m[0]) and p.relative_to(ROOT).parts[0] != "macs"]
+    assert len(boxes) > 420
     assert [str(p) for p, box in boxes if box.count(line.NEEDS) != 1] == []
 
 
