@@ -74,6 +74,15 @@ PLAIN_PAGES = frozenset({
 #: The two pages where most visitors land also carry one Buy link in the strip, first on a phone (CEO, 2026-12-22). It names no
 #: price, so the sale and the price carriers stay in the answer box below.
 BUY_PAGES = frozenset({"learn/what-is-127-0-0-1-8766/index.html", "vs/mac-vs-pc-for-local-ai/index.html"})
+#: Five more guides keep the phone version of the strip (CEO, 2026-12-22): /learn/what-is-127-0-0-1-8766/, which has it on the first
+#: phone screen, gave all 4 link sends in 14 days, and these showed no send button there. Nothing changes for a computer.
+PHONE_SEND_PAGES = PLAIN_PAGES | {
+    "vs/deepseek-vs-qwen/index.html",
+    "how-to/run-qwen-locally-mac/index.html",
+    "how-to/run-ai-on-8gb-mac/index.html",
+    "vs/4-bit-vs-8-bit-quantization/index.html",
+    "vs/gguf-vs-mlx-model-formats/index.html",
+}
 BUY_WORKER = "https://outlier.host/buy/outlier"
 PLAIN_MAC = "Free: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both)."
 PLAIN_BOTH = PLAIN_MAC[:-1] + ". Windows: 10 22H2 or 11, 64-bit with AVX2."
@@ -86,7 +95,7 @@ PHONE_OFF = (
     "var e=document.currentScript.parentNode;e.parentNode.removeChild(e);}})();"
 )
 
-#: The four PLAIN_PAGES keep a phone version above the fold instead (CEO, 2026-12-18, answering the device mix: 211 of 475 visitors in
+#: PHONE_SEND_PAGES keep a phone version above the fold instead (CEO, 2026-12-18, answering the device mix: 211 of 475 visitors in
 #: 12-12 to 12-18 were on phones and saw no Download at all). A phone cannot install either build, so its strip swaps to the free line, one
 #: way to get the Mac link to a computer, and one line on what installs where. The line names only platforms that have a live installer:
 #: "Mac and Windows" while data/windows_release.json is live, "Mac" when it is not (windows_switch re-renders the strip on that flip).
@@ -130,8 +139,8 @@ def phone_swap(windows_on: bool, buy: bool = False) -> str:
 
 
 def phone_script(rel: str, windows_on: bool) -> str:
-    """What the strip's one inline script does on a phone: swap on the top pages, remove everywhere else."""
-    return phone_swap(windows_on, rel in BUY_PAGES) if rel in PLAIN_PAGES else PHONE_OFF
+    """What the strip's one inline script does on a phone: swap on PHONE_SEND_PAGES, remove everywhere else."""
+    return phone_swap(windows_on, rel in BUY_PAGES) if rel in PHONE_SEND_PAGES else PHONE_OFF
 
 
 def page_tag(rel: str) -> str:

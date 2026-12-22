@@ -218,9 +218,9 @@ def test_the_strip_removes_itself_on_a_touch_device_before_it_paints():
         block = top_download.BLOCK.search(text).group(0)
         # 18 Dec (CEO): the four top pages swap the strip on a phone instead of removing it; the other pages still remove it.
         windows_on = windows_switch.live_installer_url(ROOT / windows_switch.RECORD) is not None
-        want = top_download.phone_swap(windows_on, rel in top_download.BUY_PAGES) if rel in top_download.PLAIN_PAGES else top_download.PHONE_OFF
+        want = top_download.phone_swap(windows_on, rel in top_download.BUY_PAGES) if rel in top_download.PHONE_SEND_PAGES else top_download.PHONE_OFF
         assert block.count("<script>") == 1 and want in block, rel
-        assert (top_download.PHONE_OFF in block) == (rel not in top_download.PLAIN_PAGES), rel
+        assert (top_download.PHONE_OFF in block) == (rel not in top_download.PHONE_SEND_PAGES), rel
         assert block.rstrip().endswith("</script>\n</div>"), rel
 
 
@@ -331,16 +331,16 @@ console.log(JSON.stringify({kept: kept.map((c) => c.name), css: [buy.style.cssTe
     assert phone(True, "null")["kept"] == ["send"], "a strip without a Buy link still offers the send link"
 
 
-def test_only_the_four_top_pages_swap_and_the_other_strips_still_remove_themselves_on_a_phone():
+def test_only_the_phone_send_pages_swap_and_the_other_strips_still_remove_themselves_on_a_phone():
     swapped = {rel for rel in pages() if any(top_download.phone_swap(on, rel in top_download.BUY_PAGES)
                                              in (ROOT / rel).read_text(encoding="utf-8") for on in (True, False))}
-    assert swapped == set(top_download.PLAIN_PAGES), swapped ^ set(top_download.PLAIN_PAGES)
-    for rel in top_download.PLAIN_PAGES:
+    assert swapped == set(top_download.PHONE_SEND_PAGES), swapped ^ set(top_download.PHONE_SEND_PAGES)
+    for rel in top_download.PHONE_SEND_PAGES:
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "data-windows-download" in text and "Free for Mac and Windows, no account" in text, rel
     # Windows off re-renders the strip with the Mac-only phone wording and back again, byte for byte.
     url = windows_switch.live_installer_url(ROOT / windows_switch.RECORD)
-    for rel in sorted(top_download.PLAIN_PAGES):
+    for rel in sorted(top_download.PHONE_SEND_PAGES):
         raw = (ROOT / rel).read_text(encoding="utf-8")
         off = top_download.add(raw, rel, None)
         assert "Free for Mac, no account" in off and "Free for Mac and Windows, no account" not in off, rel
