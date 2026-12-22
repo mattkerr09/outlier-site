@@ -163,7 +163,7 @@
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "Ollama alternative with a normal app", "item": "https://outlier.host/vs/outlier-vs-ollama/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What can Outlier do that Ollama doesn't?", "acceptedAnswer": {"@type": "Answer", "text": "Running a mixture-of-experts model bigger than your RAM at a usable speed. Outlier's paged MoE streaming runs Plus 397B on a 64 GB Mac by reading only the experts each token needs. llama.cpp, which Ollama grew out of, can memory-map a model bigger than RAM, but it then has to reread weights from disk as it goes, which is slow. The Plus speed on this page is our own test; we have no Ollama figure for that model."}}, {"@type": "Question", "name": "Is Ollama better than Outlier for anything?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is cross-platform, open source, free to run locally, and has a much larger model catalog. It is also a great scripting backend."}}, {"@type": "Question", "name": "What is a good Ollama alternative with a nicer app for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Outlier, LM Studio, Jan and Msty Studio are all desktop apps, and all four are free to start. On Mac, Outlier comes with six model tiers I picked and tested, sized to your Mac's memory, and adds a coding agent on Pro. LM Studio and Jan are free; Jan is open source. Msty Studio is the one of the four that still runs on Intel Macs."}}, {"@type": "Question", "name": "Can I use both Outlier and Ollama?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Many developers run Ollama as a headless backend and Outlier as a daily-driver agent app."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there an Ollama alternative with a nicer app for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Outlier, LM Studio, Jan and Msty Studio are all desktop apps, and all four are free to start. On Mac, Outlier comes with six model tiers I picked and tested, sized to your Mac's memory, and adds a coding agent on Pro. LM Studio and Jan are free; Jan is open source. Msty Studio is the one of the four that still runs on Intel Macs."}}, {"@type": "Question", "name": "What can Outlier do that Ollama doesn't?", "acceptedAnswer": {"@type": "Answer", "text": "Running a mixture-of-experts model bigger than your RAM at a usable speed. Outlier's paged MoE streaming runs Plus 397B on a 64 GB Mac by reading only the experts each token needs. llama.cpp, which Ollama grew out of, can memory-map a model bigger than RAM, but it then has to reread weights from disk as it goes, which is slow. The Plus speed on this page is our own test; we have no Ollama figure for that model."}}, {"@type": "Question", "name": "Is Ollama better than Outlier for anything?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is cross-platform, open source, free to run locally, and has a much larger model catalog. It is also a great scripting backend."}}, {"@type": "Question", "name": "Can I use both Outlier and Ollama?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Many developers run Ollama as a headless backend and Outlier as a daily-driver agent app."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
@@ -227,52 +227,49 @@
 </div>
 
 
-    <p class="lead">Ollama says more than 10 million developers use it every month (<a href="https://ollama.com/">ollama.com</a>). It's free to run locally, it's open source, and the GGUF library is enormous. It is also no longer only local: Ollama now sells <a href="https://ollama.com/pricing">cloud inference</a>, hosted primarily in the United States, with some capacity routed to Europe. Outlier runs no cloud at all. There is no server of ours for your prompt to reach. Outlier picks a narrower fight. Its Mac app uses MLX, and its paged-MoE engine runs Plus 397B on a 64 GB Mac. Two very different design centers. Below is where each one actually wins.</p>
+    <p class="lead">I build Outlier, so what it does comes first. Its Mac app uses MLX, and its paged-MoE engine runs Plus 397B on a 64 GB Mac. There is no server of ours for your prompt to reach.</p>
 
-    <h2>What each one is</h2>
-      <ul>
-        <li>Ollama runs everywhere and is open source; it uses GGUF models, and since version 0.19 (March 2026) it also runs on MLX on Apple silicon, which became its default there for supported models in version 0.40.0 (September 2026). Outlier uses MLX on Mac.</li>
-        <li>Outlier's trick: <strong>paged MoE streaming runs Plus 397B on 64 GB</strong>. Ollama can't.</li>
-        <li>Pick Ollama if you need cross-platform support or the biggest open-source catalog.</li>
-        <li>Pick Outlier for the built-in agent loop and project memory (both Pro), and oversized MoE models.</li>
-      </ul>
-    <p><strong>Ollama</strong> is a command-line runtime and HTTP server for local models. You get a model registry and a chat REPL, plus an OpenAI-compatible API. Its backend grew out of llama.cpp and its library is GGUF; since version 0.19 (30 March 2026) it also runs on Apple&rsquo;s MLX on Apple silicon, announced as a preview for some models (<a href="https://ollama.com/blog/mlx">Ollama&rsquo;s post</a>), and since version 0.40.0 (25 September 2026) models the MLX runtime supports run on it by default on Apple silicon (<a href="https://github.com/ollama/ollama/releases/tag/v0.40.0">release notes</a>). It runs on macOS, Linux, and Windows, and it's free and open source under the <a href="https://github.com/ollama/ollama">MIT license</a>. Honestly, the "ollama pull" then "ollama run" loop is about as clean as local-LLM setup gets.</p>
-    <p><strong>Outlier</strong> is a Mac desktop app. There's a chat UI, an agent loop wired to MCP tools, a project memory layer, and an inference backend built on Apple's MLX framework. On Apple silicon the models are MLX-native and 4-bit quantized. The free tier covers Nano and Lite and it's genuinely usable, while Pro opens up the bigger models, the agent, project memory and vision.</p>
-
-    <h2>Where Ollama wins</h2>
-    <ul>
-      <li><strong>Cross-platform.</strong> Linux, Windows, Mac. Ollama also covers Linux, where Outlier doesn't run.</li>
-      <li><strong>Open source.</strong> MIT licensed. You can audit it, self-host it, and you're not betting on one vendor sticking around.</li>
-      <li><strong>Free locally.</strong> Running models on your own hardware costs nothing and is unlimited. Ollama's paid plans (Pro $20.00 a month, Max $100.00, Team $500.00) are for its cloud models, not the local app.</li>
-      <li><strong>Model variety.</strong> If it's in GGUF, it runs. The Llama family, Mistral, Phi, Gemma. The library is huge.</li>
-      <li><strong>Composable.</strong> It's built to sit behind other tools. Open WebUI, LangChain, whatever scripts you've got.</li>
-    </ul>
-
-    <h2>Where Outlier wins</h2>
+    <h2>What Outlier does for you</h2>
     <ul>
       <li><strong>Running models bigger than your RAM.</strong> On a 64 GB Mac, Ollama is comfortable up to about 50 GB of model once you account for OS overhead. Plus 397B weighs 224 GB. llama.cpp can memory-map a file that big, but it would reread weights from disk on nearly every token and crawl. The V9 paged engine runs the whole 397B model at roughly 18 GB peak OS RSS, streaming individual expert tensors off the SSD as they're needed. This is the thing Outlier was built to do.</li>
-      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama has an MLX backend too: a preview from March 2026, and the default on Apple silicon for supported models since version 0.40.0 (September 2026).</li>
+      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly.</li>
       <li><strong>Bundled UX.</strong> Chat is free; agent mode, project memory, file editing and vision come with Pro. It's all one app. Nothing to wire up.</li>
       <li><strong>Models tuned for the lineup.</strong> Core 27B scored 0.951 on HumanEval pass@1 in <a href="/data/outlier-tier-benchmarks-2026-08/">our August run</a>, and every tier is calibrated so the experience stays coherent across all 6.</li>
     </ul>
+    <p><strong>Outlier</strong> is a desktop app for Mac and Windows. There's a chat UI, an agent loop wired to MCP tools, a project memory layer, and an inference backend built on Apple's MLX framework. On Apple silicon the models are MLX-native and 4-bit quantized. The free tier covers Nano and Lite and it's genuinely usable, while Pro opens up the bigger models, the agent, project memory and vision.</p>
 
     <h2>Comparison table</h2>
     <table>
-      <thead><tr><th>Dimension</th><th>Ollama</th><th>Outlier</th></tr></thead>
+      <thead><tr><th>Dimension</th><th>Outlier</th><th>Ollama</th></tr></thead>
       <tbody>
-        <tr><td>Platforms</td><td>Mac, Linux, Windows</td><td>Apple Silicon Macs and Windows PCs</td></tr>
-        <tr><td>License</td><td>MIT (OSS)</td><td>Proprietary app, free Nano+Lite tier</td></tr>
-        <tr><td>Format</td><td>GGUF; MLX on Apple silicon, the default for supported models since 0.40.0</td><td>MLX 4-bit on a Mac; GGUF on Windows</td></tr>
-        <tr><td>Models &gt; available RAM</td><td>Not designed for it (llama.cpp can memory-map one, very slowly)</td><td>On Mac, Plus 397B via the V9 paged engine (~2.0 tok/s on an M1 Ultra)</td></tr>
-        <tr><td>Max model on 64 GB Mac</td><td>~50 GB (e.g., Qwen 70B 4-bit)</td><td>397B via streaming</td></tr>
-        <tr><td>Built-in agent</td><td>No (BYO)</td><td>Yes, built-in (Pro)</td></tr>
-        <tr><td>Project memory</td><td>No</td><td>Yes (Pro)</td></tr>
-        <tr><td>Pricing</td><td><a href="https://ollama.com/pricing">$0 locally; cloud plans from $20.00 a month</a></td><td>$0 Free + the Outlier Lifetime Licence at <span data-pro>$19.50</span></td></tr>
+        <tr><td>Platforms</td><td>Apple Silicon Macs and Windows PCs</td><td>Mac, Linux, Windows</td></tr>
+        <tr><td>License</td><td>Proprietary app, free Nano+Lite tier</td><td>MIT (OSS)</td></tr>
+        <tr><td>Format</td><td>MLX 4-bit on a Mac; GGUF on Windows</td><td>GGUF; MLX on Apple silicon, the default for supported models since 0.40.0</td></tr>
+        <tr><td>Models &gt; available RAM</td><td>On Mac, Plus 397B via the V9 paged engine (~2.0 tok/s on an M1 Ultra)</td><td>Not designed for it (llama.cpp can memory-map one, very slowly)</td></tr>
+        <tr><td>Max model on 64 GB Mac</td><td>397B via streaming</td><td>~50 GB (e.g., Qwen 70B 4-bit)</td></tr>
+        <tr><td>Built-in agent</td><td>Yes, built-in (Pro)</td><td>No (BYO)</td></tr>
+        <tr><td>Project memory</td><td>Yes (Pro)</td><td>No</td></tr>
+        <tr><td>Pricing</td><td>$0 Free + the Outlier Lifetime Licence at <span data-pro>$19.50</span></td><td><a href="https://ollama.com/pricing">$0 locally; cloud plans from $20.00 a month</a></td></tr>
       </tbody>
     </table>
 
     <h2>Which one to pick</h2>
-    <p>Need cross-platform, want open source, and your hardware can already load the model you need at full size? Ollama is your answer. On a Mac, want the polished all-in-one app, and want the option to run MoE models bigger than your RAM should allow? That's Outlier. And you don't have to choose. Plenty of developers keep Ollama running as a scripting backend and use Outlier as the app they actually sit in front of all day.</p>
+    <p><strong>Pick Outlier</strong> if you're on a Mac and want the polished all-in-one app, the built-in agent loop and project memory (both Pro), and the option to run MoE models bigger than your RAM should allow.</p>
+    <p><strong>Pick Ollama</strong> if you need cross-platform support, want open source or the biggest open-source catalog, and your hardware can already load the model you need at full size.</p>
+    <p>You don't have to choose. Plenty of developers keep Ollama running as a scripting backend and use Outlier as the app they actually sit in front of all day.</p>
+
+    <h2>What Ollama adds</h2>
+    <ul>
+      <li><strong>A command line and a server.</strong> Ollama is a command-line runtime and HTTP server for local models. You get a model registry and a chat REPL, plus an OpenAI-compatible API. The "ollama pull" then "ollama run" loop is about as clean as local-LLM setup gets.</li>
+      <li><strong>Cross-platform.</strong> It runs on macOS, Linux, and Windows. Outlier doesn't run on Linux.</li>
+      <li><strong>Open source.</strong> It's free and open source under the <a href="https://github.com/ollama/ollama">MIT license</a>. You can audit it, self-host it, and you're not betting on one vendor sticking around.</li>
+      <li><strong>Free locally.</strong> Running models on your own hardware costs nothing and is unlimited. Ollama's paid plans (Pro $20.00 a month, Max $100.00, Team $500.00) are for its cloud models, not the local app.</li>
+      <li><strong>Cloud inference.</strong> Ollama is no longer only local: it now sells <a href="https://ollama.com/pricing">cloud inference</a>, hosted primarily in the United States, with some capacity routed to Europe.</li>
+      <li><strong>Model variety.</strong> Its backend grew out of llama.cpp and its library is GGUF. If it's in GGUF, it runs. The Llama family, Mistral, Phi, Gemma. The library is huge.</li>
+      <li><strong>MLX too.</strong> Since version 0.19 (30 March 2026) it also runs on Apple&rsquo;s MLX on Apple silicon, announced as a preview for some models (<a href="https://ollama.com/blog/mlx">Ollama&rsquo;s post</a>), and since version 0.40.0 (25 September 2026) models the MLX runtime supports run on it by default on Apple silicon (<a href="https://github.com/ollama/ollama/releases/tag/v0.40.0">release notes</a>).</li>
+      <li><strong>Composable.</strong> It's built to sit behind other tools. Open WebUI, LangChain, whatever scripts you've got.</li>
+      <li><strong>A big user base.</strong> Ollama says more than 10 million developers use it every month (<a href="https://ollama.com/">ollama.com</a>).</li>
+    </ul>
 
     <h2>Other Ollama alternatives with a Mac app</h2>
     <p>If what you want from an Ollama alternative is a nicer app to chat in, four are worth a look on a Mac, mine included. Here is what each one's own site said on 16 December 2026:</p>
@@ -290,16 +287,16 @@
     <h2>Questions about Outlier vs Ollama</h2>
     <div class="faq">
       <div class="faq-item">
+        <h3>Is there an Ollama alternative with a nicer app for Mac?</h3>
+        <p>Yes. Outlier, LM Studio, Jan and Msty Studio are all desktop apps, and all four are free to start. On Mac, Outlier comes with six model tiers I picked and tested, sized to your Mac's memory, and adds a coding agent on Pro. LM Studio and Jan are free; Jan is open source. Msty Studio is the one of the four that still runs on Intel Macs.</p>
+      </div>
+      <div class="faq-item">
         <h3>What can Outlier do that Ollama doesn't?</h3>
         <p>Running a mixture-of-experts model bigger than your RAM at a usable speed. Outlier's paged MoE streaming runs Plus 397B on a 64 GB Mac by reading only the experts each token needs. llama.cpp, which Ollama grew out of, can memory-map a model bigger than RAM, but it then has to reread weights from disk as it goes, which is slow. The Plus speed on this page is our own test; we have no Ollama figure for that model.</p>
       </div>
       <div class="faq-item">
         <h3>Is Ollama better than Outlier for anything?</h3>
         <p>Yes. It is cross-platform, open source, free to run locally, and has a much larger model catalog. It is also a great scripting backend.</p>
-      </div>
-      <div class="faq-item">
-        <h3>What is a good Ollama alternative with a nicer app for Mac?</h3>
-        <p>Outlier, LM Studio, Jan and Msty Studio are all desktop apps, and all four are free to start. On Mac, Outlier comes with six model tiers I picked and tested, sized to your Mac's memory, and adds a coding agent on Pro. LM Studio and Jan are free; Jan is open source. Msty Studio is the one of the four that still runs on Intel Macs.</p>
       </div>
       <div class="faq-item">
         <h3>Can I use both Outlier and Ollama?</h3>
