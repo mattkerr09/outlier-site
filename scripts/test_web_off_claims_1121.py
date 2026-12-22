@@ -113,9 +113,9 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                                                    'Send a message to a downloaded local model in Chat or Code '
                                                    'mode without asking for a search or using other online tools; '
                                                    'Auto never starts Research with web search off.'],
- 'best/private-ai-no-cloud/index.html': ['On a Mac, Outlier is that server when you choose a downloaded local '
-                                         'model in Chat or Code mode without using online tools after setup; Auto '
-                                         'never starts Research with web search off.',
+ 'best/private-ai-no-cloud/index.html': ['Outlier keeps your chats on your Mac and off the internet when you use a '
+                                         'downloaded local model in Chat or Code mode without online tools. '
+                                         'Auto never starts Research with web search off.',
                                          'model downloads, the update check, the Pro licence check, web search '
                                          "when it is on or you ask for a search directly, and Pro's Research, "
                                          'which runs only with web search on.'],

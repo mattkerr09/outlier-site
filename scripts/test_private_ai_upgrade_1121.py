@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the private AI server additions and preserve the original article.
+"""Check the private chat answer and Mac capture and preserve the original article.
 
 Headings and article href counts are literals from the page before this edit.
 Download checks use source prefixes so a later release does not break the test.
@@ -18,6 +18,8 @@ from offer_source import offer_date
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
 EDIT_DATE = max(offer_date(), '2026-12-21')  # a price change moves it too; 2026-12-21: the first line now says where your words go; 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
+DESCRIPTION = ('Outlier keeps your chats on your Mac and off the internet when you use a downloaded '
+               'local model in Chat or Code mode without online tools.')
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",
@@ -54,7 +56,7 @@ ORIGINAL_FAQS = [
     'Is ChatGPT private?',
     'How do I verify an AI is really private?',
 ]
-NEW_H2 = 'Where a private AI server can run'
+NEW_H2 = 'What Outlier connected to on one Mac'
 NEW_FAQ = "Who can connect to Outlier's local AI server?"
 OFFLINE_CHECK = '/learn/check-an-ai-app-is-offline-on-mac/'
 
@@ -94,14 +96,13 @@ def check(html):
     title = text(blocks(html, 'title')[0])
     # 2026-12-18: retitled to the exact question people type (O8, Brave #17): the old title and H1 were
     # 'Private AI server on your Mac, with no cloud | Outlier' and 'A private AI server on your own Mac, with no cloud'.
-    # The descriptions keep the 'private AI server' wording.
     assert len(title) <= 60 and title == "Private AI chat app for Mac that doesn't send data to cloud"
     h1 = text(blocks(html, 'h1')[0])
     assert h1 == 'A private AI chat app for Mac that doesn\u2019t send your data to the cloud'
+    assert 'private ai server' not in html.lower()
     for key in ('description', 'og:description', 'twitter:description'):
         assert len(current.meta[key]) < 155
-        assert 'private ai server' in current.meta[key].lower()
-        assert current.meta[key].startswith('A private AI server runs ')
+        assert current.meta[key] == DESCRIPTION
     for key in ('og:title', 'twitter:title'):
         assert current.meta[key] == title
 
@@ -124,19 +125,13 @@ def check(html):
     # the direct answer is its first two sentences.
     answer = ' '.join(re.split(r'(?<=[.!?])\s+(?=[A-Z])', text(qa))[:2])
     assert len(answer.split()) <= 60, 'direct answer too long'
-    assert text(qa).startswith('A private AI server runs the model on hardware you control')
-    assert 'so prompts are not sent to an AI vendor' in text(qa)
+    assert answer == DESCRIPTION + ' Auto never starts Research with web search off.'
     assert 'never reach a vendor' not in html
 
     section = article.split(f'<h2>{NEW_H2}</h2>', 1)[1].split('<h2>', 1)[0]
     assert '4 November 2026 capture' in text(section), 'dated capture missing from the new section'
-    table = blocks(section, 'table')[0]
-    assert '<div class="table-scroll">' in section
-    assert [text(h) for h in blocks(table, 'th')] == [
-        'Where it runs', 'Who holds the hardware', 'Who can connect', 'How you check it',
-    ]
-    rows = blocks(blocks(table, 'tbody')[0], 'tr')
-    assert len(rows) == 4 and all(len(blocks(r, 'td')) == 4 for r in rows)
+    assert not blocks(section, 'table') and '<div class="table-scroll">' not in section
+    assert OFFLINE_CHECK in Markup(section).hrefs and 'known connection exceptions' in text(section)
     for phrase in ('127.0.0.1:8766', 'sampled 22 times', 'Sockets leaving the Mac: 0',
                    'past capture', 'web search off'):
         assert phrase in section
@@ -145,6 +140,7 @@ def check(html):
                for s in blocks(html, 'script') if 'application/ld+json' in s]
     structured_article = next(s for s in schemas if s.get('@type') == 'Article')
     assert structured_article['headline'] == h1
+    assert structured_article['description'] == DESCRIPTION
     assert structured_article['dateModified'] == EDIT_DATE
     assert f'Last updated {EDIT_DATE}' in html
     assert current.meta['last-modified'] == EDIT_DATE
@@ -167,7 +163,7 @@ def main():
     html = (ROOT / PAGE).read_text()
     check(html)
     assert_sitemap_lastmod(ROOT, "https://outlier.host/best/private-ai-no-cloud/")
-    print('PASS: private AI server additions, links, FAQ and dates')
+    print('PASS: private chat answer, Mac capture, links, FAQ and dates')
     for name, mutated, expected in [
         ('removed original h2', html.replace(f'<h2>{ORIGINAL_H2[0]}</h2>', '', 1),
          'Original h2 removed or changed'),

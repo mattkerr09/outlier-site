@@ -29,8 +29,7 @@ PAGES = (
 METHOD = "How this page compares them"
 DATE = "2026-11-20"
 # Later reviewed upgrades, pinned per page as literals (every other page keeps DATE and its table count):
-# best/private-ai-no-cloud/ was upgraded on 2026-11-21 and gained one table, "Where a private AI server
-# can run", whose first cells are listed here; its original rivals table must stay byte-identical.
+# 2026-12-21: best/private-ai-no-cloud/ dropped its hosting table. The original rivals table stays pinned.
 # 2026-11-24: four pages changed (Nano 92.6 at the data source, RED row 26; "unlock" out, rule 11).
 # 2026-12-17: five pages were re-read against their rivals' own pages on 2026-12-16 and their datelines moved to the
 # day that edit landed (REREAD_PAGES below). 2026-12-18: the AI-referral edit (promise sentence, price row, retitles) moved three of them again. best-ai-assistant keeps following the offer date once that passes 12-17.
@@ -38,12 +37,10 @@ PAGE_DATES = {"best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-
               "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-12-17",
               "best/free-local-ai-mac/index.html": max(offer_date(), "2026-12-18"), "best/local-llm-2026/index.html": "2026-12-17",
               "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-21"),
-              "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-17")}
-EXTRA_TABLES = {"best/private-ai-no-cloud/index.html": [
-    "Your Mac, using the local apps below",
-    "Your own GPU server",
-    "A rented single-tenant GPU",
-    "An enterprise platform in your own cloud account",
+              "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-21")}
+EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
+    # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
+    "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",
 ]}
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
 
@@ -294,11 +291,11 @@ class BestPagesUnranked(unittest.TestCase):
                     extra = [t for t in new_tables if [text(r[0]) for r in t] == EXTRA_TABLES[path]]
                     self.assertEqual(len(extra), 1, "the pinned extra table is missing or changed")
                     new_tables = [t for t in new_tables if t is not extra[0]]
+                if path == "best/private-ai-no-cloud/index.html":
                     tables = lambda raw: re.findall(r'<table\b.*?</table>', raw, re.S)
-                    kept = [t for t in tables(new_raw) if EXTRA_TABLES[path][0] not in t]
                     expected = reread_1216(base_text(path).replace("bundled agent + memory; Mac-only",
                                                                    "bundled agent + memory on Mac"), path)
-                    self.assertEqual(kept, tables(expected), "original rivals table changed")
+                    self.assertEqual(tables(new_raw), tables(expected), "original rivals table changed")
                 self.assertEqual(len(old_tables), len(new_tables))
                 for old, new in zip(old_tables, new_tables):
                     names = [text(row[0]) for row in new]
