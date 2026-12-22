@@ -221,10 +221,13 @@
       <tbody>
         <tr><th scope="row">8 GB</th><td>Nano (wants 6 GB)</td><td>None</td></tr>
         <tr><th scope="row">16 GB</th><td>Nano and Lite (Lite wants 12 GB)</td><td>Quick (needs 16 GB, better with 24 GB)</td></tr>
-        <tr><th scope="row">24 GB or more</th><td>Nano and Lite</td><td>Quick, Core and Vision (24 GB); Plus runs on a 64 GB machine</td></tr>
+        <tr><th scope="row">24 GB or more</th><td>Nano and Lite</td><td>Quick, Core and Vision (24 GB); Plus runs on a 64 GB machine with 209 GB of free disk</td></tr>
       </tbody>
     </table>
-    <p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=vs-mac-vs-pc-for-local-ai-fit-mac&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier-1.11.1022-arm64.dmg" rel="nofollow" aria-label="Download the free app for your Mac">Download free for Mac</a></p>
+    <div class="pbox" data-pbox="fit-mac">
+<p class="pbox-btns"><a class="pbox-dl" href="https://outlier.host/dl/outlier?src=vs-mac-vs-pc-for-local-ai-fit-mac&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier-1.11.1022-arm64.dmg" rel="nofollow" aria-label="Download the free app for your Mac">Download free for Mac</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=vs-mac-vs-pc-for-local-ai-fit" rel="nofollow" aria-label="Buy Pro, in the Mac fit check">Buy Pro</a></p>
+<p class="pbox-req">Nano and Lite are free. Outlier Pro<span data-pbox-regular>: $19.50 once</span>, 30-day refund.</p>
+</div>
     <figure style="margin:1rem 0">
       <img src="/shots/outlier-pick-model.webp" width="520" height="325" loading="lazy" decoding="async" style="max-width:100%;height:auto" alt="Outlier's first launch on a virtual machine: it detects an M1 Ultra with 8 GB of memory and suggests Outlier Nano, a 2.4 GB download">
       <figcaption>First launch reads your Mac and suggests a model. This shot is from a virtual machine given 8 GB.</figcaption>
@@ -232,7 +235,9 @@
 
     <h3>A Windows PC</h3>
     <p>Open Settings, then System, then About. You need Windows 10 22H2 or Windows 11, 64-bit, on a processor with AVX2. Outlier's Windows build runs Nano and Lite only, even with Pro. For larger models on a PC, llama.cpp, Ollama and LM Studio are the usual choices.</p>
-    <p>The free app for your PC is the Download for Windows button at the top of this page.</p>
+    <div class="pbox" data-pbox="fit-windows">
+<p class="pbox-btns"> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=vs-mac-vs-pc-for-local-ai-fit-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1022/Outlier_1.11.1022_x64-setup.exe" rel="nofollow" aria-label="Download the free app for your Windows PC">Download free for Windows</a></p>
+</div>
 
     <h2>One architectural difference drives everything else</h2>
     <p>A discrete GPU has its own memory: a fixed pool of VRAM on a very wide bus. Apple Silicon has one pool shared by CPU and GPU. MLX, Apple's framework, notes that its arrays live in shared memory and run on either device without a copy. On the PC the model has to fit in VRAM. Spill into system RAM over PCIe and generation collapses. On the Mac, "VRAM" is whatever you bought, minus what macOS is using. So there is no wall at 32 GB, but there is no 1,792 GB/s bus either.</p>

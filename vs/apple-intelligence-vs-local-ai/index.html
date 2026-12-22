@@ -166,7 +166,7 @@
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "Apple Intelligence vs local AI: what's the difference?", "item": "https://outlier.host/vs/apple-intelligence-vs-local-ai/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Apple Intelligence run on-device?", "acceptedAnswer": {"@type": "Answer", "text": "Some of it. Apple Intelligence runs lighter tasks on-device using Apple's on-device model, and routes heavier requests to Apple's Private Cloud Compute servers. So not every request stays on your Mac."}}, {"@type": "Question", "name": "Is Apple Intelligence private?", "acceptedAnswer": {"@type": "Answer", "text": "Apple designed it with privacy in mind: on-device requests never leave the device, and Private Cloud Compute is built to not retain your data. But heavier requests do leave the Mac for Apple's servers. A dedicated local-AI app can keep every request on the machine, even with Wi-Fi off."}}, {"@type": "Question", "name": "Can I use a bigger AI model than Apple Intelligence on my Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Apple Intelligence uses Apple's own compact models. A local-AI app like Outlier lets you run far larger open-weight models — its paged inference engine runs a 397B-parameter model on a 64 GB Mac, entirely on-device."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Apple Intelligence run on-device?", "acceptedAnswer": {"@type": "Answer", "text": "Some of it. Apple Intelligence runs lighter tasks on-device using Apple's on-device model, and routes heavier requests to Apple's Private Cloud Compute servers. So not every request stays on your Mac."}}, {"@type": "Question", "name": "Is Apple Intelligence private?", "acceptedAnswer": {"@type": "Answer", "text": "Apple designed it with privacy in mind: on-device requests never leave the device, and Private Cloud Compute is built to not retain your data. But heavier requests do leave the Mac for Apple's servers. A dedicated local-AI app can keep chats on the machine when you use no online tools, even with Wi-Fi off."}}, {"@type": "Question", "name": "Can I use a bigger AI model than Apple Intelligence on my Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Apple Intelligence uses Apple's own compact models. A local-AI app like Outlier lets you run far larger open-weight models — its paged inference engine runs a 397B-parameter model on a 64 GB Mac, entirely on-device."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
@@ -216,7 +216,7 @@
         <li><strong>Partly.</strong> Apple says that in many cases Apple Intelligence models run entirely on your Mac, and that it can use Apple's Private Cloud Compute servers for more complex requests. A local-AI app is one you install: you choose the model, and chats that use no online tool stay on the Mac.</li>
         <li>Apple Intelligence wins on convenience: it's free, baked into macOS, and wired into Mail, Notes, and Siri with nothing to install.</li>
         <li>A local-AI app wins on control and reach: pick the model, run it fully offline with Wi-Fi off, and run models far larger than Apple's, a 397B-parameter model on a 64 GB Mac.</li>
-        <li>They're different tools. Apple Intelligence is built into the OS: writing help, summaries, and Siri AI, a chat assistant in beta on macOS 27. An app like Outlier adds a coding agent and deep research, and keeps every request on the Mac.</li>
+        <li>They're different tools. Apple Intelligence is built into the OS: writing help, summaries, and Siri AI, a chat assistant in beta on macOS 27. An app like Outlier adds a coding agent and deep research, and keeps chats on the Mac when you use no online tools.</li>
       </ul>
     </div>
 <div class="pbox" data-pbox="answer">
@@ -240,10 +240,10 @@
         <tr><th scope="row">Other features</th><td>Not stated one by one on those pages</td></tr>
       </tbody>
     </table>
-    <p>To see what your own Mac sent to Private Cloud Compute, open System Settings, then Privacy &amp; Security, and click Apple Intelligence Report (<a href="https://support.apple.com/guide/mac-help/apple-intelligence-and-privacy-mchlfc0d4779/mac">Apple's steps</a>).</p>
+    <p>To see what your own Mac sent to Private Cloud Compute, open System Settings, then Privacy &amp; Security, and click Apple Intelligence Report and choose the last 15 minutes or 7 days (<a href="https://support.apple.com/guide/mac-help/apple-intelligence-and-privacy-mchlfc0d4779/mac">Apple's steps</a>). The report may be empty if nothing was sent in that time.</p>
 
     <h2 id="our-capture">What we measured on our own app</h2>
-    <p>On November 4, 2026, we listed the network sockets held by the Outlier engine (version 1.11.992) while its Core model was answering with web search off. We sampled 22 times over a 24 second answer. Every socket was 127.0.0.1, the Mac itself, and we found none leaving it. This covers the engine during that answer, not the whole app: Outlier's update and licence checks are listed on its <a href="/privacy.html">privacy page</a>. The command and output are on the <a href="/">home page</a>.</p>
+    <p>On November 4, 2026, we listed the network sockets held by the Outlier engine (version 1.11.992) while its Core model was answering with web search off. We sampled 22 times over a 24-second answer. Every socket was 127.0.0.1, the Mac itself, and we found none leaving it. This covers the engine during that answer, not the whole app: the app's other connections, such as updates and license checks, are listed on its <a href="/privacy.html">privacy page</a>. The command and output are on the <a href="/">home page</a>.</p>
 
     <h2>What each one is</h2>
     <p><strong>Apple Intelligence</strong> is Apple's set of AI features built into macOS and iOS. It powers Writing Tools (rewrite, proofread, summarize), notification and mail summaries, image features, and a more capable Siri. It runs on Apple Silicon, it's free with a recent OS, and there's nothing to download or set up. Architecturally, Apple Intelligence runs lighter tasks on-device with Apple's own compact model and routes heavier requests to Apple's Private Cloud Compute servers: Apple-run hardware designed so your data isn't retained. The model is Apple's, and you use what Apple exposes through the system.</p>
@@ -251,7 +251,7 @@
 
     <h2>The honest contrast</h2>
     <p>This isn't a "which is smarter" question: it's a "which job" question. Apple Intelligence is built for the quick, in-context stuff: tidy up this email, summarize this thread, ask Siri to do a thing. It's right there, it's free, and most people will never need to think about it. That convenience is real.</p>
-    <p>Where a local-AI app pulls ahead is control and capability. With Apple Intelligence, the model is Apple's, the feature set is what Apple ships, and some requests leave the device for Private Cloud Compute. With a dedicated app, you pick the model, every request can stay on the Mac, and you can run models in a weight class Apple's compact on-device model doesn't reach. <a href="https://outlier.host/learn/own-your-ai/">Owning the model</a> instead of renting access to one is the whole point.</p>
+    <p>Where a local-AI app pulls ahead is control and capability. With Apple Intelligence, the model is Apple's, the feature set is what Apple ships, and some requests leave the device for Private Cloud Compute. With a dedicated app, you pick the model, chats stay on the Mac when you use no online tools, and you can run models in a weight class Apple's compact on-device model doesn't reach. <a href="https://outlier.host/learn/own-your-ai/">Owning the model</a> instead of renting access to one is the whole point.</p>
 
     <h2>Apple Intelligence vs local AI: the comparison</h2>
     <table>
@@ -269,7 +269,7 @@
 
     <h2>So which one should you use?</h2>
     <p>For most people the answer is both: they barely overlap. Keep Apple Intelligence on for the in-line writing help and Siri; it's free and already there. Reach for a local-AI app when the job is bigger than "rewrite this paragraph": you want a specific model, you need the work to never leave your Mac (legal drafts, client files, source code), or you want a coding agent and research Apple doesn't put in the OS.</p>
-    <p>The privacy line matters most for sensitive work. Apple designed Apple Intelligence carefully, but its heavier requests still travel to Apple's servers. A local app that runs entirely on-device means the question never leaves the room, which is exactly <a href="https://outlier.host/learn/why-local-ai-keeps-code-private/">why people keep code and confidential work on a local model</a>. Files on your disk don't have a terms-of-service page.</p>
+    <p>The privacy line matters most for sensitive work. Apple designed Apple Intelligence carefully, but its heavier requests still travel to Apple's servers. A local app that runs entirely on-device means a chat that uses no online tool stays on the Mac, which is exactly <a href="https://outlier.host/learn/why-local-ai-keeps-code-private/">why people keep code and confidential work on a local model</a>. Files on your disk don't have a terms-of-service page.</p>
 
     <div class="receipts">
       <span class="qa-label">Receipts</span>
@@ -283,11 +283,11 @@
     <div class="faq">
       <div class="faq-item">
         <h3>Does Apple Intelligence run on-device?</h3>
-        <p>Some of it. Apple Intelligence runs lighter tasks on-device using Apple's own compact model, and routes heavier requests to Apple's Private Cloud Compute servers. So not every request stays on your Mac. A dedicated local-AI app can keep every request on the machine, even with Wi-Fi off.</p>
+        <p>Some of it. Apple Intelligence runs lighter tasks on-device using Apple's own compact model, and routes heavier requests to Apple's Private Cloud Compute servers. So not every request stays on your Mac. A dedicated local-AI app can keep chats on the machine when you use no online tools, even with Wi-Fi off.</p>
       </div>
       <div class="faq-item">
         <h3>Is Apple Intelligence private?</h3>
-        <p>Apple designed it with privacy in mind: on-device requests never leave the device, and Private Cloud Compute is built so your data isn't retained. But heavier requests do leave the Mac for Apple's servers. If you need a guarantee that nothing leaves the machine (for legal, health, or source-code work) a local-AI app that runs fully on-device gives you that.</p>
+        <p>Apple designed it with privacy in mind: on-device requests never leave the device, and Private Cloud Compute is built so your data isn't retained. But heavier requests do leave the Mac for Apple's servers. For legal, health or source-code work, a local-AI app used with its online tools off keeps your chats on the machine.</p>
       </div>
       <div class="faq-item">
         <h3>Can I use a bigger AI model than Apple Intelligence on my Mac?</h3>
