@@ -17,6 +17,9 @@ from urllib.parse import urlsplit
 # Retired the O4, O9 and O10 measured-answer job's old-base scope and byte pins:
 # later reviewed sitewide edits make those byte pins wrong.
 ROOT = Path(__file__).resolve().parent.parent
+
+from phone_send_top import BLOCKS
+
 PAGES = (
     "how-to/run-qwen-locally-mac/index.html",
     "how-to/run-ai-on-16gb-mac/index.html",
@@ -84,6 +87,8 @@ def check_answer(raw, required_sources=()):
     # The Download strip above the answer (data-pbox="top") is product chrome, not prose a reader must get through.
     before_answer = re.sub(r'<div class="pbox" data-pbox="top">.*?</div>', "",
                            raw[raw.index("<article>"):quick.start()], flags=re.S)
+    # The phone order of 2026-12-22: a hidden Send button only a phone sees (scripts/phone_send_top.py), not prose either.
+    before_answer = BLOCKS.sub("", before_answer)
     assert len(visible(before_answer).text.split()) < 70, \
         "too much prose before the answer"
     paragraphs = re.findall(r"<p>(.*?)</p>", quick.group(), re.S)

@@ -29,7 +29,8 @@ BLOCK = set("address article aside blockquote br caption dd details div dl dt fi
 CHROME_TAGS = {"head", "title", "script", "style", "template", "nav", "header", "footer"}
 # Shared blocks also occur inside articles and in older layouts without a footer tag.
 CHROME_CLASSES = {"byline", "byline-row", "crumb", "crumbs", "cta", "cta-band", "foot", "kc-sale",
-                  "phone-link", "related", "sale-bar", "sublist", "subscribe-strip", "updated-pill"}
+                  # "phone-send-top": the phone order of 2026-12-22, a button only a phone sees (scripts/phone_send_top.py).
+                  "phone-link", "phone-send-top", "related", "sale-bar", "sublist", "subscribe-strip", "updated-pill"}
 SALE_ATTRS = {"data-founding", "data-hero-sale", "data-lt-offer", "data-pbox-founding",
               "data-pbox-sale-button", "data-sale-bar"}
 OFFER_PAGES = {"pricing/index.html", "download/index.html"}

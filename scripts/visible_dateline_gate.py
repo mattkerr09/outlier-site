@@ -126,9 +126,10 @@ def article_text_of(s: str) -> str:
 _INARTICLE_CHROME_RE = re.compile(
     # 2026-09-29: "pbox" — the product box (scripts/product_box.py), a Download/Buy block like
     # the cta: furniture repeated on every page, never content, so it never dates a page.
+    # 2026-12-22: "phone-send-top" — the phone order's Send button (scripts/phone_send_top.py), furniture like the pbox.
     # 2026-11-03: "byline-row" — who wrote it and when. Changing the author line from "Outlier · solo-built in Grand
     # Rapids" to "Matt Kerr · Outlier" on 90 pages is not a content update and must not date them (WHAT-WORKS 11-02).
-    r'<div class="(?:related|cta|crumb|crumbs|foot|pbox|byline-row)"[^>]*>.*?</div>|<p class="byline-row"[^>]*>.*?</p>', re.S | re.I)
+    r'<div class="(?:related|cta|crumb|crumbs|foot|pbox|byline-row|phone-send-top)"[^>]*>.*?</div>|<p class="byline-row"[^>]*>.*?</p>', re.S | re.I)
 
 
 #: Version strings and datelines are CHURN, not content — and they live INSIDE the
@@ -156,9 +157,14 @@ def has_article(s: str) -> bool:
 _DOWNLOAD_STRIP = re.compile(r'<div class="pbox" data-pbox="top">.*?</div>', re.S)
 
 
+#: The phone order of 2026-12-22 put a Send button under the byline (scripts/phone_send_top.py). Chrome too: left in, it
+#: would sit between "Last updated ..." and "Quick answer", the same way the strip did.
+_PHONE_SEND = re.compile(r'<div class="phone-send-top"[^>]*>.*?</div>', re.S)
+
+
 def visible_text(path: str) -> str:
     raw = open(path, encoding="utf-8", errors="replace").read()
-    return visible_text_of(_DOWNLOAD_STRIP.sub("", raw))
+    return visible_text_of(_PHONE_SEND.sub("", _DOWNLOAD_STRIP.sub("", raw)))
 
 
 def changed_body_text(diff: str) -> bool:

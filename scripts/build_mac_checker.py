@@ -324,7 +324,8 @@ def main(date):
 </script>
 {tail}"""
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page, encoding="utf-8")
+    from phone_send_top import emit  # the phone order of 2026-12-22
+    OUT.write_text(emit(page, OUT.relative_to(ROOT).as_posix()), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} · {len(data['macs'])} Macs · answer: {answer}")
 
 
