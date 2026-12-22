@@ -74,7 +74,15 @@ def test_the_strip_buttons_count_under_their_own_tags_and_name_the_right_install
             assert "Free to start on Mac and Windows" in block and "Windows: 10 22H2 or 11" in block, name
         else:
             assert not win and "Free to start on Mac</p>" in block, name
-        assert "$" not in block and "Buy" not in block, f"{name}: the strip names no price and no Buy button"
+        assert "$" not in block, f"{name}: the strip names no price"
+        # CEO 2026-12-22 (launch/ORG/AUDIT/2026-12-22-buying-path-pass2.md): Buy sat 1,652 px and 1,834 px down a phone on the two
+        # pages most visitors land on. Those two strips carry one Buy link and the Windows line; every other strip still has none.
+        if name in top_download.BUY_PAGES:
+            assert re.findall(r'<a class="pbox-buy" href="([^"]+)" rel="nofollow" aria-label="Buy Pro, at the top of the page">Buy Pro</a>', block) \
+                == [f"{top_download.BUY_WORKER}?src={top_download.src(name, '-top-buy')}"], name
+            assert block.count("<a ") == 3 and block.count(top_download.WINDOWS_LINE) == 2, name
+        else:
+            assert "Buy" not in block, f"{name}: the strip has no Buy button"
 
 
 def test_the_windows_button_in_the_strip_has_the_shape_the_release_tools_look_for():
@@ -210,7 +218,7 @@ def test_the_strip_removes_itself_on_a_touch_device_before_it_paints():
         block = top_download.BLOCK.search(text).group(0)
         # 18 Dec (CEO): the four top pages swap the strip on a phone instead of removing it; the other pages still remove it.
         windows_on = windows_switch.live_installer_url(ROOT / windows_switch.RECORD) is not None
-        want = top_download.phone_swap(windows_on) if rel in top_download.PLAIN_PAGES else top_download.PHONE_OFF
+        want = top_download.phone_swap(windows_on, rel in top_download.BUY_PAGES) if rel in top_download.PLAIN_PAGES else top_download.PHONE_OFF
         assert block.count("<script>") == 1 and want in block, rel
         assert (top_download.PHONE_OFF in block) == (rel not in top_download.PLAIN_PAGES), rel
         assert block.rstrip().endswith("</script>\n</div>"), rel
@@ -297,9 +305,35 @@ def test_the_top_pages_keep_a_phone_strip_that_names_only_live_platforms_and_sen
     assert swap_harness(IPHONE, 5, top_download.phone_swap(True), paragraphs=False)["removed"] == 1
 
 
+@pytest.mark.skipif(NODE is None, reason="needs node")
+def test_the_two_buy_pages_put_buy_first_on_a_phone_and_keep_the_send_link():
+    """CEO 2026-12-22: on a phone Buy leads the strip, full width, then the link the visitor sends to their computer."""
+    harness = r"""
+const buy = {name: 'buy', style: {}}, sent = {name: 'send', style: {}, setAttribute() {}};
+let kept = ['mac', 'windows', buy], req = '';
+const row = {set textContent(v) { kept = []; }, appendChild(c) { kept.push(c); }, querySelector: (s) => s === '.pbox-buy' ? __BUY__ : null};
+const strip = {parentNode: {removeChild() { kept = null; }},
+  querySelector: (s) => s === '.pbox-btns' ? row : s === '.pbox-req' ? {set textContent(v) { req = v; }} : {}};
+global.document = {currentScript: {parentNode: strip}, createElement: () => sent};
+Object.defineProperty(global, 'navigator', {value: {userAgent: 'iPhone', maxTouchPoints: 5}, configurable: true});
+__SCRIPT__
+console.log(JSON.stringify({kept: kept.map((c) => c.name), css: [buy.style.cssText, sent.style.cssText], req}));
+"""
+    def phone(on, buy="buy"):
+        code = harness.replace("__SCRIPT__", top_download.phone_swap(on, True)).replace("__BUY__", buy)
+        out = subprocess.run([NODE, "-e", code], capture_output=True, text=True, timeout=60)
+        assert out.returncode == 0, out.stderr[-600:]
+        return json.loads(out.stdout)
+    on, off = phone(True), phone(False)
+    assert on["kept"] == off["kept"] == ["buy", "send"]
+    assert on["css"][0] == on["css"][1] and "width:100%" in on["css"][0] and "min-height:44px" in on["css"][0]
+    assert on["req"].endswith(top_download.WINDOWS_LINE) and "Windows" not in off["req"]
+    assert phone(True, "null")["kept"] == ["send"], "a strip without a Buy link still offers the send link"
+
+
 def test_only_the_four_top_pages_swap_and_the_other_strips_still_remove_themselves_on_a_phone():
-    swapped = {rel for rel in pages() if top_download.phone_swap(True) in (ROOT / rel).read_text(encoding="utf-8")
-               or top_download.phone_swap(False) in (ROOT / rel).read_text(encoding="utf-8")}
+    swapped = {rel for rel in pages() if any(top_download.phone_swap(on, rel in top_download.BUY_PAGES)
+                                             in (ROOT / rel).read_text(encoding="utf-8") for on in (True, False))}
     assert swapped == set(top_download.PLAIN_PAGES), swapped ^ set(top_download.PLAIN_PAGES)
     for rel in top_download.PLAIN_PAGES:
         text = (ROOT / rel).read_text(encoding="utf-8")

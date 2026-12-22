@@ -161,7 +161,9 @@ def test_home_has_only_one_hero_offer():
     # line above the card still says free, M1 or newer and macOS 15+.
     assert re.search(
         r'<div class="cta-row hero-top-cta">\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
-        + re.escape(tag + markup) + r'</a>\s*<p class="hero-fund">',
+        # 22 Dec 2026 (CEO): one line that only Windows visitors see may sit between Buy and the funding line.
+        + re.escape(tag + markup) + r'</a>\s*'
+        + r'(?:<p class="hero-fund" data-win-pro hidden>[^<]*</p>\s*<script>[^<]*</script>\s*)?' + r'<p class="hero-fund">',
         hero(page), re.S,
     )
     assert re.search(r'<div class="hero-more">\s*<p class="hero-fits">[^<]*no account[^<]*</p>', hero(page))

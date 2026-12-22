@@ -163,7 +163,10 @@ def test_download_is_first_and_big_and_buy_is_second():
 
 def has_fund(page):
     h = hero(page)
-    near_buy = re.search(r'data-buy="hero".*?</a>\s*<p class="hero-fund">' + re.escape(FUND) + r"</p>", row(page), re.S)
+    # 22 Dec 2026 (CEO): one line that only Windows visitors see may sit between Buy and the funding line.
+    near_buy = re.search(r'data-buy="hero".*?</a>\s*'
+                         r'(?:<p class="hero-fund" data-win-pro hidden>[^<]*</p>\s*<script>[^<]*</script>\s*)?'
+                         r'<p class="hero-fund">' + re.escape(FUND) + r"</p>", row(page), re.S)
     sub = re.search(r'<p class="sub[^"]*">(.*?)</p>', h, re.S)
     plain = re.sub(r"\s+", " ", FUND)
     return bool(near_buy and sub and plain in sub[1] and re.search(r"\.hero-after,\.hero-who,\.hero-fund\{", page))

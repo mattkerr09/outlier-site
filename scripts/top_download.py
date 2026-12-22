@@ -46,6 +46,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from windows_buy_line import LINE as WINDOWS_LINE  # noqa: E402
 from wrap_counting_links import DL_WORKER  # noqa: E402
 
 #: The hub keeps 60 characters of a tag (product_box.SRC_MAX); the page part is shortened, never the suffix.
@@ -70,6 +71,10 @@ PLAIN_PAGES = frozenset({
     "vs/mac-vs-pc-for-local-ai/index.html",
     "vs/mac-vs-nvidia-gpu-local-ai/index.html",
 })
+#: The two pages where most visitors land also carry one Buy link in the strip, first on a phone (CEO, 2026-12-22). It names no
+#: price, so the sale and the price carriers stay in the answer box below.
+BUY_PAGES = frozenset({"learn/what-is-127-0-0-1-8766/index.html", "vs/mac-vs-pc-for-local-ai/index.html"})
+BUY_WORKER = "https://outlier.host/buy/outlier"
 PLAIN_MAC = "Free: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both)."
 PLAIN_BOTH = PLAIN_MAC[:-1] + ". Windows: 10 22H2 or 11, 64-bit with AVX2."
 #: A phone or tablet can install neither build, and the strip would push the Quick answer down a screen on a page whose
@@ -102,8 +107,12 @@ def phone_lines(windows_on: bool) -> tuple[str, str]:
     return "Free for Mac, no account", "Installs on a Mac (M1 or newer, macOS 15 or later), not on a phone."
 
 
-def phone_swap(windows_on: bool) -> str:
+def phone_swap(windows_on: bool, buy: bool = False) -> str:
     label, req = phone_lines(windows_on)
+    if buy and windows_on:
+        req += " " + WINDOWS_LINE
+    keep = "var y=b.querySelector('.pbox-buy');if(y)y.style.cssText=a.style.cssText;" if buy else ""
+    put = "if(y)b.appendChild(y);" if buy else ""
     return (
         "(function(){var u=navigator.userAgent||'';"
         "if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){"
@@ -115,14 +124,14 @@ def phone_swap(windows_on: bool) -> str:
         f"a.href='mailto:?subject='+encodeURIComponent({json.dumps(PHONE_SUBJECT)})+'&body='+encodeURIComponent("
         f"{json.dumps(PHONE_TEXT)}+'\\n\\n'+{json.dumps(PHONE_URL)});"
         "a.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:44px;padding:.7rem 1rem;text-align:center';"
-        f"a.textContent={json.dumps(PHONE_BUTTON)};b.textContent='';b.appendChild(a);"
+        f"a.textContent={json.dumps(PHONE_BUTTON)};{keep}b.textContent='';{put}b.appendChild(a);"
         "}})();"
     )
 
 
 def phone_script(rel: str, windows_on: bool) -> str:
     """What the strip's one inline script does on a phone: swap on the top pages, remove everywhere else."""
-    return phone_swap(windows_on) if rel in PLAIN_PAGES else PHONE_OFF
+    return phone_swap(windows_on, rel in BUY_PAGES) if rel in PLAIN_PAGES else PHONE_OFF
 
 
 def page_tag(rel: str) -> str:
@@ -208,6 +217,11 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
         req = PBOX[2][1].strip()      # "Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, ..."
         if rel in PLAIN_PAGES:
             req = PLAIN_BOTH
+    if rel in BUY_PAGES:
+        buttons += (f' <a class="pbox-buy" href="{BUY_WORKER}?src={src(rel, "-top-buy")}" rel="nofollow" '
+                    f'aria-label="Buy Pro, {PLACE}">Buy Pro</a>')
+        if windows_url is not None:
+            req += " " + WINDOWS_LINE
     return (
         '<div class="pbox" data-pbox="top">\n'
         f'<p class="pbox-price">{label}</p>\n'

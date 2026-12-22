@@ -31,6 +31,11 @@ MAC_LINK_HELPER = """<script>
 })();
 </script>""".replace("{version}", MAC_VERSION)
 
+HERO_FUND = '        <p class="hero-fund">Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>\n'
+# CEO, 2026-12-22: a Windows visitor reads what Pro adds there right under Buy. Each feature works on Windows in the app's code.
+HERO_WINDOWS_PRO = """        <p class="hero-fund" data-win-pro hidden>On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac.</p>
+        <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-win-pro]").hidden=false;</script>
+"""
 HOME_WAITLIST_NOTE = """      <!-- Show the waiting list link only on Windows and leave out a release date. -->
       <p class="win-link" hidden>On Windows? A Windows version is in testing. <a href="#windows">Get one email when it&rsquo;s ready</a>.</p>"""
 HOME_WAITLIST = """<!-- Windows waiting list. Renders into this div; the script does nothing if it
@@ -76,6 +81,7 @@ EDITS = {
          '"operatingSystem": "macOS 15+ (Apple Silicon), Windows 10 22H2 or Windows 11 (64-bit, AVX2)"'),
         ('"processorRequirements": "Apple Silicon (M1 or later)"',
          '"processorRequirements": "Mac: Apple Silicon (M1 or later). Windows: 64-bit x86 with AVX2."'),
+        (HERO_FUND, HERO_WINDOWS_PRO + HERO_FUND),
         (HOME_WAITLIST_NOTE,
          '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + WINDOWS_LINE + '</p>'),
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),

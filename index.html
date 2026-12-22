@@ -235,6 +235,8 @@
       .hero-intro > .trust,.hero-intro > .phone-link,.hero-intro > .win-link{order:1;}
     }
     .hero-intro{display:contents;}
+    /* Below 1200px this line follows the links under the buttons, so it needs room above it. */
+    @media (max-width:1199px){.hero .wrap > .future-line{margin-top:1.25rem;}}
     .hero-intro > h1{order:1;}
     .hero .wrap > .hero-more{order:3;margin-top:1.6rem;}
     .hero-details{margin:.65rem 0 0;color:var(--text-mid);}
@@ -250,6 +252,12 @@
        are small chips, not a third ask. */
     .hero-download{padding:1.05rem 2.1rem;font-size:1.2rem;min-height:3.6rem;}
     .hero-fund{color:var(--text);font-weight:500;}
+    /* A phone or tablet cannot install either build: Buy leads there, and the Mac link goes to their computer by email. */
+    @media (hover:none) and (pointer:coarse){
+      .hero-top-cta .hero-download{display:none;}
+      .hero-top-cta [data-buy="hero"]{max-width:none;width:100%;padding:1.05rem 1.5rem;font-size:1.1rem;min-height:3.6rem;
+        background:var(--grad-btn);color:#fff;border-color:transparent;}
+    }
     .hero-jobs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:.5rem;margin:.15rem 0 0;}
     .hero-job{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 1rem;border:1px solid var(--border-lit);
       border-radius:999px;background:rgba(255,255,255,.045);color:var(--text);font-size:.95rem;font-weight:600;line-height:1.2;}
@@ -1179,6 +1187,8 @@
           Download for Mac
         </a>
         <a class="btn btn-ghost" data-buy="hero" href="https://outlier.host/buy/outlier?src=home-hero" rel="noopener noreferrer nofollow"><span class="btn-label">Buy Outlier Pro<span data-sale-offer>, 50% off, $19.50 until December 24</span></span></a>
+        <p class="hero-fund" data-win-pro hidden>On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac.</p>
+        <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-win-pro]").hidden=false;</script>
         <p class="hero-fund">Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
         <nav class="hero-jobs" aria-label="Start with the job you need Outlier for">
           <a class="hero-job" data-job="private-ai-on-my-mac" href="/best/private-ai-no-cloud/">Private AI on my Mac</a>
