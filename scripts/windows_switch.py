@@ -88,11 +88,11 @@ EDITS = {
          '"processorRequirements": "Mac: Apple Silicon (M1 or later). Windows: 64-bit x86 with AVX2."'),
         (HERO_FUND, HERO_WINDOWS_PRO + HERO_FUND),
         (HOME_WAITLIST_NOTE,
-         '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + HERO_WINDOWS_RUNS + '</p>' + MAC_VISITOR),
+         '      ' + MAC_VISITOR + '\n      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + HERO_WINDOWS_RUNS + '</p>'),
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),
         (f'<p class="hw-foot reveal">{MAC_REQ}</p>',
          f'<p class="hw-foot reveal">Mac: {MAC_REQ}</p>\n'
-         f'    <p class="hw-foot reveal"><strong>Windows</strong> · {WINDOWS_REQ} Only Nano and Lite are available, even with Pro.</p>'),
+         f'    <p class="hw-foot reveal"><strong>Windows</strong> · {WINDOWS_REQ} <span data-not-mac>Only Nano and Lite are available, even with Pro.</span></p>'),
         (HOME_COMPARE_MAC.format(tier="Free"), HOME_COMPARE_WINDOWS.format(tier="Free")),
         (HOME_COMPARE_MAC.format(tier="Pro"), HOME_COMPARE_WINDOWS.format(tier="Pro")),
         ("[data-buy], a[href*", "[data-buy], [data-windows-download], a[href*"),

@@ -33,8 +33,8 @@ SHOTS = (
      "Outlier downloading its AI model once, with a progress bar and time left", "Download once"),
 )
 CAPTION = (
-    "Real screens: Outlier 1.11.1020 on a clean macOS 15.7.7 virtual machine, "
-    "from our first-use test on 7 Dec 2026."
+    # CEO, 2026-12-22: one plain line on what the pictures show, no test notes.
+    "Real screens from the app: open it, pick a model, download it once."
 )
 
 
