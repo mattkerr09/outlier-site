@@ -146,23 +146,10 @@ def test_home_lead_and_jsonld_disclose_same_egress():
 
 
 def test_policy_has_dated_change_note():
-    note = block(r'<p class="updated">(Changed 2026-12-10: .*?)</p>', read("privacy.html"))
+    note = block(r'<p class="updated">(Updated 2026-12-10: .*?)</p>', read("privacy.html"))
     assert visible_text(note) == " ".join((
-        "Changed 2026-12-10:",
-        "We removed the promise that Outlier only reads files you mount, attach or grant access to. We "
-        "also removed two claims about the agent with web search off. One said it has no web search, "
-        "web pages or web-connected tools. The other said an approved command can reach the internet "
-        "and nothing else on your Mac. The Privacy Ledger entry now points to the list in Settings. We "
-        "removed the claims that we keep it by hand from the app’s network calls and that a test checks "
-        "it against the hosts in the app’s code. The font section now says the Mac app uses fonts from "
-        "the app or your computer. We removed the claims that the app never requested fonts from the "
-        "three hosts listed there and that the shipping app contained no reference to them.",
-        "We now say that keeping local chats on your Mac also depends on leaving optional online tools "
-        "off, and that sharing can send answers from local models. We removed the word “forever” from "
-        "the model download section. We added local crash and bug report details and the Help & "
-        "Diagnostics report code. The old wording said we did not log prompts, answers or questions. We "
-        "now say usage counts stay on your Mac and the app sends no usage reports or inference "
-        "telemetry.",
+        # 2026-12-22: the two "we removed the claims" paragraphs became one sentence (owner's wording pass).
+        "Updated 2026-12-10: we made this page more exact about what goes online and when.",
         "The old licence text said activation sent a device name and the key went to one vendor only. "
         "Before 1.11.1018, the activation label used the computer’s host name. Since 1.11.1018, the Mac "
         "label starts with “outlier · Mac · ” followed by the first eight characters of the install ID, "

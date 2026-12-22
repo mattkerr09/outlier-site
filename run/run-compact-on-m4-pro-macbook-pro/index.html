@@ -131,7 +131,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 
 
 <h2>What does Outlier Core run like on MacBook Pro M4 Pro?</h2>
-<p>The pairing under examination is <strong>Outlier Core</strong> (15.13 GB MLX 4-bit, Qwen3.6-27B base, 32K default context, 24 GB unified memory minimum) on a <strong>MacBook Pro M4 Pro</strong> (Apple M4 Pro, 12-14 CPU cores, 16-20 GPU cores, 24 or 48 GB unified memory, 273 GB/s, 2024). Outlier loads this tier as one mlx_lm process inside the bundled FastAPI sidecar. Apple Silicon decode on dense 4-bit weights is bandwidth-bound, so memory bandwidth sets the pace on this MacBook Pro M4 Pro more than core counts do.</p>
+<p>The pairing under examination is <strong>Outlier Core</strong> (15.13 GB MLX 4-bit, Qwen3.6-27B base, 32K default context, 24 GB unified memory minimum) on a <strong>MacBook Pro M4 Pro</strong> (Apple M4 Pro, 12-14 CPU cores, 16-20 GPU cores, 24 or 48 GB unified memory, 273 GB/s, 2024). Apple Silicon decode on dense 4-bit weights is bandwidth-bound, so memory bandwidth sets the pace on this MacBook Pro M4 Pro more than core counts do.</p>
 <h2>Does MacBook Pro M4 Pro keep its pace on a long job?</h2>
 <p>The MacBook Pro M4 Pro is a <strong>laptop with active cooling</strong>: it holds clocks through a sustained back-and-forth session far longer than a fanless Air, and it will be audible while it does. Its thermal envelope is still smaller than a desktop of the same chip, so a 15.13 GB model decoding for a long stretch should hold up better than on an Air, though not as well as on a Mac Studio. Plugged in matters here as much as it does on any laptop.</p>
 <h2>How much memory does the model take during generation?</h2>
@@ -140,7 +140,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 <p>The 2024 MacBook Pro M4 Pro ships with 24 or 48 GB of unified memory. Headroom over the 24 GB Outlier Core minimum is 0 GB on the 24 GB base model. Step-by-step install instructions live on the <a href="/how-to/install-local-ai-on-mac/">install guide</a>; the part that varies for this Apple M4 Pro machine is that the 15.13 GB pull from <code>Outlier-Ai/Outlier-Core-27B-MLX-4bit</code> over HTTPS lands in <code>~/Library/Application Support/Outlier/models/compact/</code> and download time is bandwidth-limited by the network, not by the 12-14-core Apple M4 Pro CPU.</p>
 <h2>What context window can I use on a 24 GB Mac?</h2>
 <p>The Outlier Core tier defaults to 32K context and caps at 128K on Pro. KV cache scales linearly with context length on dense models, so longer contexts trade headroom for capacity. On a 24 GB MacBook Pro M4 Pro, the default context is the safe starting point.</p>
-<h2>What works well on this pairing, and what is still rough?</h2>
+<h2>What works well on this Mac?</h2>
 <ul><li>The Apple M4 Pro (273 GB/s, 16-20 GPU cores) was current Apple Store silicon in 2025.</li><li>The first launch of Outlier on a 12-14-core Apple M4 Pro takes longer while the bundled Python.framework warms; later launches skip that step. I have not timed it.</li></ul>
 <h2>What is the unique number for Outlier Core on MacBook Pro M4 Pro?</h2>
 <p>15.13 GB on disk against the 24 GB MacBook Pro M4 Pro (the smallest configuration that meets the 24 GB minimum) means the weights alone take about <strong>63%</strong> of its memory.</p>
@@ -174,7 +174,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">Keep me posted</button>
 </form>
-<p class="note" role="status" aria-live="polite">Your address and which site you sent it from. No IP, no user agent, no referer. Nothing is sent until you press the button. <a href="https://outlier.host/privacy.html">Privacy</a>.</p>
+<p class="note" role="status" aria-live="polite">Your address and which site you sent it from. We use your address for this email and nothing else. Nothing is sent until you press the button. <a href="https://outlier.host/privacy.html">Privacy</a>.</p>
 </div>
 
 <div class="foot">

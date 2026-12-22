@@ -20,7 +20,8 @@ from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sal
 ROOT = Path(__file__).resolve().parents[1]
 SALE = "Black Friday sale: $16.99 once through December 2. Then $39"
 BUNDLE = "Black Friday sale: $34.99 once through December 2. Then $79"
-CORRECTION = ('Both removed. Outlier has one price, paid once: <strong>$39 once</strong>; '
+# 2026-12-22: the internal "Corrected ... Both removed." note came off the page; the price sentence stays.
+CORRECTION = ('Outlier has one price, paid once: <strong>$39 once</strong>; '
               'the Black Friday sale lowers it through December 2.')
 PRICE_QUESTION = "What happens after December 2?"
 PRICE_ANSWER = "The Black Friday sale ends. From December 3, Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."

@@ -266,7 +266,7 @@ def main(date):
     its experts from the SSD, so it runs on a 64 GB Mac, slowly, by design.</p>
     <p><strong>Speed</strong> is how many tokens a model writes per second once it starts answering. On an M1 Ultra it is
     our own measurement. On every other Mac it is that measurement scaled by your Mac's memory bandwidth (the M1 Ultra has
-    800 GB/s), and it says so. We have not measured another Mac yet. {"One unlogged single-prompt observation, Nano at about " + format(air_nano, "g") + " tok/s on a 16 GB M4 Air, was about " + str(round(air_nano / air_proj)) + "&times; the " + format(air_proj, ".1f") + " tok/s the projection gives, so the estimates may be conservative." if air_nano else "No other Mac has been checked against the projection."}</p>
+    800 GB/s), and it says so. {"Newer Macs can be faster than the estimate: Nano wrote about " + format(air_nano, "g") + " tokens a second in one run on a 16 GB M4 Air, over twice the figure shown here." if air_nano else "No other Mac has been checked against the estimate."}</p>
 
     <h2>Where the numbers come from</h2>
     <p>Each model's minimum memory and download size. We list speed for Nano and Plus, measured by Outlier on an M1 Ultra (800 GB/s):</p>

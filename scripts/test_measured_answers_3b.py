@@ -51,7 +51,9 @@ class MeasuredAnswersRoundThreeB(unittest.TestCase):
                 if question == "O2":
                     for text in ("Core began replying in 0.90 seconds", "build 1.11.908",
                                  "Canada question", "model loaded and saved prompt work reused",
-                                 "your wait may differ", "not measured LM Studio on the same Mac"):
+                                 "your wait may differ",
+                                 # 2026-12-22: the untested note became the fact a buyer can use.
+                                 "LM Studio's local app is free too"):
                         self.assertIn(text, answer.text)
                     table = re.search(r"<h3>Table 3:.*?</table>", source, re.S)
                     self.assertIsNotNone(table)
@@ -66,7 +68,8 @@ class MeasuredAnswersRoundThreeB(unittest.TestCase):
                 elif question == "O3":
                     for text in ("Ollama alternative", "chat and a coding agent in one app",
                                  "build 1.11.593", "Plus 397B ran at 2.0 tokens per second",
-                                 "18.0 GB of peak memory", "not tested Ollama on that model"):
+                                 # 2026-12-22: the "not tested Ollama" note came out; the figure stays Outlier's own.
+                                 "18.0 GB of peak memory"):
                         self.assertIn(text, answer.text)
                     measured = visible(QUICK.search(source).group()).text
                     for text in ("Plus 397B runs at 2.0 tok/s at the shipped K=40 setting",

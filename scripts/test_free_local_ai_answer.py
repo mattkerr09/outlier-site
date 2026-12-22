@@ -174,7 +174,8 @@ class FreeLocalAIAnswer(unittest.TestCase):
              "4333a7cd85ff5e0eee034e57b1ec6ed74a6adba2e92ebbb070deb9f35eddbb92", None),
             (r'<section class="subscribe-strip">.*',
              "839ca422db5df9b97e694c7bbf7362562bbaa1ca950498d16639a4adb769bca2",  # 23 Nov: mac-only.js phone button update
-             "1e4f74214e170e0c55a430103494872d19489d4a429d298e8fc6f9631be706ff"),
+             # re-pinned 2026-12-22: the signup note says "We use your address for this email and nothing else."
+             "3c729f546feefb65ef62b7092210c18fd23c6582aaf55661dd74457cb78ec152"),
             # re-pinned 2026-12-17: the claims1 re-read could not confirm that Ollama works offline, so the third bullet now
             # says "Outlier, Jan and LM Studio also work offline." and the first two bullets are unchanged
             (r'<div class="quick-answer">.*?(<ul>.*?</ul>)',
