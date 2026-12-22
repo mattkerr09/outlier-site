@@ -121,6 +121,7 @@ class Page:
     label: str
     lead: str
     body: str
+    heading: str = ""  # the H1, where the <title> is worded differently
 
 
 def rows(name):
@@ -644,7 +645,7 @@ def render(page, day, version):
         f'{head}{sale_bar_tag(ROOT / "sale-bar.js")}\n</head>\n<body>\n{header}\n<main id="main">\n<article><div class="wrap">\n'
         # RULES 112: a chip page's <title> says what it answers; its headline stays the short name (a changed headline would be a
         # changed text, and "Figures as of" would have to move with it although nothing was re-measured).
-        f"  <h1>{escape(page.title.removesuffix(': which models fit'))}</h1>\n"
+        f"  <h1>{escape(page.heading or page.title.removesuffix(': which models fit'))}</h1>\n"
         f'  <p class="byline">Outlier · Figures as of <time datetime="{day}">{date_label}</time></p>\n'
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"

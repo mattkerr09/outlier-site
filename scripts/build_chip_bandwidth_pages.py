@@ -97,6 +97,16 @@ def rate_rows(mac, tiers, baseline, capacities, linked_tiers):
         yield a(tier.path, tier.name), f"{tier.floor} GB", rate, date, *labels
 
 
+# 12-21: chips whose <title> states the figure (they sit on page one and were not clicked). The H1 keeps the plain name.
+SNIPPETS = {
+    "M1 Ultra": "M1 Ultra has {value} of memory bandwidth in our Mac catalog. Compare nearby chips and our measured local AI writing speeds.",
+    "M2 Pro": "M2 Pro has {value} of memory bandwidth in our Mac catalog. See RAM options, nearby chips and estimated local AI writing speeds.",
+    "M3 Pro": "M3 Pro has {value} of memory bandwidth in our Mac catalog. See RAM options, nearby chips and estimated local AI writing speeds.",
+    "M3 Ultra": "M3 Ultra has {value} of memory bandwidth in our Mac catalog. Compare nearby chips and estimated local AI writing speeds.",
+    "M4 Max": "M4 Max bandwidth is {value} in our Mac catalog, depending on the version. Compare nearby chips and estimated local AI speeds.",
+}
+
+
 def bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers):
     answer, comparison, use = NOTES[chip]
     question, first, second = READING_NOTES[chip]
@@ -109,6 +119,10 @@ def bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers):
         f"{chip} memory bandwidth in our Mac catalog is {value}. Compare RAM options, nearby chips, "
         f"and {'measured' if measured else 'estimated'} Outlier writing speeds."
     )
+    heading = title
+    if chip in SNIPPETS:
+        title = f"{chip} memory bandwidth: {value}"
+        description = SNIPPETS[chip].format(value=value)
     lead = f"Outlier's Mac catalog puts {chip} memory bandwidth at {value}. {answer}"
     fit = (f"For models that run in RAM, the Mac checker allows {WORKING_SET_GB:g} GB beyond the download size. "
            "Swap means some of the work spills onto the SSD.")
@@ -159,7 +173,7 @@ def bandwidth_page(chip, macs, groups, tiers, baseline, linked_tiers):
         + h(question) + p(first) + p(second)
         + related(links)
     )
-    return Page("Bandwidth", guide_path(chip), title, description, f"{chip} memory bandwidth", lead, body)
+    return Page("Bandwidth", guide_path(chip), title, description, f"{chip} memory bandwidth", lead, body, heading)
 
 
 def plan():
