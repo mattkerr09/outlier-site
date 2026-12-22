@@ -16,8 +16,8 @@ from offer_source import ROOT, current, javascript, offer_at
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
 
-HOLIDAY = ("$19.50", ", 50% off, $19.50 until December 24", "$48.50 once through December 24")
-NEW_YEAR = ("$26.13", ", 33% off, $26.13 until January 31", "$64.99 once through January 31")
+HOLIDAY = ("$19.50", ", 50% off, only $19.50 until December 24", "$48.50 once through December 24")
+NEW_YEAR = ("$26.13", ", 33% off, only $26.13 until January 31", "$64.99 once through January 31")
 # After the sale the checkout charges $69: worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800.
 LIST = ("$39", "", "$69 once")
 TIMES = {
