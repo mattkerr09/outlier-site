@@ -115,13 +115,12 @@ AFTER_DOWNLOAD_SCRIPT = '''<script>
 
 EMAIL = '<a href="mailto:matt@outlier.host">matt@outlier.host</a>'
 HELP_BODY = f'Email {EMAIL}. Setup, refund and lost key steps are on the <a href="/help/">Outlier help page</a>.'
+# /docs/ is a hand-written, indexable facts page since 2026-12-22, so it is not a stub here.
 HELP_PAGES = {
     "support": {"title": "Outlier support", "anchor": "contact", "body": HELP_BODY,
                 "description": "Find the support email on the Outlier help page.", "link": "Report a problem"},
     "faq": {"title": "Outlier FAQ", "anchor": "faq",
             "description": "Read common questions and answers on the Outlier help page.", "link": "Read the FAQ"},
-    "docs": {"title": "Outlier docs", "anchor": "install",
-             "description": "Find install steps and guides on the Outlier help page.", "link": "Install Outlier"},
     "contact": {"title": "Contact Outlier", "anchor": "contact", "body": HELP_BODY,
                 "description": "Find the contact email on the Outlier help page.", "link": "Report a problem"},
     "refund": {"title": "Outlier refunds", "anchor": "refund",
