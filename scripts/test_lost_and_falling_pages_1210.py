@@ -228,10 +228,12 @@ def test_revised_page(slug, expected, sitemap):
 
     if slug in ANSWERS:
         # 2026-12-17: the qwen-chat claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
-        date = max(offer_date(), "2026-12-17") if slug == "vs/outlier-vs-qwen-chat" else offer_date() if slug in {
+        # 2026-12-22: the Cline page gained the Replit notice (cline.bot, read 2026-12-22), so its dateline is that day
+        moved = {"vs/outlier-vs-qwen-chat": "2026-12-17", "vs/outlier-vs-cline": "2026-12-22"}
+        date = max(offer_date(), moved[slug]) if slug in moved else offer_date() if slug in {
             "learn/ai-without-usage-limits",
             "vs/outlier-vs-continue-dev",
-            "vs/outlier-vs-cline", "vs/outlier-vs-poe",
+            "vs/outlier-vs-poe",
         } else "2026-12-16" if slug in {"vs/unified-memory-vs-vram", "learn/run-ai-without-gpu"} else UPDATED
         assert visible_date[1] == date
         assert [node.attrs["content"] for node in head.find("meta")
