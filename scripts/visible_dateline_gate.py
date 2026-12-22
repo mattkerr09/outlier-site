@@ -254,17 +254,21 @@ def last_body_change(path: str):
     rel = subprocess.run(["git", "ls-files", "--full-name", "-z", path],
                          capture_output=True, text=True).stdout.rstrip("\0") or path
     rejected = False
-    for index, record in enumerate(log.split("\x1e")[1:]):
+    # 2026-12-22: the look-back is 40 commits that can date a page. Sitewide sweeps never can, but they used up the 40, so every
+    # price or version sweep dropped more pages out of the survey (50 on 12-21, 48 on 12-22) without anyone touching them.
+    looked = 0
+    for record in log.split("\x1e")[1:]:
         h, d, *change = record.rstrip("\0").split("\0")
         status, *names = change or [""]
         after_path = names[-1] if names else rel
         before_path = names[0] if status.startswith("\nR") else after_path
         # Keep the existing look-back unless the shared rule discarded a date
         # the gate would have used. Its replacement can predate a site move.
-        if not rejected and (index >= 40 or after_path != rel):
+        if not rejected and (looked >= 40 or after_path != rel):
             break
         if _commit_size(h) >= SWEEP_FILES:
             continue
+        looked += 1
         before, after = _at(h + "^", before_path), _at(h, after_path)
         # Retain the gate's existing comparison as an eligibility check, then
         # require a main-text change so the shared rule can only discard dates.
