@@ -147,7 +147,8 @@ def check_thanks(raw):
         # The strip keeps the receipt's fallback for a purchase started during the sale.
         check_no_sale_copy(raw.replace(RECEIPT_FALLBACK, "", 1))
     # 2026-11-20 (Matthew, 13:04:44Z): the sale line carries no comparison ("% off", "November price") any more.
-    expected = (("Crisp Video", "$29", "$9.99", "$29"),
+    # 2026-12-21: Crisp's checkout price is $19 (dodo-facts.json, 1900 cents), so the old $29 list price is gone from the page.
+    expected = (("Crisp Video", "$19", "$9.99", "$19"),
                 ("Check Engine SEO", "$39", "$19.99", "$39"))
     for line, (name, regular, sale, later) in zip(lines, expected):
         assert name in line
@@ -238,8 +239,8 @@ class AuditFixes(unittest.TestCase):
 
     def test_4_crisp_and_other_receipt_prices(self):
         raw = read("thank-you.html")
-        self.control(check_thanks, raw, raw.replace('data-pbox-regular>$29 once',
-                     'data-pbox-regular>$19 once', 1), "Crisp $19 once")
+        self.control(check_thanks, raw, raw.replace('data-pbox-regular>$19 once',
+                     'data-pbox-regular>$29 once', 1), "Crisp $29 once")
 
     def test_5_home_name_and_comments(self):
         raw = read("index.html")
