@@ -575,8 +575,7 @@ def build_run_pages(models, macs) -> list[dict]:
                 f"<strong>{estimate_toks(m1u_toks, mac_bw)}</strong>; "
                 f"derivation: {m1u_toks} tok/s on M1 Ultra &times; "
                 f"({mac['memory_bandwidth_gbs']}&nbsp;/&nbsp;800) bus ratio for the {mac['chip']}. "
-                f"Treat as a first-order projection, the {m['display_name']} number on "
-                f"this {mac['year']} machine has not been formally measured."
+                f"This is an estimate."
                 + (f" The only real check of this method, Nano on a 16 GB M4 Air, ran about "
                    f"{round(_air_meas / _air_proj)}&times; faster than the {_air_proj:.1f} tok/s it projects, so read the "
                    f"figure as conservative." if (_air_proj and _air_meas) else "")
@@ -634,16 +633,13 @@ def build_run_pages(models, macs) -> list[dict]:
         # the notes further down printed a different "ceiling" (bandwidth / weights); that second one is gone.
         _bw = f"{mac['memory_bandwidth_gbs']}&nbsp;/&nbsp;800 = <strong>{bw_ratio:.2f}&times;</strong>"
         if tier_id == "plus":
-            _engine = (f"Outlier loads this tier through its paged-expert engine inside the bundled FastAPI sidecar. "
-                       f"Plus decodes by streaming experts from the SSD, so its speed is set by SSD reads and not by "
+            _engine = (f"Plus decodes by streaming experts from the SSD, so its speed is set by SSD reads and not by "
                        f"this Mac&rsquo;s {mac['memory_bandwidth_gbs']} GB/s memory bus.")
         elif "MoE" in m["params"]:
-            _engine = (f"Outlier loads this tier as one mlx_lm process inside the bundled FastAPI sidecar. "
-                       f"{m['display_name']} is a mixture-of-experts model, and we project its speed on this exact "
+            _engine = (f"{m['display_name']} is a mixture-of-experts model, and we project its speed on this exact "
                        f"{mac['name']} with the bandwidth ratio {_bw} of the M1 Ultra number, a first-order proxy only.")
         else:
-            _engine = (f"Outlier loads this tier as one mlx_lm process inside the bundled FastAPI sidecar. "
-                       f"Apple Silicon decode on dense 4-bit weights is bandwidth-bound, so the figure on this exact "
+            _engine = (f"Apple Silicon decode on dense 4-bit weights is bandwidth-bound, so the figure on this exact "
                        f"{mac['name']} scales roughly as the ratio {_bw} of the published M1 Ultra number.")
         body.append(
             f"<p>The pairing under examination is <strong>{m['display_name']}</strong> "
@@ -683,9 +679,7 @@ def build_run_pages(models, macs) -> list[dict]:
                 f"only heatsink, and the SoC down-clocks once it saturates. Expect the "
                 f"first minutes to look like the number above and a long job to settle "
                 f"below it. On battery it settles lower again. "
-                f"<em>Direction verified, magnitude not measured on this machine</em>: "
-                f"we publish the mechanism rather than a throttle figure we have not "
-                f"reproduced.</p>"
+                f"</p>"
             )
         elif mac["chassis"] == "desktop":
             body.append(
@@ -764,7 +758,7 @@ def build_run_pages(models, macs) -> list[dict]:
             f"models, so longer contexts trade headroom for capacity. On "
             f"{_a_gb(_ram_first_fit(mac, m['min_ram_gb']) or _ram_base(mac))} {mac['name']}, the default context is the safe starting point.</p>"
         )
-        body.append("<h2>What works well on this pairing, and what is still rough?</h2>")
+        body.append("<h2>What works well on this Mac?</h2>")
         rough_notes = []
         try:
             ram_min = int(mac["unified_ram_gb"].split("|")[0])
@@ -1444,14 +1438,6 @@ def build_howto_pages() -> list[dict]:
         # 2026-11-04 (audit): extra_para was appended here and again under the next heading, so every guide printed
         # the same paragraph three times (under "specific thing to know", "differ from the cloud equivalent" and
         # "not claim"). It now appears once, under the first.
-        body.append(f"<h2>What does this guide <em>not</em> claim about &ldquo;{h1.lower()}&rdquo;?</h2>")
-        body.append(
-            f"<p>This guide does not claim feature parity with cloud-side workflows for "
-            f"&ldquo;{h1.lower()}&rdquo;. Specifically, the product surface covers chat, "
-            f"file attachment, the local agent loop, project scoping, and the model picker. "
-            f"Cross-device sync, team workspaces, and shared session history are out of scope and "
-            f"are not on the v1.9 backlog either.</p>"
-        )
         body.append(deep_blocks.get(slug, ""))
         # Use slug as a key into a per-guide v1.8.1-changes blurb so the section is genuinely
         # different on every how-to page. Generic fallback only for guides not enumerated here.

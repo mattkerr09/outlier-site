@@ -131,7 +131,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 
 
 <h2>What does Outlier Plus run like on Mac Studio M1 Ultra?</h2>
-<p>The pairing under examination is <strong>Outlier Plus</strong> (209 GB MLX 4-bit, Qwen3.5-397B-A17B base, 32K default context, 64 GB unified memory minimum) on a <strong>Mac Studio M1 Ultra</strong> (Apple M1 Ultra, 20 CPU cores, 48-64 GPU cores, 64 or 128 GB unified memory, 800 GB/s, 2022). Outlier loads this tier through its paged-expert engine inside the bundled FastAPI sidecar. Plus decodes by streaming experts from the SSD, so its speed is set by SSD reads and not by this Mac&rsquo;s 800 GB/s memory bus.</p>
+<p>The pairing under examination is <strong>Outlier Plus</strong> (209 GB MLX 4-bit, Qwen3.5-397B-A17B base, 32K default context, 64 GB unified memory minimum) on a <strong>Mac Studio M1 Ultra</strong> (Apple M1 Ultra, 20 CPU cores, 48-64 GPU cores, 64 or 128 GB unified memory, 800 GB/s, 2022). Plus decodes by streaming experts from the SSD, so its speed is set by SSD reads and not by this Mac&rsquo;s 800 GB/s memory bus.</p>
 <h2>Does Mac Studio M1 Ultra hold that speed on a long job?</h2>
 <p>The Mac Studio M1 Ultra is a <strong>desktop with active cooling</strong>, which is the configuration that comes closest to holding the figure above through a long unattended run. There is no battery to trade against and no lap to keep cool, so the limit on Outlier Plus here is SSD read speed rather than the thermal envelope. This is the shape of machine to pick if the job runs unattended.</p>
 <h2>How much memory does the model take during generation?</h2>
@@ -140,7 +140,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 <p>The 2022 Mac Studio M1 Ultra ships with 64 or 128 GB of unified memory. Headroom over the 64 GB Outlier Plus minimum is 0 GB on the 64 GB base model. Step-by-step install instructions live on the <a href="/how-to/install-local-ai-on-mac/">install guide</a>; the part that varies for this Apple M1 Ultra machine is that the 209 GB pull from <code>mlx-community/Qwen3.5-397B-A17B-4bit</code> over HTTPS lands in <code>~/Library/Application Support/Outlier/models/plus/</code> and download time is bandwidth-limited by the network, not by the 20-core Apple M1 Ultra CPU.</p>
 <h2>What context window can I use on a 64 GB Mac?</h2>
 <p>The Outlier Plus tier defaults to 32K context and caps at 128K on Pro. KV cache scales linearly with context length on dense models, so longer contexts trade headroom for capacity. On a 64 GB Mac Studio M1 Ultra, the default context is the safe starting point.</p>
-<h2>What works well on this pairing, and what is still rough?</h2>
+<h2>What works well on this Mac?</h2>
 <ul><li>The Mac Studio M1 Ultra chassis dissipates heat well; sustained decode at the Outlier Plus tier did not show thermal throttling in our 2026-05 internal soak.</li><li>The first launch of Outlier on a 20-core Apple M1 Ultra takes longer while the bundled Python.framework warms; later launches skip that step. I have not timed it.</li></ul>
 <h2>What is the unique number for Outlier Plus on Mac Studio M1 Ultra?</h2>
 <p>209 GB on disk against the 64 GB Mac Studio M1 Ultra (the smallest configuration that meets the 64 GB minimum) means the weights are about <strong>3.3&times;</strong> its memory, which is why Outlier Plus streams from the SSD instead of holding everything in memory.</p>

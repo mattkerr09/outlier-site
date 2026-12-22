@@ -12,8 +12,8 @@ from test_no_stale_price_check_claim_1210 import HISTORICAL_POLICY_SENTENCE, STA
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_HISTORY = (
-    # The December 10 change note quotes the old agent, licence, file-access and ledger claims.
-    re.compile(r'<p class="updated">Changed 2026-12-10:.*?</p>', re.S),
+    # The December 10 update note quotes the old agent, licence, file-access and ledger claims.
+    re.compile(r'<p class="updated">Updated 2026-12-10:.*?</p>', re.S),
     # The September 29 entry records what the app used to do when an upgrade window opened.
     re.compile(r'<p class="dim">2026-09-29:[^<]*' + re.escape(HISTORICAL_POLICY_SENTENCE)),
 )
@@ -251,7 +251,7 @@ def test_restored_claim_is_flagged(category, copy):
 
 
 def test_only_policy_can_quote_its_change_note():
-    note = '<p class="updated">Changed 2026-12-10: We removed “the model runs locally forever”.</p>'
+    note = '<p class="updated">Updated 2026-12-10: We removed “the model runs locally forever”.</p>'
     assert not withdrawn_claims("privacy.html", note)
     assert withdrawn_claims("other.html", note)
     assert withdrawn_claims("privacy.html", note + "<p>The model runs locally forever.</p>")
