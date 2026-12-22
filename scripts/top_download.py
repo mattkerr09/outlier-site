@@ -62,6 +62,8 @@ MAC_LINK = re.compile(
     r'<a class="pbox-dl" href="' + re.escape(DL_WORKER) + r'\?src=[a-z0-9-]+&amp;to='
     r'(https://github\.com/Outlier-host/outlier-app-releases/releases/download/v[^/"]+/Outlier-[^/"]+-arm64\.dmg)"'
 )
+#: The same link in a page's closing Download section (BOXLESS_PAGES have no answer box to copy it from).
+END_MAC_LINK = re.compile(MAC_LINK.pattern.replace('class="pbox-dl"', 'class="btn"', 1))
 WIN_ONLY_REQ = "Free to start (Nano and Lite). macOS 15+, Apple silicon."
 #: The four answer pages that bring the most visitors (Plausible, 2026-12-12 to 12-18) say in plain words what is free, that it needs
 #: no account, and which Macs it fits (Matthew via the CEO, 2026-12-18). Every other page keeps the shared box wording.
@@ -83,6 +85,9 @@ PHONE_SEND_PAGES = PLAIN_PAGES | {
     "vs/4-bit-vs-8-bit-quantization/index.html",
     "vs/gguf-vs-mlx-model-formats/index.html",
 }
+#: The box under this page's Quick answer went (experiment cd-20261208-outlier-gguf, 0 clicks, verdict UNDO; CEO, 2026-12-22). Its
+#: strip stays and copies the Mac link of the page's closing Download section.
+BOXLESS_PAGES = frozenset({"vs/gguf-vs-mlx-model-formats/index.html"})
 BUY_WORKER = "https://outlier.host/buy/outlier"
 PLAIN_MAC = "Free: Nano and Lite, no account. Fits any Mac with an M1 chip or newer on macOS 15 or later (8 GB runs Nano, 16 GB runs both)."
 PLAIN_BOTH = PLAIN_MAC[:-1] + ". Windows: 10 22H2 or 11, 64-bit with AVX2."
@@ -202,10 +207,13 @@ def remove(text: str) -> str:
     return BLOCK.sub("", text)
 
 
-def mac_installer(text: str) -> str:
-    match = MAC_LINK.search(text, text.index(ANSWER))
+def mac_installer(text: str, rel: str = "") -> str:
+    if rel in BOXLESS_PAGES:
+        match = END_MAC_LINK.search(text, text.index(QUICK))
+    else:
+        match = MAC_LINK.search(text, text.index(ANSWER))
     if not match:
-        raise ValueError("no Mac Download link in the answer box")
+        raise ValueError("no Mac Download link in the page's own box")
     return match.group(1)
 
 
@@ -243,12 +251,12 @@ def strip(rel: str, dmg: str, windows_url: str | None) -> str:
 
 def add(text: str, rel: str, windows_url: str | None) -> str:
     """The page with its strip (re)written: before the Quick answer, after the headline block."""
-    if not wants_strip(text):
+    if not wants_strip(text) and rel not in BOXLESS_PAGES:
         return remove(text)
     text = relabel(remove(text), rel, windows_url is not None)
     at = text.index(QUICK)
     at = text.rfind("\n", 0, at) + 1           # the start of the Quick answer's line
-    return text[:at] + strip(rel, mac_installer(text), windows_url) + text[at:]
+    return text[:at] + strip(rel, mac_installer(text, rel), windows_url) + text[at:]
 
 
 def html_pages(root: Path) -> list[str]:
@@ -265,7 +273,7 @@ def pages(root: Path = ROOT) -> list[str]:
     found = []
     for name in html_pages(root):
         text = (root / name).read_text(encoding="utf-8")
-        if wants_strip(text) or MARK in text:
+        if wants_strip(text) or MARK in text or name in BOXLESS_PAGES:
             found.append(name)
     return found
 

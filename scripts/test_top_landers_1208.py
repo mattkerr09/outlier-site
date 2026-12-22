@@ -24,12 +24,11 @@ PAGES = (
     "vs/m1-vs-m4-for-local-ai",
     "vs/apple-intelligence-vs-local-ai",
     "vs/mac-vs-nvidia-gpu-local-ai",
-    "vs/gguf-vs-mlx-model-formats",
     "best/local-ai-for-mac",
     "how-to/run-qwen-locally-mac",
     "how-to/run-ai-on-16gb-mac",
 )
-NEW_BOXES = {"learn/is-local-ai-safe", "vs/gguf-vs-mlx-model-formats"}
+NEW_BOXES = {"learn/is-local-ai-safe"}
 TITLE = re.compile(r"<title>([^<]*)</title>")
 DESCRIPTION = re.compile(r'<meta name="description" content="([^"]*)">')
 OG_TITLE = re.compile(r'<meta property="og:title" content="([^"]*)">')

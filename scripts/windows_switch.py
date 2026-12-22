@@ -193,7 +193,6 @@ ARTICLE_EDITS = {
     "vs/gguf-vs-ggml/index.html": (("The Mac app offers six tiers.",
          "On Windows it uses GGUF for Nano and Lite, the two free models. "
          "The larger tiers require a Mac. The PC app needs " + WINDOWS_REQ),),
-    "vs/gguf-vs-mlx-model-formats/index.html": (),
     "vs/grammarly-vs-local-ai/index.html": ((*PLATFORMS, 2),),
     "vs/index.html": (("Outlier (Mac, bundled models)", "Outlier (Mac and Windows, bundled models)"),
         ("local AI for Mac) and GPT4All", "local AI for Mac and Windows) and GPT4All"),

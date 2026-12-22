@@ -39,6 +39,10 @@ def test_every_answer_page_has_exactly_one_strip_above_the_quick_answer():
             strip = text.index(top_download.MARK)
             if not (text.index("</h1>") < strip < text.index(top_download.QUICK) < text.index(top_download.ANSWER)):
                 wrong.append(name)
+        elif name in top_download.BOXLESS_PAGES:       # its answer box went, its strip stays (CEO, 2026-12-22)
+            if not (text.count(top_download.MARK) == 1
+                    and text.index("</h1>") < text.index(top_download.MARK) < text.index(top_download.QUICK)):
+                wrong.append(name)
         else:
             assert top_download.MARK not in text, f"{name}: a strip on a page that is not an answer page"
     assert not missing, f"{len(missing)} answer page(s) without the strip, e.g. {missing[:3]}. Fix: {FIX}"
