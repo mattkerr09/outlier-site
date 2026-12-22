@@ -403,10 +403,10 @@ if (process.argv.includes('--first-tap')) {
     assert.equal(JSON.stringify(s.events.at(-1)), JSON.stringify({ name: 'Send Mac Link', props: { from: 'mac-only-note', platform: kind } }));
     }
 
-    assert.equal(f.document.listeners.click.length, 1, 'only the Download watcher remains');
-    assert.equal(f.document.listeners.click[0].capture, true);
+    assert.equal(f.document.listeners.click.length, 2, 'only the Buy Click count and the Download watcher remain');
+    assert.equal(f.document.listeners.click[1].capture, true);
     const hero = f.links[0];
-    f.document.listeners.click[0].handler({ isTrusted: true, target: hero.appendChild(new Element('svg')) });
+    f.document.listeners.click[1].handler({ isTrusted: true, target: hero.appendChild(new Element('svg')) });
     await new Promise(r => setTimeout(r, 5));
     assert.equal(JSON.stringify(f.events.at(-1)), JSON.stringify({ name: 'Download non-Mac', props: { platform: kind, page: '/phone-test/' } }));
     console.log(`PASS ${test.name}`);
