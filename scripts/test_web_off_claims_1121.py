@@ -83,7 +83,7 @@ EDITED_CLAIMS = {'learn/how-local-ai-gets-smarter/index.html': ['Runs on your Ma
                     'without using online tools; Auto never starts Research with web search off.',
                     'Outlier is $39 once per person, and pre-public code and strategy stay on each Mac in Chat or '
                     'Code mode without using online tools; Auto never starts Research with web search off.',
-                    'Outlier is a $39 licence you pay once per person, good on up to 3 Macs at a time, and each '
+                    'Outlier is a $39 licence you pay once per person, good on up to 3 Macs or PCs at a time, and each '
                     "person's work stays on their Mac in Chat or Code mode without online tools; "
                     'Auto never starts Research with web search off.',
                     "Outlier's Nano and Lite models are free, Pro is $39 once, and donor and beneficiary records "
