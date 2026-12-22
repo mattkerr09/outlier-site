@@ -134,7 +134,7 @@ EDITS = {
         # Only Nano and Lite have tested Windows downloads (gguf_pins.py).
         # A hardware fit alone does not make another tier available.
         ("<p>The licence activates on up to 3 Macs at a time.",
-         "<p>On Windows, Nano and Lite are the only models available, even with Pro, with 8K of context per chat. "
+         "<p>On Windows, Nano and Lite are the only models available, even with Pro. Pro chats there hold more than 8K of context when the PC has the memory for it. "
          "Quick, Core, Vision 3.8 and Plus require a Mac.</p>\n"
          "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"
