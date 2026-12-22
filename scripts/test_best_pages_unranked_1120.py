@@ -45,9 +45,10 @@ EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-22: the recorded same-prompt run of 22 and 23 November (ops research/articles/data-2026-11-22/gpu-bench/).
     "Ollama 0.40.17", "Outlier 1.11.1020 (Nano)",
 ]}
-# 2026-12-22: Ollama was timed on our M1 Ultra on 2026-11-23, so "We have not run the other apps on the same Mac" is
-# false on a page that covers Ollama. Such a page may name the apps we have not timed instead; it must still state a limit.
-TEST_LIMITS = ("We have not run the other apps on the same Mac",
+# 2026-12-22: Ollama was timed on our M1 Ultra on 2026-11-23 (data/local-ai-benchmarks-mac-2026/ prints the figures), so
+# "We have not run the other apps on the same Mac" is false. Each page now says which app was timed, or which were not.
+FALSE_LIMIT = "We have not run the other apps on the same Mac"
+TEST_LIMITS = ("Ollama is the only other app we have timed on that Mac",
                "We have not timed GPT4All, Jan or LM Studio on the same Mac")
 CLAIMS = re.compile(r'<span\b[^>]*data-claims-checked="[^"]+"[^>]*>.*?</span>', re.S)
 
@@ -168,6 +169,7 @@ def check_unranked(raw):
     assert '/data/' in section[1], "missing measurement source"
     assert "own" in method and "pages" in method and "date" in method, "missing vendor source limits"
     assert any(limit in method for limit in TEST_LIMITS), "missing test limit"
+    assert FALSE_LIMIT not in raw, "says no other app was run, but Ollama was"
     assert "there is no speed ranking" in method, "missing speed limit"
     assert raw.index('<h1') < section.start(), "method must follow title"
     first_options = re.search(r'<(?:table|div class="cards")', raw)
