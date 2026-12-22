@@ -212,6 +212,22 @@ def test_top_download_on_a_computer(computer):
     assert not stored and stamps == shares == 0
 
 
+def test_a_phone_shows_the_app_picture_on_the_first_screen(load):
+    """22 Dec 2026: at 390x664, what Safari leaves of an iPhone screen, the app picture was wholly below the first screen.
+    The bar there says only the offer and the time left, with no Copy button (Buy applies the code)."""
+    p, _ = load(width=390)
+    p.set_viewport_size({"width": 390, "height": 664})
+    buy, picture = p.locator(BUY).bounding_box(), p.locator(".hero-phone-shot img").bounding_box()
+    assert 664 - picture["y"] >= 80, picture
+    assert buy["y"] >= 0 and buy["y"] + buy["height"] <= picture["y"], (buy, picture)
+    bar = p.locator("body > .kc-sale")
+    assert bar.get_by_role("button", name="Copy code HOLIDAY").filter(visible=True).count() == 0
+    offer, left = bar.inner_text().split("\n")[:2]
+    assert offer == p.locator(BUY + " [data-sale-offer]").inner_text().lstrip(", ") and left.endswith(" left"), (offer, left)
+    close = bar.get_by_role("button", name="Hide the sale bar").bounding_box()
+    assert close["width"] >= 44 and close["height"] >= 44, close
+
+
 @pytest.mark.parametrize("cancel", ["late", "pointercancel"])
 def test_cancelled_top_download_on_a_computer(computer, cancel):
     _, load = computer

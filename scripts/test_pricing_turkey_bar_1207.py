@@ -81,7 +81,12 @@ def sale_space(raw):
 def test_sale_space_matches_home():
     scripts, rules = sale_space(read("index.html"))
     assert len(scripts) == 1 and rules, "home: missing sale space script or CSS"
-    mismatches = [path for path in SALE_PAGES if sale_space(read(path)) != (scripts, rules)]
+    # 22 Dec 2026: on phones the home bar is two short lines (the offer and the time left), so the home page alone reserves
+    # less room there. Exactly these two extra lines; everything else must still match.
+    home_phone = ["      html.kc-sale-space body{--sale-bar-space:62px;}",
+                  "    @media (max-width:340px){html.kc-sale-space body{--sale-bar-space:84px;}}"]
+    assert rules[-2:] == home_phone, "home: the phone sale bar reservation changed"
+    mismatches = [path for path in SALE_PAGES if sale_space(read(path)) != (scripts, rules[:-2])]
     assert not mismatches, f"sale space script or CSS differs from home: {mismatches}"
 
 

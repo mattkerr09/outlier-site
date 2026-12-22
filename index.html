@@ -907,6 +907,26 @@
     @media (max-width:560px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:116px;}}
     @media (max-width:374px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:136px;}}
     @media (max-width:359px) and (hover:none) and (pointer:coarse){html:not(.not-mac) .hero .wrap > .hero-phone-shot{margin-top:154px;}}
+    /* Phones (22 Dec): the top of the page is short enough for the picture to show on the first screen. The sale bar says only the
+       offer and the time left (the script at the top of <body> adds that line), the gap under the menu is small and the pill
+       stays on one line. */
+    .kc-sale-short{display:none;}
+    @media (max-width:560px){
+      html.kc-sale-space body{--sale-bar-space:62px;}
+      body > .kc-sale.kc-sale-phone{padding:9px 52px 9px 14px !important;}
+      .kc-sale-phone > :not(.kc-sale-short,.kc-sale-left,[aria-label="Hide the sale bar"]){display:none;}
+      .kc-sale-phone > .kc-sale-short,.kc-sale-phone > .kc-sale-left{display:block;}
+      .kc-sale > [aria-label="Hide the sale bar"]{min-width:44px;min-height:44px;}
+      .hero{padding-top:16px;}
+      .hero .wrap > .eyebrow{font-size:.75rem;letter-spacing:-.01em;gap:.35rem;padding:.3rem .5rem;margin-bottom:.75rem;}
+      .hero h1{margin-bottom:1.1rem;}
+    }
+    @media (max-width:389px){
+      .hero .wrap > .eyebrow{margin-left:-11px;margin-right:-11px;}
+      .hero .wrap > .eyebrow .dot{display:none;}
+    }
+    @media (max-width:374px){.hero h1{font-size:2rem;margin-bottom:.9rem;}}
+    @media (max-width:340px){html.kc-sale-space body{--sale-bar-space:84px;}}
 
     /* ---------- 10-09 touches (BookBreaker's glow, dot field, card ring, 3D stage) ---------- */
     /* Hero glow + drifting dot field. z-index:1 puts them above the fixed .mesh/.grid-ovl (0)
@@ -1162,6 +1182,33 @@
 
 
 <body id="top">
+<script>
+/* Phones show one short line in the sale bar (CSS hides the rest). Its words are the ones the sale script puts on the hero Buy
+   button, so no price or date is typed here. */
+(function () {
+  function offer() { return document.querySelector('[data-buy="hero"] .btn-label span'); }
+  function fill() {
+    var source = offer(), text = source && source.textContent.replace(/^, /, "");
+    if (!text) return;
+    document.querySelectorAll("body > .kc-sale").forEach(function (bar) {
+      var line = bar.querySelector(".kc-sale-short");
+      if (!line) {
+        line = document.createElement("span");
+        line.className = "kc-sale-short";
+        bar.insertBefore(line, bar.querySelector(".kc-sale-left"));
+        bar.classList.add("kc-sale-phone");
+      }
+      if (line.textContent !== text) line.textContent = text;
+    });
+  }
+  var watch = new MutationObserver(fill);
+  watch.observe(document.body, { childList: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    if (offer()) watch.observe(offer(), { childList: true });
+    fill();
+  });
+})();
+</script>
 
 <!-- ambient signature: animated gradient mesh + faint grid -->
 <div class="mesh" aria-hidden="true"><b class="m1"></b><b class="m2"></b><b class="m3"></b></div>
