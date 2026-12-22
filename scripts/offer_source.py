@@ -94,6 +94,15 @@ def offer_at(when: datetime):
     return at_ms((delta.days * 86400 + delta.seconds) * 1000 + delta.microseconds // 1000)
 
 
+def dated_prices(when: datetime):
+    """Every price still to come, with its last day: "50% off, only $19.50 until December 24, 2026. Then 33% off, only $26.13
+    until January 31, 2027." An assistant can read llms.txt weeks late (CEO, 22 Dec 2026). With no sale: "It costs $39."."""
+    now = when.timestamp() * 1000
+    rows = [f"{pct}% off, only {price} until {short}, {last_day(end)[:4]}."
+            for start, end, name, pct, cents, price, short, total in SALES if now < end_edge(end)]
+    return " Then ".join(rows) if rows else f"It costs {STANDARD.price}."
+
+
 def offer_date(when: datetime | None = None):
     """Latest scheduled price edit for pages with prices in their main text."""
     now = (when or datetime.now(timezone.utc)).timestamp() * 1000

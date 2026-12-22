@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 from tap_space import add_space, wants_space
-from offer_source import BUNDLE, COPY, DATED, PAID, ROOT, STANDARD, SALES, javascript, offer_at, offer_date
+from offer_source import BUNDLE, COPY, DATED, PAID, ROOT, STANDARD, SALES, dated_prices, javascript, offer_at, offer_date
 from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
 
@@ -43,6 +43,9 @@ def loader(text):
 
 
 PRICE = r'\$\d+(?:\.\d\d)?'
+# The two price statements in llms.txt, as offer_source.dated_prices writes them.
+_SALE = r'\d+% off, only ' + PRICE + r' until [A-Z][a-z]+ \d{1,2}, \d{4}\.'
+LLMS_PRICES = _SALE + '(?: Then ' + _SALE + ')*|It costs ' + PRICE + r'\.'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
                      r'(?=[ >])[^<>]*>(?:: | of |only |Buy Outlier Lifetime Licence: )?)' + PRICE)
 PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
@@ -188,8 +191,7 @@ def main():
             changes[path] = new
 
     llms = ROOT / "llms.txt"
-    copy, n = re.subn(PRICE + r' once(?: until [A-Za-z]+ \d+)?(?=, activates|\.)',
-                      offer.once + (offer.until and ' ' + offer.until), llms.read_text())
+    copy, n = re.subn(LLMS_PRICES, lambda m: dated_prices(now), llms.read_text())
     if n != 2:
         raise ValueError("Review llms.txt price lines")
     for path, new in [(llms, copy), (ROOT / 'js/offer-price.js', javascript())]:

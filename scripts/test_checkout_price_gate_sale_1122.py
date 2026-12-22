@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 from pathlib import Path
-from offer_source import current
+from offer_source import current, dated_prices
 from types import SimpleNamespace
 
 import pytest
@@ -183,10 +183,10 @@ def test_sale_copy(name):
         assert "Checkout charges the sale price." not in text
         assert f'<span data-pbox-regular>{current().once}</span>' in text
     else:
-        check_no_sale_copy(text)
+        # CEO, 22 Dec 2026: the sale line itself, both sales, each with its last day. Nothing else may talk about a sale.
+        price = dated_prices(dt.datetime.now(dt.timezone.utc))
+        check_no_sale_copy(text.replace(price, ""))
         assert "Checkout charges the sale price." not in text
-        # CEO, 21 Dec 2026: a sale price says when it ends, so an assistant never repeats it as the regular price.
-        price = " ".join(filter(None, (current().once, current().until)))
-        assert strip_llms(f"Pro adds every model for {price}." + LLMS_SENTENCE) in text
+        assert strip_llms(f"Pro adds every model, for one payment. {price}" + LLMS_SENTENCE) in text
         pricing = text.split("## Pricing", 1)[1].split("\n## ", 1)[0]
-        assert f"{price}, activates on up to 3 Macs or PCs, 30-day money-back guarantee." in pricing
+        assert f"{price} Activates on up to 3 Macs or PCs, 30-day money-back guarantee." in pricing

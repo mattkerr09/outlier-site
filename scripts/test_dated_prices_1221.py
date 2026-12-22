@@ -66,6 +66,16 @@ process.stdout.write(JSON.stringify(nodes.map(n => n.content ?? n.textContent)))
 
 
 def test_llms_txt_dates_both_prices():
-    offer = apply_offer.offer_at(datetime.now(timezone.utc))
+    # CEO, 22 Dec 2026: both sales, each with its last day and year, so a copy read in January is still right.
     text = (ROOT / "llms.txt").read_text()
-    assert text.count(offer.once + (offer.until and " " + offer.until)) == 2
+    assert re.findall(apply_offer.LLMS_PRICES, text) == [apply_offer.dated_prices(datetime.now(timezone.utc))] * 2
+
+
+@pytest.mark.parametrize("when,want", [
+    ("2026-12-22T12:00:00+00:00", "50% off, only $19.50 until December 24, 2026. Then 33% off, only $26.13 until January 31, 2027."),
+    ("2026-12-25T05:00:00+00:00", "33% off, only $26.13 until January 31, 2027."),
+    ("2027-02-01T05:00:00+00:00", "It costs $39."),
+])
+def test_the_price_statement_on_each_side_of_each_change(when, want):
+    got = apply_offer.dated_prices(datetime.fromisoformat(when))
+    assert got == want and re.fullmatch(apply_offer.LLMS_PRICES, got)

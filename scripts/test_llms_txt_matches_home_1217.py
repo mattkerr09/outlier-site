@@ -2,8 +2,9 @@
 
 ChatGPT quoted a stale "$24.50, normally $49" for this product. An answer engine reads llms.txt and the home page
 and repeats whichever one is wrong, so the two must agree on the one-time price, on which models are free, and on
-what a Mac needs. The block must also stay plain: one dollar figure, the one the home page shows, and no sale,
-"was", "normally" or "save" wording that a reader could quote as a second price.
+what a Mac needs. The price is the dated statement offer_source.dated_prices writes (CEO, 22 Dec 2026: both sales, each with its
+last day, so a copy read weeks later is still right). Its first price is the home page's. Outside it the block stays plain: no
+other dollar figure and no sale, "was", "normally" or "save" wording that a reader could quote as a second price.
 
 Run it on a copy to see it fail:   python3 scripts/test_llms_txt_matches_home_1217.py <site-root>
 Under pytest the same checks run on the repo and on deliberately altered copies in a temp dir (never on the repo files).
@@ -17,6 +18,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from apply_offer import LLMS_PRICES  # noqa: E402
 HEADING = "## Is Outlier free? What does it cost?"
 MONEY = r"\$\d+(?:\.\d\d)?"
 PLAIN_ONLY = re.compile(
@@ -49,8 +52,11 @@ def home_facts(home: str) -> dict:
 CUR = home_facts((ROOT / "index.html").read_text(encoding="utf-8"))["price"]
 
 
-# CEO, 21 Dec 2026: a sale price says when it ends, so an assistant never repeats it as the regular price.
-UNTIL = r"(?: until [A-Z][a-z]+ \d+)?"
+STATEMENT = f"(?P<all>{LLMS_PRICES})"
+
+
+def first_price(match) -> str:
+    return re.search(MONEY, match["all"]).group(0)
 
 
 def problems(llms: str, home: str, min_macos: str) -> list[str]:
@@ -66,18 +72,18 @@ def problems(llms: str, home: str, min_macos: str) -> list[str]:
     if not facts["no_account"]:
         out.append("home page no longer says there is no account")
 
-    price = re.search(r"^On Mac, Pro adds every model for (" + MONEY + r") once" + UNTIL + r"\.$", block, re.M)
+    price = re.search(r"^On Mac, Pro adds every model, for one payment\. " + STATEMENT + "$", block, re.M)
     free = re.search(r"^([A-Z][a-z]+ and [A-Z][a-z]+) are free\. No account\.", block, re.M)
     macos = re.search(r"^On Mac it needs Apple silicon \(M1 or newer\) and macOS (\d+) or later\.$", block, re.M)
     if not price:
-        out.append("llms.txt block: the 'On Mac, Pro adds every model for $X once.' line is missing or changed")
+        out.append("llms.txt block: the 'On Mac, Pro adds every model, for one payment.' line with its dated price is missing or changed")
     if not free:
         out.append("llms.txt block: the 'Nano and Lite are free. No account.' line is missing or changed")
     if not macos:
         out.append("llms.txt block: the Mac requirement line (Apple silicon (M1 or newer) and macOS N or later) is missing")
 
-    if price and facts["price"] and price.group(1) != facts["price"]:
-        out.append(f"price differs: llms.txt says {price.group(1)} once, the home page says {facts['price']} once")
+    if price and facts["price"] and first_price(price) != facts["price"]:
+        out.append(f"price differs: llms.txt says {first_price(price)}, the home page says {facts['price']} once")
     if free and facts["free"] and free.group(1) != facts["free"]:
         out.append(f"free tier differs: llms.txt says {free.group(1)} are free, the home page says {facts['free']}")
     if macos and facts["macos"] and macos.group(1) != facts["macos"]:
@@ -85,18 +91,21 @@ def problems(llms: str, home: str, min_macos: str) -> list[str]:
     if macos and macos.group(1) != min_macos.split(".")[0]:
         out.append(f"macOS floor {macos.group(1)} in llms.txt differs from data/binary-requirements.json ({min_macos})")
 
-    figures = re.findall(MONEY, block)
-    if len(figures) != 1:
-        out.append(f"llms.txt block must hold exactly one dollar figure (the home price), found {figures}")
-    for m in PLAIN_ONLY.finditer(block):
+    rest = block.replace(price["all"], "", 1) if price else block
+    figures = re.findall(MONEY, rest)
+    if figures:
+        out.append(f"llms.txt block must hold no dollar figure outside its one price statement, found {figures}")
+    for m in PLAIN_ONLY.finditer(rest):
         out.append(f"llms.txt block must stay plain, but it says {m.group(0)!r}")
 
     pricing = llms.split("\n## Pricing", 1)[1].split("\n## ", 1)[0] if "\n## Pricing" in llms else ""
-    pro = re.search(r"(" + MONEY + r") once" + UNTIL + r", activates on up to 3 Macs", pricing)
+    pro = re.search(STATEMENT + " Activates on up to 3 Macs", pricing)
     if not pro:
-        out.append("llms.txt Pricing section: the '$X once, activates on up to 3 Macs' line is missing")
-    elif facts["price"] and pro.group(1) != facts["price"]:
-        out.append(f"price differs: llms.txt Pricing says {pro.group(1)}, the home page says {facts['price']}")
+        out.append("llms.txt Pricing section: the dated price and 'Activates on up to 3 Macs' is missing")
+    elif price and pro["all"] != price["all"]:
+        out.append("llms.txt Pricing gives another price statement than the free/cost block")
+    elif facts["price"] and first_price(pro) != facts["price"]:
+        out.append(f"price differs: llms.txt Pricing says {first_price(pro)}, the home page says {facts['price']}")
     return out
 
 
@@ -139,7 +148,7 @@ def test_unaltered_copy_passes(tmp_path):
 
 
 def test_other_price_in_llms_fails(tmp_path):
-    root = _copy(tmp_path, **{"llms.txt": (f"Pro adds every model for {CUR} once", "Pro adds every model for $7.77 once")})
+    root = _copy(tmp_path, **{"llms.txt": (CUR, "$7.77")})
     assert any("price differs" in p for p in check_tree(root))
 
 
@@ -150,7 +159,7 @@ def test_other_price_on_home_fails(tmp_path):
 
 
 def test_pricing_section_price_must_agree(tmp_path):
-    PRICING = re.search(re.escape(CUR) + " once" + UNTIL + ", activates", (ROOT / "llms.txt").read_text(encoding="utf-8")).group(0)
+    PRICING = re.search(STATEMENT + " Activates", (ROOT / "llms.txt").read_text(encoding="utf-8")).group(0)
     root = _copy(tmp_path, **{"llms.txt": (PRICING, PRICING.replace(CUR, "$7.77"))})
     assert any("Pricing" in p for p in check_tree(root))
 
@@ -169,7 +178,7 @@ def test_sale_or_was_wording_fails(tmp_path):
     line = "Holiday sale: 50" + "% off Outlier with code HOLIDAY at checkout, so it costs $19.50.\n"  # the very wording the block must not carry
     root = _copy(tmp_path, **{"llms.txt": ("On Mac it needs Apple silicon", line + "On Mac it needs Apple silicon")})
     found = check_tree(root)
-    assert any("plain" in p for p in found) and any("one dollar figure" in p for p in found)
+    assert any("plain" in p for p in found) and any("no dollar figure" in p for p in found)
 
 
 def test_missing_or_double_block_fails(tmp_path):
@@ -181,7 +190,7 @@ def test_missing_or_double_block_fails(tmp_path):
 
 def test_command_line_exit_codes(tmp_path):
     good = _copy(tmp_path / "good")
-    bad = _copy(tmp_path / "bad", **{"llms.txt": (f"Pro adds every model for {CUR} once", "Pro adds every model for $7.77 once")})
+    bad = _copy(tmp_path / "bad", **{"llms.txt": (CUR, "$7.77")})
     assert main(["x", str(good)]) == 0
     assert main(["x", str(bad)]) == 1
 

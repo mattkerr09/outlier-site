@@ -57,8 +57,8 @@ def stale_page(name, raw, offer):
 
 
 def wrong_llms_prices(llms, offer):
-    """Outlier prices in llms.txt that are not today's; a sale price may say "until" its last day."""
-    found = re.findall(apply_offer.PRICE + r"(?= once(?: until [A-Z][a-z]+ \d{1,2})?(?:, activates|\.))", llms)
+    """The first price of each llms.txt price statement (today's) that is not today's price."""
+    found = [re.search(apply_offer.PRICE, m).group(0) for m in re.findall(apply_offer.LLMS_PRICES, llms)]
     return [p for p in found if p != offer.price] if found else ["none found"]
 
 
