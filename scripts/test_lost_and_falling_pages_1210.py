@@ -45,7 +45,7 @@ ANSWERS = {
         "To switch from ChatGPT to local AI on your Mac, install a local model and try it on work you already do."
     ),
     "vs/outlier-vs-continue-dev": "Continue.dev works inside your editor with a model you set up.",
-    "vs/outlier-vs-qwen-chat": "Qwen Chat runs Alibaba's hosted models. Outlier runs downloaded Qwen models on your Mac.",
+    "vs/outlier-vs-qwen-chat": "Outlier runs downloaded Qwen models on your own computer, and they chat offline after setup.",
     RAM_PAGE: (
         "On a Mac with 8 GB of unified memory, only Nano fits. "
         "At 12 GB, Lite also fits, and 16 GB is a comfortable start for small local AI models."
@@ -292,7 +292,8 @@ def test_comparison_data_uploads_match_the_tier(slug):
     page = Page((ROOT / slug / "index.html").read_text(encoding="utf-8"))
     row, = [row for row in page.root.find("tr")
             if row.find("td") and row.find("td")[0].text() == "Data uploaded"]
-    free, pro = row.find("td")[-2:]
+    # 2026-12-22: the Qwen page puts Outlier's two columns before Qwen Chat's
+    free, pro = row.find("td")[1:3] if slug == "vs/outlier-vs-qwen-chat" else row.find("td")[-2:]
     assert free.text() == FREE_PRIVACY
     assert pro.text() == PRO_PRIVACY
 
