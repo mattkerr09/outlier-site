@@ -28,7 +28,8 @@ PRICE_ANSWER = "The Black Friday sale ends. From December 3, Outlier is $39 once
 HOME_PRICE_COMMENT = "the current $39 regular price and $16.99 sale price"
 HOME_BNPL_COMMENT = "$39 and $16.99 are under Dodo's $50.01"
 RECEIPT_FALLBACK = "if (_o && _o.offer === 'founding' && (Date.now() - (_o.t || 0)) < 864e5) _value = 16.99;"
-TERMS_UPDATED = ('<p class="updated">Last updated: 2026-12-22 (one licence, one price, up to 3 Macs at a time; '
+# 2026-12-22 (CEO): the licence activates on a Mac or a Windows PC, so the terms say "3 Macs or PCs".
+TERMS_UPDATED = ('<p class="updated">Last updated: 2026-12-22 (one licence, one price, up to 3 Macs or PCs at a time; '
                  '2026-11-02: a lost or dead Mac, we release its seat; 2026-12-16: the price is no longer written '
                  'into these terms; the pricing page and checkout show it) · Kerr &amp; Company LLC, Grand Rapids, MI</p>')
 TERMS_CHANGED = ('<p class="updated">Changed 2026-11-04: "lifetime" means the same for every Outlier lifetime licence, '
