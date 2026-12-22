@@ -11,6 +11,7 @@ from urllib.parse import quote, unquote
 from wrap_counting_links import DL_WORKER
 import top_download
 import stamp_mac_only_version as mac_only
+from windows_buy_line import LINE as WINDOWS_LINE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +77,7 @@ EDITS = {
         ('"processorRequirements": "Apple Silicon (M1 or later)"',
          '"processorRequirements": "Mac: Apple Silicon (M1 or later). Windows: 64-bit x86 with AVX2."'),
         (HOME_WAITLIST_NOTE,
-         '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>.</p>'),
+         '      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + WINDOWS_LINE + '</p>'),
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),
         (f'<p class="hw-foot reveal">{MAC_REQ}</p>',
          f'<p class="hw-foot reveal">Mac: {MAC_REQ}</p>\n'
@@ -122,7 +123,7 @@ EDITS = {
         # Only Nano and Lite have tested Windows downloads (gguf_pins.py).
         # A hardware fit alone does not make another tier available.
         ("<p>The licence activates on up to 3 Macs at a time.",
-         "<p>On Windows, Nano and Lite are the only models available, even with Pro. "
+         "<p>On Windows, Nano and Lite are the only models available, even with Pro, with 8K of context per chat. "
          "Quick, Core, Vision 3.8 and Plus require a Mac.</p>\n"
          "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"

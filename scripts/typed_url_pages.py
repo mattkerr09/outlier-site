@@ -22,6 +22,7 @@ import product_box  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
 from apply_offer import TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
+from windows_buy_line import LINE as WINDOWS_LINE  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
@@ -74,7 +75,7 @@ def after_download_panel(windows: bool) -> str:
         '<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about 2.4 GB. A model downloads once.</li>\n'
         '</ol>\n'
         + (AFTER_DOWNLOAD_WINDOWS if windows else "")
-        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>.</p>\n'
+        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>. ' + WINDOWS_LINE + '</p>\n'
         '<p class="pbox-btns" data-after="mac"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-after" '
         'rel="nofollow" aria-label="Buy Outlier Pro, after your download">Buy Outlier Pro</a></p>\n'
         '</div>\n'
@@ -112,15 +113,17 @@ AFTER_DOWNLOAD_SCRIPT = '''<script>
 </script>
 '''
 
+EMAIL = '<a href="mailto:matt@outlier.host">matt@outlier.host</a>'
+HELP_BODY = f'Email {EMAIL}. Setup, refund and lost key steps are on the <a href="/help/">Outlier help page</a>.'
 HELP_PAGES = {
-    "support": {"title": "Outlier support", "anchor": "contact",
-                "description": "Find the support email on the Outlier help page.", "link": "Contact support"},
+    "support": {"title": "Outlier support", "anchor": "contact", "body": HELP_BODY,
+                "description": "Find the support email on the Outlier help page.", "link": "Report a problem"},
     "faq": {"title": "Outlier FAQ", "anchor": "faq",
             "description": "Read common questions and answers on the Outlier help page.", "link": "Read the FAQ"},
     "docs": {"title": "Outlier docs", "anchor": "install",
              "description": "Find install steps and guides on the Outlier help page.", "link": "Install Outlier"},
-    "contact": {"title": "Contact Outlier", "anchor": "contact",
-                "description": "Find the contact email on the Outlier help page.", "link": "Contact Matthew"},
+    "contact": {"title": "Contact Outlier", "anchor": "contact", "body": HELP_BODY,
+                "description": "Find the contact email on the Outlier help page.", "link": "Report a problem"},
     "refund": {"title": "Outlier refunds", "anchor": "refund",
                "description": "Read the refund terms and how to ask on the Outlier help page.", "link": "Ask for a refund"},
     "changelog": {"title": "Outlier changelog", "anchor": "updates",
@@ -170,7 +173,8 @@ def download_details() -> str:
     <h2>Download FAQ</h2>
 """ + "".join(
         "    <h3>" + html.escape(q) + "</h3>\n    <p>" + html.escape(a) + "</p>\n"
-        for q, a in DOWNLOAD_FAQ))
+        for q, a in DOWNLOAD_FAQ)
+        + f'    <h3>Where do I get help?</h3>\n    <p>Email {EMAIL}, or read the <a href="/help/">help page</a>.</p>\n')
 
 
 def pricing_content() -> str:
@@ -286,7 +290,7 @@ def build(slug: str) -> str:
             '<!DOCTYPE html>\n<html lang="en">\n<head>' + _page_head(head, slug, meta) + '</head>\n<body>\n'
             + nav + '\n<main id="main">\n<article>\n  <div class="wrap">\n'
             + f'    <h1>{meta["title"]}</h1>\n'
-            + f'    <p>{meta["description"]}</p>\n'
+            + f'    <p>{meta.get("body", meta["description"])}</p>\n'
             + f'    <p><a href="/help/#{meta["anchor"]}">{meta["link"]}</a></p>\n'
             + releases + '  </div>\n</article>\n</main>\n\n' + footer + '\n' + tail
             + windows_switch.MAC_NOTE + '\n</body>\n</html>\n'

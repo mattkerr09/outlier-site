@@ -20,7 +20,7 @@ SAFETY = {"support": "contact", "faq": "faq", "docs": "install",
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases"
 GUIDES = ("fix-local-ai-wont-load-mac", "how-much-ram-for-local-ai",
           "free-up-disk-space-for-ai-models", "speed-up-local-ai-mac")
-EDIT_DATE = "2026-12-10"
+EDIT_DATE = "2026-12-21"  # report-a-problem line added
 
 
 class Node:

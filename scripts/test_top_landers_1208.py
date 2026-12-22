@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import top_download
 from windows_switch import ARTICLE_EDITS, ARTICLE_REQ, RECORD, live_installer_url
-from product_box import OS_REQ, REFUND, STYLE, TAX
+from product_box import OS_REQ, REFUND, STYLE, TAX, WINDOWS_LINE
 from test_due_107_139_151_1207 import TITLES as PINNED_TITLES, schema
 from test_first_screen_box_1206 import PRICE, Page, check_answer_links
 
@@ -84,7 +84,7 @@ def check_box(path, raw):
     label = "Download for Mac" if live or (windows and top_download.MARK in raw) else "Download free"
     assert re.search(rf'<a class="pbox-dl" href="[^"]+" rel="nofollow"(?: aria-label="[^"]*")?>{label}</a>', box), path
     assert re.search(r'<a class="pbox-buy" [^>]*rel="nofollow"(?: aria-label="[^"]*")?>Buy Pro</a>', box), path
-    requirements = ARTICLE_REQ[1] if live else f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. "
+    requirements = ARTICLE_REQ[1] if live else f"Free to start (Nano and Lite). {OS_REQ}, Apple silicon. {WINDOWS_LINE} "
     assert (
         f'<p class="pbox-req">{requirements}{REFUND} {TAX}</p>'
     ) in box, f"{path}: box requirements differ from the standard copy"

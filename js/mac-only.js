@@ -30,24 +30,10 @@
   // An attributed hub URL ends in &ls=... or &ct=1, after the installer.
   var mac = 'a[href$=".dmg"], a[href*=".dmg&"]';
   var links = document.querySelectorAll(mac);
-  // On Windows, Pro runs Nano and Lite only. Say so under every Buy button whose own box does not say it already, before
-  // anyone pays (2026-12-22). The button, its price and its link stay as they are.
-  // A page whose Download note (below) already says it to a Windows visitor is left to that note.
-  if (kind === 'Windows' && (win || !links.length)) {
-    Array.prototype.forEach.call(document.querySelectorAll('a[href*="/buy/outlier"]'), function (a) {
-      var box = a.closest('.pbox, .price-card, .tier'), row = a.closest('.hero-top-cta, .cta-row, .pbox-btns') || a;
-      if (/even with Pro/.test((box || row).textContent) || (row.nextElementSibling && row.nextElementSibling.hasAttribute('data-win-pro'))) return;
-      var p = document.createElement('p');
-      p.setAttribute('data-win-pro', '');
-      p.setAttribute('style', 'margin:.6rem 0 0;font-size:.9rem;line-height:1.45');
-      p.textContent = 'On Windows, only Nano and Lite run, even with Pro. Pro adds web search, projects and memory. The larger models need a Mac.';
-      row.parentNode.insertBefore(p, row.nextSibling);
-    });
-  }
   if (!links.length) return;
   // What the note says the app runs on: the Mac, and Windows too wherever the page offers a Windows installer.
   var RUNS = win ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'
-    : kind === 'Windows' ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2). On Windows, only Nano and Lite run, even with Pro.'
+    : kind === 'Windows' ? 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'
     : 'Outlier runs on Apple Silicon Macs (macOS 15+).';
   // What a computer's note offers next: the Windows download, or the Mac link by email.
   function nextStep(note) {
@@ -99,7 +85,7 @@
     if (!/\.exe$/.test(exe || '')) return;
     function button(s) { return s.replace(/\bfor (Mac|macOS)\b/, 'for Windows').replace(/\s*\(\d+ MB\)/, ''); }
     function caption(s) {
-      return s.replace(/macOS 15\+(?:, Apple silicon)?\. (?=Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
+      return s.replace(/macOS 15\+(?:, Apple silicon)?\. (?=(?:On Windows, [^.]*\. )?Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
         .replace(/M1 or newer · macOS 15\+(?: \(free update\))?(?: · \d+ MB)?/, 'Windows 10 22H2 or 11 · 64-bit with AVX2')
         .replace(/(AVX2\.) Intel Macs are not supported\./, '$1');
     }

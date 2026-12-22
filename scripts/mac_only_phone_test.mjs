@@ -7,9 +7,8 @@
 // - phones/tablets: a full-width OUTLINE button "Email yourself the Mac download link" right under Download and Buy,
 //   that always opens an email (its label says email), then the requirement line; Download and Buy are untouched;
 // - ChromeOS/Linux: the one plain line with "Send yourself the Mac link." (share sheet, else email);
-// - Windows (CEO, 22 Dec 2026: nobody on Windows presses Buy without seeing what runs there): the line names both systems, says
-//   only Nano and Lite run on Windows even with Pro, and links to the Windows download; on a page with a Windows button, a line
-//   under each Buy says it instead;
+// - Windows: the line names both systems and links to the Windows download. What Pro runs on Windows is in the page's own
+//   text beside each Buy (scripts/windows_buy_line.py), for every visitor;
 // - a Mac: nothing at all.
 // CONTROL: MAC_ONLY_JS=<the 21 Nov js/mac-only.js> node scripts/mac_only_phone_test.mjs  -> every non-Mac case FAILs
 // (no phone button, and the lone a.cta's note lands after the whole page wrapper).
@@ -73,7 +72,6 @@ class Element {
     if (selector === 'a[data-buy-anyway]') return this.tagName === 'A' && this.hasAttribute('data-buy-anyway');
     if (selector === 'a[data-windows-download]') return this.tagName === 'A' && this.hasAttribute('data-windows-download');
     if (selector === 'a[data-phone-send]') return this.tagName === 'A' && this.hasAttribute('data-phone-send');
-    if (selector === '[data-win-pro]') return this.hasAttribute('data-win-pro');
     if (selector === '[data-pbox="top"]') return this.attributes['data-pbox'] === 'top';
     if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
     if (selector === 'a[href*=".dmg&"]') return this.tagName === 'A' && this.href.includes('.dmg&');
@@ -214,7 +212,7 @@ function trace(test, path) {
 // Windows visitors (CEO, 21 Dec 2026, buying-path finding 6): on a page with a Windows button, every Mac download button takes
 // the Windows name and file, a row that holds both puts Windows first, and nobody else's page changes.
 const WINDOWS_NOTE = 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2). ' +
-  'On Windows, only Nano and Lite run, even with Pro. Get Outlier for Windows.';
+  'Get Outlier for Windows.';
 
 function windowsLabels(test) {
   const EXE = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier_9.8.7_x64-setup.exe';
@@ -242,7 +240,7 @@ function windowsLabels(test) {
     const buy = button(row, 'Buy Pro', { href: 'https://outlier.host/buy/outlier?src=box' });
     const captions = ['v9.8.7 · Free · M1 or newer · macOS 15+ · 277 MB', 'M1 or newer · macOS 15+ (free update) · 277 MB',
       'Free · M1 or newer · macOS 15+ (free update) · 277 MB. Intel Macs are not supported. Pro is ',
-      '. macOS 15+. Refund window: 30 days.', 'Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11.', 'It needs macOS 15+.']
+      '. macOS 15+. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days.', 'Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11.', 'It needs macOS 15+.']
       .map(text => { const p = body.appendChild(new Element('p')); p.textContent = text; return p; });
     // js/tap-safety.js rewrites every hub link through URL on a tagged visit, before this script runs.
     if (tagged) for (const a of [nav, hero, mac, win]) {
@@ -276,7 +274,7 @@ function windowsLabels(test) {
   assert.deepEqual(parts(tagged.hero), { src: 'home-top-windows', to: EXE, ls: 'google' });
   assert.equal(tagged.nav.textContent, 'Download for Windows');
   assert.deepEqual(p.captions, ['v9.8.7 · Free · Windows 10 22H2 or 11 · 64-bit with AVX2', 'Windows 10 22H2 or 11 · 64-bit with AVX2',
-    'Free · Windows 10 22H2 or 11 · 64-bit with AVX2. Pro is ', '. Windows 10 22H2 or 11, 64-bit with AVX2. Refund window: 30 days.',
+    'Free · Windows 10 22H2 or 11 · 64-bit with AVX2. Pro is ', '. Windows 10 22H2 or 11, 64-bit with AVX2. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days.',
     'Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11.', 'It needs macOS 15+.'], 'the line beside the button names Windows');
   assert.deepEqual(p.links, [p.win, p.mac, p.buy], 'Windows first where both are offered');
   const off = build(test.navigator, null);
@@ -316,11 +314,6 @@ if (process.argv.includes('--first-tap')) {
     const withWindows = fixture({ ...test.navigator }, '/phone-test/', setTimeout, true);
     const withWindowsNotes = withWindows.document.querySelectorAll('.mac-buy-note');
     assert.equal(withWindowsNotes.length, kind === 'Windows' ? 0 : 2);
-    const windowsBuys = withWindows.document.querySelectorAll('a[href*="/buy/outlier"]');
-    const windowsLines = withWindows.document.querySelectorAll('[data-win-pro]');
-    assert.equal(windowsLines.length, kind === 'Windows' ? windowsBuys.length : 0, 'one line under each Buy, for Windows visitors only');
-    for (const line of windowsLines) assert.ok(line.textContent.startsWith('On Windows, only Nano and Lite run, even with Pro.'));
-    assert.equal(f.document.querySelectorAll('[data-win-pro]').length, 0, 'the Download note already says it');
     for (const n of withWindowsNotes) {
       assert.ok(n.textContent.startsWith('Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).'));
     }

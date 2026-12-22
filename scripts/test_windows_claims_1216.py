@@ -53,7 +53,7 @@ def test_published_copy():
 
 def test_plan_limits():
     for name, phrase in (
-        ("pricing/index.html", "On Windows, Nano and Lite are the only models available, even with Pro."),
+        ("pricing/index.html", "On Windows, Nano and Lite are the only models available, even with Pro, with 8K of context per chat."),
         ("download/index.html", "Only Nano and Lite are available, even with Pro."),
         ("index.html", "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),
         ("llms.txt", "On Windows these are the only models, even with Pro.\nOn Mac, Pro adds every model"),
@@ -72,7 +72,9 @@ def test_plan_limits():
                 raw, re.S,
             )
             assert card and card[2].startswith("An M1 or newer Mac on macOS 15+.")
-            assert '<li class="pc-y">All six models and every feature</li>' in card[1]
+            # CEO 2026-12-22: the outside audit read "All six models and every feature" as a promise to Windows buyers, who get two.
+            assert '<li class="pc-y">Mac: all six models and every feature. Windows: Nano and Lite only</li>' in card[1]
+            assert "(Pro on Mac: up to 128K)" in card[1]    # the Windows app opens 8,192 tokens per chat on every plan
             assert "Only Nano and Lite are available, even with Pro." in raw
             assert "On Mac, Pro includes all six models and every feature." in raw
             assert "Pro is one payment for all six models and every feature" not in raw

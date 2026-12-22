@@ -46,6 +46,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 from offer_source import STANDARD, offer_at
+from windows_buy_line import LINE as WINDOWS_LINE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 HUB = "https://outlier.host"
@@ -220,7 +221,7 @@ def box(tag: str, spot: str, version: str, src: str | None = None, *, plain_link
         f'<p class="pbox-btns"><a class="pbox-dl" href="{download}"{dl_rel}{dl_name}>Download free</a> '
         f'<a class="pbox-buy" href="{buy}" rel="nofollow"{buy_name}>Buy Pro</a></p>\n'
         f'<p class="pbox-req">Free to start (Nano and Lite). {OS_REQ}, Apple silicon. '
-        f'{REFUND} {TAX}</p>\n'
+        f'{WINDOWS_LINE} {REFUND} {TAX}</p>\n'
         f'</div>\n'
     )
 
@@ -237,7 +238,7 @@ def end_box(tag: str, version: str, requirements: bool = True) -> str:
         f'<div class="pbox" data-pbox="end">\n'
         f'{_box_price()}'
         f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={src}" rel="nofollow" aria-label="Buy Pro, {PLACE["end"]}">Buy Pro</a></p>\n'
-        f'<p class="pbox-req">{req}{REFUND} {TAX}</p>\n'
+        f'<p class="pbox-req">{req}{WINDOWS_LINE} {REFUND} {TAX}</p>\n'
         f'</div>\n'
     )
 
@@ -308,7 +309,7 @@ STD_PRICE_OLD = ("Free: Nano + Lite. Pro: $249 once &middot;&nbsp;or&nbsp;4&nbsp
                  "$124.50 for the first 25 &middot;&nbsp;or&nbsp;4&nbsp;&times;&nbsp;$31.13. macOS 26+. "
                  "In the US, Klarna or Afterpay at checkout: four payments, two weeks apart.")
 STD_PRICE_NEW = ("Free: Nano + Lite. Pro" + price_spans(": " + STANDARD.once, f" &middot; {launch_line()}")
-                 + f". {OS_REQ}. {REFUND} {TAX}")
+                 + f". {OS_REQ}. {WINDOWS_LINE} {REFUND} {TAX}")
 _STD_SEE_STYLE = ('style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px '
                   'var(--border);margin:.5rem 0 0 .5rem"')
 STD_SEE_OLD = f'<a class="btn" href="https://outlier.host/#pricing" {_STD_SEE_STYLE}>See Pro</a>'
