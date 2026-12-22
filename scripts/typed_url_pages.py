@@ -309,7 +309,7 @@ def build(slug: str) -> str:
     version = product_box.current_version()
     box = product_box.box(f"{slug}-page", "answer", version, src=meta["src"])
     price = OFFER.once
-    offer = (f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{price}</span> '
+    offer = (f'<p class="pbox-price">Outlier Pro is only <span data-pbox-regular>{price}</span> '
              'for a lifetime licence. No subscription.</p>\n'
              f'{sale_line(OFFER)}\n'
              '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>\n')

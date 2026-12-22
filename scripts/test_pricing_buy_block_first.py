@@ -12,7 +12,7 @@ import pytest
 import typed_url_pages
 
 ROOT = Path(__file__).resolve().parents[1]
-OFFER = f'<p class="pbox-price">Outlier Pro is <span data-pbox-regular>{current().once}</span> for a lifetime licence. No subscription.</p>'
+OFFER = f'<p class="pbox-price">Outlier Pro is only <span data-pbox-regular>{current().once}</span> for a lifetime licence. No subscription.</p>'
 REASONS = '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>'
 BUY_LINK = re.compile(r'<a class="pbox-buy" href="([^"]+)"')
 # "50% off" is allowed: Matthew Kerr, 2026-12-06, "it needs to say 50% off, not the price."

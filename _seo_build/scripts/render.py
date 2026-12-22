@@ -1239,7 +1239,7 @@ def build_howto_pages() -> list[dict]:
          [("Open the function under test", "Drag the file onto the chat window or use the project chip."),
           ("Ask for one focused test at a time", "Local tier quality holds well for one test; quality on long batches drops."),
           ("Iterate inline", "Run the suggested test in your terminal; paste failures back."),
-          ("Pin the tier to Lite or Core", f"Quick is not the tier for agent-driven code work (it produced no patch in any of 50 blind SWE-bench Verified tries) and it decodes slower than Lite, {toks('quick')} against {toks('lite')} tok/s on an M1 Ultra.")]),
+          ("Pin the tier to Lite or Core", f"Quick is not the tier for agent-driven code work (it produced no patch in any of 50 blind SWE-bench Verified tries).")]),
         ("review-a-pull-request-locally", "Review a pull request without sending code out",
          "Use the Code mode in Outlier to scan a PR diff and surface issues without round-tripping to a hosted API.",
          [("Copy the diff", "<code>git show HEAD</code> or fetch the PR locally."),
