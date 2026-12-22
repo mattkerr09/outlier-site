@@ -1562,8 +1562,8 @@ def build_learn_pages() -> list[dict]:
             f"the M1 Ultra (800 GB/s); Core at 15 GB runs at {toks('compact')} tok/s on the same machine. So "
             f"Nano decodes {float(toks('nano')) / float(toks('compact')):.2f} times faster while its weights are 6.25 times smaller (15 / 2.4): "
             "weight size alone does not explain the measured speeds.</p>"
-            "<p>For the Plus tier (224 GB on disk), the bottleneck shifts. Even a 128 GB Mac "
-            "cannot hold the whole model in unified memory, so reads spill to NVMe. That is why "
+            "<p>For the Plus tier (224 GB on disk), the bottleneck shifts. Plus streams from "
+            "the SSD on every Mac, so disk reads set the pace. That is why "
             "fan-out <code>pread()</code> is the Plus-tier optimization "
             "to chase: it parallelises the disk-read step that bandwidth alone cannot fix.</p>",
     }
