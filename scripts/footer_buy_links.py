@@ -2,8 +2,10 @@
 """Give every page footer one text link to /pricing/ and one to /download/.
 
 Run it to add missing links (safe to run again), or with --check to list pages that need them.
-Pages without a <footer> are left alone. The generators copy their footer from a page this
-script has already edited; the /will-it-run/ generator outside this repo needs the same links.
+A sitemap page with no <footer> gets them in its bottom <div class="foot"> row; other pages without
+a <footer> are left alone. Most generators copy their footer from a page this script has edited.
+_seo_build/templates/_base.html carries the row itself, and the /will-it-run/ generator outside
+this repo needs the same links.
 """
 import re
 import sys
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOOTER = re.compile(r"<footer\b.*?</footer>", re.S)
 ANCHOR = re.compile(r"<a\b[^>]*>.*?</a>", re.S)
 LINKS = (("pricing", "Pricing"), ("download", "Download"))
+FOOT = re.compile(r'<div class="foot">.*?</div>', re.S)
 PLAIN = '<footer><div class="wrap">Outlier · Local AI for Mac</div></footer>'
 
 
@@ -49,6 +52,22 @@ def add(footer: str) -> str:
     return footer[:first.start()] + "".join(a + gap for a in new) + footer[first.start():]
 
 
+def add_row(foot: str) -> str:
+    """The bottom row of a page with no <footer>: join a one-line row, else add a line first."""
+    new = " · ".join(link(name, label) for name, label in LINKS if not target(name).search(foot))
+    if not new:
+        return foot
+    if foot.startswith('<div class="foot"><p>'):
+        return foot.replace("<p>", f"<p>{new} · ", 1)
+    return foot.replace("<p>", f"<p>{new}</p>\n<p>", 1)
+
+
+def indexable(root: Path = ROOT):
+    """The files behind the URLs in sitemap.xml."""
+    locs = re.findall(r"<loc>https://outlier\.host/([^<]*)</loc>", (root / "sitemap.xml").read_text(encoding="utf-8"))
+    return [root / (loc + "index.html" if loc == "" or loc.endswith("/") else loc) for loc in locs]
+
+
 def pages(root: Path = ROOT):
     for path in sorted(root.rglob("*.html")):
         rel = path.relative_to(root)
@@ -59,9 +78,12 @@ def pages(root: Path = ROOT):
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     changed = []
+    listed = set(indexable())
     for path in pages():
         text = path.read_bytes().decode("utf-8")
         out = FOOTER.sub(lambda m: add(m[0]), text)
+        if path in listed and not FOOTER.search(text):
+            out = FOOT.sub(lambda m: add_row(m[0]), text)
         if out != text:
             changed.append(path.relative_to(ROOT).as_posix())
             if not check:

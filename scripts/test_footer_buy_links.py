@@ -2,15 +2,32 @@
 import footer_buy_links as links
 
 
+def check(path, footer):
+    for name, label in links.LINKS:
+        assert len(links.target(name).findall(footer)) == 1, f"{path}: {name}"
+        assert footer.count(f">{label}</a>") == 1, f"{path}: {label}"
+
+
 def test_every_footer_has_one_of_each_link():
-    seen = 0
     for path in links.pages():
         for footer in links.FOOTER.findall(path.read_text(encoding="utf-8")):
-            seen += 1
-            for name, label in links.LINKS:
-                assert len(links.target(name).findall(footer)) == 1, f"{path}: {name}"
-                assert footer.count(f">{label}</a>") == 1, f"{path}: {label}"
-    assert seen > 200
+            check(path, footer)
+
+
+def test_every_page_in_the_sitemap_has_them_at_the_bottom():
+    """No exceptions: a page with no <footer> carries them in its <div class="foot"> row."""
+    listed = links.indexable()
+    assert len(listed) > 200
+    for path in listed:
+        text = path.read_text(encoding="utf-8")
+        bottom = links.FOOTER.findall(text) or links.FOOT.findall(text)
+        assert len(bottom) == 1, f"{path}: expected one footer"
+        check(path, bottom[0])
+
+
+def test_the_page_template_keeps_them():
+    template = (links.ROOT / "_seo_build/templates/_base.html").read_text(encoding="utf-8")
+    check("_base.html", links.FOOT.findall(template)[0])
 
 
 def test_adding_is_idempotent_and_stays_inside_the_footer():

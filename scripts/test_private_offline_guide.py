@@ -83,6 +83,8 @@ ARIA_NAME = re.compile(r' aria-label="[^"]*"')
 
 def release_neutral(raw):
     raw = ARIA_NAME.sub("", raw)
+    # CEO 2026-12-22: the bottom row (inside the CTA pin) gained this one line of links. Take out exactly it.
+    raw = raw.replace('<p><a href="/pricing/">Pricing</a> · <a href="/download/">Download</a></p>\n', "", 1)
     # CEO 2026-12-22: each Buy box gained this one sentence. Take out exactly it; every other byte stays pinned.
     raw = raw.replace(WINDOWS_LINE + " ", "", 1)
     # This page's one-column wrapper became the page's <main> (RULES 112); the tail pin reads it as the <div> it was.
