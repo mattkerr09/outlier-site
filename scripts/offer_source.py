@@ -126,7 +126,7 @@ def javascript():
     rows = [[start, end_edge(end), *values(at_ms(start))] for start, end, *_ in SALES]
     template = (ROOT / "scripts/offer-price.template.js").read_text()
     for key, value in (("ROWS", json.dumps(rows, separators=(",", ":"))),
-                       ("DEFAULT", json.dumps(values(STANDARD))), ("COPY", COPY),
+                       ("DEFAULT", json.dumps([0, 0, *values(STANDARD)], separators=(",", ":"))), ("COPY", COPY),
                        ("PAID", PAID), ("DATED", DATED), ("BUNDLE", BUNDLE)):
         template = template.replace("@" + key + "@", value)
     return "\n".join(line.strip() for line in template.splitlines() if line.strip()) + "\n"

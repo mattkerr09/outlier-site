@@ -3,7 +3,7 @@
   let m,d=document,T='textContent';
   function go(){
     let t=Date.now(),rows=@ROWS@,
-    [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||[0,0,...@DEFAULT@];
+    [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||@DEFAULT@;
     clearTimeout(m);
     let x=rows.flat().find(x=>x>t);
     if(x)m=setTimeout(go,Math.min(x-t,2147483647));
