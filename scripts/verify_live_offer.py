@@ -56,6 +56,12 @@ def stale_page(name, raw, offer):
     return apply_offer.render(raw, offer, name) != raw
 
 
+def wrong_llms_prices(llms, offer):
+    """Outlier prices in llms.txt that are not today's; a sale price may say "until" its last day."""
+    found = re.findall(apply_offer.PRICE + r"(?= once(?: until [A-Z][a-z]+ \d{1,2})?(?:, activates|\.))", llms)
+    return [p for p in found if p != offer.price] if found else ["none found"]
+
+
 def main():
     when = now_utc()
     offer = offer_at(when)
@@ -74,7 +80,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as pool:
         stale = [u for u in pool.map(check, urls) if u]
     llms = fetch(HOST + "/llms.txt")
-    wrong_llms = [p for p in re.findall(apply_offer.PRICE + r"(?= once(?:, activates|\.))", llms) if p != offer.price]
+    wrong_llms = wrong_llms_prices(llms, offer)
     script = fetch(HOST + "/js/offer-price.js")
     script_ok = script == javascript()
     print(f"clock {when.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3]}Z -> offer {offer.price}, {offer.hero or 'no sale'}; "

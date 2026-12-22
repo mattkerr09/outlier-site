@@ -138,6 +138,15 @@ def test_the_live_check_maps_urls_and_reads_the_clock(monkeypatch):
     assert verify_live_offer.now_utc() == datetime(2026, 12, 25, 5, tzinfo=timezone.utc)
 
 
+def test_the_live_check_reads_the_prices_in_llms_txt():
+    # 2026-12-22: the sale price gained "until December 24", and the check silently matched nothing.
+    offer = offer_source.current()
+    llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert verify_live_offer.wrong_llms_prices(llms, offer) == []
+    assert verify_live_offer.wrong_llms_prices(llms.replace(offer.price, "$9.99"), offer) == ["$9.99", "$9.99"]
+    assert verify_live_offer.wrong_llms_prices("no price here", offer)
+
+
 def test_the_live_check_fails_when_the_stored_offer_is_one_boundary_behind():
     """Fixed clocks, so this test says the same thing today and after each boundary."""
     name = "pricing/index.html"

@@ -13,10 +13,11 @@ import re
 from urllib.parse import parse_qs, urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from offer_source import offer_date
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
-EDIT_DATE = '2026-12-21'  # 2026-12-21: the first line now says where your words go; 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
+EDIT_DATE = max(offer_date(), '2026-12-21')  # a price change moves it too; 2026-12-21: the first line now says where your words go; 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
 ORIGINAL_H2 = [
     'How this page compares them',
     "What 'private AI' really means",

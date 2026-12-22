@@ -18,12 +18,13 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 import top_download
 from typed_url_pages import strip_page
+from offer_source import offer_date
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "best/free-local-ai-mac/index.html"
 PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/best/free-local-ai-mac/"
-EDIT_DATE = "2026-12-18"   # re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
+EDIT_DATE = max(offer_date(), "2026-12-18")   # a price change moves it too; re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
 
 
 def text(raw):
