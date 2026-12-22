@@ -2,7 +2,7 @@
 (()=>{
 let m,d=document,T='textContent';
 function go(){
-let t=Date.now(),rows=[[1796545004000,1798174799000,"$19.50",", 50% off, $19.50 until December 24","$48.50 once through December 24","2026-12-24"],[1798174800000,1801457999000,"$26.13",", 33% off, $26.13 until January 31","$64.99 once through January 31","2027-01-31"]],
+let t=Date.now(),rows=[[1796545004000,1798174799000,"$19.50",", 50% off, only $19.50 until December 24","$48.50 once through December 24","2026-12-24"],[1798174800000,1801457999000,"$26.13",", 33% off, only $26.13 until January 31","$64.99 once through January 31","2027-01-31"]],
 [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||[0,0,...["$39", "", "$69 once", ""]];
 clearTimeout(m);
 let x=rows.flat().find(x=>x>t);
