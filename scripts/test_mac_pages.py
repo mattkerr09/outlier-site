@@ -124,9 +124,10 @@ def test_mac_page_copy_and_number_sources():
         assert f"Measured on M1 Ultra, {tier.measured_date}: {tier.speed} tokens/s" in studio
     assert studio.count("Measured on M1 Ultra,") == len(measured)
     # Check both ends of a ranged chip, and a Mac that never meets the Plus floor.
-    assert "Bandwidth estimate: 34.7 to 46.3 tokens/s" in guides["/macs/m3-max-macbook-pro/"]
+    # 2026-12-22: Nano reads 82.3 on 1.11.1025 in the app's normal settings (models.csv; ops qa/speed/raw_1.11.1025_20261222T093713Z.json)
+    assert "Bandwidth estimate: 30.9 to 41.1 tokens/s" in guides["/macs/m3-max-macbook-pro/"]
     air = guides["/macs/m2-macbook-air/"]
-    assert "Bandwidth estimate: 11.6 tokens/s" in air
+    assert "Bandwidth estimate: 10.3 tokens/s" in air
     assert "No supported configuration" in air
 
 

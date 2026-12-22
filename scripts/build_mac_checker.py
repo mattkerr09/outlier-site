@@ -148,7 +148,7 @@ def main(date):
     steps = [f"{ram} GB {'runs' if i == 0 else 'adds'} {_and(by_ram[ram])}"
              for i, ram in enumerate(sorted(k for k in by_ram if k))]
     answer = ("Any Apple Silicon Mac (M1 or newer) on macOS 15 runs Outlier, and memory decides which models: "
-              + "; ".join(steps) + ". Pick your Mac below to see which models run on it.")
+              + "; ".join(steps) + ". Pick your Mac below to see every model and how fast it writes.")
 
     shell = SHELL.read_text(encoding="utf-8")
     style = re.search(r"  <style>\n.*?\n  </style>\n", shell, re.S).group(0)
@@ -165,7 +165,7 @@ def main(date):
                       pbox.replace('data-pbox="answer"', f'data-pbox="{where}"'))
 
     title = "Can my Mac run local AI? Free checker (2026)"
-    desc = ("Pick your Mac and its memory to see which Outlier models run on it, from file sizes and memory minimums. "
+    desc = ("Pick your Mac and its memory to see which Outlier models run and how fast, from our own measurements. "
             "Runs in your browser; your picks aren’t sent.")
     ld_article = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Can my Mac run it?",
                   "url": URL, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (runs in the browser)",
@@ -269,7 +269,7 @@ def main(date):
     800 GB/s), and it says so. {"Newer Macs can be faster than the estimate: Nano wrote about " + format(air_nano, "g") + " tokens a second in a single quick try on a 16 GB M4 Air, over twice the figure shown here." if air_nano else "No other Mac has been checked against the estimate."}</p>
 
     <h2>Where the numbers come from</h2>
-    <p>Each model's minimum memory and download size. We list speed for Nano and Plus, measured by Outlier on an M1 Ultra (800 GB/s):</p>
+    <p>Each model's minimum memory, download size and speed on an M1 Ultra (800 GB/s), measured by Outlier:</p>
     <div class="chk-wrap"><table class="src"><thead><tr><th>Model</th><th>Size</th><th>Minimum memory</th><th>Download</th>
     <th>Speed on M1 Ultra</th></tr></thead><tbody>{m1u_rows}</tbody></table></div>
     <p>The memory options and bandwidth of each Mac are Apple's published figures. The same data drives the per-Mac pages

@@ -79,10 +79,11 @@ def test_source_figures_and_word_floor():
         if models[0].chip != BASELINE_CHIP:
             assert "Measured on M1 Ultra," not in raw, page.path
             assert "Bandwidth estimate:" in raw, page.path
-    assert "Bandwidth estimate: 34.7 to 46.3 tokens/s" in local_path(plan()["M3 Max"].path).read_text()
-    assert "Bandwidth estimate: 92.6 tokens/s" in local_path(plan()["M2 Ultra"].path).read_text()
+    # 2026-12-22: Nano reads 82.3 on 1.11.1025 in the app's normal settings (models.csv; ops qa/speed/raw_1.11.1025_20261222T093713Z.json)
+    assert "Bandwidth estimate: 30.9 to 41.1 tokens/s" in local_path(plan()["M3 Max"].path).read_text()
+    assert "Bandwidth estimate: 82.3 tokens/s" in local_path(plan()["M2 Ultra"].path).read_text()
     m1 = local_path(plan()["M1"].path).read_text()
-    assert "Bandwidth estimate: 7.9 tokens/s" in m1
+    assert "Bandwidth estimate: 7 tokens/s" in m1
     assert "Outlier Plus</a></th><td>64 GB</td><td>No supported configuration</td>" in m1
 
 
@@ -96,8 +97,10 @@ def guide_rates():
 
 
 def test_linked_dates_have_benchmark_receipts():
-    # 2026-12-22: Lite, Quick and Core came down (50 tokens or fewer on record, not the 256 the pages said)
-    published = {"nano": "2026-11-22", "plus": "2026-06-24"}
+    # 2026-12-22: Lite, Quick, Core and Vision came down that morning (50 tokens or fewer on record) and came back the same
+    # day, measured with Nano on 1.11.1025: ops qa/speed/raw_1.11.1025_20261222T093713Z.json
+    today = "2026-12-22"
+    published = {"nano": today, "lite": today, "quick": today, "compact": today, "vision38": today, "plus": "2026-06-24"}
     _, tiers = catalogs()
     benchmark = local_path(BENCH).read_text(encoding="utf-8")
     receipts = {}

@@ -251,7 +251,7 @@
     <h2>Where Outlier wins</h2>
     <ul>
       <li><strong>Running models bigger than your RAM.</strong> On a 64 GB Mac, Ollama is comfortable up to about 50 GB of model once you account for OS overhead. Plus 397B weighs 209 GB. llama.cpp can memory-map a file that big, but it would reread weights from disk on nearly every token and crawl. The V9 paged engine runs the whole 397B model at roughly 18 GB peak OS RSS, streaming individual expert tensors off the SSD as they're needed. This is the thing Outlier was built to do.</li>
-      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama has an MLX backend too: a preview from March 2026, and the default on Apple silicon for supported models since version 0.40.0 (September 2026). In our test Ollama ran its Q4_K_M GGUF build on its llama.cpp engine, not that MLX path. We measured both on one M1 Ultra, running the same base model, Qwen3.5-4B, in three timed runs each. Outlier decoded about 8% faster, at 92.6 tokens a second to Ollama&rsquo;s 85.8. Ollama showed its first word about 2.1 seconds sooner, 3.39 s to Outlier&rsquo;s 5.46 s, on a 4,100-token prompt. The model files differ (Outlier&rsquo;s MLX 4-bit build, Ollama&rsquo;s Q4_K_M), so read this as one machine and one model size.</li>
+      <li><strong>Built on MLX from the start.</strong> The backend talks to unified memory and Metal directly. Ollama has an MLX backend too: a preview from March 2026, and the default on Apple silicon for supported models since version 0.40.0 (September 2026).</li>
       <li><strong>Bundled UX.</strong> Chat is free; agent mode, project memory, file editing and vision come with Pro. It's all one app. Nothing to wire up.</li>
       <li><strong>Models tuned for the lineup.</strong> Core 27B scored 0.951 on HumanEval pass@1 in <a href="/data/outlier-tier-benchmarks-2026-08/">our August run</a>, and every tier is calibrated so the experience stays coherent across all 6.</li>
     </ul>
@@ -265,7 +265,6 @@
         <tr><td>Format</td><td>GGUF; MLX on Apple silicon, the default for supported models since 0.40.0</td><td>MLX 4-bit on a Mac; GGUF on Windows</td></tr>
         <tr><td>Models &gt; available RAM</td><td>Not designed for it (llama.cpp can memory-map one, very slowly)</td><td>On Mac, Plus 397B via the V9 paged engine (~2.0 tok/s on an M1 Ultra)</td></tr>
         <tr><td>Max model on 64 GB Mac</td><td>~50 GB (e.g., Qwen 70B 4-bit)</td><td>397B via streaming</td></tr>
-        <tr><td>Speed, Qwen3.5-4B on an M1 Ultra (our test, three timed runs)</td><td>Ollama 0.40.17, Q4_K_M: 85.8 tok/s; first token 3.39 s</td><td>Nano, MLX 4-bit (1.11.1020): 92.6 tok/s; first token 5.46 s</td></tr>
         <tr><td>Built-in agent</td><td>No (BYO)</td><td>Yes, built-in (Pro)</td></tr>
         <tr><td>Project memory</td><td>No</td><td>Yes (Pro)</td></tr>
         <tr><td>Pricing</td><td><a href="https://ollama.com/pricing">$0 locally; cloud plans from $20.00 a month</a></td><td>$0 Free + the Outlier Lifetime Licence at <span data-pro>$19.50</span></td></tr>

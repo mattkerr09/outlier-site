@@ -129,7 +129,7 @@ class MeasuredAnswers(unittest.TestCase):
                 if "16gb" in rel:
                     facts = (("Nano 4B", "~4 GB"), ("Lite 9B", "~7 GB"))
                 else:
-                    facts = (("Nano 4B", "92.6"),)
+                    facts = (("Nano 4B", "82.3"),)  # models.csv, 1.11.1025, 2026-12-22
                 source = (ROOT / SOURCE.lstrip("/") / "index.html").read_text()
                 for model, figure in facts:
                     self.assertIn(model, answer.text)
