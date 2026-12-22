@@ -232,6 +232,8 @@ def test_revised_page(slug, expected, sitemap):
         moved = {"vs/outlier-vs-qwen-chat": "2026-12-17", "vs/outlier-vs-cline": "2026-12-22",
                  # 2026-12-22: the page now says our separate test script, not the app's agent, ran the SWE-bench model
                  "vs/outlier-vs-continue-dev": "2026-12-22",
+                 # 2026-12-22: the page gained the steps for bringing chats in from ChatGPT and Claude (import-steps-1222)
+                 "how-to/move-from-chatgpt-to-local-ai": "2026-12-22",
                  # 2026-12-22: Core's withdrawn 20.7 came out of this page
                  "learn/run-ai-without-gpu": "2026-12-22"}
         date = max(offer_date(), moved[slug]) if slug in moved else offer_date() if slug in {
