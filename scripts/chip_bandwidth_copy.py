@@ -19,8 +19,7 @@ NOTES = {
         "case where the newer name does not change the table below. The M1 Max does move the bandwidth figure, "
         "and it gives you a higher RAM ceiling in the catalog.",
         "Look at RAM first if you are buying a used M1 Pro to run Core or Vision. The smaller memory choice "
-        "falls below the floor for both. On the larger choice you can compare them with Lite on the same laptop. "
-        "If you already like the answers from Lite, the rate for Lite is the useful row to compare against an M1 Max.",
+        "falls below the floor for both. On the larger choice you can compare them with Lite on the same laptop.",
     ),
     "M1 Max": (
         "That gives it more room to move model data each second than M1 Pro once the model is in RAM.",
@@ -29,8 +28,8 @@ NOTES = {
         "the Ultra is the next step up in bandwidth.",
         "A used M1 Max MacBook Pro may have either memory option shown below. If you want to try Plus, check for "
         "the larger option and enough free space for the download. Plus can read model weights from the SSD on "
-        "this Mac. A long Plus answer can be limited by disk reads, so give its bandwidth estimate less weight "
-        "than the estimate for an in-memory tier such as Core.",
+        "this Mac. A long Plus answer can be limited by disk reads, so treat its bandwidth estimate as a "
+        "rough guide.",
     ),
     "M1 Ultra": (
         "It is also the chip Outlier measured, so the table gives recorded writing speeds with their dates.",
@@ -107,8 +106,7 @@ NOTES = {
         "if you also have room for a desktop.",
         "Ask for the exact chip configuration and the installed RAM before buying an M3 Max MacBook Pro. "
         "A Max listing with a large RAM figure can give your model more space. Use the bandwidth for that exact "
-        "chip version when you compare writing rates. For Vision, remember that these are estimates for writing "
-        "text during a reply. Reading an image is an earlier part of the job.",
+        "chip version when you compare writing rates.",
     ),
     "M3 Ultra": (
         "That sets the estimate for writing speed on a Mac Studio once the model is in memory.",
@@ -137,8 +135,8 @@ NOTES = {
         "base M4 build already has enough RAM for your model.",
         "The top mini and the top MacBook Pro memory options differ in the catalog even though they share a chip. "
         "If you are shopping for Plus, the largest listed mini reaches the minimum. It would still use SSD "
-        "streaming. If you are shopping for Core instead, both Macs clear the floor, so use the same writing "
-        "estimate and pick the one that suits how you work.",
+        "streaming. If you are shopping for Core instead, both Macs clear the floor, so expect similar "
+        "writing speed and pick the one that suits how you work.",
     ),
     "M4 Max": (
         "The exact M4 Max version sets where it falls in that range, which matters once your model fits.",
@@ -226,7 +224,7 @@ READING_NOTES = {
         "A used listing may show an M2 Pro badge without giving the installed memory. For a chat model, ask the "
         "seller for that number before comparing offers. Quick loads with swap on the smaller choice, while "
         "Lite fits there. If the buyer mostly works through quick notes and short messages, a test of Lite on "
-        "that machine is more useful than the speed in the Quick row. A long reply that makes heavy use of the "
+        "that machine is the most useful check. A long reply that makes heavy use of the "
         "SSD may give a different impression from a short test in an empty chat.",
         "On the larger build, you can compare Quick and Core with a task such as reorganizing meeting notes. "
         "Give both the same notes and ask for the owner and due date of each task. Then check how many entries "
@@ -280,8 +278,8 @@ READING_NOTES = {
     "M3 Pro": (
         "When the extra M3 Pro memory helps",
         "The 18 GB and 36 GB choices call for different tests. On the smaller choice, try Lite with a few "
-        "pages of notes, then ask Quick to answer the same question. If Quick takes longer than its writing "
-        "estimate suggests, check whether the Mac is using swap during the reply. The space on the SSD used "
+        "pages of notes, then ask Quick to answer the same question. If Quick feels slow, "
+        "check whether the Mac is using swap during the reply. The space on the SSD used "
         "by swap is different from RAM, and disk work can change the wait. Seeing Quick load is only the "
         "first part of checking whether you would use it each day.",
         "Consider a larger M3 Pro if you need a model that can read pictures. Start with a real screenshot "
@@ -373,7 +371,7 @@ METHOD_NOTES = {
         "in RAM. Quick can open on the smaller M2 Pro but still use the SSD as extra space."
     ),
     "M2 Max": (
-        "The M2 Max estimate starts with a dated M1 Ultra test for each model. Divide {bandwidth} by "
+        "The M2 Max estimate starts with a dated M1 Ultra test of Nano or Plus. Divide {bandwidth} by "
         "{baseline:g} GB/s and multiply the test result by that fraction. This compares the part of a reply when "
         "words are appearing on screen. Use the memory columns to find a build that fits first. For tiers that stay "
         "in RAM, the Mac checker accounts for the download size plus {working_set:g} GB of working space."

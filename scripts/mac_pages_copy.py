@@ -353,7 +353,7 @@ RAM_NOTES = {
         "The Plus decision is different. This amount falls short. Some of the Macs below come with "
         "a higher memory option that reaches the Plus floor, while the M4 Pro laptop does not. "
         "The next-choice column shows which listings to look for. If that tier isn't part of your "
-        "plan, compare the speed estimates for the tiers you will actually use.",
+        "plan, compare the memory each tier you will use needs.",
     ),
     64: (
         "This is the first capacity in the Mac list that reaches the Plus floor. It changes the "

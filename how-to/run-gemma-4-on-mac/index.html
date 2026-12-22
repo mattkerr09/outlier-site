@@ -215,7 +215,7 @@
         <li>On my M1 Ultra it writes faster than the 27B Qwen model I ship as Core. My July timing of the two is on <a href="https://outlier.host/vs/gemma-4-vs-qwen-3-6/">Gemma 4 vs Qwen 3.6</a>.</li>
         <li>It is a good chat model and a poor agent. It got 21 of 23 short coding problems right and 0 of 50 real repository bugs.</li>
       </ul>
-      <p style="margin:.8rem 0 0;font-size:.9rem;color:var(--text-mid)">Measured on a Mac Studio with an M1 Ultra and 64 GB. Speed is the median of 20 runs through the shipped app bundle. Quality is n=300 for knowledge questions, n=23 for short code and n=50 for repository bugs. Sources and dates are in the receipts at the bottom.</p>
+      <p style="margin:.8rem 0 0;font-size:.9rem;color:var(--text-mid)">Measured on a Mac Studio with an M1 Ultra and 64 GB. Speed is from one test on 27 July 2026 (build 1.11.669). Quality is n=300 for knowledge questions, n=23 for short code and n=50 for repository bugs. Sources and dates are in the receipts at the bottom.</p>
     </div>
 
 <div class="pbox" data-pbox="answer">
@@ -267,7 +267,7 @@ mlx_lm.generate --model mlx-community/gemma-4-26b-a4b-it-4bit \
     <p>Google's own docs list both as ways to run Gemma 4. I have not tested Gemma 4 in either, so I won't give you a command that I haven't run. The steps are the same as for any other model: search for Gemma 4 in LM Studio's model browser, or pull it by name in Ollama. <a href="https://outlier.host/how-to/run-llama-locally-mac/">How to run Llama on a Mac</a> walks through both apps, and <a href="https://outlier.host/vs/ollama-vs-lm-studio/">Ollama vs LM Studio</a> helps you pick.</p>
 
     <h2>How fast it is</h2>
-    <p>Why is Quick faster than Core when the files are the same size? On a Mac, writing each word is mostly limited by how quickly the chip can read the model's weights from memory. Quick reads about 4 billion parameters' worth per word. Core reads all 27 billion.</p>
+    <p>In that test Gemma 4 wrote 69.0 tokens a second and Qwen 3.6 27B wrote 21.6. Why is Quick faster than Core when the files are the same size? On a Mac, writing each word is mostly limited by how quickly the chip can read the model's weights from memory. Quick reads about 4 billion parameters' worth per word. Core reads all 27 billion.</p>
     <p>One more thing about speed. Quick reasons before it answers. In my knowledge test it wrote about 146 reasoning tokens before each answer letter. You wait for that thinking before the first line shows up. I did not time first-word latency on Quick.</p>
 
     <h2>How good it is</h2>

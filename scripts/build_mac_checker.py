@@ -165,7 +165,7 @@ def main(date):
                       pbox.replace('data-pbox="answer"', f'data-pbox="{where}"'))
 
     title = "Can my Mac run local AI? Free checker (2026)"
-    desc = ("Pick your Mac and its memory to see which Outlier models run on it, from their file sizes and memory minimums. "
+    desc = ("Pick your Mac and its memory to see which Outlier models run on it, from file sizes and memory minimums. "
             "Runs in your browser; your picks aren’t sent.")
     ld_article = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Can my Mac run it?",
                   "url": URL, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (runs in the browser)",
