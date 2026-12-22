@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from windows_buy_line import LINE as WINDOWS_LINE
 from windows_switch import ARTICLE_REQ, RECORD, live_installer_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,6 +121,9 @@ def check_pages(page, pattern):
         expected = pattern.fixed_line(pattern_start, pattern_end, class_name)
         if windows and class_name == "pbox-req":
             expected = expected.replace(ARTICLE_REQ[0].encode(), ARTICLE_REQ[1].encode())
+            # The article wording already says "even with Pro", so this box does not repeat the standard box's Windows line.
+            assert b"even with Pro" in ARTICLE_REQ[1].encode()
+            expected = expected.replace(WINDOWS_LINE.encode() + b" ", b"")
         assert page.fixed_line(start, end, class_name) == expected, (
             f"{class_name} line differs from the pattern"
         )

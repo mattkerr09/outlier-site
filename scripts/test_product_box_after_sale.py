@@ -10,6 +10,8 @@ import sys
 import tempfile
 from unittest.mock import patch
 
+from windows_buy_line import LINE as WINDOWS_LINE
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / "scripts/product_box.py"
 BEFORE = "2026-12-03T07:58:00Z"
@@ -92,7 +94,8 @@ def fragments(generator):
     }
     # RULES 112 (17 Dec 2026): the buttons carry an aria-label naming their place in the box. A label is a name, not wording: the
     # fragments are hashed without it, so every word, link and price carrier stays pinned to the original snapshots.
-    return {name: re.sub(r' aria-label="[^"]*"', "", fragment) for name, fragment in named.items()}
+    # CEO 2026-12-22: each Buy box gained one sentence about Windows. Take out exactly it; every other byte stays pinned.
+    return {name: re.sub(r' aria-label="[^"]*"', "", fragment).replace(WINDOWS_LINE + " ", "") for name, fragment in named.items()}
 
 
 def check_fragments():
