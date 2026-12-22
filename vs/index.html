@@ -141,6 +141,13 @@
 <section class="hero">
   <div class="wrap">
     <h1>Compare Outlier with other local &amp; cloud AI</h1>
+<!-- phone-send-top -->
+<div class="phone-send-top" hidden>
+<style>.phone-send-top{margin:.75rem 0 1.25rem}</style>
+<button type="button" data-send-mac-link data-kc-cta style="display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:.65rem 1rem;font:inherit;font-size:.95rem;font-weight:600;line-height:1.3;text-align:center;color:var(--text,inherit);background:transparent;border:1.5px solid currentColor;border-color:color-mix(in srgb,currentColor 45%,transparent);border-radius:10px;cursor:pointer">Send the Mac link to yourself</button>
+<script>(function(){var u=navigator.userAgent||'';if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){document.currentScript.parentNode.hidden=false;}})();</script>
+</div>
+<!-- /phone-send-top -->
     <p>Honest, side-by-side comparisons: Outlier vs Claude, Ollama, LM Studio, Jan, Apple Intelligence, and cloud AI. Nano and Lite are free on Mac and Windows. Windows runs just those two models, even with Pro. The larger models require a Mac. For Mac, you need Apple silicon and macOS 15 or later. For Windows, you need Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2. On Mac, Quick needs 16 GB of memory (24 GB is better) and Core 24 GB; each is a 15 to 16 GB download.</p>
   </div>
 </section>
@@ -472,5 +479,22 @@
   document.head.appendChild(script);
 })();
 </script>
+<!-- phone-send-top handler -->
+<script>
+(function () {
+/* Send the Mac link to yourself: the link carries the visitor's source and any affiliate id (kcCarry). */
+function kcCarry(url){try{var s=JSON.parse(localStorage.getItem('kc_aff')||'null');var v=(s&&s.exp>Date.now()&&s.v)||{};var q=[];var r=v.ref||v.landing_source;if(r)q.push('ref='+encodeURIComponent(r));['via','rekomi_ref','affonso_referral','awc','cjevent','irclickid'].forEach(function(k){if(v[k])q.push(k+'='+encodeURIComponent(v[k]));});return q.length?url+'&'+q.join('&'):url;}catch(e){return url;}}
+document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
+  document.onOutlierSend(b, function () {
+    var url = kcCarry('https://outlier.host/?utm_source=phone-share&utm_medium=share&utm_campaign=vs');
+    var text = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
+    if (window.plausible) { try { window.plausible('Send Mac Link'); } catch (e) {} }
+    if (navigator.share) { navigator.share({ title: 'Outlier for Mac', text: text, url: url }).catch(function () {}); }
+    else { location.href = 'mailto:?subject=' + encodeURIComponent('Outlier for Mac: download link') + '&body=' + encodeURIComponent(text + '\n\n' + url); }
+  });
+});
+})();
+</script>
+<!-- /phone-send-top handler -->
 </body>
 </html>

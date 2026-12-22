@@ -77,6 +77,13 @@
 <article><div class="wrap">
   <h1>M4 Pro memory bandwidth and local AI speed</h1>
   <p class="byline">Outlier · Figures as of <time datetime="2026-12-22">22 December 2026</time></p>
+<!-- phone-send-top -->
+<div class="phone-send-top" hidden>
+<style>.phone-send-top{margin:.75rem 0 1.25rem}</style>
+<button type="button" data-send-mac-link data-kc-cta style="display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:.65rem 1rem;font:inherit;font-size:.95rem;font-weight:600;line-height:1.3;text-align:center;color:var(--text,inherit);background:transparent;border:1.5px solid currentColor;border-color:color-mix(in srgb,currentColor 45%,transparent);border-radius:10px;cursor:pointer">Send the Mac link to yourself</button>
+<script>(function(){var u=navigator.userAgent||'';if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){document.currentScript.parentNode.hidden=false;}})();</script>
+</div>
+<!-- /phone-send-top -->
   <div class="quick-answer" id="answer">
     <span class="qa-label">Quick answer</span>
     <p>Outlier&#x27;s Mac catalog puts M4 Pro memory bandwidth at 273 GB/s. The mini and MacBook Pro share that bandwidth, so the same writing estimate applies once the model fits.</p>
@@ -142,5 +149,22 @@
 </main>
 <footer><div class="wrap">Outlier · Local AI for Mac</div></footer>
 <script src="/js/mac-only.js?v=54c46583" defer></script>
+<!-- phone-send-top handler -->
+<script>
+(function () {
+/* Send the Mac link to yourself: the link carries the visitor's source and any affiliate id (kcCarry). */
+function kcCarry(url){try{var s=JSON.parse(localStorage.getItem('kc_aff')||'null');var v=(s&&s.exp>Date.now()&&s.v)||{};var q=[];var r=v.ref||v.landing_source;if(r)q.push('ref='+encodeURIComponent(r));['via','rekomi_ref','affonso_referral','awc','cjevent','irclickid'].forEach(function(k){if(v[k])q.push(k+'='+encodeURIComponent(v[k]));});return q.length?url+'&'+q.join('&'):url;}catch(e){return url;}}
+document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var url = kcCarry('https://outlier.host/?utm_source=phone-share&utm_medium=share&utm_campaign=macs-m4-pro-memory-bandwidth');
+    var text = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
+    if (window.plausible) { try { window.plausible('Send Mac Link'); } catch (e) {} }
+    if (navigator.share) { navigator.share({ title: 'Outlier for Mac', text: text, url: url }).catch(function () {}); }
+    else { location.href = 'mailto:?subject=' + encodeURIComponent('Outlier for Mac: download link') + '&body=' + encodeURIComponent(text + '\n\n' + url); }
+  });
+});
+})();
+</script>
+<!-- /phone-send-top handler -->
 </body>
 </html>

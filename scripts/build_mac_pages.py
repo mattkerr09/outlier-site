@@ -651,7 +651,8 @@ def render(page, day, version):
         '    <p>The model picker in Outlier. Choose a model after checking what fits your Mac.</p>\n'
         '  </div>\n'
     )
-    return (
+    from phone_send_top import emit  # the phone order of 2026-12-22
+    return emit((
         f'{head}{sale_bar_tag(ROOT / "sale-bar.js")}\n</head>\n<body>\n{header}\n<main id="main">\n<article><div class="wrap">\n'
         # RULES 112: a chip page's <title> says what it answers; its headline stays the short name (a changed headline would be a
         # changed text, and "Figures as of" would have to move with it although nothing was re-measured).
@@ -660,7 +661,7 @@ def render(page, day, version):
         f'  <div class="quick-answer" id="answer">\n    <span class="qa-label">Quick answer</span>\n'
         f"    <p>{escape(page.lead)}</p>\n  </div>\n{offer}{screenshot}"
         f'{page.body}</div></article>\n</main>\n{footer}\n{MAC_NOTE}\n</body>\n</html>\n'
-    )
+    ), local_path(page.path).relative_to(ROOT).as_posix())
 
 
 def render_revision(page, today, version, old):
