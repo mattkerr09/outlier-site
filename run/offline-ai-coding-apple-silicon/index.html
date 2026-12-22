@@ -52,7 +52,7 @@
   <title>How to run AI coding offline on Apple Silicon | Outlier</title>
   <meta name="description" content="A practical guide to running an AI coding workflow with no internet, no API keys and no cloud, on M1/M2/M3/M4 Macs. Costs, tradeoffs and the actual stack.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-10">
+  <meta name="last-modified" content="2026-12-22">
   <link rel="canonical" href="https://outlier.host/run/offline-ai-coding-apple-silicon/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How to run AI coding offline on Apple Silicon">
@@ -157,13 +157,13 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"How to run AI coding offline on Apple Silicon","description":"A practical guide to running an AI coding workflow with no internet, no API keys, and no cloud, on M1/M2/M3/M4 Macs.","datePublished":"2026-05-19","dateModified":"2026-12-10","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/run/offline-ai-coding-apple-silicon/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"How to run AI coding offline on Apple Silicon","description":"A practical guide to running an AI coding workflow with no internet, no API keys, and no cloud, on M1/M2/M3/M4 Macs.","datePublished":"2026-05-19","dateModified":"2026-12-22","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/run/offline-ai-coding-apple-silicon/"}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "How to run AI coding offline on Apple Silicon", "item": "https://outlier.host/run/offline-ai-coding-apple-silicon/"}]}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can AI coding work completely offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After the first model download, chat works with wifi turned off on any Apple Silicon Mac, and so do the agent runs, file edits, and project memory if you have Pro."}}, {"@type": "Question", "name": "What Mac do I need for offline AI coding?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple Silicon Mac (M1 or newer) with 16 GB or more of RAM. Serious coding with Core 27B is best on 32 GB or more."}}, {"@type": "Question", "name": "How does offline local AI compare to cloud tools?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code is faster and better at editing large codebases; a local Core 27B runs about 20.7 tok/s. Outlier keeps your code on your Mac, offline and unmetered; in our own test its agent built nine apps, and 7 of the 9 were still running at the end of the run (an informal test; the apps and the pass criterion are not published), using the default model for 8, 16 and 24 GB+ Macs."}}]}
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can AI coding work completely offline?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. After the first model download, chat works with wifi turned off on any Apple Silicon Mac, and so do the agent runs, file edits, and project memory if you have Pro."}}, {"@type": "Question", "name": "What Mac do I need for offline AI coding?", "acceptedAnswer": {"@type": "Answer", "text": "Any Apple Silicon Mac (M1 or newer) with 16 GB or more of RAM. Serious coding with Core 27B is best on 32 GB or more."}}, {"@type": "Question", "name": "How does offline local AI compare to cloud tools?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code is faster and better at editing large codebases; a local Core 27B is slower. Outlier keeps your code on your Mac, offline and unmetered; in our own test its agent built nine apps, and 7 of the 9 were still running at the end of the run (an informal test; the apps and the pass criterion are not published), using the default model for 8, 16 and 24 GB+ Macs."}}]}
   </script>
 <script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <script src="/sale-bar.js?v=d7d3ddad" data-app="outlier" defer></script>
@@ -186,7 +186,7 @@
     <h1>How to run AI coding offline on Apple Silicon</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-05-19</span>
-      <span class="updated-pill">Last updated 2026-12-10</span>
+      <span class="updated-pill">Last updated 2026-12-22</span>
     </div>
 
     <div class="quick-answer">
@@ -228,7 +228,7 @@
     <h2>What the offline workflow gives up</h2>
     <p>Two things, and they're both real:</p>
     <ul>
-      <li><strong>Speed feel.</strong> Core 27B on my M1 Ultra runs about 20.7 tok/s. Claude Opus or GPT-5 in the cloud are faster; I have not measured by how much. On a 5,000-token reply that works out to roughly 4 minutes locally (5,000 ÷ 20.7). The wait is the price.</li>
+      <li><strong>Speed feel.</strong> Claude Opus or GPT-5 in the cloud are faster than Core 27B on a Mac; I have not measured by how much. You feel it on long replies. The wait is the price.</li>
       <li><strong>Research-grade ceiling.</strong> Truly novel research, 50k+ token contexts, PhD-level multi-hop reasoning. The cloud flagships still win those.</li>
     </ul>
 
@@ -248,7 +248,7 @@
       </div>
       <div class="faq-item">
         <h3>How does offline local AI compare to cloud tools?</h3>
-        <p>Claude Code is faster and better at editing large codebases; a local Core 27B runs about 20.7 tok/s. Outlier keeps your code on your Mac, offline and unmetered; in our own test its agent built nine apps, and 7 of the 9 were still running at the end of the run (an informal test; the apps and the pass criterion are not published), using the default model for 8, 16 and 24 GB+ Macs.</p>
+        <p>Claude Code is faster and better at editing large codebases; a local Core 27B is slower. Outlier keeps your code on your Mac, offline and unmetered; in our own test its agent built nine apps, and 7 of the 9 were still running at the end of the run (an informal test; the apps and the pass criterion are not published), using the default model for 8, 16 and 24 GB+ Macs.</p>
       </div>
     </div>
 

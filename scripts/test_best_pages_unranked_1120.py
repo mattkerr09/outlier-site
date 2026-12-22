@@ -38,6 +38,8 @@ PAGE_DATES = {"best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-
               "best/free-local-ai-mac/index.html": max(offer_date(), "2026-12-18"), "best/local-llm-2026/index.html": "2026-12-17",
               "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-22"),
               "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-21")}
+# 2026-12-22: the withdrawn Lite, Quick, Core and Vision speeds came out of these two pages.
+PAGE_DATES.update({"best/local-llm-2026/index.html": "2026-12-22", "best/local-llm-for-coding/index.html": "2026-12-22"})
 EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
     "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",

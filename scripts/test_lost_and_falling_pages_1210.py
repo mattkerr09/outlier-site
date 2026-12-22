@@ -229,7 +229,11 @@ def test_revised_page(slug, expected, sitemap):
     if slug in ANSWERS:
         # 2026-12-17: the qwen-chat claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
         # 2026-12-22: the Cline page gained the Replit notice (cline.bot, read 2026-12-22), so its dateline is that day
-        moved = {"vs/outlier-vs-qwen-chat": "2026-12-17", "vs/outlier-vs-cline": "2026-12-22"}
+        moved = {"vs/outlier-vs-qwen-chat": "2026-12-17", "vs/outlier-vs-cline": "2026-12-22",
+                 # 2026-12-22: the page now says our separate test script, not the app's agent, ran the SWE-bench model
+                 "vs/outlier-vs-continue-dev": "2026-12-22",
+                 # 2026-12-22: Core's withdrawn 20.7 came out of this page
+                 "learn/run-ai-without-gpu": "2026-12-22"}
         date = max(offer_date(), moved[slug]) if slug in moved else offer_date() if slug in {
             "learn/ai-without-usage-limits",
             "vs/outlier-vs-continue-dev",

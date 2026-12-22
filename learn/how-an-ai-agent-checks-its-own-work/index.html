@@ -52,7 +52,7 @@
   <title>How an AI agent checks its own work: self-verification</title>
   <meta name="description" content="How a local 27B coding agent catches its own mistakes: test-vs-source arbitration, a guard against weakened tests, and the count_vowels story.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-11-04">
+  <meta name="last-modified" content="2026-12-22">
   <link rel="canonical" href="https://outlier.host/learn/how-an-ai-agent-checks-its-own-work/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How an AI agent checks its own work">
@@ -157,7 +157,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"How an AI agent checks its own work","description":"Test-vs-source arbitration and the anti-gaming guard: how a small local model catches its own miscounts.","datePublished":"2026-07-01","dateModified":"2026-11-04","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/how-an-ai-agent-checks-its-own-work/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"How an AI agent checks its own work","description":"Test-vs-source arbitration and the anti-gaming guard: how a small local model catches its own miscounts.","datePublished":"2026-07-01","dateModified":"2026-12-22","author": {"@type": "Person", "name": "Matthew Kerr", "url": "https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/learn/how-an-ai-agent-checks-its-own-work/"}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Articles", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "How an AI agent checks its own work", "item": "https://outlier.host/learn/how-an-ai-agent-checks-its-own-work/"}]}
@@ -196,7 +196,7 @@
     <h1>How an AI agent checks its own work: self-verification without cheating</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-07-01</span>
-      <span class="updated-pill">Last updated 2026-11-04</span>
+      <span class="updated-pill">Last updated 2026-12-22</span>
     </div>
 
 <div class="pbox" data-pbox="top">
@@ -212,7 +212,7 @@
         <li>When a test fails, the agent doesn't just trust the test <em>or</em> the code. It computes the true answer itself, then fixes whichever side is actually wrong, the source or a test that asserts a wrong value.</li>
         <li>An anti-gaming guard blocks the classic cheat: weakening a good test (deleting an assertion or a test, or loosening an <code>==</code>) so a buggy function turns the bar green. Changing an expected value is still allowed, so that call rests on the agent's own worked answer.</li>
         <li>The decision is made by <strong>running the tests</strong>: an execution oracle, not by the model grading itself. On a 4-bit local model, self-approval is not trustworthy; execution is.</li>
-        <li>Measured on Outlier's local 27B Core agent (MLX, on an M1 Ultra): 46% blind on SWE-bench Verified (23/50, build 1.11.757, 2026-08-09), and autonomous builds it verified by running tests: a bank Account class (13/13 tests passing), a 5-file library system, a precedence-correct expression evaluator.</li>
+        <li>Measured on an M1 Ultra in MLX: the Core 27B model scored 46% blind on SWE-bench Verified (23/50, build 1.11.757, 2026-08-09) in our separate test script, not in the app. Outlier&rsquo;s agent also made autonomous builds it verified by running tests: a bank Account class (13/13 tests passing), a 5-file library system, a precedence-correct expression evaluator.</li>
         <li>The honest limit: a 4-bit small model has a per-token slip floor on exact counting and arithmetic. Self-verification is precisely the mechanism that catches those slips instead of shipping them.</li>
       </ul>
     </div>
@@ -284,7 +284,7 @@ assert count_vowels("aeiou") == 4   # WRONG — the answer is 5</code></pre>
       <li>A precedence-correct arithmetic expression evaluator: <code>2+3*4</code> → <strong>14</strong>, <code>(2+3)*4</code> → <strong>20</strong>.</li>
       <li>A 33-file build in which every file compiled.</li>
     </ul>
-    <p>On the number people actually care about, the same agent measured <strong>46% blind on SWE-bench Verified (23/50, build 1.11.757, 2026-08-09)</strong>. That is a measured, blind figure on a random 50-task sample (seed 42), not a leaderboard claim, and we won't dress it up as one. What matters here is the mechanism: on the bounded, testable tasks where a local model competes, self-verification is what turns "usually right" into "right, and it knew when it wasn't."</p>
+    <p>On the number people actually care about, the Core 27B model scored <strong>46% blind on SWE-bench Verified (23/50, build 1.11.757, 2026-08-09)</strong>. A separate test script of ours ran it, not the app&rsquo;s own agent. That is a measured, blind figure on a random 50-task sample (seed 42), not a leaderboard claim, and we won't dress it up as one. What matters here is the mechanism: on the bounded, testable tasks where a local model competes, self-verification is what turns "usually right" into "right, and it knew when it wasn't."</p>
 
     <h2>The honest limit</h2>
     <p>I'm not going to pretend self-verification erases the gap to a frontier cloud model. It doesn't, and it can't, for a specific reason: a 4-bit 27B has a per-token slip floor on exact enumeration, counting, and arithmetic. That floor is a structural property of the quantized model. Self-verification doesn't lower it.</p>

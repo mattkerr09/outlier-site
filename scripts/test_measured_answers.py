@@ -123,8 +123,6 @@ class MeasuredAnswers(unittest.TestCase):
                 self.assertIn(SOURCE, [href for href, _label in answer.links])
                 if "16gb" in rel:
                     facts = (("Nano 4B", "~4 GB"), ("Lite 9B", "~7 GB"))
-                elif "qwen" in rel:
-                    facts = (("Nano 4B", "92.6"), ("Lite 9B", "53.4"))
                 else:
                     facts = (("Nano 4B", "92.6"),)
                 source = (ROOT / SOURCE.lstrip("/") / "index.html").read_text()

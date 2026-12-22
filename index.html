@@ -1245,7 +1245,7 @@
       <p class="hero-who">For people who want AI chat on a Mac or Windows PC and a coding assistant on a Mac, and to keep client files or code on their own disk.</p>
       <div class="hero-details">
         <p><a href="/pricing/">Free: Nano and Lite, 8K context. Pro on Mac, <span data-pbox-regular>$19.50 once</span>: the 27B and 397B models, the coding agent, 128K context.</a></p>
-        <p>Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">On 18 Aug 2026, 0 of 21 socket samples left the Mac.</a></p>
+        <p>Chats work with the Wi-Fi off. <a href="#why">On 4 Nov 2026 we looked at the AI engine&rsquo;s connections 22 times during a 24-second Core answer. None left the Mac.</a></p>
       <p>Join the movement: fight data centers, data-centerless AI. <a href="/learn/fighting-data-centers/">What one Mac changes.</a></p>
       </div>
         <!-- The benchmark did not record whether the network was on. -->
@@ -1326,8 +1326,8 @@
 
     <span class="tok-key">return</span> merged</pre>
                   <p><strong>The edge case most implementations get wrong:</strong> <strong>adjacent intervals</strong> (e.g., <code style="font-family:var(--mono);font-size:.9em">[1, 2]</code> and <code style="font-family:var(--mono);font-size:.9em">[2, 3]</code>). Many implementations use <code style="font-family:var(--mono);font-size:.9em">&lt;</code> instead of <code style="font-family:var(--mono);font-size:.9em">&lt;=</code>, which fails to merge intervals that touch at a single point.</p>
-                  <p class="msg-note">Real output from Outlier Core on an M1 Ultra. 21 socket samples during this answer, 0 left the Mac</p>
-                  <div class="replay-meta"><span class="rm-net">0 of 21 socket samples left the Mac</span><span>&middot;</span><a href="/data/outlier-tier-benchmarks-2026-08/#home-sample" class="rm-timings">Timings for this answer</a></div>
+                  <p class="msg-note">Real output from Outlier Core on an M1 Ultra.</p>
+                  <div class="replay-meta"><a href="/data/outlier-tier-benchmarks-2026-08/#home-sample" class="rm-timings">Timings for this answer</a></div>
                 </div>
               </div>
             </div>
@@ -1681,7 +1681,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
               <td data-label="Plan"><span class="plan pro">Pro</span></td>
               <td class="meta" data-label="Best for">Images, screenshots, diagrams, and plain text questions too</td>
               <td class="meta" data-label="Disk / RAM">15.5 GB &middot; 24 GB min RAM</td>
-              <td class="meta" data-label="Speed / note">17.2 tok/s</td>
+              <td class="meta" data-label="Speed / note">Reads text and images</td>
           </tr>
         </tbody>
       </table>
@@ -1718,21 +1718,21 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
             <td><div class="tname">Outlier Lite</div><div class="tbase">Qwen3.5-9B · MLX 4-bit</div></td>
             <td data-label="MMLU"><strong>77.0%</strong><div class="meta">154/200</div></td><td class="meta" data-label="HumanEval">-</td>
             <td class="meta" data-label="SWE-bench (agentic)">-</td>
-            <td class="meta" data-label="Decode">53.4 tok/s</td>
+            <td class="meta" data-label="Decode">-</td>
             <td class="meta" data-label="Disk">5.04 GB</td>
           </tr>
           <tr>
             <td><div class="tname">Outlier Quick</div><div class="tbase">Gemma-4-26B MoE</div></td>
             <td data-label="MMLU"><strong>81.0%</strong><div class="meta">162/200</div></td><td class="meta" data-label="HumanEval">-</td>
             <td class="meta" data-label="SWE-bench (agentic)"><a href="/data/outlier-tier-benchmarks-2026-08/#swe-bench" style="color:var(--v0);text-decoration:underline;text-underline-offset:2px;">Measured: see benchmarks</a></td>
-            <td class="meta" data-label="Decode">43.6 tok/s</td>
+            <td class="meta" data-label="Decode">-</td>
             <td class="meta" data-label="Disk">15.61 GB</td>
           </tr>
           <tr>
             <td><div class="tname">Outlier Core</div><div class="tbase">Qwen3.6-27B · text-only</div></td>
             <td data-label="MMLU"><strong>89.5%</strong><div class="meta">179/200</div></td><td class="meta" data-label="HumanEval"><strong>95.1%</strong><br>156/164</td>
-            <td data-label="SWE-bench (agentic)"><strong>46.0%</strong><div class="meta">23/50 · blind · official Docker · v1.11.757</div></td>
-            <td class="meta" data-label="Decode">20.7 tok/s</td>
+            <td data-label="SWE-bench (agentic)"><strong>46.0%</strong><div class="meta">23/50 · blind · our test script · official Docker · v1.11.757</div></td>
+            <td class="meta" data-label="Decode">-</td>
             <td class="meta" data-label="Disk">15.13 GB</td>
           </tr>
           <tr>
@@ -1746,15 +1746,13 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
             <td><div class="tname">Outlier Vision 3.8</div><div class="tbase">Qwen3.8-27B &middot; images + text</div></td>
               <td data-label="MMLU"><strong>82.5%</strong><div class="meta">165/200</div></td><td class="meta" data-label="HumanEval"><strong>94.5%</strong><br>155/164</td>
               <td class="meta" data-label="SWE-bench (agentic)">-</td>
-              <td class="meta" data-label="Decode">17.2 tok/s</td>
+              <td class="meta" data-label="Decode">-</td>
               <td class="meta" data-label="Disk">15.5 GB</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <svg viewBox="0 0 640 244" class="bchart dchart" role="img" aria-label="Decode speed in tokens per second on an M1 Ultra, log scale: Nano 92.6, Lite 53.4, Quick 43.6, Core 20.7, Vision 3.8 17.2, Plus 2.0."><defs><linearGradient id="barfill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b6cf6"/><stop offset="1" stop-color="#e4c7ff"/></linearGradient></defs><line x1="92.0" y1="30" x2="92.0" y2="247" class="cg"/><text x="92.0" y="263" class="cl cc">1</text><line x1="340.0" y1="30" x2="340.0" y2="247" class="cg"/><text x="340.0" y="263" class="cl cc">10</text><line x1="588.0" y1="30" x2="588.0" y2="247" class="cg"/><text x="588.0" y="263" class="cl cc">100</text><text x="82" y="48" class="cl" text-anchor="end">Nano</text><rect x="92" y="37" width="487.7" height="14" rx="3" class="cbar"/><text x="586.7" y="48" class="cl cn">92.6 <tspan class="cnote">4B dense</tspan></text><text x="82" y="79" class="cl" text-anchor="end">Lite</text><rect x="92" y="68" width="428.5" height="14" rx="3" class="cbar"/><text x="527.5" y="79" class="cl cn">53.4 <tspan class="cnote">9B dense</tspan></text><text x="82" y="110" class="cl" text-anchor="end">Quick</text><rect x="92" y="99" width="406.6" height="14" rx="3" class="cbar"/><text x="505.6" y="110" class="cl cn">43.6 <tspan class="cnote">26B MoE</tspan></text><text x="82" y="141" class="cl" text-anchor="end">Core</text><rect x="92" y="130" width="326.4" height="14" rx="3" class="cbar"/><text x="425.4" y="141" class="cl cn">20.7 <tspan class="cnote">27B dense</tspan></text><text x="82" y="172" class="cl" text-anchor="end">Vision</text><rect x="92" y="161" width="306.4" height="14" rx="3" class="cbar"/><text x="405.4" y="172" class="cl cn">17.2 <tspan class="cnote">27B dense</tspan></text><text x="82" y="203" class="cl" text-anchor="end">Plus</text><rect x="92" y="192" width="74.7" height="14" rx="3" class="cbar"/><text x="173.7" y="203" class="cl cn">2.0 <tspan class="cnote">397B MoE</tspan></text><text x="12" y="16" class="cl">tok/s &#183; log scale</text></svg>
-    <p class="chart-note">Decode speed on this M1 Ultra, log scale: the tiers span 46&times;, so a linear axis would flatten Plus to nothing. Nano is three timed runs through the shipped 1.11.1020 app on 2026-11-22; Lite and Core come from an <strong>earlier measurement round (2026-04-29)</strong>, where Nano read 71.7, and Plus from the 2026-06-24 run on build 1.11.593, at the shipped K=40 setting; Quick is the median of 20 runs through the shipped 1.11.804 app on 2026-08-24, and Vision 3.8 was measured on 2026-08-19 (shipped in 1.11.792). The MMLU and HumanEval numbers above were taken on 2026-08-24 (build 1.11.804) and the SWE-bench numbers on 2026-08-09 (Core) and 2026-08-17 (Quick); the dataset file says so too. Speed varies by Mac.</p>
-    <p class="provenance reveal"><a href="/data/outlier-tier-benchmarks-2026-08/">How these were run</a>: sample sizes, grading and hardware for every figure above. Nano&rsquo;s speed is from build 1.11.1020, measured on 2026-11-22; the other figures were measured on earlier builds.</p>
+    <p class="provenance reveal"><a href="/data/outlier-tier-benchmarks-2026-08/">How these were run</a>: sample sizes, grading and hardware for every figure above. Nano&rsquo;s speed is from build 1.11.1020, measured on 2026-11-22, and Plus&rsquo;s from build 1.11.593, measured on 2026-06-24. The MMLU and HumanEval figures were taken on 2026-08-24 (build 1.11.804), and the SWE-bench figures on 2026-08-09 (Core) and 2026-08-17 (Quick). Speed varies by Mac.</p>
     <p class="provenance reveal"><strong>Why this table is unusual</strong>: checked on their main pages 2026-12-16, <a href="https://ollama.com" rel="nofollow">Ollama</a>, <a href="https://lmstudio.ai" rel="nofollow">LM&nbsp;Studio</a>, <a href="https://jan.ai" rel="nofollow">Jan</a> and <a href="https://www.nomic.ai/gpt4all" rel="nofollow">GPT4All</a> publish no MMLU, HumanEval or SWE-bench figure. Ollama&rsquo;s <a href="https://ollama.com/library/qwen3.5" rel="nofollow">Qwen3.5 library page</a> does repeat the model maker&rsquo;s own benchmark table, but those are the upstream model&rsquo;s scores, not measurements of what runs on your Mac. That is not a criticism, but it means nobody in this category tells you what a local model will actually get right. These are ours to be held to.</p>
     <div class="cta-row sec-cta reveal"><a class="btn btn-primary btn-sm" href="https://outlier.host/dl/outlier?src=home-benchmarks&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1024/Outlier-1.11.1024-arm64.dmg" rel="noopener noreferrer nofollow" aria-label="Download for Mac, in the benchmarks section">Download for Mac</a></div>
   </div>

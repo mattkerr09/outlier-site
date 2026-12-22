@@ -73,7 +73,8 @@ def test_source_figures_and_word_floor():
             assert f'href="{mac.path}">{mac.name}</a></th><td>{gb(mac.ram)}</td>' in raw, page.path
         for tier in tiers:
             assert f"{tier.name}</a></th><td>{tier.floor} GB</td>" in raw, page.path
-            if models[0].chip == BASELINE_CHIP:
+            # 2026-12-22: a tier with no speed on record (models.csv) shows a dash, never a rate
+            if models[0].chip == BASELINE_CHIP and tier.speed:
                 assert f"Measured on M1 Ultra, {tier.measured_date}: {tier.speed} tokens/s" in raw
         if models[0].chip != BASELINE_CHIP:
             assert "Measured on M1 Ultra," not in raw, page.path
@@ -95,16 +96,15 @@ def guide_rates():
 
 
 def test_linked_dates_have_benchmark_receipts():
-    # Lite and Core share the April date credited below the M1 Ultra lineup table.
-    published = {"nano": "2026-11-22", "lite": "2026-04-29", "quick": "2026-08-24",
-                 "compact": "2026-04-29", "plus": "2026-06-24"}
+    # 2026-12-22: Lite, Quick and Core came down (50 tokens or fewer on record, not the 256 the pages said)
+    published = {"nano": "2026-11-22", "plus": "2026-06-24"}
     _, tiers = catalogs()
     benchmark = local_path(BENCH).read_text(encoding="utf-8")
     receipts = {}
     for tier in tiers:
         date = published.get(tier.key)
         assert benchmark_has_measurement(benchmark, tier) == (date == tier.measured_date), tier.key
-        receipts[tier.path] = f'<a href="{BENCH}">{date}</a>' if date else tier.measured_date
+        receipts[tier.path] = f'<a href="{BENCH}">{date}</a>' if date else tier.measured_date if tier.speed else "-"
     failures = []
     for page, tier, cells in guide_rates():
         if cells[2] != receipts[tier]:
@@ -116,10 +116,11 @@ def test_benchmark_matches_the_date_and_rate_for_the_same_tier():
     _, tiers = catalogs()
     nano = next(tier for tier in tiers if tier.key == "nano")
     lite = next(tier for tier in tiers if tier.key == "lite")
-    vision = next(tier for tier in tiers if tier.key == "vision38")
+    # a made-up rate: Vision has none on record, and this only exercises the matcher
+    vision = replace(next(tier for tier in tiers if tier.key == "vision38"), speed="31.4")
     benchmark = local_path(BENCH).read_text(encoding="utf-8")
     assert not benchmark_has_measurement(benchmark, replace(nano, measured_date="2026-04-29"))
-    assert not benchmark_has_measurement(benchmark, replace(lite, measured_date=nano.measured_date))
+    assert not benchmark_has_measurement(benchmark, replace(lite, speed=nano.speed, measured_date=nano.measured_date))
     published = benchmark.replace(
         "</tbody>",
         f'<tr><td>{vision.short_name}</td><td>{vision.speed} on {vision.measured_date}</td></tr></tbody>',
@@ -130,9 +131,12 @@ def test_benchmark_matches_the_date_and_rate_for_the_same_tier():
 
 def test_all_rate_rows_show_the_catalog_test_date():
     _, tiers = catalogs()
-    dates = {tier.path: tier.measured_date for tier in tiers}
+    dates = {tier.path: tier.measured_date if tier.speed else "-" for tier in tiers}
+    unmeasured = {tier.path for tier in tiers if not tier.speed}
     for page, tier, cells in guide_rates():
         assert visible_text(cells[2]) == dates[tier], (page, tier, cells[2])
+        if tier in unmeasured:
+            assert cells[1] == "-", (page, tier, cells[1])
         if cells[1] == "No supported configuration":
             assert set(cells[3:]) == {"Not on this memory"}, (page, tier, cells[3:])
 

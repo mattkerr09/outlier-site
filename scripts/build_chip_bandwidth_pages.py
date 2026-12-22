@@ -57,6 +57,8 @@ def comparisons(chip, groups):
 
 def benchmark_has_measurement(raw, tier):
     """Check the M1 Ultra lineup and its source note for this date and rate."""
+    if not tier.speed:
+        return False
     section = re.search(r"<h2>Outlier lineup:[^<]*\bM1 Ultra\b[^<]*</h2>(.*?)(?=<h2\b|\Z)", raw, re.S)
     if not section:
         return False
@@ -81,11 +83,15 @@ def benchmark_has_measurement(raw, tier):
 
 def rate_rows(mac, tiers, baseline, capacities, linked_tiers):
     for tier in tiers:
-        if tier.status(capacities[-1]) == "no":
+        if not tier.speed:
+            rate = "-"
+        elif tier.status(capacities[-1]) == "no":
             rate = "No supported configuration"
         else:
             rate = speed(mac, tier, baseline)
         date = a(BENCH, tier.measured_date) if tier.key in linked_tiers else tier.measured_date
+        if not tier.speed:
+            date = "-"
         labels = []
         for ram in capacities:
             fit = tier.fit(ram)
