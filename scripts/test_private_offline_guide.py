@@ -18,6 +18,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 from sitemap_test_helpers import assert_sitemap_lastmod
 
 from typed_url_pages import strip_page
+from windows_buy_line import LINE as WINDOWS_LINE
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "how-to/keep-prompts-private-on-mac/index.html"
@@ -82,6 +83,8 @@ ARIA_NAME = re.compile(r' aria-label="[^"]*"')
 
 def release_neutral(raw):
     raw = ARIA_NAME.sub("", raw)
+    # CEO 2026-12-22: each Buy box gained this one sentence. Take out exactly it; every other byte stays pinned.
+    raw = raw.replace(WINDOWS_LINE + " ", "", 1)
     # This page's one-column wrapper became the page's <main> (RULES 112); the tail pin reads it as the <div> it was.
     raw = raw.replace("</main>", "</div>")
     # The CTA pin extends through the phone script. Require the guarded

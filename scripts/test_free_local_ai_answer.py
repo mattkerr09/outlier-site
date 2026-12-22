@@ -18,6 +18,7 @@ from sitemap_test_helpers import assert_sitemap_lastmod
 
 import top_download
 from typed_url_pages import strip_page
+from windows_buy_line import LINE as WINDOWS_LINE
 from offer_source import offer_date
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,6 +53,8 @@ ARIA_NAME = re.compile(r' aria-label="[^"]*"')
 
 def release_neutral(raw):
     raw = ARIA_NAME.sub("", raw)
+    # CEO 2026-12-22: each Buy box gained this one sentence. Take out exactly it; every other byte stays pinned.
+    raw = raw.replace(WINDOWS_LINE + " ", "", 1)
     # Verify the live amount before comparing the original protected bytes.
     for price in re.findall(r'<span data-pbox-regular>: ([^<]+)</span>', raw):
         assert price == current().once
