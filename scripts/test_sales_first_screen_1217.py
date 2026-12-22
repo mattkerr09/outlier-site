@@ -51,11 +51,14 @@ def has_who(page):
 
 def has_shot(page):
     h = hero(page)
-    match = re.search(r'<figure class="hero-shot[^"]*">\s*<img src="/shots/outlier-core-chat\.webp" width="520" height="444"'
-                      r'[^>]*alt="([^"]+)">\s*<figcaption>([^<]+)<a href="/shots/outlier-core-chat-full\.webp">', h)
+    match = re.search(r'<figure class="hero-shot[^"]*">\s*<video width="1040" height="888" autoplay muted loop playsinline'
+                      r' poster="/shots/outlier-core-loop-poster\.webp" aria-label="([^"]+)"><source src="/shots/outlier-core-loop\.mp4" type="video/mp4">'
+                      r'<img src="/shots/outlier-core-chat\.webp" width="520" height="444" alt="\1"></video>\s*<script>.*?prefers-reduced-motion.*?</script>'
+                      r'\s*<figcaption>([^<]+)<a href="/shots/outlier-core-chat-full\.webp">', h, re.S)
     # CEO, 2026-12-22: a strong model giving a full answer, one plain line under it, no test notes.
     return bool(match and "Outlier Core" in match[1] and "Outlier Core" in match[2] and "virtual" not in (match[1] + match[2]).lower()
-                and all((ROOT / "shots" / name).is_file() for name in ("outlier-core-chat.webp", "outlier-core-chat-full.webp")))
+                and all((ROOT / "shots" / name).is_file() for name in ("outlier-core-chat.webp", "outlier-core-chat-full.webp",
+                                                               "outlier-core-loop.mp4", "outlier-core-loop-poster.webp")))
 
 
 def has_faq(page):

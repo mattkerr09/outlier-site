@@ -636,8 +636,8 @@ def render(page, day, version):
     offer = box(tag, "answer", version, src=f"{tag}-box", needs=False)
     screenshot = (
         '  <div class="quick-answer">\n'
-        '    <img src="/shots/outlier-pick-model.webp" alt="The model picker in the Outlier app" '
-        'width="520" height="325" loading="lazy" style="max-width:100%;height:auto;">\n'
+        '    <img src="/shots/outlier-pick-model-card.webp" alt="The model picker in the Outlier app" '
+        'width="520" height="253" loading="lazy" style="max-width:100%;height:auto;">\n'
         '    <p>The model picker in Outlier. Choose a model after checking what fits your Mac.</p>\n'
         '  </div>\n'
     )
