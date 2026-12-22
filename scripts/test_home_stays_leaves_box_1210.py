@@ -222,8 +222,8 @@ def test_hero_and_datelines():
         "Fight data centers.", "Run AI on the computer you already own."]
     details = block(r'<div class="hero-details">(.*?)</div>', markup)
     assert re.findall(r"<p>(.*?)</p>", details, re.S)[1] == (
-        'Chats work with the Wi-Fi off. <a href="/data/outlier-tier-benchmarks-2026-08/#home-sample">'
-        'On 18 Aug 2026, 0 of 21 socket samples left the Mac.</a>'
+        'Chats work with the Wi-Fi off. <a href="#why">On 4 Nov 2026 we looked at the AI engine&rsquo;s connections '
+        '22 times during a 24-second Core answer. None left the Mac.</a>'
     )
 
     for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), PRIVACY_DATE)):

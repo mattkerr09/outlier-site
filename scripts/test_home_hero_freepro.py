@@ -45,16 +45,20 @@ def check(page, pricing, measurement):
         f'the coding agent, {pro_context[1]} context.</a>'
     ), "expected one regular price in the plans link to /pricing/"
 
-    replay = re.search(r'<span class="rm-net">([^<]+)</span>', markup)
     sample = re.search(r'<p id="home-sample">(.*?)</p>', measurement, re.S)
-    assert replay and sample, "missing the recorded home sample"
-    sample_text = visible_text(sample[1])
-    assert "recorded 2026-08-18," in sample_text and replay[1] in sample_text
+    assert sample, "missing the recorded home sample"
+    assert "recorded 2026-08-18," in visible_text(sample[1])
+    # The 18 Aug recording has no app version on file, so the socket line quotes the versioned 4 Nov capture on this page.
+    capture = visible_text(page)
+    assert "Captured 2026-11-04 on Outlier 1.11.992 while Core was answering, web search off." in capture
+    assert "sampled 22\u00d7 across a 24s answer \u00b7 sockets leaving this Mac: 0" in capture
+    assert "socket samples" not in capture
     offline = "work with the Wi-Fi off."
     assert f"Local models {offline}" in visible_text(page)
     assert f"chats {offline}" in visible_text(measurement)
     assert proof == (
-        f'Chats {offline} <a href="{MEASUREMENT}#home-sample">On 18 Aug 2026, {replay[1]}.</a>'
+        f'Chats {offline} <a href="#why">On 4 Nov 2026 we looked at the AI engine&rsquo;s connections 22 times '
+        'during a 24-second Core answer. None left the Mac.</a>'
     )
     # Matthew Kerr's line, 2026-12-16. The link goes to the page that says what one Mac does and does not change.
     assert movement == (
