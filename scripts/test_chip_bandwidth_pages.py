@@ -44,7 +44,7 @@ def test_chip_coverage_links_and_product_box():
             path = ROOT / target.lstrip("/")
             assert path.is_file() or (path / "index.html").is_file(), (page.path, target)
         tag = page_tag(page.path.lstrip("/"))
-        assert box(tag, "answer", current_version(), src=f"{tag}-box") in raw, page.path
+        assert box(tag, "answer", current_version(), src=f"{tag}-box", needs=False) in raw, page.path
 
 
 def test_source_figures_and_word_floor():
