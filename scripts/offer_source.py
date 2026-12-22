@@ -21,7 +21,7 @@ const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
   const total = [kit.APPS.outlier[1], kit.APPS.crisp[1], kit.APPS.checkengine[1]].reduce(
     (sum,list) => sum + kit.priceWith(list,bp), 0);
   if (!state || state.name !== name || !endsShort || state.ends !== ends ||
-      kit.offer(starts,'outlier') !== state.pct+' off, '+state.price+' until '+endsShort)
+      kit.offer(starts,'outlier') !== state.pct+' off, only '+state.price+' until '+endsShort)
     throw Error('Unexpected Outlier sale');
   return [starts,ends,name,parseInt(state.pct),kit.priceWith(list,bp),state.price,endsShort,total];
 });
@@ -50,7 +50,7 @@ class Offer:
 
     @property
     def hero(self):
-        return f", {self.percent}% off, {self.price} {self.until}" if self.name else ""
+        return f", {self.percent}% off, only {self.price} {self.until}" if self.name else ""
 
     @property
     def schema(self):
