@@ -50,13 +50,14 @@ def change_offer(site, change):
 
 
 @pytest.mark.parametrize("price,expected,reason", [
-    ("2900", 0, "product-facts price"),
-    ("$29.00", 0, "product-facts price"),
-    ("$29", 0, "product-facts price"),
+    ("3900", 0, "product-facts price"),     # 2026-12-22: Dodo's own record says 3900; the 2900 here came from a month-old copy of it
+    ("$39.00", 0, "product-facts price"),
+    ("$39", 0, "product-facts price"),
     ("1699", 0, "FOUNDINGOUTLIER sale price"),
     ("$16.99", 0, "FOUNDINGOUTLIER sale price"),
     ("16.99", 0, "FOUNDINGOUTLIER sale price"),
-    ("3900", 1, ""),
+    ("2900", 1, ""),
+    ("$29", 1, ""),
     ("1000", 1, ""),
     ("$16.00", 1, ""),
     ("$16", 1, ""),
@@ -69,7 +70,17 @@ def test_before_end(site, monkeypatch, capsys, price, expected, reason):
     assert output.startswith("PASS:" if expected == 0 else "FAIL:")
     if expected == 0:
         assert reason in output
-        assert ("2900 cents" if "29" in price else "1699 cents") in output
+        assert ("3900 cents" if "39" in price else "1699 cents") in output
+
+
+@pytest.mark.parametrize("offset", [-1, 0])
+@pytest.mark.parametrize("price", ["$39", "$29", "$16.99"])
+def test_an_old_price_file_fails_whatever_the_checkout_says(site, monkeypatch, capsys, offset, price):
+    monkeypatch.setattr(gate, "fetch_checkout", lambda: page(price))
+    facts = site / "data/product-facts.json"
+    facts.write_text(json.dumps(dict(json.loads(facts.read_text()), price_cents=2900)), encoding="utf-8")
+    assert gate.main([str(site)], now=end(site) + offset) == 1
+    assert "sync_product_facts.py" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("offset", [0, 1])
@@ -124,6 +135,8 @@ def test_prices_come_from_the_named_offer(site, monkeypatch):
         offer = data["offers"][1]
         offer.update(prices=["sale $18.75, reference $29.00"], what="Sale. Then $41.25.")
     change_offer(site, change)
+    facts = site / "data/product-facts.json"      # the price file and the offer's regular price move together
+    facts.write_text(json.dumps(dict(json.loads(facts.read_text()), price_cents=4125)), encoding="utf-8")
     for offset, price, expected in [(-1, "$18.75", 0), (-1, "$16.99", 1),
                                     (0, "$41.25", 0), (0, "$39", 1)]:
         monkeypatch.setattr(gate, "fetch_checkout", lambda: page(price))

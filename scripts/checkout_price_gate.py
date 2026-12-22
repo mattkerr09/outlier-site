@@ -106,6 +106,14 @@ def accepted_prices(root: pathlib.Path, cents: int, now: float) -> dict[int, str
     return {after_cents: "FOUNDINGOUTLIER stated post-sale price from the offer end on"}
 
 
+def regular_price(root: pathlib.Path) -> int:
+    """The price after every sale, as the offer states it, in cents. accepted_prices has already read this file strictly."""
+    data = json.loads((root / "scripts" / "data" / "founding_offer.json").read_text(encoding="utf-8"))
+    what = next(o for o in data["offers"] if o["code"] == "FOUNDINGOUTLIER")["what"]
+    after = re.search(r"\bThen\s+\$(\d+)(?:\.(\d{2}))?(?!\d|\.\d)", what)
+    return int(after[1]) * 100 + int(after[2] or "0")
+
+
 def fetch_checkout() -> str:
     """GET only: read the checkout without submitting anything."""
     return subprocess.run(
@@ -127,6 +135,13 @@ def main(argv: list[str], *, now: float | None = None) -> int:
         amounts = accepted_prices(root, cents, time.time() if now is None else now)
     except ValueError as e:
         print(f"FAIL: {e}")
+        return 1
+
+    # 2026-12-22 (Merge Desk): the file said $29 for a month while Dodo charged $39, and this gate passed on the other accepted price.
+    regular = regular_price(root)
+    if cents != regular:
+        print(f"FAIL: {facts_p.name} says {cents} cents, the offer's regular price is {regular} cents. "
+              f"The file is old: run scripts/sync_product_facts.py")
         return 1
 
     try:
