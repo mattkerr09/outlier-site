@@ -51,10 +51,11 @@ def has_who(page):
 
 def has_shot(page):
     h = hero(page)
-    match = re.search(r'<figure class="hero-shot[^"]*">\s*<img src="/shots/outlier-pick-model\.webp" width="520" height="325"'
-                      r'[^>]*alt="([^"]+)">\s*<figcaption>([^<]+)</figcaption>', h)
-    return bool(match and "virtual machine" in match[2] and "virtual machine" in match[1].lower()
-                and (ROOT / "shots/outlier-pick-model.webp").is_file())
+    match = re.search(r'<figure class="hero-shot[^"]*">\s*<img src="/shots/outlier-core-chat\.webp" width="520" height="444"'
+                      r'[^>]*alt="([^"]+)">\s*<figcaption>([^<]+)<a href="/shots/outlier-core-chat-full\.webp">', h)
+    # CEO, 2026-12-22: a strong model giving a full answer, one plain line under it, no test notes.
+    return bool(match and "Outlier Core" in match[1] and "Outlier Core" in match[2] and "virtual" not in (match[1] + match[2]).lower()
+                and all((ROOT / "shots" / name).is_file() for name in ("outlier-core-chat.webp", "outlier-core-chat-full.webp")))
 
 
 def has_faq(page):
@@ -88,7 +89,7 @@ def test_first_screen_says_who_and_what_happens_after_paying():
 
 def test_real_screenshot_is_beside_the_headline_and_honestly_captioned():
     assert has_shot(HOME)
-    assert not has_shot(HOME.replace("clean macOS virtual machine", "Mac"))
+    assert not has_shot(HOME.replace("Outlier Core writes the code", "A test on a virtual machine writes the code"))
     phone = re.search(r"@media \(max-width:560px\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", HOME)[1]
     assert ".hero .wrap > .hero-shot{order:1;}" in phone
     assert not re.search(r"\.hero-shot\{order:1;\}", phone.replace(".hero .wrap > .hero-shot{order:1;}", ""))
