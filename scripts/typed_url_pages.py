@@ -82,6 +82,8 @@ def after_download_panel(windows: bool) -> str:
     )
 
 
+# The question box the home page has. It sends only what a visitor types; privacy.html names the pages that load it.
+ASSISTANT = '<script src="https://kerr-lead-agent.kerrco.workers.dev/embed.js" defer></script>\n'
 AFTER_DOWNLOAD_SCRIPT = '''<script>
 (function () {
   var panel = document.querySelector('[data-after-download]');
@@ -352,6 +354,7 @@ def build(slug: str) -> str:
         + "  </div>\n</article>\n</main>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + windows_switch.MAC_NOTE + '\n'
         + (AFTER_DOWNLOAD_SCRIPT if slug == "download" else "")
+        + (ASSISTANT if slug == "pricing" else "")
         + "</body>\n</html>\n"
     )
     page = render(page, OFFER)
