@@ -27,7 +27,7 @@ BOX_PAGES = (
 SHOTS = (
     ("outlier-first-launch.webp", "920", "611",
      "First launch: the Outlier window says Ready", "Open it"),
-    ("outlier-pick-model.webp", "520", "325",
+    ("outlier-pick-model-card.webp", "520", "253",
      "First launch: Outlier detects the Mac and suggests Outlier Nano, a 2.4 GB download", "Pick a model"),
     ("outlier-first-download.webp", "520", "337",
      "Outlier downloading its AI model once, with a progress bar and time left", "Download once"),
