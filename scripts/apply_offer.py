@@ -44,7 +44,7 @@ def loader(text):
 
 PRICE = r'\$\d+(?:\.\d\d)?'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
-                     r'(?=[ >])[^<>]*>(?:: | of |Buy Outlier Lifetime Licence: )?)' + PRICE)
+                     r'(?=[ >])[^<>]*>(?:: | of |only |Buy Outlier Lifetime Licence: )?)' + PRICE)
 PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
 LINE = re.compile(r'<p data-hero-sale(?: hidden)?>[^<]*</p>')
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')

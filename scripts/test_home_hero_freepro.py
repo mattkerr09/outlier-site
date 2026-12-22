@@ -83,13 +83,13 @@ def test_november_price_card():
     )
     assert re.findall(r'<li class="(pc-.)">', free) == ["pc-y", "pc-y", "pc-n", "pc-n"]
     assert visible_text(pro) == (
-        f"Pro {current().once} Mac: all six models and every feature. Windows: Nano and Lite only Up to 3 Macs, no subscription "
+        f"Pro only {current().once} Mac: all six models and every feature. Windows: Nano and Lite only Up to 3 Macs or PCs, no subscription "
         "Buy Pro 30-day refund, no questions asked "
         "An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
         "Quick 16 GB, Core and Vision 3.8 24 GB, Plus 64 GB."
     )
     assert re.findall(r'<li class="(pc-.)">', pro) == ["pc-y", "pc-y"]
-    assert f'<p class="pc-price" data-pbox-regular>{current().price} <small>once</small></p>' in pro
+    assert f'<p class="pc-price" data-pbox-regular>only {current().price} <small>once</small></p>' in pro
     assert re.search(
         r'<a class="btn btn-primary btn-sm pc-buy" data-buy="hero-card" '
         r'href="https://outlier\.host/buy/outlier\?src=home-card" rel="noopener noreferrer nofollow" '
