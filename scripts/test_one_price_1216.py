@@ -187,6 +187,10 @@ def test_browser(tmp_path):
         if not shells:
             pytest.skip("Chrome Headless Shell unavailable")
         chrome = str(shells[-1])
+    # A named browser that is not there (it lives on the external drive) must fail in plain words, never skip.
+    ready = subprocess.run([chrome, '--version'], capture_output=True, text=True, timeout=60) if Path(chrome).is_file() else None
+    assert ready is not None and ready.returncode == 0 and ready.stdout.strip(), (
+        f"The test browser at {chrome} is missing or does not start. Is the external drive connected? {ready.stderr[-300:] if ready else ''}")
     # Inert documents keep third-party, tracking, downloads and other scripts off.
     # Inject only the two production scripts under a controlled clock.
     fixtures = {}
