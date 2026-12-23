@@ -315,7 +315,7 @@ def build(slug: str) -> str:
     price = OFFER.once
     offer = (f'<p class="pbox-price">Outlier Pro is only <span data-pbox-regular>{price}</span> '
              'for a lifetime licence. No subscription.</p>\n'
-             f'{sale_line(OFFER)}\n'
+             f'<p data-hero-sale{sale_line(OFFER)}\n'
              '<p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>\n')
     box = box.replace(product_box.LEAD, '<p>Outlier is AI without the data center.</p>', 1)
     box = re.sub(r'<p class="pbox-price">.*?</p>\n', lambda _: offer, box, count=1)

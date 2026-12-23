@@ -17,10 +17,10 @@
     function check(ok, reason) {
       if (!ok) throw Error(name+' '+new Date(now).toISOString()+' '+reason);
     }
-    function inspect([price, hero, bundle]) {
+    function inspect([price, hero, bundle, line]) {
       check(products.length && products.every(n => String(n.textContent.match(/\$\d+(?:\.\d+)?/g)) === price),'product '+products.map(n=>n.outerHTML)+' due '+deadline+' now '+now);
       for (const n of all('[data-sale-offer]')) check(n.hidden === !hero && n.textContent === hero,'hero');
-      for (const n of all('[data-hero-sale]')) check(n.hidden === !hero && n.textContent === hero.slice(2),'sale line');
+      for (const n of all('[data-hero-sale]')) check(n.hidden === !hero && n.textContent === line,'sale line');
       for (const n of all('[data-bundle-price]')) check(n.textContent === bundle,'bundle');
       for (const n of all('.kc-sale')) check(hero && n.textContent.includes(price+' until '),'banner');
       const metadata = all('meta[content],script').map(n=>n.content||n.textContent).join(' ');

@@ -49,7 +49,7 @@ LLMS_PRICES = _SALE + '(?: Then ' + _SALE + ')*|It costs ' + PRICE + r'\.'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
                      r'(?=[ >])[^<>]*>(?:: | of |only |Buy Outlier Lifetime Licence: )?)' + PRICE)
 PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
-LINE = re.compile(r'<p data-hero-sale(?: hidden)?>[^<]*</p>')
+LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*</p>')
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
 META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
 AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[5] for row in SALES)}
@@ -97,7 +97,7 @@ def hero_span(offer):
 
 def sale_line(offer):
     hidden = "" if offer.hero else " hidden"
-    return f'<p data-hero-sale{hidden}>{offer.hero[2:]}</p>'
+    return f'{hidden}>{offer.line}</p>'
 
 
 def mark_box(text):
@@ -117,7 +117,7 @@ def render(text, offer, name=None):
 
     text = META_COPY.sub(metadata, mark_box(text))
     text = HERO.sub(hero_span(offer), text)
-    text = LINE.sub(sale_line(offer), text)
+    text = LINE.sub(lambda m: m[1] + sale_line(offer), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
     text = LOADER.sub("", text)

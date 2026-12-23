@@ -201,13 +201,15 @@ class Page(HTMLParser):
 def read_page(path: Path) -> Page:
     p = Page()
     raw = path.read_text(encoding="utf-8", errors="replace")
-    # Only the exact current bundle in its own price span is our offer.
+    # Only the exact current bundle in its own price span, and the exact sale line in its own element, are our offer.
     # A rival quoting the same figure anywhere else still requires a date.
     if path.name == "index.html" and path.parent.name in {"pricing", "download"}:
         from offer_source import current
-        bundle = current().bundle
+        bundle, line = current().bundle, current().line
         for attrs in ("data-bundle-price", "data-pbox-regular data-bundle-price"):
             raw = raw.replace(f'<span {attrs}>{bundle}</span>', '<span>bundle</span>')
+        if line:
+            raw = raw.replace(f'<p data-hero-sale>{line}</p>', '<p>sale line</p>')
     p.feed(raw)
     p.close()
     return p

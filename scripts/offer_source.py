@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -47,10 +48,17 @@ class Offer:
     until: str
     bundle: str
     valid: str = ""          # the sale's last day in New York, for priceValidUntil
+    then: str = ""           # the price the moment this sale ends
 
     @property
     def hero(self):
         return f", {self.percent}% off, only {self.price} {self.until}" if self.name else ""
+
+    @property
+    def line(self):
+        """The offer line by itself, with the next price (Matthew, 23 Dec 2026): "50% off, only $19.50 until December 24. Then
+        $26.13." Only beside a price, never in a button, a title, a description or search markup."""
+        return f"{self.hero[2:]}. Then {self.then}." if self.name else ""
 
     @property
     def schema(self):
@@ -81,6 +89,11 @@ def money(cents):
     return f"${cents / 100:.2f}" if cents % 100 else f"${cents // 100}"
 
 
+def price_after(start, end):
+    """The next sale's price when one starts within a day, else the full price: the kit's rule for the same sentence."""
+    return next((price for s, _, _, _, _, price, *_ in SALES if s > start and s - end_edge(end) < 86400000), money(LIST))
+
+
 STANDARD = Offer("", 0, LIST, money(LIST), "", money(BUNDLE_CAP) + " once")
 
 
@@ -88,7 +101,7 @@ def at_ms(now):
     for start, end, name, pct, cents, price, short, total in SALES:
         if start <= now < end_edge(end):
             bundle = f"${total / 100:.2f} once through {short}" if total < BUNDLE_CAP else STANDARD.bundle
-            return Offer(name, pct, cents, price, "until " + short, bundle, last_day(end))
+            return Offer(name, pct, cents, price, "until " + short, bundle, last_day(end), price_after(start, end))
     return STANDARD
 
 
@@ -139,12 +152,14 @@ BUNDLE = r'(the bundle is )\$[\d.]+ once( through \w+ \d+)?'
 
 def javascript():
     def values(o):
-        return [o.price, o.hero, o.bundle, o.valid]
+        return [o.price, o.hero, o.bundle, o.valid, o.then]
 
     rows = [[start, end_edge(end), *values(at_ms(start))] for start, end, *_ in SALES]
     template = (ROOT / "scripts/offer-price.template.js").read_text()
     for key, value in (("ROWS", json.dumps(rows, separators=(",", ":"))),
-                       ("DEFAULT", "[,," + json.dumps(values(STANDARD), separators=(",", ":"))[1:]), ("COPY", COPY),
+                       ("DEFAULT", "[,," + json.dumps(values(STANDARD)[:-1], separators=(",", ":"))[1:]), ("COPY", COPY),
                        ("PAID", PAID), ("DATED", DATED), ("BUNDLE", BUNDLE), ("FREE_PRO", FREE_PRO)):
         template = template.replace("@" + key + "@", value)
-    return "\n".join(line.strip() for line in template.splitlines() if line.strip()) + "\n"
+    # The note stays on its own line. After that a line end is only needed where no bracket, comma or semicolon ends the line.
+    note, code = "\n".join(line.strip() for line in template.splitlines() if line.strip()).split("\n", 1)
+    return note + "\n" + re.sub(r"(?<=[{,;(])\n|\n(?=[})])", "", code) + "\n"

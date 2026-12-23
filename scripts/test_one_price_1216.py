@@ -20,6 +20,9 @@ HOLIDAY = ("$19.50", ", 50% off, only $19.50 until December 24", "$48.50 once th
 NEW_YEAR = ("$26.13", ", 33% off, only $26.13 until January 31", "$64.99 once through January 31")
 # After the sale the checkout charges $69: worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800.
 LIST = ("$39", "", "$69 once")
+# The words Matthew asked for on 23 Dec 2026 ("Yes, on every app"), by the sale that is running.
+LINES = {HOLIDAY: "50% off, only $19.50 until December 24. Then $26.13.",
+         NEW_YEAR: "33% off, only $26.13 until January 31. Then $39.", LIST: ""}
 TIMES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -166,8 +169,8 @@ def test_no_javascript():
             assert all(m[0].endswith(offer.price) for m in PRODUCT.finditer(page)), name
             assert not unmarked(name, page), name
             for m in LINE.finditer(page):
-                assert m[0] == (f'<p data-hero-sale>{offer.hero[2:]}</p>' if offer.hero
-                                else '<p data-hero-sale hidden></p>'), name
+                # Matthew, 23 Dec 2026 ("Yes, on every app"): the line beside the price also names the next price.
+                assert m[0] == m[1] + (f'>{LINES[expected]}</p>' if offer.hero else ' hidden></p>'), name
             schema = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
             metadata = ''.join(schema + re.findall('<meta [^>]*description"[^>]*>', page))
             for amount in re.findall(r'\$(?:39\b|19\.50|26\.13|79\b|53\.50|71\.69)', metadata):
@@ -198,7 +201,7 @@ def test_browser(tmp_path):
         assert len(LOADER.findall(raw)) == 1 and '<head>\n' + loader(raw) in raw, name
         fixtures[name] = re.sub(r'<script(?! type="application/ld\+json")[^>]*>.*?</script>'
                                 r'|<style[^>]*>.*?</style>', '', raw, flags=re.S)
-    payload = json.dumps([fixtures, TIMES, (ROOT / 'js/offer-price.js').read_text(),
+    payload = json.dumps([fixtures, {t: [*e, LINES[e]] for t, e in TIMES.items()}, (ROOT / 'js/offer-price.js').read_text(),
                           (ROOT / 'sale-bar.js').read_text()]).replace('<', r'\u003c')
     probe = (ROOT / 'scripts/one_price_dom.js').read_text()
     path = tmp_path / 'offers.html'

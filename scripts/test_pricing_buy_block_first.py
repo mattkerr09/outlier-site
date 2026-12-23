@@ -52,7 +52,7 @@ def test_offer_before_first_buy(slug):
     raw = page_path(slug).read_text(encoding="utf-8")
     box = re.search(r'</h1>\s*<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)
     assert box
-    line = f'<p data-hero-sale>{current().hero[2:]}</p>' if current().hero else '<p data-hero-sale hidden></p>'
+    line = f'<p data-hero-sale>{current().line}</p>' if current().hero else '<p data-hero-sale hidden></p>'
     offer = f'<p>Outlier is AI without the data center.</p>\n{OFFER}\n{line}\n{REASONS}\n'
     assert box[1].lstrip().startswith(offer)
     buttons = re.search(r'<p class="pbox-btns">(.*?)</p>', box[1], re.S)
@@ -116,3 +116,24 @@ def test_faq_has_current_price(pricing):
     marked_answer = escape(answer).replace(current().price, f'<span data-pro>{current().price}</span>')
     marked_answer = marked_answer.replace(current().bundle, f'<span data-bundle-price>{current().bundle}</span>')
     assert f"<h3>{escape(question)}</h3>\n    <p>{marked_answer}</p>" in pricing
+
+
+@pytest.mark.parametrize("slug", ["pricing", "download"])
+def test_rival_gate_knows_only_our_exact_sale_line(tmp_path, slug):
+    """The next price stands in our own sale line. The same figure said of a rival, or a changed line, still needs a date."""
+    import claim_freshness_gate as gate
+    raw = page_path(slug).read_text(encoding="utf-8")
+    line = f"<p data-hero-sale>{current().line}</p>"
+    if not current().line:
+        pytest.skip("no sale is running")
+    page = tmp_path / slug / "index.html"
+    page.parent.mkdir()
+
+    def prose(text):
+        page.write_text(text, encoding="utf-8")
+        return "".join(gate.read_page(page).prose)
+    assert raw.count(line) == 1 and current().line not in prose(raw)
+    rival = f"LM Studio Pro costs {current().then} a month."
+    assert rival in prose(raw.replace(line, f"{line}<p>{rival}</p>"))
+    changed = current().line.replace("Then ", "LM Studio is ")
+    assert changed in prose(raw.replace(current().line, changed))

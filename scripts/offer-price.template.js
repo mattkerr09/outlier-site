@@ -4,7 +4,7 @@
   go=()=>{
     if(d.hold)return;
     let t=Date.now(),rows=@ROWS@,
-    [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||@DEFAULT@;
+    [,,p,h,b,v,q]=rows.find(([s,e])=>s<=t&&t<e)||@DEFAULT@;
     clearTimeout(m);
     let x=rows.flat().find(x=>x>t);
     if(x)m=setTimeout(go,Math.min(x-t,2e9));
@@ -14,7 +14,7 @@
       let a=n.firstChild;
       a?.data&&set(a,T,a.data.replace(/\$\d+(\.\d\d)?/,()=>p))
     });
-    all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h.slice(2):h);set(n,'hidden',!h)});
+    all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h&&h.slice(2)+`. Then ${q}.`:h);set(n,'hidden',!h)});
     all('[data-bundle-price]',n=>set(n,T,b));
     all('meta[content*="$"],script[type="application/ld+json"]',n=>{
       let k=n.content?'content':T,s=n[k];
@@ -27,7 +27,7 @@
   d.refreshOffer=go;
   go();
   for(let e of['load','pageshow'])addEventListener(e,go);
-  let w=n=>n&&new MutationObserver(go).observe(n,{childList:true});
+  let w=n=>n&&new MutationObserver(go).observe(n,{childList:1});
   w(d.querySelector('[data-sale-offer]'));
   d.addEventListener('visibilitychange',go);
   w(d.body)

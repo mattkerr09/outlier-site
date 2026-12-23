@@ -85,6 +85,8 @@ def test_november_price_card():
     assert visible_text(pro) == (
         f"Pro only {current().once} Mac: all six models and every feature. Windows: Nano and Lite only Up to 3 Macs or PCs, no subscription "
         "Buy Pro 30-day refund, no questions asked "
+        # Matthew, 23 Dec 2026 ("Yes, on every app"): the card also says the sale price, its last day and the next price.
+        + (current().line + " " if current().line else "") +
         "An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
         "Quick 16 GB, Core and Vision 3.8 24 GB, Plus 64 GB."
     )
