@@ -69,7 +69,7 @@ def test_plan_limits():
         if name == "index.html":
             # The Mac qualifier covers both columns, including the context and model limits.
             card = re.search(
-                r'<div class="nosub price-card reveal d3 in" role="group" aria-labelledby="pc-platform" data-price-card>\s*'
+                r'<div class="nosub price-card" role="group" aria-labelledby="pc-platform" data-price-card>\s*'
                 r'<span class="pc-name pc-platform" id="pc-platform">For Mac</span>(.*?)<p class="pc-req">(.*?)</p>',
                 raw, re.S,
             )

@@ -39,6 +39,9 @@ def check(page):
     assert "grid-row:4" in rule(css, ".hero .wrap > .nosub.whypay")
     assert "order:0" in rule(css, ".hero-intro > h1"), "the headline stays first on a computer"
     assert "order:1" in rule(css, ".hero-intro > .hero-proof")
+    # Both reach into the first screen of a 1366x768 PC, where the scroll fade would leave them blank.
+    markup = HOME.read_text(encoding="utf-8")
+    assert '<div class="hero-proof">' in markup and '<div class="nosub price-card" role="group"' in markup
     # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): on 2 December (f3de14362) the price
     # card came right after the hero buttons. Lines added on 10 to 17 December had pushed it down, so they now sit below it.
     assert {"grid-column:1", "grid-row:4/span3"} <= set(rule(css, ".hero .wrap > .hero-more"))
