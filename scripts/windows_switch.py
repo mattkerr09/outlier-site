@@ -72,8 +72,8 @@ EDITS = {
         # web-search, Research and cloud-model caveat moved down to the Private by default lead (the entry below).
         ("AI that runs on your Mac, with no data center. Private, offline, yours. Paid once, no subscription.",
          "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.", 5),
-        ('<span class="dot"></span> Private AI chat and coding assistant · runs on your Mac · notarized by Apple',
-         '<span class="dot"></span> Private AI chat and coding assistant · Mac and Windows'),
+        ("Outlier is a private AI chat and coding assistant for your Mac. Your words",
+         "Outlier is a private AI chat and coding assistant for Mac and Windows. Your words"),
         ("Outlier runs the model on your own Mac, so your code and chats stay on it unless",
          "Outlier runs the model on your computer, so your code and chats stay there unless"),
         ("Outlier's six model tiers run on your Mac, so your chats stay there unless",

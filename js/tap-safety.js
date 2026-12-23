@@ -65,12 +65,6 @@
     }
   });
 
-  function offer(a) {
-    return [d.outlierSaleCode(), a.textContent, ...Array.from(d.querySelectorAll(
-      '[data-pbox-regular],[data-pro],[data-lt-price],[data-bundle-price],[data-hero-sale]'
-    ), n => n.textContent)].join('|');
-  }
-
   function finish() {
     if (!press) return;
     press.observer?.disconnect();
@@ -83,7 +77,7 @@
     finish();
     const a = e.target.closest?.(actions);
     if (!a) return;
-    const state = press = { a, price: offer(a), restore: [] };
+    const state = press = { a, restore: [] };
     // Hold the row even if the sale expires and its label gets shorter.
     for (const n of d.querySelectorAll('.hero-top-cta [data-buy], [data-hero-sale]')) {
       if (n.hidden) continue;
@@ -144,12 +138,14 @@
   addEventListener('click', e => {
     const a = e.target.closest?.(actions);
     if (!a) return;
-    const stale = press && (press.cancelled || press.a !== a || press.price !== offer(a));
+    // A price that changes under the finger never stops the press (Matthew, 21 December): checkout charges the right one,
+    // and the page catches up once the press is on its way. Only a cancelled press, or one that began elsewhere, is dropped.
+    const wrong = press && (press.cancelled || press.a !== a);
     finish();
-    if (stale || e.defaultPrevented) {
+    afterDispatch(() => d.refreshOffer?.());
+    if (wrong || e.defaultPrevented) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (stale) d.refreshOffer?.();
       return;
     }
     if (!a.href || !e.isTrusted) return;

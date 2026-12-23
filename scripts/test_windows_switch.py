@@ -229,10 +229,9 @@ def test_live_home_privacy_copy_covers_both_platforms(live_site):
 def test_live_home_hero_keeps_coding_assistant_pitch(live_site):
     homepage = (live_site / "index.html").read_text(encoding="utf-8")
     hero = homepage.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
-    assert re.search(
-        r'<div class="eyebrow[^"]*"><span class="dot"></span> '
-        r'Private AI chat and coding assistant · Mac and Windows</div>', hero
-    )
+    # 23 Dec 2026 (CEO): the label above the headline gave its place to the line that says what Pro does; its words lead the
+    # support line.
+    assert '<p class="sub reveal d2 in">Outlier is a private AI chat and coding assistant for Mac and Windows. ' in hero
 
 
 def test_live_home_faq_uses_platform_neutral_copy(live_site):

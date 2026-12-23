@@ -283,21 +283,19 @@ def test_every_home_buy_link_buys_on_the_first_tap(load, place):
 
 
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
-def test_boundary_requires_second_tap(load, path):
+def test_a_price_change_at_the_boundary_never_stops_the_press(load, path):
     p, nav = load(path)
     link = p.locator('a[href*="/buy/outlier?"]').first
     p.evaluate("""document.addEventListener('pointerdown', e => {
         Date.now = () => Date.parse('2027-02-01T05:00:00Z');
         document.dispatchEvent(new Event('visibilitychange'));
     }, {once:true})""")
-    # M-014 and M-043, CEO 2026-12-21. test_first_tap_1221 reproduced
-    # the base dropping the first valid tap. Keep the price-boundary cancellation.
+    # RULES 101, Matthew 2026-12-21: "just make it the right price ... they will literally see it". The old expectation here, a
+    # second tap, was the lost press itself.
     notes_shown = shown(p, path)
     assert result(p) == [notes_shown, None, 0, 0] and nav == []
     link.tap()
-    assert result(p) == [notes_shown, None, 0, 0] and nav == []
-    link.tap()
-    assert p.locator(".mac-buy-note").count() == len(notes_shown)
+    assert "$39" in p.locator("body").inner_text() and "$19.50" not in link.inner_text()
     events, stored, stamps, shares = result(p)
     assert nav == ["/buy/outlier"]
     if path == "/":
@@ -403,17 +401,40 @@ def test_send_without_helper(load, path):
     assert nav == []
 
 
-def test_price_text_change_without_clock_jump(load):
+def test_a_price_text_change_never_stops_the_press(load):
     p, nav = load()
     link = p.locator(BUY)
     link.evaluate("""a => a.addEventListener('pointerdown', () => {
         a.querySelector('[data-sale-offer]').firstChild.data = ', $99';
     }, {once:true})""")
-    link.tap()
-    assert result(p) == [shown(p), None, 0, 0] and nav == []
-    link.tap()
+    link.tap()                       # RULES 101, Matthew 2026-12-21: one press is enough
     assert result(p)[0] == shown(p) + [['Buy Click', {'placement':'hero'}]]
     assert nav == ["/buy/outlier"]
+    assert "$99" not in link.inner_text()       # and the page shows the real offer again
+
+
+def test_a_new_price_keeps_the_text_node_that_is_under_the_finger(load):
+    """Safari sends no click when the text that was pressed is replaced before the release (measured in its engine, 23 Dec 2026),
+    so a new price has to go into the text that is already there."""
+    p, _ = load()
+    same, text = p.evaluate("""() => {
+        const span = document.querySelector('[data-buy="hero"] [data-sale-offer]'), pressed = span.firstChild;
+        Date.now = () => Date.parse('2026-12-25T05:00:30Z');
+        document.dispatchEvent(new Event('visibilitychange'));
+        return [span.firstChild === pressed && pressed.isConnected, span.textContent];
+    }""")
+    assert same and "33% off" in text and "$26.13" in text, text
+
+
+def test_a_press_that_began_on_another_link_is_still_dropped(load):
+    p, nav = load()
+    p.evaluate("""() => {
+        const [one, two] = document.querySelectorAll('a[data-buy]');
+        one.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+        window.addEventListener('click', e => { window.dropped = e.defaultPrevented; });
+        two.click();
+    }""")
+    assert result(p) == [shown(p), None, 0, 0] and nav == []
 
 
 @pytest.mark.parametrize("selector", [BUY, MAC])

@@ -6,21 +6,22 @@
     [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||@DEFAULT@;
     clearTimeout(m);
     let x=rows.flat().find(x=>x>t);
-    if(x)m=setTimeout(go,Math.min(x-t,2147483647));
+    if(x)m=setTimeout(go,Math.min(x-t,2**31-1));
     let all=(s,f)=>d.querySelectorAll(s).forEach(f),
+    f=n=>n.firstChild||n,
     set=(n,k,v)=>{if(n[k]!==v)n[k]=v};
     all('[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn],[data-pro]',n=>{
-      let a=n.firstChild;
-      if(a?.data)set(a,'data',a.data.replace(/\$\d+(\.\d\d)?/,()=>p))
+      let a=f(n).data;
+      a&&set(f(n),T,a.replace(/\$\d+(\.\d\d)?/,()=>p))
     });
-    all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h.slice(2):h);set(n,'hidden',!h)});
-    all('[data-bundle-price]',n=>set(n,T,b));
+    all('[data-sale-offer],[data-hero-sale]',n=>{set(f(n),T,n.tagName=='P'?h.slice(2):h);set(n,'hidden',!h)});
+    all('[data-bundle-price]',n=>set(f(n),T,b));
     all('meta[content*="$"],script[type="application/ld+json"]',n=>{
       let k=n.tagName=='META'?'content':T,s=n[k];
       for(let [r,y] of [[/@COPY@/g,p],[/@PAID@/g,p.slice(1)+'"'+(v&&', "priceValidUntil": "'+v+'"')],[/@DATED@/g,h.replace(/.*(?= until)/,'')],[/@BUNDLE@/g,b]])s=s.replace(r,(_,x)=>x+y);
       set(n,k,s)
     });
-    all('body>.kc-sale',n=>{if(!h||!n[T].includes(p+' until '))n.remove()});
+    all('body>.kc-sale',n=>{h&&n[T].includes(p+' until ')||n.remove()});
     d.outlierSale?.(h)
   }
   d.refreshOffer=go;

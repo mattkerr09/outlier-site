@@ -77,13 +77,16 @@ def test_hero_layout():
 def test_hero_copy():
     markup = hero(home())
     if live_installer_url(HOME.parent / RECORD) is not None:
-        tagline = "Private AI chat and coding assistant · Mac and Windows"
+        tagline = "Outlier is a private AI chat and coding assistant for Mac and Windows."
         privacy = None
     else:
-        tagline = "Private AI chat and coding assistant · runs on your Mac · notarized by Apple"
+        tagline = "Outlier is a private AI chat and coding assistant for your Mac."
         privacy = None
-    eyebrow = re.search(r'<div class="eyebrow[^"]*">(.*?)</div>', markup, re.S)
-    assert eyebrow and visible_text(eyebrow[1]) == tagline
+    # 23 Dec 2026 (CEO, sales investigation): every buyer the counter saw came through a page that said on its first screen what
+    # Pro does. That sentence is back under the headline, in place of the label above it; the label's words lead the support line.
+    support = re.search(r'<p class="sub[^"]*">(.*?)</p>', markup, re.S)
+    assert support and visible_text(support[1]).startswith(tagline)
+    assert "eyebrow" not in markup
     headline = re.search(r"<h1\b[^>]*>(.*?)</h1>", markup, re.S)
     assert privacy is None  # the headline names no platform (Matthew's order, 16 Dec), so both switch states share it
     assert headline and headline[1] == (
@@ -100,3 +103,20 @@ def test_hero_first_still():
     assert (attrs.get("src"), attrs.get("width"), attrs.get("height")) == (
         "/shots/outlier-first-launch.webp", "920", "611"
     )
+
+
+PRO_LINE = "With Pro it can read your codebase, edit files, run your tests and search the web."
+
+
+def test_what_pro_does_sits_between_the_headline_and_the_buttons_once():
+    markup = hero(home())
+    between = re.search(r"</h1>(.*?)<div class=\"cta-row hero-top-cta\">", markup, re.S)[1]
+    line = re.search(r'<p class="hero-pro" data-mac-pro>(.*?)</p>', between, re.S)
+    assert line and visible_text(line[1]) == PRO_LINE
+    assert visible_text(markup).count("read your codebase, edit files") == 1
+
+
+def test_a_windows_visitor_is_not_promised_the_coding_agent():
+    """The coding agent runs on a Mac only, so the line goes away on Windows, where the line under Buy says what Pro adds there."""
+    script = re.search(r"data-mac-pro>.*?</p>\s*<script>([^<]*)</script>", hero(home()), re.S)[1]
+    assert script == 'if(/Windows/.test(navigator.userAgent))document.querySelector("[data-mac-pro]").hidden=true;'

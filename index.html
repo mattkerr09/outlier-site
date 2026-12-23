@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/offer-price.js?v=6acea48b" defer></script>
+<script src="/js/offer-price.js?v=cb194105" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -199,11 +199,6 @@
 
     /* ---------- hero ---------- */
     .hero{position:relative;padding:3.6rem 0 0;text-align:left;}
-    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.36rem .9rem;border-radius:999px;
-      border:1px solid var(--border-lit);background:var(--glass);backdrop-filter:blur(10px);
-      color:var(--v0);font-size:0.77rem;font-weight:600;letter-spacing:.01em;margin-bottom:1.7rem;}
-    .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green);
-      box-shadow:0 0 9px var(--green);}
     h1{font-family:var(--display);font-size:clamp(2.35rem,4.6vw,3rem);line-height:1.08;
       letter-spacing:-.026em;word-spacing:.04em;font-weight:600;margin:0 0 1.75rem;}
     /* The gradient is painted only inside this box, and a 1.08 line ends above the tail of "y": room below, taken back by the margin. */
@@ -214,6 +209,10 @@
     /* 2026-10-21 (future brief): one line under the H1 that carries the feeling; the H1 itself is unchanged */
     .hero .future-line{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);color:var(--text);
       font-weight:500;line-height:1.4;max-width:40ch;margin:-.75rem 0 1.25rem;}
+    /* What Pro does, straight under the headline (23 Dec 2026): it takes the place of the small label that sat above the
+       headline, so Buy is no lower. The coding agent runs on a Mac, so a Windows visitor gets the Windows line under Buy instead. */
+    .hero-pro{margin:-1.25rem 0 1.1rem;max-width:36rem;color:var(--text-mid);font-size:1.08rem;line-height:1.45;}
+    .hero-pro strong{color:var(--text);font-weight:600;}
     .cta-row{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;}
     .hero .cta-row{justify-content:flex-start;}
     .hero-top-cta [data-buy="hero"]{white-space:normal;text-align:center;line-height:1.3;max-width:100%;}
@@ -228,7 +227,6 @@
     @media (max-width:560px){
       .hero .wrap{display:flex;flex-direction:column;}
       .hero .wrap > *{order:3;}
-      .hero .wrap > .eyebrow{order:0;align-self:flex-start;}
       .hero .wrap > .future-line{order:1;margin-top:1.25rem;}
       .hero .wrap > .hero-shot{order:1;}
       .hero .wrap > .nosub{order:2;}
@@ -278,11 +276,11 @@
       .hero .wrap{display:grid;
         grid-template-columns:minmax(0,36.5rem) minmax(0,1fr);
         column-gap:3.5rem;align-items:start;}
-      .hero .wrap > .eyebrow{grid-column:1 / -1;grid-row:1;justify-self:start;}
       .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 3;}
       .hero-intro > h1{margin-bottom:0;
         font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
-      .hero-intro > .hero-top-cta{margin-top:1rem;row-gap:.6rem;}
+      .hero-intro > .hero-pro{margin:.6rem 0 0;}
+      .hero-intro > .hero-top-cta{margin-top:.9rem;row-gap:.6rem;}
       .hero-intro > .win-link{margin-top:.35rem;}
       .hero-more > .hero-maker{margin-top:1.6rem;}
       .hero-more > .hero-proof{margin-top:1rem;}
@@ -892,7 +890,7 @@
        own box here, so the picture can sit between the buttons and the lines that follow them. */
     .hero-phone-shot{display:none;}
     @media (max-width:560px){
-      .hero-intro > h1,.hero-intro > .mac-only-note{order:0;}
+      .hero-intro > h1,.hero-intro > .hero-pro,.hero-intro > .mac-only-note{order:0;}
       .hero-intro > .hero-top-cta{display:contents;}
       .hero-top-cta > .btn{order:0;}
       .hero-top-cta > .hero-download{margin-bottom:.85rem;}
@@ -919,14 +917,10 @@
       .kc-sale-phone > .kc-sale-short,.kc-sale-phone > .kc-sale-left{display:block;}
       .kc-sale > [aria-label="Hide the sale bar"]{min-width:44px;min-height:44px;}
       .hero{padding-top:16px;}
-      .hero .wrap > .eyebrow{font-size:.75rem;letter-spacing:-.01em;gap:.35rem;padding:.3rem .5rem;margin-bottom:.75rem;}
-      .hero h1{margin-bottom:1.1rem;}
+      .hero h1{margin-bottom:.45rem;}
+      .hero-pro{margin:0 0 .7rem;font-size:.92rem;line-height:1.4;}
     }
-    @media (max-width:389px){
-      .hero .wrap > .eyebrow{margin-left:-11px;margin-right:-11px;}
-      .hero .wrap > .eyebrow .dot{display:none;}
-    }
-    @media (max-width:374px){.hero h1{font-size:2rem;margin-bottom:.9rem;}}
+    @media (max-width:374px){.hero h1{font-size:2rem;}.hero-pro{font-size:.85rem;margin-bottom:.8rem;}}
     @media (max-width:340px){html.kc-sale-space body{--sale-bar-space:84px;}}
 
     /* ---------- 10-09 touches (BookBreaker's glow, dot field, card ring, 3D stage) ---------- */
@@ -1240,9 +1234,10 @@
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow reveal in"><span class="dot"></span> Private AI chat and coding assistant · Mac and Windows</div>
     <div class="hero-intro">
       <h1 class="reveal d1 in">Fight data&nbsp;centers.<br><span class="accent">Run AI on the computer you already own.</span></h1>
+      <p class="hero-pro" data-mac-pro>With Pro it can <strong>read your codebase, edit files, run your tests and search the web</strong>.</p>
+      <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-mac-pro]").hidden=true;</script>
       <div class="cta-row hero-top-cta">
         <a class="btn btn-primary hero-download" href="https://outlier.host/dl/outlier?src=home-top&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1033/Outlier-1.11.1033-arm64.dmg" rel="noopener noreferrer nofollow" aria-label="Download for Mac, at the top of the page">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>
@@ -1266,7 +1261,7 @@
         <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
     </div>
       <p class="future-line reveal d2 in">AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.</p>
-    <p class="sub reveal d2 in">With Pro, Outlier can <strong>read your codebase, edit files, run your tests and search the web</strong>. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends. Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
+    <p class="sub reveal d2 in">Outlier is a private AI chat and coding assistant for Mac and Windows. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key. Read the <a href="/privacy.html">privacy page</a> for what each connection sends. Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
 
       <div class="nosub price-card reveal d3 in" role="group" aria-labelledby="pc-platform" data-price-card>
         <span class="pc-name pc-platform" id="pc-platform">For Mac</span>
