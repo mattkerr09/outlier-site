@@ -133,8 +133,9 @@ document.addEventListener('click', function (e) {
     if (version) Array.prototype.forEach.call(document.querySelectorAll('.nav-ver, .trust'), function (e) {
       reword(e, function (s) { return s.replace(/^(\s*)v\d+(?:\.\d+)+/, '$1' + version[1]); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.pc-platform'), function (e) {
-      reword(e, function (s) { return s.replace(/^For Mac$/, 'For Windows'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.pc-platform, .pc-n'), function (e) {
+      // The card's label no longer says these four need a Mac, so their own line does.
+      reword(e, function (s) { return s.replace(/^For Mac$/, 'For Windows').replace(/( and Plus are Pro)$/, '$1 on Mac'); });
     });
   }
   if (kind === 'Windows' && win) { offerWindows(); watchMacClicks(); return; }

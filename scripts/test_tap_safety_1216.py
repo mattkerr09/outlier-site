@@ -220,13 +220,15 @@ def test_the_version_and_the_price_card_are_the_visitors_own(computer):
     version = re.search(r"/download/(v[\d.]+)/", button).group(1)
     assert p.locator(".nav-ver").inner_text() == version
     line, needs = p.locator(".trust").inner_text(), p.locator(".price-card .pc-req").inner_text()
-    assert line.startswith(version + " · Free · "), line
+    models = p.locator(".price-card .pc-n").first.inner_text()
     assert p.locator("#pc-platform").text_content() == "For " + system
     if system == "Mac":
-        assert button.endswith(".dmg") and "M1 or newer · macOS 15+" in line
+        assert button.endswith(".dmg") and re.fullmatch(re.escape(version) + r" · Free · M1 or newer · macOS 15\+ · \d+ MB", line), line
+        assert models == "Quick, Core, Vision 3.8 and Plus are Pro"
         assert needs.startswith("An M1 or newer Mac on macOS 15+. Memory each model needs: ")
     else:
-        assert button.endswith(".exe") and "Windows 10 22H2 or 11 · 64-bit with AVX2" in line
+        assert button.endswith(".exe") and line == version + " · Free · Windows 10 22H2 or 11 · 64-bit with AVX2"
+        assert models == "Quick, Core, Vision 3.8 and Plus are Pro on Mac"
         assert f"<strong>Windows</strong> · {needs}</p>" in (ROOT / "download/index.html").read_text(encoding="utf-8")
 
 
