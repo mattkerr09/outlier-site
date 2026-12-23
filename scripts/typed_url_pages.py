@@ -33,7 +33,11 @@ SALE_BAR_SOURCE = ROOT / "sale-bar.js"
 WINDOWS_RELEASE = ROOT / windows_switch.RECORD
 OFFER = current()
 BUNDLE_PRICE = f'<span data-bundle-price>{OFFER.bundle}</span>'
+# The buy box shows this line only to a visitor whose clock is on Turkey's time zone (CEO, 23 Dec 2026). The FAQ keeps it for everyone.
 TURKEY_PAYMENT = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
+TURKEY_LINE = (f'<span data-turkey hidden>{TURKEY_PAYMENT}</span>'
+               '<script>if(/Istanbul|Turkey/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))'
+               'document.querySelector("[data-turkey]").hidden=false</script>')
 
 OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
     .pbox[data-pbox="answer"] .pbox-buy { background: #0071e3; border-color: transparent; color: #fff; }
@@ -331,7 +335,7 @@ def build(slug: str) -> str:
     box = box.replace('</div>\n', bundle + '</div>\n', 1)
     extra_css = ""
     if slug == "pricing":
-        box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_PAYMENT}</p>", 1)
+        box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_LINE}</p>", 1)
         privacy_box, extra_css = pricing_privacy_box()
         content = pricing_content() + pricing_faq(privacy_box) + product_box.end_box("pricing", version, requirements=False)
     else:

@@ -71,7 +71,10 @@ EDITS = {
         # 18 Dec (CEO, Matthew's order): the four descriptions and the line under the h1 carry the approved promise. The
         # web-search, Research and cloud-model caveat moved down to the Private by default lead (the entry below).
         ("AI that runs on your Mac, with no data center. Private, offline, yours. Paid once, no subscription.",
-         "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.", 5),
+         "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription."),
+        # 23 Dec 2026 (CEO): the four descriptions name the price again, from the sale source.
+        ("AI that runs on your Mac, with no data center. Private, offline, yours. Free to start. Pro is ",
+         "AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is ", 4),
         ("Outlier is a private AI chat and coding assistant for your Mac. Your words",
          "Outlier is a private AI chat and coding assistant for Mac and Windows. Your words"),
         ("Outlier runs the model on your own Mac, so your code and chats stay on it unless",

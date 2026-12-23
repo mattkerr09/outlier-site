@@ -104,6 +104,7 @@ window.addEventListener('load', async () => {
   // Layout offsets ignore the reveal animation on cards outside the viewport.
   const card = hero.querySelector('[data-price-card]');
   const why = hero.querySelector('.whypay');
+  const proof = hero.querySelector('.hero-proof');
   const [free, pro] = card.querySelectorAll('.pc-col');
   const cardBuy = pro.querySelector('[data-buy="hero-card"]');
   const refund = pro.querySelector('.pc-refund');
@@ -124,7 +125,11 @@ window.addEventListener('load', async () => {
     heroFits: contentLeft >= 0 && contentLeft + content.scrollWidth <= innerWidth,
     rowOverflow: row.scrollWidth - row.clientWidth,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    cardLayout: innerWidth >= 1200 ? beside(card, why) : above(card, why),
+    // 23 Dec 2026 (CEO): on a computer the scores and the card stand side by side in the first screen, as on 28 November.
+    cardLayout: above(card, why) && (innerWidth >= 1200
+      ? proof.offsetLeft + proof.offsetWidth <= card.offsetLeft && proof.offsetTop + 130 <= 900 && card.offsetTop <= 720
+        && Math.abs(proof.offsetTop - card.offsetTop) < 60
+      : above(why, proof)),
     planLayout: innerWidth > 560 ? beside(free, pro) : above(free, pro),
     refundBelowBuy: cardBuy.offsetWidth > 0 && refund.offsetHeight > 0 && above(cardBuy, refund),
   });

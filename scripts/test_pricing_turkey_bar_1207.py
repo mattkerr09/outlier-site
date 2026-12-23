@@ -7,6 +7,7 @@ from pathlib import Path
 
 from test_due_107_139_151_1207 import schema
 from test_help_pages_1120 import Node, Page
+from typed_url_pages import TURKEY_LINE
 
 ROOT = Path(__file__).resolve().parents[1]
 PRICING = "pricing/index.html"
@@ -44,9 +45,12 @@ def test_turkey_in_buy_box():
     )
     small_print = requirements[0].text()
     assert "macOS 15" in small_print and "30 days, no questions asked" in small_print
-    assert small_print.count(ANSWER) == box.text().count(ANSWER) == 1, (
-        "expected the Turkey sentence once in the main buy box's small print"
-    )
+    # 23 Dec 2026 (CEO): the sentence is hidden for everyone except a visitor whose clock is on Turkey's time zone.
+    spans = [node for node in requirements[0].find("span") if "data-turkey" in node.attrs]
+    assert len(spans) == 1 and spans[0].hidden, "expected one hidden Turkey sentence"
+    assert f"<span data-turkey hidden>{ANSWER}</span>" in TURKEY_LINE and ANSWER not in small_print
+    raw = read(PRICING)
+    assert raw.count(TURKEY_LINE) == 1 and raw.count("data-turkey") == 2
 
 
 def test_turkey_faq():

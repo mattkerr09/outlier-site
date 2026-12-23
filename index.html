@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/offer-price.js?v=d7362e41" defer></script>
+<script src="/js/offer-price.js?v=e6ba46a0" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -51,13 +51,13 @@
 <!-- End Outlier tap space -->
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
   <title>Outlier: The anti-data-center AI. Runs on your own computer</title>
-  <meta name="description" content="AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.">
+  <meta name="description" content="AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 50% off, only $19.50 once until December 24.">
   <meta name="theme-color" content="#07060b">
   <meta name="robots" content="index,follow">
   <meta name="last-modified" content="2026-12-16">
   <link rel="canonical" href="https://outlier.host/">
   <meta property="og:title" content="Outlier: The anti-data-center AI. Runs on your own computer">
-  <meta property="og:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.">
+  <meta property="og:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 50% off, only $19.50 once until December 24.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://outlier.host/">
   <meta property="og:image" content="https://outlier.host/og-card.png">
@@ -66,7 +66,7 @@
   <meta property="og:site_name" content="Outlier">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Outlier: The anti-data-center AI. Runs on your own computer">
-  <meta name="twitter:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.">
+  <meta name="twitter:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 50% off, only $19.50 once until December 24.">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <!-- Self-hosted fonts avoid third-party requests, so preload the Latin file for the open-licensed heading font. -->
   <link rel="preload" as="font" type="font/woff2" href="/fonts/plus-jakarta-sans-latin.woff2" crossorigin>
@@ -234,6 +234,17 @@
       .hero-intro > .trust,.hero-intro > .phone-link,.hero-intro > .win-link{order:1;}
     }
     .hero-intro{display:contents;}
+    /* Below 1200px the scores stay under the detail lines. */
+    @media (max-width:1199px){
+      .hero .wrap{display:flex;flex-direction:column;}
+      .hero-intro > .hero-proof{order:4;}
+      .hero .wrap > .showcase,.hero .wrap > .real-screens,.hero .wrap > .checks{order:5;}
+    }
+    @media (min-width:561px) and (max-width:1199px){
+      .hero-intro > *,.hero .wrap > *{order:1;}
+      .hero .wrap > .hero-shot{order:5;}
+      .hero .wrap > [data-price-card]{margin-top:.25rem;}
+    }
     /* Below 1200px this line follows the links under the buttons, so it needs room above it. */
     @media (max-width:1199px){.hero .wrap > .future-line{margin-top:1.25rem;}}
     .hero-intro > h1{order:1;}
@@ -258,7 +269,7 @@
       .hero-top-cta .hero-download:not([href*=".exe"]) ~ [data-buy="hero"]{max-width:none;width:100%;padding:1.05rem 1.5rem;font-size:1.1rem;min-height:3.6rem;
         background:var(--grad-btn);color:#fff;border-color:transparent;}
     }
-    .hero-jobs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:.5rem;margin:.15rem 0 0;}
+    .hero-jobs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0;}
     .hero-job{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 1rem;border:1px solid var(--border-lit);
       border-radius:999px;background:rgba(255,255,255,.045);color:var(--text);font-size:.95rem;font-weight:600;line-height:1.2;}
     .hero-job:hover{background:rgba(255,255,255,.09);border-color:var(--v2);}
@@ -276,22 +287,25 @@
       .hero .wrap{display:grid;
         grid-template-columns:minmax(0,36.5rem) minmax(0,1fr);
         column-gap:3.5rem;align-items:start;}
-      .hero .wrap > .hero-intro{display:block;grid-column:1;grid-row:2 / span 3;}
-      .hero-intro > h1{margin-bottom:0;
+      /* 23 Dec 2026: the three scores and the price card start side by side as high as the first screen allows, as on 28 November.
+         The scores follow the price line under Buy; the card follows the picture. Row 3 takes any height the left side needs. */
+      .hero .wrap{grid-template-rows:auto auto 1fr;}
+      .hero .wrap > .hero-intro{display:flex;flex-direction:column;grid-column:1;grid-row:2 / span 2;}
+      .hero-intro > .hero-proof{order:1;margin-top:1rem;}
+      .hero-intro > .hero-jobs{order:2;margin-top:1rem;}
+      .hero-intro > .trust,.hero-intro > .phone-link,.hero-intro > .win-link{order:3;}
+      .hero-intro > h1{order:0;margin-bottom:0;
         font-size:clamp(3.25rem,4.35vw,4.5rem);max-width:15ch;}
       .hero-intro > .hero-pro{margin:.6rem 0 0;}
       .hero-intro > .hero-top-cta{margin-top:.9rem;row-gap:.6rem;}
       .hero-intro > .win-link{margin-top:.35rem;}
       .hero-more > .hero-maker{margin-top:1.6rem;}
-      .hero-more > .hero-proof{margin-top:1rem;}
       .hero .wrap > .hero-shot{grid-column:2;grid-row:2;margin:.5rem 0 0;}
-      .hero .wrap > .future-line{grid-column:2;grid-row:3;margin:1.1rem 0 0;max-width:none;}
-      .hero .wrap > p.sub{grid-column:2;grid-row:6;margin:1.6rem 0 0;max-width:none;}
-      .hero .wrap > .hero-more{grid-column:1;grid-row:6;}
-      /* The cards share a row, with the price on the left away from the chat button. */
-      .hero .wrap > .nosub{grid-row:5;margin:1rem 0 0;max-width:none;}
-      .hero .wrap > [data-price-card]{grid-column:1;}
-      .hero .wrap > .nosub.whypay{grid-column:2;}
+      .hero .wrap > .nosub{grid-column:2;grid-row:3;margin:1rem 0 0;max-width:none;}
+      .hero .wrap > .nosub.whypay{grid-row:4;}
+      .hero .wrap > .future-line{grid-column:2;grid-row:5;margin:1.6rem 0 0;max-width:none;}
+      .hero .wrap > p.sub{grid-column:2;grid-row:6;margin:1rem 0 0;max-width:none;}
+      .hero .wrap > .hero-more{grid-column:1;grid-row:4 / span 3;}
       .hero .showcase{grid-column:1 / -1;grid-row:7;}
       .hero .wrap > .real-screens{grid-column:1 / -1;grid-row:8;}
       .hero .wrap > .checks{grid-column:1 / -1;grid-row:9;}
@@ -894,9 +908,9 @@
       .hero-intro > .hero-top-cta{display:contents;}
       .hero-top-cta > .btn{order:0;}
       .hero-top-cta > .hero-download{margin-bottom:.85rem;}
-      .hero-top-cta > p,.hero-top-cta > nav{order:1;flex:none;}
+      .hero-top-cta > p,.hero-intro > .hero-jobs{order:1;flex:none;}
       .hero-top-cta > p{margin-top:1rem;}
-      .hero-top-cta > nav{margin-top:1rem;}
+      .hero-intro > .hero-jobs{margin-top:1rem;}
       .hero .wrap > .hero-phone-shot{display:block;order:0;margin:.85rem 0 0;}
       .hero-phone-shot img{display:block;width:100%;height:auto;border:1px solid var(--border-lit);border-radius:var(--radius-sm);}
       .hero-phone-shot figcaption{margin-top:.45rem;color:var(--text-mid);font-size:.85rem;line-height:1.45;}
@@ -1064,7 +1078,7 @@
   {"@context": "https://schema.org", "@type": "WebSite", "@id": "https://outlier.host/#website", "name": "Outlier", "url": "https://outlier.host/", "inLanguage": "en", "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/"}}
   </script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "WebPage", "@id": "https://outlier.host/#webpage", "url": "https://outlier.host/", "name": "Outlier: The anti-data-center AI. Runs on your own computer", "description": "AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.", "inLanguage": "en", "isPartOf": {"@id": "https://outlier.host/#website"}, "about": {"@type": "SoftwareApplication", "name": "Outlier", "applicationCategory": "DeveloperApplication"}, "author": {"@id": "https://outlier.host/about/#matthew-kerr"}, "dateModified": "2026-12-16"}
+  {"@context": "https://schema.org", "@type": "WebPage", "@id": "https://outlier.host/#webpage", "url": "https://outlier.host/", "name": "Outlier: The anti-data-center AI. Runs on your own computer", "description": "AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 50% off, only $19.50 once until December 24.", "inLanguage": "en", "isPartOf": {"@id": "https://outlier.host/#website"}, "about": {"@type": "SoftwareApplication", "name": "Outlier", "applicationCategory": "DeveloperApplication"}, "author": {"@id": "https://outlier.host/about/#matthew-kerr"}, "dateModified": "2026-12-16"}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Person", "@id": "https://outlier.host/about/#matthew-kerr", "name": "Matthew Kerr", "url": "https://outlier.host/about/", "worksFor": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/"}, "homeLocation": {"@type": "Place", "name": "Grand Rapids"}}
@@ -1247,17 +1261,24 @@
         <p class="hero-fund" data-win-pro hidden>On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac.</p>
         <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-win-pro]").hidden=false;</script>
         <p class="hero-fund">Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>
-        <nav class="hero-jobs" aria-label="Start with the job you need Outlier for">
-          <a class="hero-job" data-job="private-ai-on-my-mac" href="/best/private-ai-no-cloud/">Private AI on my Mac</a>
-          <a class="hero-job" data-job="no-data-centers" href="/learn/fighting-data-centers/">No data centers</a>
-          <a class="hero-job" data-job="coding-offline" href="/run/offline-ai-coding-apple-silicon/">Coding offline</a>
-        </nav>
       </div>
+      <nav class="hero-jobs" aria-label="Start with the job you need Outlier for">
+        <a class="hero-job" data-job="private-ai-on-my-mac" href="/best/private-ai-no-cloud/">Private AI on my Mac</a>
+        <a class="hero-job" data-job="no-data-centers" href="/learn/fighting-data-centers/">No data centers</a>
+        <a class="hero-job" data-job="coding-offline" href="/run/offline-ai-coding-apple-silicon/">Coding offline</a>
+      </nav>
       <p class="hero-price">Free to download. Pro is <span data-pbox-regular>$19.50 once</span>, with a 30-day refund.</p>
       <p class="trust">v1.11.1033 · Free · M1 or newer · macOS 15+ · 277 MB</p>
       <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
       <script>if(/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1))document.documentElement.classList.add("on-mac");</script>
       <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. <span data-not-mac>Runs Nano and Lite on Windows.</span></p>
+      <!-- Link the benchmark figures to the pages that show how they were measured. -->
+      <div class="hero-proof reveal d2 in">
+        <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
+        <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
+        <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
+      </div>
         <!-- 10 Nov: "in" like the other hero lines. Without it the reveal observer left this line invisible on first load (a 77px hole under the phone headline, an empty slot at 1280). -->
     </div>
       <p class="future-line reveal d2 in">AI that runs on your computer, with no data center. Private, offline, yours. Paid once, no subscription.</p>
@@ -1315,13 +1336,6 @@
       <div class="hero-maker reveal d2 in">
         <p class="maker-line">I&rsquo;m Matthew Kerr, and I build Outlier in Grand Rapids. Across three timed runs on my M1 Ultra, Nano decoded 82.3 tokens a second.</p>
         <p class="maker-src">Outlier 1.11.1025, measured 22 Dec 2026. <a href="/data/local-ai-benchmarks-mac-2026/">How it was measured</a></p>
-      </div>
-      <!-- Link the benchmark figures to the pages that show how they were measured. -->
-      <div class="hero-proof reveal d2 in">
-        <div class="hp"><p class="hp-n">89.5%</p><p class="hp-l">MMLU, Core 27B</p><p class="hp-s">179 of 200 questions, build 1.11.804, 24 Aug 2026</p></div>
-        <div class="hp"><p class="hp-n">95.1%</p><p class="hp-l">HumanEval, Core 27B</p><p class="hp-s">156 of 164 problems, build 1.11.804, 24 Aug 2026</p></div>
-        <div class="hp"><p class="hp-n">397B</p><p class="hp-l">Plus on a 64 GB Mac</p><p class="hp-s">2.0 tokens a second, build 1.11.593, 24 Jun 2026</p></div>
-        <p class="hp-src"><a href="/data/outlier-tier-benchmarks-2026-08/">How MMLU and HumanEval were measured</a> &middot; <a href="/data/v11-streaming-engine-benchmarks/">How Plus was measured</a></p>
       </div>
     </div>
     <figure class="showcase reveal d2 in">

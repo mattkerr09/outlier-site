@@ -201,7 +201,7 @@ def has_jobs(page):
     return bool(tuple(found) == JOBS and all((ROOT / path.strip("/") / "index.html").is_file() for _, path, _ in found)
                 and re.search(r"closest\?\.\('[^']*\[data-job\]'\)", page)
                 and "'Job Click'" in page and re.search(r"\.hero-job\{[^}]*min-height:44px", page)
-                and re.search(r"\.hero-jobs\{flex:0 0 100%;", page))
+                and re.search(r"\.hero-jobs\{display:flex;flex-wrap:wrap;", page))
 
 
 def test_three_job_chips_go_to_their_own_pages_and_are_counted():
@@ -212,15 +212,18 @@ def test_three_job_chips_go_to_their_own_pages_and_are_counted():
     # Opus review 16 Dec: dropping [data-job] from the click selector made chip clicks uncounted and the old check still passed.
     assert not has_jobs(HOME.replace(', [data-job]\')', '\')', 1))
     assert not has_jobs(HOME.replace("min-height:44px;padding:.45rem 1rem", "min-height:30px;padding:.45rem 1rem", 1))
-    assert not has_jobs(HOME.replace(".hero-jobs{flex:0 0 100%;", ".hero-jobs{", 1))
+    assert not has_jobs(HOME.replace(".hero-jobs{display:flex;flex-wrap:wrap;", ".hero-jobs{", 1))
 
 
-def test_the_job_chips_sit_in_the_first_screen_button_row_under_the_funding_line():
+def test_the_job_chips_follow_the_scores_on_a_computer_and_the_funding_line_on_a_phone():
     h = hero()
     assert h.index('class="hero-fund"') < h.index('class="hero-jobs"') < h.index('class="hero-after"') < h.index('class="hero-who"')
     # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): the price line and the price card come before the detail lines, as on 2 December.
     assert h.index('class="hero-jobs"') < h.index('class="hero-price"') < h.index("data-price-card") < h.index('class="hero-details"')
-    assert 'class="hero-jobs"' in row()
+    # 23 Dec 2026 (CEO): the scores moved up beside the price card, so on a computer the chips follow them.
+    assert "hero-jobs" not in row()
+    assert ".hero-intro > .hero-proof{order:1;" in HOME and ".hero-intro > .hero-jobs{order:2;" in HOME
+    assert ".hero-top-cta > p,.hero-intro > .hero-jobs{order:1;flex:none;}" in HOME
 
 
 def test_no_new_copy_uses_a_banned_phrase():

@@ -36,8 +36,7 @@ def test_hero_actions():
 
     row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
     assert row, "missing hero button row"
-    # The three job chips sit in the same row, under the funding line; they are not buttons (counted as "Job Click").
-    actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", re.sub(r'<nav class="hero-jobs".*?</nav>', "", row[1], flags=re.S), re.S)
+    actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
     # 16 Dec (CEO lever L13, replacing the 19:32Z Buy-first ruling): Download is the big first button, Buy the second.
     assert [visible_text(label) for _, label in actions] == ["Download for Mac", "Buy Outlier Pro" + current().hero]
     download, buy = [tag for tag, _ in actions]
@@ -51,7 +50,7 @@ def test_hero_price():
     markup = hero(page)
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
     price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*'
-                      r'(?:<div class="hero-details">.*?</div>\s*)?<p class="([^"]+)">(.*?)</p>',
+                      r'(?:<nav class="hero-jobs".*?</nav>\s*)?<p class="([^"]+)">(.*?)</p>',
                       markup, re.S)
     assert price and price[1] == "hero-price", "price must appear below the buttons in normal text"
     assert price[2] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
@@ -69,8 +68,8 @@ def test_hero_layout():
             f"{selector} must use the phone headline's order"
         )
     desktop = re.search(r"@media \(min-width:1200px\)" + media_rules, page)
-    assert desktop and re.search(r"\[data-price-card\]\s*\{\s*grid-column:1\s*;", desktop[1]), (
-        "price card must use the left desktop column"
+    assert desktop and re.search(r"\.hero \.wrap > \.nosub\{grid-column:2;grid-row:3;", desktop[1]), (
+        "the price card stands on the right, beside the scores (CEO, 23 Dec 2026)"
     )
 
 

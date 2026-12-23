@@ -58,6 +58,11 @@ class Offer:
         return self.price[1:] + '"' + (self.valid and f', "priceValidUntil": "{self.valid}"')
 
     @property
+    def deal(self):
+        """The offer inside a sentence: "50% off, only $19.50 once until December 24", or "$39 once"."""
+        return f"{self.percent}% off, only {self.price} once {self.until}" if self.name else self.once
+
+    @property
     def once(self):
         return self.price + " once"
 
@@ -117,15 +122,19 @@ def current():
 
 # Restrict schema and social copy to the audited Outlier phrases, even in FAQs
 # quoting other prices. The same expressions run in Python and in the browser.
-COPY = (r'(Lifetime Licence (?:at |\()|paying me |Outlier is (?:a (?:one-time|Mac app for) )?|'
-        r'Pro is a one-time (?:purchase: )?|Free to start\. Pro is |Plus tiers for |The (?=\$[\d.]+ lifetime licence))'
-        r'\$\d+(?:\.\d\d)?')
+# Group 1 is the text to keep. The other groups are only there to save bytes in js/offer-price.js.
+COPY = (r'(Lifetime Licence (at |\()|Outlier is (a Mac app for )?|'
+        r'Pro is a one-time (purchase: )?|Plus tiers for |The (?=\$[\d.]+ lifetime licence))'
+        r'\$\d+(\.\d\d)?')
 PAID = (r'("name":\s*"Outlier Lifetime Licence",\s*"price":\s*")[\d.]+"'
-        r'(?:,\s*"priceValidUntil":\s*"[\d-]+")?')
+        r'(,\s*"priceValidUntil":\s*"[\d-]+")?')
 # CEO, 21 Dec 2026: a sale price with no end reads as the regular price. These two descriptions and the home offer say when
 # it ends, and lose the date by themselves when no sale runs. FAQ answers are left out: they must match the visible text.
-DATED = r'((?:Plus tiers|Mac app) for \$[\d.]+ once)(?: until \w+ \d+)?'
-BUNDLE = r'(the bundle is )\$[\d.]+ once(?: through \w+ \d+)?'
+DATED = r'((Plus tiers|Mac app) for \$[\d.]+ once)( until \w+ \d+)?'
+# The home page's description, which Google, Bing and ChatGPT read (CEO, 23 Dec 2026): "Pro is 50% off, only $19.50 once until
+# December 24.", and "Pro is $39 once." when no sale runs.
+FREE_PRO = r'(Free to start\. Pro is ).*? once( until \w+ \d+)?'
+BUNDLE = r'(the bundle is )\$[\d.]+ once( through \w+ \d+)?'
 
 
 def javascript():
@@ -136,6 +145,6 @@ def javascript():
     template = (ROOT / "scripts/offer-price.template.js").read_text()
     for key, value in (("ROWS", json.dumps(rows, separators=(",", ":"))),
                        ("DEFAULT", "[,," + json.dumps(values(STANDARD), separators=(",", ":"))[1:]), ("COPY", COPY),
-                       ("PAID", PAID), ("DATED", DATED), ("BUNDLE", BUNDLE)):
+                       ("PAID", PAID), ("DATED", DATED), ("BUNDLE", BUNDLE), ("FREE_PRO", FREE_PRO)):
         template = template.replace("@" + key + "@", value)
     return "\n".join(line.strip() for line in template.splitlines() if line.strip()) + "\n"

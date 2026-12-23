@@ -28,19 +28,20 @@ def check(page):
     assert "display:grid" in grid and "grid-template-columns:minmax(0,36.5rem)minmax(0,1fr)" in grid, (
         "expected two desktop hero columns"
     )
-    assert {"grid-column:1", "grid-row:2/span3"} <= set(rule(css, ".hero .wrap > .hero-intro")), (
-        "the intro must end above the price card"
+    assert {"display:flex", "flex-direction:column", "grid-column:1", "grid-row:2/span2"} <= set(rule(css, ".hero .wrap > .hero-intro")), (
+        "the headline, buttons, price and scores share the left column"
     )
     assert {"grid-column:2", "grid-row:2"} <= set(rule(css, ".hero .wrap > .hero-shot")), (
         "the real screenshot belongs at the top of the right column, above the fold"
     )
-    # a6da160ad: the price and Why pay cards share the row just before the demo.
-    assert "grid-row:5" in rule(css, ".hero .wrap > .nosub")
-    assert "grid-column:1" in rule(css, ".hero .wrap > [data-price-card]")
-    assert "grid-column:2" in rule(css, ".hero .wrap > .nosub.whypay")
+    # 23 Dec 2026 (CEO): the scores and the price card start side by side, as on 28 November (9f27a3cef).
+    assert {"grid-column:2", "grid-row:3"} <= set(rule(css, ".hero .wrap > .nosub"))
+    assert "grid-row:4" in rule(css, ".hero .wrap > .nosub.whypay")
+    assert "order:0" in rule(css, ".hero-intro > h1"), "the headline stays first on a computer"
+    assert "order:1" in rule(css, ".hero-intro > .hero-proof")
     # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): on 2 December (f3de14362) the price
     # card came right after the hero buttons. Lines added on 10 to 17 December had pushed it down, so they now sit below it.
-    assert {"grid-column:1", "grid-row:6"} <= set(rule(css, ".hero .wrap > .hero-more"))
+    assert {"grid-column:1", "grid-row:4/span3"} <= set(rule(css, ".hero .wrap > .hero-more"))
     assert {"grid-column:1/-1", "grid-row:7"} <= set(rule(css, ".hero .showcase"))
 
     fallback = page[:desktop.start()].decode("utf-8")
@@ -57,9 +58,9 @@ def check(page):
     assert re.search(r'<div class="hero-intro">\s*<h1\b.*?class="cta-row hero-top-cta".*?class="hero-price"', intro, re.S), (
         "the headline, buttons and price must be grouped in reading order"
     )
-    assert not re.search(r'class="hero-(?:details|maker|proof|fits|after|who)\b', intro), "detail lines belong below the price card"
+    assert not re.search(r'class="hero-(?:details|maker|fits|after|who)\b', intro), "detail lines belong below the price card"
     assert re.search(r'<p class="sub\b.*?data-price-card>.*?class="pc-col pc-pro".*?'
-                     r'<ul class="pc-list">.*?class="nosub whypay\b.*?class="hero-more".*?class="hero-maker\b.*?class="hero-proof\b'
+                     r'<ul class="pc-list">.*?class="nosub whypay\b.*?class="hero-more".*?class="hero-maker\b'
                      r'.*?class="showcase\b', rest, re.S), (
         "keep the description, price card with its Pro list, Why pay card, detail lines and demo in reading order"
     )
@@ -71,4 +72,4 @@ def test_home_hero_fills_its_columns():
 
 if __name__ == "__main__":
     test_home_hero_fills_its_columns()
-    print("PASS: the desktop hero puts the price card on the left beside Why pay")
+    print("PASS: the desktop hero puts the scores on the left beside the price card")

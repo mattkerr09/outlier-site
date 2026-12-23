@@ -46,7 +46,9 @@ def test_buy_keeps_the_same_row_on_a_computer():
 
 
 def test_only_the_short_lines_sit_above_the_price_card():
-    assert lines_above_card(HOME) == ["hero-price", "trust", "phone-link", "win-link", "future-line", "sub", "nosub"]
+    # 23 Dec 2026 (CEO): the three scores stand beside the card again, as on 28 November, so they come before it here.
+    assert [line for line in lines_above_card(HOME) if not line.startswith("hp")] == [
+        "hero-price", "trust", "phone-link", "win-link", "hero-proof", "future-line", "sub", "nosub"]
     moved = HOME.replace('<p class="hero-price">', '<div class="hero-details"></div><p class="hero-price">', 1)
     assert lines_above_card(moved) != lines_above_card(HOME)
 
@@ -59,5 +61,5 @@ def test_a_phone_shows_the_card_before_the_details():
 
 def test_every_moved_line_is_still_on_the_page():
     more = hero(HOME).split('<div class="hero-more">', 1)[1]
-    for name in ("hero-fits", "hero-details", "hero-after", "hero-who", "hero-maker", "hero-proof"):
+    for name in ("hero-fits", "hero-details", "hero-after", "hero-who", "hero-maker"):
         assert len(re.findall(rf'class="{name}\b', hero(HOME))) == 1 and re.search(rf'class="{name}\b', more), name
