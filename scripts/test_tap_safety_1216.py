@@ -295,8 +295,8 @@ def test_a_price_change_at_the_boundary_never_stops_the_press(load, path):
     notes_shown = shown(p, path)
     assert result(p) == [notes_shown, None, 0, 0] and nav == []
     link.tap()
-    assert "$39" in p.locator("body").inner_text() and "$19.50" not in link.inner_text()
     events, stored, stamps, shares = result(p)
+    assert "$39" in p.locator("body").inner_text() and "$19.50" not in link.inner_text()
     assert nav == ["/buy/outlier"]
     if path == "/":
         assert stored and events == notes_shown + [["Buy Click", {"placement": "hero"}]]
@@ -413,17 +413,38 @@ def test_a_price_text_change_never_stops_the_press(load):
     assert "$99" not in link.inner_text()       # and the page shows the real offer again
 
 
-def test_a_new_price_keeps_the_text_node_that_is_under_the_finger(load):
-    """Safari sends no click when the text that was pressed is replaced before the release (measured in its engine, 23 Dec 2026),
-    so a new price has to go into the text that is already there."""
+@pytest.mark.parametrize("path", ["/", "/about/"])
+@pytest.mark.parametrize("instant", ["2026-12-25T04:59:59.200Z", "2026-12-25T05:00:30Z", "2027-02-01T05:00:30Z"])
+def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, instant):
+    """23 Dec 2026, measured: the /about/ button shrank from 460 to 155 px when the sale ended, so the release landed beside it, and
+    Safari sends no click when the pressed text is replaced. The page waits until the press is over."""
+    context = visitor(browser, "Mac")
+    for load in opener(context):
+        p, nav = load(path, 1440)
+        link = p.locator('a[href*="/buy/outlier?"]:visible').first
+        link.scroll_into_view_if_needed()
+        box, before = link.bounding_box(), link.inner_text()
+        p.mouse.move(box["x"] + box["width"] - 6, box["y"] + box["height"] / 2)
+        p.mouse.down()
+        p.evaluate("""t => { Date.now = () => Date.parse(t); document.dispatchEvent(new Event('visibilitychange')); }""", instant)
+        assert link.bounding_box() == box and link.inner_text() == before
+        p.mouse.up()
+        p.wait_for_timeout(60)
+        assert nav == ["/buy/outlier"]
+        assert link.inner_text() != before and "$19.50" not in p.locator("body").inner_text()
+    context.close()
+
+
+def test_a_press_that_never_ends_does_not_keep_an_old_price(load):
     p, _ = load()
-    same, text = p.evaluate("""() => {
-        const span = document.querySelector('[data-buy="hero"] [data-sale-offer]'), pressed = span.firstChild;
-        Date.now = () => Date.parse('2026-12-25T05:00:30Z');
+    p.evaluate("""() => {
+        document.querySelector('[data-buy="hero"]').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+        Date.now = () => Date.parse('2027-02-01T05:00:30Z');
         document.dispatchEvent(new Event('visibilitychange'));
-        return [span.firstChild === pressed && pressed.isConnected, span.textContent];
     }""")
-    assert same and "33% off" in text and "$26.13" in text, text
+    assert "$19.50" in p.locator("body").inner_text()
+    p.wait_for_timeout(5200)
+    assert "$19.50" not in p.locator("body").inner_text()
 
 
 def test_a_press_that_began_on_another_link_is_still_dropped(load):

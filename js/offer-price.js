@@ -2,20 +2,20 @@
 (()=>{
 let m,d=document,T='textContent';
 function go(){
+if(d.hold)return;
 let t=Date.now(),rows=[[1796545004000,1798174799000,"$19.50",", 50% off, only $19.50 until December 24","$48.50 once through December 24","2026-12-24"],[1798174800000,1801457999000,"$26.13",", 33% off, only $26.13 until January 31","$64.99 once through January 31","2027-01-31"]],
 [,,p,h,b,v]=rows.find(([s,e])=>s<=t&&t<e)||[,,"$39","","$69 once",""];
 clearTimeout(m);
 let x=rows.flat().find(x=>x>t);
 if(x)m=setTimeout(go,Math.min(x-t,2**31-1));
 let all=(s,f)=>d.querySelectorAll(s).forEach(f),
-f=n=>n.firstChild||n,
 set=(n,k,v)=>{if(n[k]!==v)n[k]=v};
 all('[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn],[data-pro]',n=>{
-let a=f(n).data;
-a&&set(f(n),T,a.replace(/\$\d+(\.\d\d)?/,()=>p))
+let a=n.firstChild;
+a?.data&&set(a,T,a.data.replace(/\$\d+(\.\d\d)?/,()=>p))
 });
-all('[data-sale-offer],[data-hero-sale]',n=>{set(f(n),T,n.tagName=='P'?h.slice(2):h);set(n,'hidden',!h)});
-all('[data-bundle-price]',n=>set(f(n),T,b));
+all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h.slice(2):h);set(n,'hidden',!h)});
+all('[data-bundle-price]',n=>set(n,T,b));
 all('meta[content*="$"],script[type="application/ld+json"]',n=>{
 let k=n.tagName=='META'?'content':T,s=n[k];
 for(let [r,y] of [[/(Lifetime Licence (?:at |\()|paying me |Outlier is (?:a (?:one-time|Mac app for) )?|Pro is a one-time (?:purchase: )?|Free to start\. Pro is |Plus tiers for |The (?=\$[\d.]+ lifetime licence))\$\d+(?:\.\d\d)?/g,p],[/("name":\s*"Outlier Lifetime Licence",\s*"price":\s*")[\d.]+"(?:,\s*"priceValidUntil":\s*"[\d-]+")?/g,p.slice(1)+'"'+(v&&', "priceValidUntil": "'+v+'"')],[/((?:Plus tiers|Mac app) for \$[\d.]+ once)(?: until \w+ \d+)?/g,h.replace(/.*(?= until)/,'')],[/(the bundle is )\$[\d.]+ once(?: through \w+ \d+)?/g,b]])s=s.replace(r,(_,x)=>x+y);

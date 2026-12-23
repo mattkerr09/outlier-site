@@ -65,8 +65,12 @@
     }
   });
 
+  // js/offer-price.js changes nothing while d.hold is set. A label that changes under the finger can shrink away from it, and Safari
+  // sends no click when the pressed text is replaced. The page catches up as soon as the press is over.
   function finish() {
     if (!press) return;
+    d.hold = false;
+    setTimeout(() => d.refreshOffer?.(), 0);
     press.observer?.disconnect();
     for (const restore of press.restore) restore();
     press = null;
@@ -78,6 +82,8 @@
     const a = e.target.closest?.(actions);
     if (!a) return;
     const state = press = { a, restore: [] };
+    d.hold = true;
+    setTimeout(() => { if (state === press) finish(); }, 5000);   // a press that never ends must not keep an old price
     // Hold the row even if the sale expires and its label gets shorter.
     for (const n of d.querySelectorAll('.hero-top-cta [data-buy], [data-hero-sale]')) {
       if (n.hidden) continue;
@@ -138,11 +144,10 @@
   addEventListener('click', e => {
     const a = e.target.closest?.(actions);
     if (!a) return;
-    // A price that changes under the finger never stops the press (Matthew, 21 December): checkout charges the right one,
-    // and the page catches up once the press is on its way. Only a cancelled press, or one that began elsewhere, is dropped.
+    // A price change never stops a press: checkout charges the right one. Only a cancelled press, or one
+    // that began elsewhere, is dropped.
     const wrong = press && (press.cancelled || press.a !== a);
     finish();
-    afterDispatch(() => d.refreshOffer?.());
     if (wrong || e.defaultPrevented) {
       e.preventDefault();
       e.stopImmediatePropagation();
