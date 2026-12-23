@@ -423,8 +423,13 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         p, nav = load(path, 1440)
         link = p.locator('a[href*="/buy/outlier?"]:visible').first
         link.scroll_into_view_if_needed()
-        box, before = link.bounding_box(), link.inner_text()
+        box = link.bounding_box()
         p.mouse.move(box["x"] + box["width"] - 6, box["y"] + box["height"] / 2)
+        # Pointing at a button lifts it 2 px over about 150 ms (.btn:hover, on live since before this test). Measure once that has
+        # ended, so any movement below comes from the press or the price.
+        p.wait_for_timeout(100)
+        p.wait_for_function("e => !e.getAnimations().length", arg=link.element_handle())
+        box, before = link.bounding_box(), link.inner_text()
         p.mouse.down()
         p.evaluate("""t => { Date.now = () => Date.parse(t); document.dispatchEvent(new Event('visibilitychange')); }""", instant)
         assert link.bounding_box() == box and link.inner_text() == before

@@ -70,6 +70,6 @@ def test_a_most_read_article_links_home_near_the_top(article):
     page = (ROOT / article / "index.html").read_text(encoding="utf-8")
     body = page.split("</h1>", 1)[1].split("<h2", 1)[0]
     links = re.findall(r'<p>[^<]*<a href="/">([^<]+)</a>[^<]*</p>', body)
-    # After the quick answer, which stays one short paragraph.
+    # After the quick answer and its Buy box, so neither moves.
     assert "/\">Outlier" not in re.search(r'<div class="quick-answer">.*?</div>', page, re.S)[0]
     assert len(links) == 1 and unescape(links[0]).startswith("Outlier")
