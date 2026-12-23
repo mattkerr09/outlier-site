@@ -100,7 +100,8 @@ document.addEventListener('click', function (e) {
     function caption(s) {
       return s.replace(/macOS 15\+(?:, Apple silicon)?\. (?=(?:On Windows, [^.]*\. )?Refund window)/, 'Windows 10 22H2 or 11, 64-bit with AVX2. ')
         .replace(/M1 or newer · macOS 15\+(?: \(free update\))?(?: · \d+ MB)?/, 'Windows 10 22H2 or 11 · 64-bit with AVX2')
-        .replace(/(AVX2\.) Intel Macs are not supported\./, '$1');
+        .replace(/(AVX2\.) Intel Macs are not supported\./, '$1')
+        .replace(/An M1 or newer Mac on macOS 15\+\. Memory each model needs: .*/, 'Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2. Runs Nano and Lite.');
     }
     function reword(node, words) {
       if (node.nodeType === 3) { var s = words(node.nodeValue); if (s !== node.nodeValue) node.nodeValue = s; }
@@ -127,6 +128,14 @@ document.addEventListener('click', function (e) {
       reword(a, button);
     });
     Array.prototype.forEach.call(document.querySelectorAll('p, .payterms-sub'), function (p) { reword(p, caption); });
+    // The version is the one in the installer's own address: Windows and Mac are released on different days.
+    var version = /\/(v\d+(?:\.\d+)+)\//.exec(exe);
+    if (version) Array.prototype.forEach.call(document.querySelectorAll('.nav-ver, .trust'), function (e) {
+      reword(e, function (s) { return s.replace(/^(\s*)v\d+(?:\.\d+)+/, '$1' + version[1]); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.pc-platform'), function (e) {
+      reword(e, function (s) { return s.replace(/^For Mac$/, 'For Windows'); });
+    });
   }
   if (kind === 'Windows' && win) { offerWindows(); watchMacClicks(); return; }
   function macUrl() {

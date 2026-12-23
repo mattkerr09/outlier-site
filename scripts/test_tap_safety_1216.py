@@ -212,6 +212,24 @@ def test_top_download_on_a_computer(computer):
     assert not stored and stamps == shares == 0
 
 
+def test_the_version_and_the_price_card_are_the_visitors_own(computer):
+    """CEO, 2026-12-23: a PC saw the Mac version, "For Mac" and the Mac needs. The version is the one in the button's own file."""
+    system, load = computer
+    p, _ = load(width=1440)
+    button = p.locator(".hero-top-cta .hero-download").evaluate("n => new URL(n.href).searchParams.get('to')")
+    version = re.search(r"/download/(v[\d.]+)/", button).group(1)
+    assert p.locator(".nav-ver").inner_text() == version
+    line, needs = p.locator(".trust").inner_text(), p.locator(".price-card .pc-req").inner_text()
+    assert line.startswith(version + " · Free · "), line
+    assert p.locator("#pc-platform").text_content() == "For " + system
+    if system == "Mac":
+        assert button.endswith(".dmg") and "M1 or newer · macOS 15+" in line
+        assert needs.startswith("An M1 or newer Mac on macOS 15+. Memory each model needs: ")
+    else:
+        assert button.endswith(".exe") and "Windows 10 22H2 or 11 · 64-bit with AVX2" in line
+        assert f"<strong>Windows</strong> · {needs}</p>" in (ROOT / "download/index.html").read_text(encoding="utf-8")
+
+
 def test_a_phone_shows_the_app_picture_on_the_first_screen(load):
     """22 Dec 2026: at 390x664, what Safari leaves of an iPhone screen, the app picture was wholly below the first screen.
     The bar there says only the offer and the time left, with no Copy button (Buy applies the code)."""
