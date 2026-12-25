@@ -11,6 +11,19 @@ document.addEventListener('click', function (e) {
   if (document.afterOutlierClick) document.afterOutlierClick(e, send);
   else if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) send(); }, 0);
 }, true);
+/* Matthew, 25 Dec 2026: a Buy press on a page that shows 27% off tells checkout so (sb=27), also where the shared hub script isn't
+   loaded. A tab still showing an older price sends nothing. The words are matched as in the hub's shows27(), so change both together. */
+document.addEventListener('click', function (e) {
+  try {
+    var a = e.target.closest && e.target.closest('a[href*="/buy/"]');
+    if (!a) return;
+    var u = new URL(a.href, location.href);
+    if (!/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) || !/^\/buy\//.test(u.pathname)) return;
+    var words = (document.body.innerText || '').replace(/\s+/g, ' ');
+    if (!/\b27% off,? only \$/i.test(words) || /\b33\s?% off|\$(?:12\.73|26\.13|19\.43)\b/i.test(words)) return;
+    if (u.searchParams.get('sb') !== '27') { u.searchParams.set('sb', '27'); a.href = u.toString(); }
+  } catch (err) {}
+}, true);
 (function () {
   var ua = navigator.userAgent || '';
   var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
