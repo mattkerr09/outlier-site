@@ -11,16 +11,16 @@ document.addEventListener('click', function (e) {
   if (document.afterOutlierClick) document.afterOutlierClick(e, send);
   else if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) send(); }, 0);
 }, true);
-/* Matthew, 25 Dec 2026: a Buy press on a page that shows 27% off tells checkout so (sb=27), also where the shared hub script isn't
-   loaded. A tab still showing an older price sends nothing. The words are matched as in the hub's shows27(), so change both together. */
+/* Matthew, 25 Dec 2026: a Buy press on a page that shows the 27% price, $28.47, tells checkout so (sb=27). A page still showing an
+   older price anywhere ("$19.50 until December 24. Then $28.47." too) sends nothing, so nobody is charged more than they were shown. */
 document.addEventListener('click', function (e) {
   try {
-    var a = e.target.closest && e.target.closest('a[href*="/buy/"]');
+    var a = e.target.closest && e.target.closest('a[href*="/buy/outlier"]');
     if (!a) return;
     var u = new URL(a.href, location.href);
-    if (!/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) || !/^\/buy\//.test(u.pathname)) return;
+    if (!/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) || u.pathname !== '/buy/outlier') return;
     var words = (document.body.innerText || '').replace(/\s+/g, ' ');
-    if (!/\b27% off,? only \$/i.test(words) || /\b33\s?% off|\$(?:12\.73|26\.13|19\.43)\b/i.test(words)) return;
+    if (!/\$28\.47\b/.test(words) || /\b(?:33|50)\s?% off|\$(?:26\.13|19\.50)\b/i.test(words)) return;
     if (u.searchParams.get('sb') !== '27') { u.searchParams.set('sb', '27'); a.href = u.toString(); }
   } catch (err) {}
 }, true);

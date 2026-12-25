@@ -28,15 +28,15 @@ def press(*cases):
 
 
 def test_only_a_page_that_says_27_sends_it():
-    new, old, both, plain, tonight = press([NEW, BUY], ["33% off, only $26.13", BUY], [NEW + " $26.13", BUY], ["$39 once", BUY],
+    new, once, bar, old, both, plain, tonight = press([NEW, BUY], ["Pro is $28.47 once", BUY], ["27% off Outlier, only $28.47 until January 31", BUY], ["33% off, only $26.13", BUY], [NEW + " $26.13", BUY], ["$39 once", BUY],
                                            ["50% off, only $19.50 until December 24. Then $28.47.", BUY])
-    assert new == BUY + "&sb=27"
+    assert [new, once, bar] == [BUY + "&sb=27"] * 3
     assert [old, both, plain, tonight] == [BUY] * 4
 
 
 def test_a_second_press_and_other_shops():
-    other = "https://www.microsoft.com/en-us/microsoft-365/buy/compare"
-    assert press([NEW, BUY + "&sb=27"], [NEW, other]) == [BUY + "&sb=27", other]
+    others = ["https://www.microsoft.com/en-us/microsoft-365/buy/compare", "https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle"]
+    assert press([NEW, BUY + "&sb=27"], *[[NEW, o] for o in others]) == [BUY + "&sb=27", *others]
 
 
 def test_every_page_that_sells_outlier_has_the_script():

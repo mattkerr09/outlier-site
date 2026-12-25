@@ -36,12 +36,13 @@ NEW_YEAR_LINES = ("New Year sale: 27% off with code NEWYEAR27, applied at checko
 HARNESS = r"""
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { script, offers, now } = JSON.parse(fs.readFileSync(0, 'utf8'));
+const { script, offers, now, hrefs } = JSON.parse(fs.readFileSync(0, 'utf8'));
 const owner = { hidden: true };
-const plain = offers.map(({ price }) => ({
+const plain = offers.map(({ price, link }) => ({
   hidden: false,
   querySelector(selector) {
     if (selector === '[data-pbox-regular]') return price;
+    if (selector === 'a') return link;
     throw Error(`Unexpected selector ${selector}`);
   },
 }));
@@ -73,7 +74,7 @@ class Clock extends Date {
   const lines = offers.map(({ before, price, after }) => {
     return (before + price.textContent + after).replace(/\s+/g, ' ').trim();
   });
-  process.stdout.write(JSON.stringify(lines));
+  process.stdout.write(JSON.stringify(hrefs ? offers.map(({ link }) => link.href) : lines));
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
@@ -107,6 +108,7 @@ def parse_offer(paragraph):
         "before": visible_text(before),
         "price": {"textContent": unescape(price)},
         "after": visible_text(after),
+        "link": {"href": unescape(re.search(r'href="([^"]+)"', after)[1])},
     }
 
 
@@ -135,6 +137,13 @@ class ThankYouSaleLines(unittest.TestCase):
         self.assertEqual(len(windows), 1)
         self.assertIn(b"?src=thank-you-windows&amp;to=", windows[0])
         self.assertEqual([a for a in found if a not in windows], expected)
+
+    def test_only_the_27_line_tells_checkout_27(self):
+        plain = [o["link"]["href"] for o in self.offers]
+        for now, mark in ((None, ""), ("2026-12-24T12:00:00Z", ""), ("2026-12-25T05:00:00Z", "&sb=27"), ("2027-02-01T05:00:00Z", "")):
+            with self.subTest(now=now):
+                got = run_node(HARNESS, {"script": self.script, "offers": self.offers, "now": now, "hrefs": True})
+                self.assertEqual(got, [h + mark for h in plain])
 
     def test_sales_match_master(self):
         sources = [self.script, MASTER.read_text(encoding="utf-8")]
