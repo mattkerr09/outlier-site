@@ -17,12 +17,13 @@ from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
 
 HOLIDAY = ("$19.50", ", 50% off, only $19.50 until December 24", "$48.50 once through December 24")
-NEW_YEAR = ("$26.13", ", 33% off, only $26.13 until January 31", "$64.99 once through January 31")
+# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
+NEW_YEAR = ("$28.47", ", 27% off, only $28.47 until January 31", "$64.99 once through January 31")
 # After the sale the checkout charges $69: worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800.
 LIST = ("$39", "", "$69 once")
 # The words Matthew asked for on 23 Dec 2026 ("Yes, on every app"), by the sale that is running.
-LINES = {HOLIDAY: "50% off, only $19.50 until December 24. Then $26.13.",
-         NEW_YEAR: "33% off, only $26.13 until January 31. Then $39.", LIST: ""}
+LINES = {HOLIDAY: "50% off, only $19.50 until December 24. Then $28.47.",
+         NEW_YEAR: "27% off, only $28.47 until January 31. Then $39.", LIST: ""}
 TIMES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,

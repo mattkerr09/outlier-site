@@ -153,7 +153,7 @@ def check_sale_bar_space(root, rel, js, want):
     assert [a.get("src") for a in tags.get("script") if "sale-bar.js" in (a.get("src") or "")] == [sale_src], rel
     assert raw.count("sale-bar.js") == 1, f"{rel}: expected one sale-bar.js reference"
     static = re.sub(r"<script\b.*?</script>", "", raw, flags=re.S)
-    assert not re.search(r"\b(?:HOLIDAY|NEWYEAR)\b", static), f"{rel}: static sale code"
+    assert not re.search(r"\b(?:HOLIDAY|NEWYEAR(?:27)?)\b", static), f"{rel}: static sale code"
     inline = [body for attrs, body in re.findall(r"<script(\s[^>]*)?>(.*?)</script>", raw, re.S)
               if "kc-sale-space" in body]
     assert len(inline) == 1, f"{rel}: one inline script sets kc-sale-space"

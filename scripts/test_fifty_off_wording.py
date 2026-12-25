@@ -14,7 +14,7 @@ SOURCE_TYPES = {".html", ".htm", ".js", ".mjs", ".cjs", ".ts", ".py", ".sh",
 OLD_COPY = re.compile(
     r"\bonce\s+with\s+code\b|"
     r"""\$(?:\s*\d[\d,]*(?:\.\d+)?|\{[^}\n]+\}|['"]\s*\+[^;\n]+\s*\+\s*['"])"""
-    r"""\s+with\s+code\s+(?:(?:HOLIDAY|NEWYEAR)\b|['"]\s*\+\s*\w+\.code\b)""",
+    r"""\s+with\s+code\s+(?:(?:HOLIDAY|NEWYEAR(?:27)?)\b|['"]\s*\+\s*\w+\.code\b)""",
     re.I,
 )
 NONVISIBLE = re.compile(r"<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1>", re.I | re.S)

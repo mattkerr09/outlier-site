@@ -52,7 +52,7 @@ def around_every_edge():
 def test_the_sale_bar_ends_with_the_checkout_code_and_new_year_follows():
     end, january, february = (iso_ms(x) for x in ("2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z"))
     # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
-    holiday, new_year = ["Holiday sale", "$19.50"], ["New Year sale", "$26.13"]
+    holiday, new_year = ["Holiday sale", "$19.50"], ["New Year sale", "$28.47"]
     assert bar_prices([end - 1, end, january - 1, january, february - 1, february]) == [
         holiday, None, None, new_year, new_year, None]
 
@@ -113,8 +113,8 @@ def test_the_tap_space_script_ends_the_sale_with_the_sale_bar():
                "console.log(JSON.stringify(out));")
     stamps = {"2026-12-06T08:16:43.999Z": "", "2026-12-06T08:16:44.000Z": "HOLIDAY",
               "2026-12-25T04:59:58.999Z": "HOLIDAY", "2026-12-25T04:59:59.000Z": "",
-              "2026-12-25T04:59:59.999Z": "", "2026-12-25T05:00:00.000Z": "NEWYEAR",
-              "2027-02-01T04:59:58.999Z": "NEWYEAR", "2027-02-01T04:59:59.000Z": ""}
+              "2026-12-25T04:59:59.999Z": "", "2026-12-25T05:00:00.000Z": "NEWYEAR27",
+              "2027-02-01T04:59:58.999Z": "NEWYEAR27", "2027-02-01T04:59:59.000Z": ""}
     reply = subprocess.run(["node", "-e", program, json.dumps([iso_ms(t) for t in stamps])], cwd=ROOT,
                            capture_output=True, text=True, timeout=60, check=True)
     assert dict(zip(stamps, json.loads(reply.stdout))) == stamps

@@ -74,8 +74,8 @@ def test_llms_txt_dates_both_prices():
 
 
 @pytest.mark.parametrize("when,want", [
-    ("2026-12-22T12:00:00+00:00", "50% off, only $19.50 until December 24, 2026. Then 33% off, only $26.13 until January 31, 2027."),
-    ("2026-12-25T05:00:00+00:00", "33% off, only $26.13 until January 31, 2027."),
+    ("2026-12-22T12:00:00+00:00", "50% off, only $19.50 until December 24, 2026. Then 27% off, only $28.47 until January 31, 2027."),
+    ("2026-12-25T05:00:00+00:00", "27% off, only $28.47 until January 31, 2027."),
     ("2027-02-01T05:00:00+00:00", "It costs $39."),
 ])
 def test_the_price_statement_on_each_side_of_each_change(when, want):

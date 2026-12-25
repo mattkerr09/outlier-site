@@ -22,7 +22,8 @@ BUY_TAG = ('<a class="btn btn-ghost" data-buy="hero" '
            'rel="noopener noreferrer nofollow">')
 BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
 HOLIDAY = ", 50% off, only $19.50 until December 24"
-NEW_YEAR = ", 33% off, only $26.13 until January 31"
+# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
+NEW_YEAR = ", 27% off, only $28.47 until January 31"
 TIMES = (
     ("2026-12-06T08:16:43.999Z", ""),
     ("2026-12-06T08:16:44Z", HOLIDAY),
@@ -67,7 +68,7 @@ const document = {
     throw Error(`Unexpected selector ${selector}`);
   },
 };
-const dismissed = new Set(['kc-sale-hidden-HOLIDAY', 'kc-sale-hidden-NEWYEAR']);
+const dismissed = new Set(['kc-sale-hidden-HOLIDAY', 'kc-sale-hidden-NEWYEAR27']);
 const window = {
   document,
   sessionStorage: { getItem: key => dismissed.has(key) ? '1' : null },

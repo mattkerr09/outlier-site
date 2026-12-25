@@ -6,7 +6,7 @@ import re
 SALE_SPACE_SCRIPT = '''  <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
-                   ["NEWYEAR", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+                   ["NEWYEAR27", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
       document.outlierSaleCode = function () {
         var now = Date.now();
         var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });

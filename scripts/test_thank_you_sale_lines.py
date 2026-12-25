@@ -27,10 +27,11 @@ BANNED = re.compile(
     r"only\s+\d[\d,]*\s+left|hurry)\b|\.\s*\.",
     re.I,
 )
-APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|33% off with code NEWYEAR)\b")
+APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|27% off with code NEWYEAR27)\b")
 LIST_PRICES = ("$19 once.", "$39 once.")  # Crisp lists at $19 since 18 Dec 2026 (dodo-facts.json 1900, kit 3ee7715a10)
 HOLIDAY_LINES = ("Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 24 at midnight Eastern.",) * 2
-NEW_YEAR_LINES = ("New Year sale: 33% off with code NEWYEAR, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
+# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
+NEW_YEAR_LINES = ("New Year sale: 27% off with code NEWYEAR27, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
 
 HARNESS = r"""
 const fs = require('node:fs');

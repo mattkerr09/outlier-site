@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # The kit has no bundle SKU. This is the after-sale bundle price in cents, as the shared Buy page charges it:
 # a $97 cart less $28 with ALLTHREE (worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800).
 BUNDLE_CAP = 6900
+# Matthew, 25 Dec 2026 UTC: the New Year sale is 27% off, and the three-app bundle stays as it was. Checkout still takes 33% off
+# its three apps, $64.99 (ops launch/ORG/NEW-YEAR-27.md).
+BUNDLE_BP = {"New Year sale": 3300}
 
 # Use the exported API so changes to the kit's maths also reach the static pages.
 READ = """
@@ -20,7 +23,7 @@ const list = kit.APPS.outlier[1];
 const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
   const state = kit.state(starts,'outlier');
   const total = [kit.APPS.outlier[1], kit.APPS.crisp[1], kit.APPS.checkengine[1]].reduce(
-    (sum,list) => sum + kit.priceWith(list,bp), 0);
+    (sum,list) => sum + kit.priceWith(list,BUNDLE_BP[name] || bp), 0);
   if (!state || state.name !== name || !endsShort || state.ends !== ends ||
       kit.offer(starts,'outlier') !== state.pct+' off, only '+state.price+' until '+endsShort)
     throw Error('Unexpected Outlier sale');
@@ -28,7 +31,7 @@ const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
 });
 console.log(JSON.stringify([list,rows]));
 """
-LIST, SALES = json.loads(subprocess.check_output(["node", "-e", READ], cwd=ROOT))
+LIST, SALES = json.loads(subprocess.check_output(["node", "-e", f"const BUNDLE_BP = {json.dumps(BUNDLE_BP)};{READ}"], cwd=ROOT))
 if not isinstance(LIST, int) or LIST <= 0:
     raise ValueError("Missing Outlier list price")
 previous = -1
@@ -57,7 +60,7 @@ class Offer:
     @property
     def line(self):
         """The offer line by itself, with the next price (Matthew, 23 Dec 2026): "50% off, only $19.50 until December 24. Then
-        $26.13." Only beside a price, never in a button, a title, a description or search markup."""
+        $28.47." Only beside a price, never in a button, a title, a description or search markup."""
         return f"{self.hero[2:]}. Then {self.then}." if self.name else ""
 
     @property
@@ -113,7 +116,7 @@ def offer_at(when: datetime):
 
 
 def dated_prices(when: datetime):
-    """Every price still to come, with its last day: "50% off, only $19.50 until December 24, 2026. Then 33% off, only $26.13
+    """Every price still to come, with its last day: "50% off, only $19.50 until December 24, 2026. Then 27% off, only $28.47
     until January 31, 2027." An assistant can read llms.txt weeks late (CEO, 22 Dec 2026). With no sale: "It costs $39."."""
     now = when.timestamp() * 1000
     rows = [f"{pct}% off, only {price} until {short}, {last_day(end)[:4]}."
