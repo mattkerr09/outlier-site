@@ -7,9 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUN = r"""
 const fs = require('fs'), src = fs.readFileSync(process.argv[1], 'utf8');
-const part = src.split("/* A Buy press on a page")[1].split("(function () {\n")[0].replace(/^[\s\S]*?\*\//, '');
+const part = src.split("(function () {\n")[0];   // the Buy listener, which stands before the rest of the script
 const press = (words, href) => {
-  let go; const a = { href };
+  let go; const a = { href, hasAttribute: () => true };
   const document = { body: { innerText: words }, addEventListener: (_, f) => { go = f; } };
   new Function('document', 'location', 'URL', part)(document, { href: 'https://outlier.host/' }, URL);
   go({ target: { closest: () => a } });

@@ -3,26 +3,25 @@
 /* "Buy Click" on every page and device, as the home page has always sent it; its own buttons carry data-buy and are left to it. */
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a');
-  if (!a || !/\/buy\//.test(a.href) || a.hasAttribute('data-buy')) return;
+  if (!a || !/\/buy\//.test(a.href)) return;
+  /* A Buy press on a page that shows the 27% price, $28.47, tells checkout so (sb=27). A page still showing an older price
+     anywhere ("$19.50 until December 24. Then $28.47." too) sends nothing, so nobody is charged more than they were shown. */
+  try {
+    var u = new URL(a.href, location.href), words = (document.body.innerText || '').replace(/\s+/g, ' ');
+    if (/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) && u.pathname === '/buy/outlier' &&
+        u.searchParams.get('sb') !== '27' && /\$28\.47\b/.test(words) &&
+        !/\b33\s?% off|\b50\s?% off(?: Outlier)?,? only|\$(?:26\.13|19\.50)\b/i.test(words)) {
+      u.searchParams.set('sb', '27');
+      a.href = u.toString();
+    }
+  } catch (err) {}
+  if (a.hasAttribute('data-buy')) return;
   var send = function () {
     var src = /[?&]src=([^&]+)/.exec(a.href);
     if (window.plausible) { try { window.plausible('Buy Click', { props: { placement: src ? src[1] : 'page' } }); } catch (err) {} }
   };
   if (document.afterOutlierClick) document.afterOutlierClick(e, send);
   else if (e.isTrusted) setTimeout(function () { if (!e.defaultPrevented) send(); }, 0);
-}, true);
-/* A Buy press on a page that shows the 27% price, $28.47, tells checkout so (sb=27). A page still showing an
-   older price anywhere ("$19.50 until December 24. Then $28.47." too) sends nothing, so nobody is charged more than they were shown. */
-document.addEventListener('click', function (e) {
-  try {
-    var a = e.target.closest && e.target.closest('a[href*="/buy/outlier"]');
-    if (!a) return;
-    var u = new URL(a.href, location.href);
-    if (!/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) || u.pathname !== '/buy/outlier') return;
-    var words = (document.body.innerText || '').replace(/\s+/g, ' ');
-    if (!/\$28\.47\b/.test(words) || /\b33\s?% off|\b50\s?% off(?: Outlier)?,? only|\$(?:26\.13|19\.50)\b/i.test(words)) return;
-    if (u.searchParams.get('sb') !== '27') { u.searchParams.set('sb', '27'); a.href = u.toString(); }
-  } catch (err) {}
 }, true);
 (function () {
   var ua = navigator.userAgent || '';
