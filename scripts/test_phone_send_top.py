@@ -20,7 +20,7 @@ def read(rel):
 def test_the_list():
     # Phone order of 2026-12-22: the pages with no send button on the first 390x844 screen. The first list held 255; the review
     # loaded them all as an iPhone and found nine whose Download strip already shows one there.
-    assert len(PAGES) == len(set(PAGES)) == 252  # 246, and the six learn pages of 2026-12-25
+    assert len(PAGES) == len(set(PAGES)) == 253  # 246, and the seven learn pages of 2026-12-25
     assert not {"index.html", "privacy.html", "terms.html", "pricing/index.html", "download/index.html", "404.html"} & set(PAGES)
 
 
