@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUN = r"""
 const fs = require('fs'), src = fs.readFileSync(process.argv[1], 'utf8');
-const part = src.split("/* Matthew, 25 Dec 2026:")[1].split("(function () {\n")[0].replace(/^[\s\S]*?\*\//, '');
+const part = src.split("/* A Buy press on a page")[1].split("(function () {\n")[0].replace(/^[\s\S]*?\*\//, '');
 const press = (words, href) => {
   let go; const a = { href };
   const document = { body: { innerText: words }, addEventListener: (_, f) => { go = f; } };
@@ -28,10 +28,11 @@ def press(*cases):
 
 
 def test_only_a_page_that_says_27_sends_it():
-    new, once, bar, old, both, plain, tonight = press([NEW, BUY], ["Pro is $28.47 once", BUY], ["27% off Outlier, only $28.47 until January 31", BUY], ["33% off, only $26.13", BUY], [NEW + " $26.13", BUY], ["$39 once", BUY],
+    new, once, bar, rival, stuck, old, both, plain, tonight = press([NEW, BUY], ["Pro is $28.47 once", BUY], ["27% off Outlier, only $28.47 until January 31", BUY],
+                                                     [NEW + " Batch takes 50% off both directions.", BUY], [NEW + " 50% off Outlier, only", BUY], ["33% off, only $26.13", BUY], [NEW + " $26.13", BUY], ["$39 once", BUY],
                                            ["50% off, only $19.50 until December 24. Then $28.47.", BUY])
-    assert [new, once, bar] == [BUY + "&sb=27"] * 3
-    assert [old, both, plain, tonight] == [BUY] * 4
+    assert [new, once, bar, rival] == [BUY + "&sb=27"] * 4
+    assert [stuck, old, both, plain, tonight] == [BUY] * 5
 
 
 def test_a_second_press_and_other_shops():
