@@ -86,6 +86,9 @@ def unmarked(name, text):
         # and its explanation, without exempting any other amount on the page.
         text = text.replace("2 adults and 3 children</td><td>$46.50</td><td>$39</td>", "", 1)
         text = text.replace("The ticket answer, $39, is what 2 adults and 2 children would pay.", "", 1)
+    if name == "learn/api-key-or-ai-plan-cost/index.html":
+        # GitHub Copilot's own three monthly prices.
+        text = text.replace("<td>$10, $39, $100</td>", "", 1)
     visible = unescape(re.sub(r'<[^>]*>', '', text))
     return KNOWN.findall(visible) + [m[1] for m in BARE.finditer(visible) if m[1] not in AMOUNTS]
 
