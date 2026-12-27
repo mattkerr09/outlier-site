@@ -279,9 +279,9 @@ def fit_explanation():
 
 def checker_example(tiers):
     quick = next(tier for tier in tiers if tier.key == "quick")
-    return ('Macs with 16 GB or 18 GB cannot load Quick. '
-            f'For Quick at 18 GB, the {a(CHECKER, "Mac checker")} says <q>{FIT_LABELS[quick.status(18)]}</q>. '
-            f'Quick needs {quick.minimum} GB of memory.')
+    return ('A Mac with 16 GB or 18 GB of memory runs Nano and Lite. '
+            f'From {quick.minimum} GB it also runs Quick, Core and Vision. '
+            f'The {a(CHECKER, "Mac checker")} shows which tiers fit your Mac.')
 
 
 def chip_path(chip):

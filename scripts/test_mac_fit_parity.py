@@ -136,14 +136,13 @@ def test_quick_answer_and_hub_example():
 
     _, expected = checker_fit()
     hub = read(HUB)
-    assert "Macs with 16 GB or 18 GB cannot load Quick." in hub
+    assert "A Mac with 16 GB or 18 GB of memory runs Nano and Lite." in hub
     for ram in (16, 18):
         assert expected["Outlier Quick", ram] == ("Not on this memory", "no")
-    assert f"<q>{expected['Outlier Quick', 18][0]}</q>" in hub
-    assert "Quick needs 24 GB of memory." in hub
+    assert "From 24 GB it also runs Quick, Core and Vision." in hub
     for route in INDEX_LINKS:
         block = read(route).split("<!-- mac-pages:start -->", 1)[1].split("<!-- mac-pages:end -->", 1)[0]
-        assert "For Quick at 18 GB" not in block, route
+        assert "From 24 GB it also runs Quick" not in block, route
 
 
 def test_plus_summary_matches_checker():
