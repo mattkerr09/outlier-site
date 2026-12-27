@@ -8,6 +8,8 @@ import shutil
 
 import pytest
 
+from windows_switch import render as render_windows
+
 ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (320, 375, 390, 430)
 BUY = '[data-buy="hero"]'
@@ -101,7 +103,7 @@ def opener(browser):
         window.shares = [];
         Object.defineProperty(navigator, 'share', {value: async data => { shares.push(data) }});""")
 
-    def open_page(path="/", width=375, dismissed=False, delay=False, helper=True, tapjs=True, init=""):
+    def open_page(path="/", width=375, dismissed=False, delay=False, helper=True, tapjs=True, init="", html=None):
         def route(r):
             u = urlsplit(r.request.url)
             if r.request.is_navigation_request() and u.path.startswith(("/dl/", "/buy/")):
@@ -112,6 +114,8 @@ def opener(browser):
             if u.hostname != "outlier.host":
                 return r.abort()
             if u.path == path:
+                if html is not None:
+                    return r.fulfill(content_type="text/html", body=html)
                 return r.fulfill(content_type="text/html", body=(ROOT / path.strip("/") / "index.html").read_bytes())
             if not helper and u.path == "/js/mac-only.js":
                 return r.abort()
@@ -212,6 +216,49 @@ def test_top_download_on_a_computer(computer):
     assert not stored and stamps == shares == 0
 
 
+@pytest.mark.parametrize("width", [390, 1280])
+def test_funding_goal_is_visible_under_the_price(load, width):
+    p, _ = load(width=width)
+    purchase = p.locator("#pricing .purchase")
+    funding = purchase.get_by_text("Every purchase funds the next update. Our goal: frontier-level AI on your own computer.", exact=True)
+    price = purchase.locator(".offer:visible, .price:visible")
+    assert funding.is_visible()
+    assert funding.evaluate("n => getComputedStyle(n).fontSize") == "15px"
+    assert funding.bounding_box()["y"] >= price.bounding_box()["y"] + price.bounding_box()["height"]
+
+
+@pytest.mark.parametrize("section,source", [("models", "models"), ("compare", "compare"),
+                                            ("features", "pricing"), ("benchmarks", "benchmarks")])
+def test_windows_section_download_is_visible_and_counted(browser, section, source):
+    context = visitor(browser, "Windows")
+    for open_page in opener(context):
+        p, nav = open_page(width=1280)
+        p.evaluate("section => { location.hash = section; }", section)
+        download = p.locator("#bottom .installer:visible")
+        assert download.count() == 1
+        assert download.inner_text() == "Download for Windows"
+        assert download.evaluate("n => { const q = new URL(n.href).searchParams; return [q.get('src'), q.get('to').slice(-4)]; }") == [f"home-{source}-windows", ".exe"]
+        download.click()
+        assert result(p)[0] == [["Download", {"placement": source}]]
+        assert nav == ["/dl/outlier"]
+    context.close()
+
+
+@pytest.mark.parametrize("selector", [".hero-top-cta .win", "#bottom .actions .win"])
+def test_switched_off_windows_button_opens_the_windows_followup(browser, selector):
+    html = render_windows((ROOT / "index.html").read_text(), "index.html", None)
+    context = visitor(browser, "Windows")
+    for open_page in opener(context):
+        p, nav = open_page(width=1280, html=html)
+        p.locator(selector).click()
+        assert urlsplit(p.url).fragment == "windows-download"
+        destination = p.locator("#windows-download")
+        assert destination.get_by_role("link", name="Send me the link").is_visible()
+        assert not destination.locator('a[href*=".dmg"]').is_visible()
+        assert nav == []
+    context.close()
+
+
 def test_the_version_and_the_price_card_are_the_visitors_own(computer):
     """CEO, 2026-12-23: a PC saw the Mac version, "For Mac" and the Mac needs. The version is the one in the button's own file."""
     system, load = computer
@@ -232,20 +279,28 @@ def test_the_version_and_the_price_card_are_the_visitors_own(computer):
         assert f"<strong>Windows</strong> · {needs}</p>" in (ROOT / "download/index.html").read_text(encoding="utf-8")
 
 
-def test_a_phone_shows_the_app_picture_on_the_first_screen(load):
-    """22 Dec 2026: at 390x664, what Safari leaves of an iPhone screen, the app picture was wholly below the first screen.
-    The bar there says only the offer and the time left, with no Copy button (Buy applies the code)."""
+def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
+    """Dec 27: the sheet replaced the phone screenshot. Keep at least 80 px in
+    view at 390x664, with the dated offer below Buy and no duplicate sale bar."""
     p, _ = load(width=390)
     p.set_viewport_size({"width": 390, "height": 664})
-    buy, picture = p.locator(BUY).bounding_box(), p.locator(".hero-phone-shot img").bounding_box()
-    assert 664 - picture["y"] >= 80, picture
-    assert buy["y"] >= 0 and buy["y"] + buy["height"] <= picture["y"], (buy, picture)
-    bar = p.locator("body > .kc-sale")
-    assert bar.get_by_role("button", name="Copy code HOLIDAY").filter(visible=True).count() == 0
-    offer, left = bar.inner_text().split("\n")[:2]
-    assert offer == p.locator(BUY + " [data-sale-offer]").inner_text().lstrip(", ") and left.endswith(" left"), (offer, left)
-    close = bar.get_by_role("button", name="Hide the sale bar").bounding_box()
-    assert close["width"] >= 44 and close["height"] >= 44, close
+    buy = p.locator(BUY).bounding_box()
+    sheet = p.locator("#chat").bounding_box()
+    offer = p.locator(".hero-top-cta [data-hero-sale]")
+    assert 664 - sheet["y"] >= 80, sheet
+    assert buy["width"] >= 44 and buy["height"] >= 44 and buy["y"] >= 0
+    price = offer.bounding_box()
+    assert buy["y"] + buy["height"] <= price["y"] and price["y"] + price["height"] <= sheet["y"]
+    assert offer.inner_text() == "50% off, only $19.50 until December 24. Then $28.47."
+    assert p.locator("body > .kc-sale:visible").count() == 0
+    credit = p.locator("#chat .result + .drawing-credit")
+    for width in WIDTHS:
+        p.set_viewport_size({"width": width, "height": 664})
+        assert credit.is_visible() and credit.evaluate("""n => {
+            const r = n.getBoundingClientRect(), sheet = n.closest('figure').getBoundingClientRect();
+            return r.left >= sheet.left && r.right <= sheet.right && n.scrollWidth <= n.clientWidth
+                && n.clientHeight <= Math.ceil(parseFloat(getComputedStyle(n).lineHeight));
+        }"""), width
 
 
 @pytest.mark.parametrize("cancel", ["late", "pointercancel"])
@@ -297,6 +352,10 @@ def test_phone_buy_first_tap(load, path):
 @pytest.mark.parametrize("place", ["hero", "hero-card", "hardware", "lifetime", "models", "compare", "bottom"])
 def test_every_home_buy_link_buys_on_the_first_tap(load, place):
     p, nav = load()
+    # A fragment selects the matching campaign link in the closing row.
+    entry = {"hero-card": "features", "hardware": "hardware", "models": "models", "compare": "compare"}
+    if place in entry:
+        p.evaluate("id => { location.hash = id; }", entry[place])
     p.locator(f'a[data-buy="{place}"]').tap()
     assert result(p)[0] == [["Buy Click", {"placement": place}]]
     assert nav == ["/buy/outlier"]
@@ -357,6 +416,9 @@ def test_late_bar(load, path, dismissed):
             rows.append(p.evaluate(measure))
             banner = p.locator("body > .kc-sale")
             assert banner.count() == int(not dismissed)
+            if path == "/":
+                assert banner.is_hidden() and p.locator("body").evaluate("b => getComputedStyle(b).paddingTop") == "0px"
+                assert "$19.50" in p.locator(".hero-top-cta").inner_text()
             if not dismissed:
                 assert "$19.50" in banner.inner_text()
                 assert banner.evaluate("n => n.offsetHeight === parseInt(getComputedStyle(document.body).paddingTop)")
@@ -369,8 +431,9 @@ def test_late_bar(load, path, dismissed):
     assert positions() == before
     if not dismissed:
         assert p.locator('.kc-sale-left').count() == 1
-        p.get_by_label("Hide the sale bar").click()
-        assert p.locator('.kc-sale').count() == 0
+        if path != "/":
+            p.get_by_label("Hide the sale bar").click()
+            assert p.locator('.kc-sale').count() == 0
 
 
 @pytest.mark.parametrize("path", ["index.html", "pricing/index.html", "download/index.html"])
@@ -430,7 +493,7 @@ def test_a_price_text_change_never_stops_the_press(load):
     link.tap()                       # RULES 101, Matthew 2026-12-21: one press is enough
     assert result(p)[0] == shown(p) + [['Buy Click', {'placement':'hero'}]]
     assert nav == ["/buy/outlier"]
-    assert "$99" not in link.inner_text()       # and the page shows the real offer again
+    assert "$99" not in link.text_content() and "$19.50" in p.locator(".hero-top-cta").inner_text()
 
 
 @pytest.mark.parametrize("path", ["/", "/about/"])
@@ -449,14 +512,17 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         # ended, so any movement below comes from the press or the price.
         p.wait_for_timeout(100)
         p.wait_for_function("e => !e.getAnimations().length", arg=link.element_handle())
-        box, before = link.bounding_box(), link.inner_text()
+        # Home keeps the button label fixed and puts the price in the same row.
+        offer = p.locator(".hero-top-cta") if path == "/" else link
+        box, before, label = link.bounding_box(), offer.inner_text(), link.inner_text()
+        assert "$19.50" in before
         p.mouse.down()
         p.evaluate("""t => { Date.now = () => Date.parse(t); document.dispatchEvent(new Event('visibilitychange')); }""", instant)
-        assert link.bounding_box() == box and link.inner_text() == before
+        assert link.bounding_box() == box and link.inner_text() == label and offer.inner_text() == before
         p.mouse.up()
         p.wait_for_timeout(60)
         assert nav == ["/buy/outlier"]
-        assert link.inner_text() != before and "$19.50" not in p.locator("body").inner_text()
+        assert offer.inner_text() != before and "$19.50" not in p.locator("body").inner_text()
     context.close()
 
 

@@ -1,8 +1,4 @@
-"""CEO sales and AI-answer to-do (2026-12-16): what it is, who it is for, the price and what happens after paying are all
-in words on the home page's first screen and on /ai-assistants/, the title leads with the data-center angle (Matthew's order,
-16 Dec evening), Download is the big first button, the funding goal sits by Buy, three job chips are counted, a real screenshot sits
-beside the headline on a desktop, and the FAQ answers the two questions a buyer types into ChatGPT, Claude or Gemini.
-Every check has a control that fails when its fix is removed."""
+"""The sales page keeps its claims, counted actions, real examples and FAQ in the December 27 layout."""
 import json
 from pathlib import Path
 import re
@@ -10,6 +6,7 @@ import re
 import windows_switch
 
 ROOT = Path(__file__).resolve().parents[1]
+CSS = (ROOT / "css/outlier-home.css").read_text(encoding="utf-8")
 HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 AI = (ROOT / "ai-assistants/index.html").read_text(encoding="utf-8")
 BANNED = ("nothing leaves", "always private", "100% private", "—", "–")
@@ -17,7 +14,7 @@ BANNED = ("nothing leaves", "always private", "100% private", "—", "–")
 
 def hero(page=HOME):
     start = page.index('<section class="hero"')
-    return page[start:page.index("<!-- ============ STAT BAND", start)]    # the demo inside the hero has its own <section>
+    return page[start:page.index("</section>", start)]
 
 
 def faq_jsonld(page=HOME):
@@ -39,26 +36,28 @@ def has_title(page):
 
 def has_after_pay(page):
     h = hero(page)
-    return bool(re.search(r'<p class="hero-after">[^<]*Dodo Payments emails you a license key[^<]*Settings, then License[^<]*</p>', h)
+    return bool(re.search(r'<li class="hero-after">[^<]*Dodo Payments emails you a license key[^<]*Settings, then License[^<]*</li>', h)
                 and h.index("hero-after") > h.index("hero-top-cta"))
 
 
 def has_who(page):
     h = hero(page)
     return bool(re.search(r'<p class="hero-who">[^<]*Mac or Windows PC[^<]*</p>', h)
-                and h.index("hero-top-cta") < h.index('class="hero-who"') < h.index('class="hero-details"'))
+                and h.index("hero-top-cta") < h.index('class="hero-who"') < h.index('class="hero-maker"'))
 
 
 def has_shot(page):
     h = hero(page)
-    match = re.search(r'<figure class="hero-shot[^"]*">\s*<video width="1040" height="888" autoplay muted loop playsinline'
-                      r' poster="/shots/outlier-core-loop-poster\.webp" aria-label="([^"]+)"><source src="/shots/outlier-core-loop\.mp4" type="video/mp4">'
-                      r'<img src="/shots/outlier-core-chat\.webp" width="520" height="444" alt="\1"></video>\s*<script>.*?prefers-reduced-motion.*?</script>'
-                      r'\s*<figcaption>([^<]+)<a href="/shots/outlier-core-chat-full\.webp">', h, re.S)
-    # CEO, 2026-12-22: a strong model giving a full answer, one plain line under it, no test notes.
-    return bool(match and "Outlier Core" in match[1] and "Outlier Core" in match[2] and "virtual" not in (match[1] + match[2]).lower()
-                and all((ROOT / "shots" / name).is_file() for name in ("outlier-core-chat.webp", "outlier-core-chat-full.webp",
-                                                               "outlier-core-loop.mp4", "outlier-core-loop-poster.webp")))
+    # The short answer has a first-party published test record. Only
+    # the project example has a complete window with the function in view.
+    return all(fragment in page for fragment in (
+        'Brew &amp; Bloom', 'on an M1 Ultra Mac · Web search off',
+        'href="/data/local-ai-same-answer-every-time-mac/"',
+        'ran on a Mac with web search off.',
+        'popover id="nano-screen"', 'src="/shots/home-nano-heat-pump.webp"',
+        'id="core-screen" src="/shots/home-core-meeting-rooms.webp"',
+        'def</b> <span>min_meeting_rooms</span>', 'Count overlaps.',
+    )) and "virtual" not in h.lower()
 
 
 def has_faq(page):
@@ -90,14 +89,13 @@ def test_first_screen_says_who_and_what_happens_after_paying():
     assert not has_after_pay(HOME.replace("Settings, then License", "Settings"))
 
 
-def test_real_screenshot_is_beside_the_headline_and_honestly_captioned():
+def test_real_examples_follow_the_headline_and_are_honestly_captioned():
     assert has_shot(HOME)
-    assert not has_shot(HOME.replace("Outlier Core writes the code", "A test on a virtual machine writes the code"))
-    phone = re.search(r"@media \(max-width:560px\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", HOME)[1]
-    assert ".hero .wrap > .hero-shot{order:1;}" in phone
-    assert not re.search(r"\.hero-shot\{order:1;\}", phone.replace(".hero .wrap > .hero-shot{order:1;}", ""))
-    grid = r"\.hero \.wrap > \.hero-shot\{grid-column:2;grid-row:2;"
-    assert re.search(grid, HOME) and not re.search(grid, HOME.replace("> .hero-shot{grid-column:2;grid-row:2;", "> .hero-shot{grid-column:1;grid-row:2;"))
+    assert not has_shot(HOME.replace("ran on a Mac with web search off.", "ran on a virtual machine."))
+    assert not has_shot(HOME.replace("on an M1 Ultra Mac", "on an unspecified Mac"))
+    assert not has_shot(HOME.replace('popover id="nano-screen"', 'popover id="missing"'))
+    assert hero().index("hero-top-cta") < hero().index('class="sample nano"')
+    assert HOME.index('class="sample nano"') < HOME.index('id="app"') < HOME.index('class="sample core"')
 
 
 def test_faq_has_cost_and_who_in_the_page_and_in_the_schema():
@@ -131,7 +129,7 @@ def test_no_page_claims_a_coding_assistant_on_windows():
 
 
 def test_new_copy_has_no_banned_phrases():
-    new = [re.sub(r"<[^>]+>", "", m) for m in re.findall(r'<p class="(?:hero-after|hero-who|what-who-price)">(.*?)</p>', HOME + AI, re.S)]
+    new = [re.sub(r"<[^>]+>", "", m) for m in re.findall(r'<(?:p|li) class="(?:hero-after|hero-who|what-who-price)">(.*?)</(?:p|li)>', HOME + AI, re.S)]
     new += re.findall(r"<summary>(?:How much does it cost\?|Who is it for\?)</summary>\s*<div class=\"body\">(.*?)</div>", HOME, re.S)
     assert len(new) == 5
     assert any(text.rstrip().endswith("30-day refund.") for text in new) and any("$" in text for text in new)
@@ -147,43 +145,46 @@ def row(page=HOME):
     return re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', hero(page), re.S)[1]
 
 
-def has_download_first(page):
+def has_download_first(page, css=CSS):
     anchors = re.findall(r"<a\b([^>]*)>(.*?)</a>", re.sub(r'<nav class="hero-jobs".*?</nav>', "", row(page), flags=re.S), re.S)
     labels = [re.sub(r"<[^>]+>", "", label).strip() for _, label in anchors]
-    return bool(len(anchors) == 2 and labels[0] == "Download for Mac" and labels[1].startswith("Buy Outlier Pro")
-                and 'class="btn btn-primary hero-download"' in anchors[0][0] and 'class="btn btn-ghost" data-buy="hero"' in anchors[1][0]
-                and re.search(r"\.hero-download\{[^}]*font-size:1\.2rem", page))
+    return bool(len(anchors) == 4 and labels[:3] == ["Download for Windows", "Email the Mac link", "Download for Mac"]
+                and labels[3].startswith("Buy Outlier Pro") and 'class="btn btn-primary hero-download"' in anchors[2][0]
+                and 'class="btn btn-ghost" data-buy="hero"' in anchors[3][0]
+                and re.search(r"\.button, \.btn-primary \{[^}]*min-height: 56px", css)
+                and re.search(r":is\(\.button, \.hero-download\) \{[^}]*background: white", css))
 
 
 def test_download_is_first_and_big_and_buy_is_second():
     assert has_download_first(HOME)
     row_html = row()
-    cut = row_html.index('<p class="hero-fund">')       # the two buttons come before the funding line
+    cut = row_html.index('<p class="offer"')
     swapped = HOME.replace(row_html, "".join(reversed(re.findall(r"(\s*<a\b.*?</a>)", row_html[:cut], re.S))) + row_html[cut:], 1)
     assert swapped != HOME
     assert not has_download_first(swapped)
-    assert not has_download_first(HOME.replace("hero-download{padding:1.05rem 2.1rem;font-size:1.2rem", "hero-download{padding:1.05rem 2.1rem;font-size:1rem", 1))
+    assert not has_download_first(HOME, CSS.replace("min-height: 56px", "min-height: 30px"))
 
 
-def has_fund(page):
-    h = hero(page)
-    # 22 Dec 2026 (CEO): one line that only Windows visitors see may sit between Buy and the funding line.
-    near_buy = re.search(r'data-buy="hero".*?</a>\s*'
-                         r'(?:<p class="hero-fund" data-win-pro hidden>[^<]*</p>\s*<script>[^<]*</script>\s*)?'
-                         r'<p class="hero-fund">' + re.escape(FUND) + r"</p>", row(page), re.S)
-    sub = re.search(r'<p class="sub[^"]*">(.*?)</p>', h, re.S)
-    plain = re.sub(r"\s+", " ", FUND)
-    return bool(near_buy and sub and plain in sub[1] and re.search(r"\.hero-after,\.hero-who,\.hero-fund\{", page))
+def has_fund(page, css=CSS):
+    purchase = page.split('<div class="purchase">', 1)[1].split('<div id="features">', 1)[0]
+    near_price = re.search(r'<div class="price">.*?</div>\s*'
+                           r'(?:<p class="hero-fund" data-win-pro hidden>[^<]*</p>\s*<script>[^<]*</script>\s*)?'
+                           r'<p class="hero-fund">' + re.escape(FUND) + r'</p>\s*'
+                           r'<a class="button" data-buy="lifetime"', purchase, re.S)
+    style = re.search(r"\.purchase \.hero-fund\s*\{([^}]*)\}", css)
+    hidden = re.search(r"\.hero-fund[^{}]*\{[^{}]*(?:display:\s*none|visibility:\s*hidden)", css)
+    return bool(near_price and page.count(FUND) == 1 and style and "font-size: 15px" in style[1] and not hidden)
 
 
-def test_the_funding_goal_sits_by_buy_and_in_the_support_line_and_stays_a_goal():
+def test_the_funding_goal_sits_by_buy_once_and_stays_a_goal():
     assert has_fund(HOME)
     assert not has_fund(HOME.replace('<p class="hero-fund">', '<p class="x">', 1))
     assert not has_fund(HOME.replace(FUND + "</p>\n", "</p>\n", 1))
+    assert not has_fund(HOME, CSS + "\n.hero-fund:not([data-win-pro]) { display: none }")
     # A goal only: no date, no number, no named AI, no "as good as" promise (the home FAQ gives measured scores).
     assert not re.search(r"\d|Claude|ChatGPT|GPT|Gemini|as good as|matches|parity", FUND)
     # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the home page no longer says this; it gives the measured scores.
-    assert "fixed 23 of 50 real bugs in a blind SWE-bench sample" in HOME
+    assert "blind SWE-bench test" in HOME and "23 of 50 real bugs" in HOME
 
 
 def test_the_owner_second_app_line_is_left_out_while_a_better_public_offer_runs():
@@ -195,13 +196,13 @@ JOBS = (("private-ai-on-my-mac", "/best/private-ai-no-cloud/", "Private AI on my
         ("coding-offline", "/run/offline-ai-coding-apple-silicon/", "Coding offline"))
 
 
-def has_jobs(page):
-    nav = re.search(r'<nav class="hero-jobs" aria-label="[^"]+">(.*?)</nav>', hero(page), re.S)
+def has_jobs(page, css=CSS):
+    nav = re.search(r'<nav class="hero-jobs" aria-label="[^"]+">(.*?)</nav>', page.split("<footer", 1)[1], re.S)
     found = re.findall(r'<a class="hero-job" data-job="([^"]+)" href="([^"]+)">([^<]+)</a>', nav[1]) if nav else []
     return bool(tuple(found) == JOBS and all((ROOT / path.strip("/") / "index.html").is_file() for _, path, _ in found)
                 and re.search(r"closest\?\.\('[^']*\[data-job\]'\)", page)
-                and "'Job Click'" in page and re.search(r"\.hero-job\{[^}]*min-height:44px", page)
-                and re.search(r"\.hero-jobs\{display:flex;flex-wrap:wrap;", page))
+                and "'Job Click'" in page and re.search(r"\.hero-job, footer \.original \{[^}]*min-height: 44px", css)
+                and re.search(r"\.hero-jobs \{ display: flex; flex-wrap: wrap;", css))
 
 
 def test_three_job_chips_go_to_their_own_pages_and_are_counted():
@@ -211,19 +212,14 @@ def test_three_job_chips_go_to_their_own_pages_and_are_counted():
     assert not has_jobs(HOME.replace("'Job Click'", "'Download'", 1))
     # Opus review 16 Dec: dropping [data-job] from the click selector made chip clicks uncounted and the old check still passed.
     assert not has_jobs(HOME.replace(', [data-job]\')', '\')', 1))
-    assert not has_jobs(HOME.replace("min-height:44px;padding:.45rem 1rem", "min-height:30px;padding:.45rem 1rem", 1))
-    assert not has_jobs(HOME.replace(".hero-jobs{display:flex;flex-wrap:wrap;", ".hero-jobs{", 1))
+    assert not has_jobs(HOME, CSS.replace("min-height: 44px", "min-height: 30px"))
+    assert not has_jobs(HOME, CSS.replace(".hero-jobs { display: flex; flex-wrap: wrap;", ".hero-jobs {", 1))
 
 
-def test_the_job_chips_follow_the_scores_on_a_computer_and_the_funding_line_on_a_phone():
-    h = hero()
-    assert h.index('class="hero-fund"') < h.index('class="hero-jobs"') < h.index('class="hero-after"') < h.index('class="hero-who"')
-    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): the price line and the price card come before the detail lines, as on 2 December.
-    assert h.index('class="hero-jobs"') < h.index('class="hero-price"') < h.index("data-price-card") < h.index('class="hero-details"')
-    # 23 Dec 2026 (CEO): the scores moved up beside the price card, so on a computer the chips follow them.
-    assert "hero-jobs" not in row()
-    assert ".hero-intro > .hero-proof{order:1;" in HOME and ".hero-intro > .hero-jobs{order:2;" in HOME
-    assert ".hero-top-cta > p,.hero-intro > .hero-jobs{order:1;flex:none;}" in HOME
+def test_job_links_stay_together_in_footer():
+    assert "hero-jobs" not in hero() and "hero-jobs" not in row()
+    assert HOME.index('class="samples"') < HOME.index("<footer") < HOME.index('class="hero-jobs"')
+    assert HOME.split("<footer")[1].count("data-job=") == 3
 
 
 def test_no_new_copy_uses_a_banned_phrase():

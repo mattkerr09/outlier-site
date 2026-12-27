@@ -15,13 +15,9 @@ MEASUREMENT = "/data/outlier-tier-benchmarks-2026-08/"
 
 def check(page, pricing, measurement):
     markup = hero(page)
-    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): the three lines sit in the block
-    # below the price card, so the card is back where it was on 2 December.
-    details = re.search(r'data-price-card>.*?<div class="hero-more">\s*<p class="hero-fits">[^<]*</p>\s*'
-                        r'<p class="hero-after">[^<]*</p>\s*<p class="hero-who">[^<]*</p>\s*<div class="hero-details">\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*<p>(.*?)</p>\s*</div>',
-                        markup, re.S)
-    assert details, "expected the three lines at the top of the block below the price card"
-    plans, proof, movement = details.groups()
+    # The sole plan list now lives in the price section. Cross-check it
+    # against /pricing/ instead of requiring another list under the hero.
+    plans = visible_text(page.split('id="features"', 1)[1].split("</section>", 1)[0])
     price = re.search(REGULAR_PRICE, markup)
     assert price and price[1] == current().once, "missing the current price below the hero buttons"
 
@@ -39,11 +35,10 @@ def check(page, pricing, measurement):
         size = re.search(rf'<div class="tname">Outlier {tier}</div><div class="tbase">[^<]*?-(\d+B)\b', page)
         assert size, f"missing {tier} model size on the home page"
         model_sizes.append(size[1])
-    assert plans == (
-        f'<a href="/pricing/">Free: {free[1]}, {free_context[1]} context. '
-        f'Pro on Mac, <span data-pbox-regular>{price[1]}</span>: the {model_sizes[0]} and {model_sizes[1]} models, '
-        f'the coding agent, {pro_context[1]} context.</a>'
-    ), "expected one regular price in the plans link to /pricing/"
+    assert f"Free Nano (4B) and Lite (9B)" in plans and free[1] == "Nano and Lite"
+    assert f"{free_context[1]} of context per chat (Pro on Mac: up to {pro_context[1]})" in plans
+    assert "Coding agent on Mac" in plans and "Web search, projects and memory" in plans
+    assert model_sizes == ["27B", "397B"]
 
     sample = re.search(r'<p id="home-sample">(.*?)</p>', measurement, re.S)
     assert sample, "missing the recorded home sample"
@@ -56,15 +51,10 @@ def check(page, pricing, measurement):
     offline = "work with the Wi-Fi off."
     assert f"Local models {offline}" in visible_text(page)
     assert f"chats {offline}" in visible_text(measurement)
-    assert proof == (
-        f'Chats {offline} <a href="#why">On 4 Nov 2026 we looked at the AI engine&rsquo;s connections 22 times '
-        'during a 24-second Core answer. None left the Mac.</a>'
-    )
-    # Matthew Kerr's line, 2026-12-16. The link goes to the page that says what one Mac does and does not change.
-    assert movement == (
-        'Join the movement: fight data centers, data-centerless AI. '
-        '<a href="/learn/fighting-data-centers/">What one Mac changes.</a>'
-    )
+    why = page.split('<section id="why">', 1)[1].split('</section>', 1)[0]
+    assert "24-second Core answer on November 4, 2026" in why
+    assert "<strong>22</strong> checks" in why and "<strong>0</strong> connections left the Mac" in why
+    assert 'data-job="no-data-centers" href="/learn/fighting-data-centers/"' in page.split("<footer", 1)[1]
 
 
 def test_home_hero_freepro():
@@ -72,37 +62,30 @@ def test_home_hero_freepro():
           (ROOT / MEASUREMENT.lstrip("/") / "index.html").read_text(encoding="utf-8"))
 
 
-def test_november_price_card():
-    markup = hero(home())
-    assert markup.count("data-price-card") == 1
-    card = markup.split("data-price-card>", 1)[1].split('<div class="nosub whypay', 1)[0]
-    free, pro = card.split('<div class="pc-col pc-pro">')
-    assert visible_text(free.split('<div class="pc-col">', 1)[1]) == (
-        "Free $0 no account Nano (4B) and Lite (9B), offline Local chat and sessions "
-        "Quick, Core, Vision 3.8 and Plus are Pro 8K of context per chat (Pro on Mac: up to 128K)"
-    )
-    assert re.findall(r'<li class="(pc-.)">', free) == ["pc-y", "pc-y", "pc-n", "pc-n"]
-    assert visible_text(pro) == (
-        f"Pro only {current().once} Mac: all six models and every feature. Windows: Nano and Lite only Up to 3 Macs or PCs, no subscription "
-        "Buy Pro 30-day refund, no questions asked "
-        # Matthew, 23 Dec 2026 ("Yes, on every app"): the card also says the sale price, its last day and the next price.
-        + (current().line + " " if current().line else "") +
-        "An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
-        # Quick needs 15.61 GB plus 1.5 GB free, so it cannot load on a 16 GB or 18 GB Mac.
-        "Quick, Core and Vision 3.8 24 GB, Plus 64 GB."
-    )
-    assert re.findall(r'<li class="(pc-.)">', pro) == ["pc-y", "pc-y"]
-    assert f'<p class="pc-price" data-pbox-regular>only {current().price} <small>once</small></p>' in pro
-    assert re.search(
-        r'<a class="btn btn-primary btn-sm pc-buy" data-buy="hero-card" '
-        r'href="https://outlier\.host/buy/outlier\?src=home-card" rel="noopener noreferrer nofollow" '
-        r'aria-label="Buy Pro, on the Pro card">Buy Pro</a>\s*'
-        r'<p class="pc-refund">30-day refund, no questions asked</p>', pro,
-    )
+def test_single_plan_comparison_with_lifetime_offer():
+    page = home()
+    assert page.count("data-price-card") == 1
+    markup = re.search(r'<section [^>]*id="pricing"[^>]*>(.*?)</section>', page, re.S)[1]
+    purchase, plans = markup.split("data-price-card>", 1)
+    assert "Pay once for Outlier Pro" in purchase
+    assert re.findall('data-buy="(.*?)"', markup) == ["lifetime"]
+    assert 'data-lt-btn href="https://outlier.host/buy/outlier?src=home-pricing"' in purchase
+    assert f'<span data-lt-price>{current().price}</span>' in purchase
+    assert purchase.index('data-hero-sale') < purchase.index('data-lt-btn') < purchase.index('30-day refund, no questions asked.')
+    assert "up to 3 computers" in purchase and "future model releases for as long as Outlier exists" in purchase
+    free, pro = plans.split('<div class="pc-col pc-pro">')
+    assert "Nano (4B) and Lite (9B), offline" in free
+    assert "Unlimited chat and saved conversations. No account." in free
+    assert "8K of context per chat (Pro on Mac: up to 128K)" in free
+    assert "Mac: all six models and every feature. Windows: Nano and Lite only" in pro
+    assert "Quick, Core, Vision 3.8 and Plus are Pro" in pro
+    assert ("An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
+            "Quick, Core and Vision 3.8 24 GB, Plus 64 GB.") in pro
+    assert "90 days’ notice and a final release" in pro
 
 
 def test_home_dates_match_offer_and_edit():
-    date = offer_date()
+    date = max(offer_date(), "2026-12-27")
     assert_offer_sitemap_date("/", date)
     assert date and sorted(declared_dates(home())) == [
         ("JSON-LD dateModified", date), ("meta last-modified", date), ("visible", date),

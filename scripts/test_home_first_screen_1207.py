@@ -7,7 +7,7 @@ from offer_source import current
 import re
 from urllib.parse import parse_qs, urlsplit
 
-from windows_switch import RECORD, live_installer_url
+from windows_switch import HERO_WINDOWS_PRO, RECORD, live_installer_url
 
 HOME = Path(__file__).resolve().parents[1] / "index.html"
 
@@ -37,9 +37,13 @@ def test_hero_actions():
     row = re.search(r'<div class="cta-row hero-top-cta">(.*?)</div>', markup, re.S)
     assert row, "missing hero button row"
     actions = re.findall(r"(<a\b[^>]*>)(.*?)</a>", row[1], re.S)
-    # 16 Dec (CEO lever L13, replacing the 19:32Z Buy-first ruling): Download is the big first button, Buy the second.
-    assert [visible_text(label) for _, label in actions] == ["Download for Mac", "Buy Outlier Pro" + current().hero]
-    download, buy = [tag for tag, _ in actions]
+    # The platform-specific alternatives precede the Mac download and Buy pair.
+    assert [visible_text(label) for _, label in actions] == [
+        "Download for Windows", "Email the Mac link", "Download for Mac", "Buy Outlier Pro" + current().hero,
+    ]
+    windows, email, download, buy = [tag for tag, _ in actions]
+    assert 'href="#windows-download"' in windows and 'href="mailto:?subject=' in email
+    assert row[1].count('data-send-mac-link') == 1
     assert 'class="btn btn-ghost"' in buy and 'data-buy="hero"' in buy
     assert 'href="https://outlier.host/buy/outlier?src=home-hero"' in buy
     assert download == downloads[0] and 'class="btn btn-primary hero-download"' in download
@@ -49,73 +53,87 @@ def test_hero_price():
     page = home()
     markup = hero(page)
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
-    price = re.search(r'<div class="cta-row hero-top-cta">.*?</div>\s*'
-                      r'(?:<nav class="hero-jobs".*?</nav>\s*)?<p class="([^"]+)">(.*?)</p>',
-                      markup, re.S)
-    assert price and price[1] == "hero-price", "price must appear below the buttons in normal text"
-    assert price[2] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
-    style = re.search(r"\.hero-price\s*\{([^{}]+)\}", page)
-    assert style and not re.search(r"font(?:-size|-family)?\s*:", style[1]), "price must inherit body type"
+    price = re.search(
+        r'<div class="cta-row hero-top-cta">(?:(?!</div>).)*data-buy="hero".*?</a>\s*'
+        r'<p class="offer" data-hero-sale( hidden)?>(.*?)</p>\s*'
+        r'<p class="hero-price">(.*?)</p>\s*</div>', markup, re.S,
+    )
+    assert price and price[2] == current().line and bool(price[1]) == (not current().line)
+    assert price[3] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
+    css = (HOME.parent / "css/outlier-home.css").read_text()
+    assert "[data-hero-sale]:not([hidden]) + :is(.hero-price," in css
+    assert ".offer, .hero-price { font-size: 18px" in css
 
 
 def test_hero_layout():
-    page = home()
-    media_rules = r"\s*\{((?:[^{}]|\{[^{}]*\})*)\}"
-    phone = re.search(r"@media \(max-width:560px\)" + media_rules, page)
-    assert phone, "missing phone hero rules"
-    for selector in (".hero-top-cta", ".mac-only-note"):
-        assert re.search(r"\.hero-intro > " + re.escape(selector) + r"\b[^{}]*\{\s*order:1\b", phone[1]), (
-            f"{selector} must use the phone headline's order"
-        )
-    desktop = re.search(r"@media \(min-width:1200px\)" + media_rules, page)
-    assert desktop and re.search(r"\.hero \.wrap > \.nosub\{grid-column:2;grid-row:3;", desktop[1]), (
-        "the price card stands on the right, beside the scores (CEO, 23 Dec 2026)"
-    )
+    markup = hero(home())
+    assert (markup.index("<h1>") < markup.index('class="lead"') < markup.index("hero-top-cta")
+            < markup.index("hero-price") < markup.index('class="samples"'))
+    # A single sheet replaces the tab switch. Neither the prompt nor the
+    # reply requires a click, JS or an image download.
+    sheet = markup.split('<div class="samples"', 1)[1].split("</figure>", 1)[0]
+    assert sheet.index('class="question"') < sheet.index('class="result"') < sheet.index('class="byline"')
+    assert "<input" not in sheet and "<details" not in sheet and "popover" not in sheet
+    assert "About Outlier and the downloads" not in markup
 
 
 def test_hero_copy():
     markup = hero(home())
     if live_installer_url(HOME.parent / RECORD) is not None:
         tagline = "Outlier is a private AI chat and coding assistant for Mac and Windows."
-        privacy = None
     else:
         tagline = "Outlier is a private AI chat and coding assistant for your Mac."
-        privacy = None
-    # 23 Dec 2026 (CEO, sales investigation): every buyer the counter saw came through a page that said on its first screen what
-    # Pro does. That sentence is back under the headline, in place of the label above it; the label's words lead the support line.
     support = re.search(r'<p class="sub[^"]*">(.*?)</p>', markup, re.S)
     assert support and visible_text(support[1]).startswith(tagline)
     assert "eyebrow" not in markup
     headline = re.search(r"<h1\b[^>]*>(.*?)</h1>", markup, re.S)
-    assert privacy is None  # the headline names no platform (Matthew's order, 16 Dec), so both switch states share it
     assert headline and headline[1] == (
         'Fight data&nbsp;centers.<br><span class="accent">Run AI on the computer you already own.</span>'
     )
 
 
-def test_hero_first_still():
+def test_full_exchange_and_current_window():
     page = home()
-    assert "outlier-install-dmg.webp" not in page, "home still names the installer image"
-    row = re.search(r'<figure class="real-screens">\s*<ul>\s*<li><img\b([^>]+)>', hero(page))
-    assert row, "missing first real-screens image"
-    attrs = dict(re.findall(r'(\w+)="([^"]*)"', row[1]))
-    assert (attrs.get("src"), attrs.get("width"), attrs.get("height")) == (
-        "/shots/outlier-first-launch.webp", "920", "611"
+    # The old blue setup screens predate this UI. Nano's heat-pump photo
+    # cuts off after "This", so it cannot stand for a complete reply either.
+    assert "outlier-install-dmg.webp" not in page and "outlier-first-launch" not in page
+    assert "heat-pump" not in hero(page)
+    record = (HOME.parent / "data/local-ai-same-answer-every-time-mac/index.html").read_text()
+    question = 'Suggest a name for a coffee shop. Just the name.'
+    reply = 'Brew &amp; Bloom'
+    assert question in record and f'"{reply}" on Nano' in record
+    assert 'Mac Studio with an M1 Ultra' in record and 'incognito, web search off' in record
+    assert re.findall(r'<blockquote[^>]*>(.*?)</blockquote>', hero(page)) == [question, reply]
+    assert '<strong>Outlier Nano</strong> on an M1 Ultra Mac · Web search off' in hero(page)
+    window = re.search(r'<a class="window" href="([^"]+)"[^>]*>\s*<img ([^>]+)>', page)
+    assert window
+    attrs = dict(re.findall(r'(\w+)="([^"]*)"', window[2]))
+    assert (attrs["src"], attrs["width"], attrs["height"]) == (
+        "/shots/home-core-meeting-rooms.webp", "1600", "1000"
     )
+    assert window[1] == attrs["src"] and "Python" in attrs["alt"]
+    assert (HOME.parent / attrs["src"][1:]).is_file()
 
 
-PRO_LINE = "With Pro it can read your codebase, edit files, run your tests and search the web."
-
-
-def test_what_pro_does_sits_between_the_headline_and_the_buttons_once():
-    markup = hero(home())
-    between = re.search(r"</h1>(.*?)<div class=\"cta-row hero-top-cta\">", markup, re.S)[1]
-    line = re.search(r'<p class="hero-pro" data-mac-pro>(.*?)</p>', between, re.S)
-    assert line and visible_text(line[1]) == PRO_LINE
-    assert visible_text(markup).count("read your codebase, edit files") == 1
+def test_intro_then_project_and_pro_features():
+    page = home()
+    between = re.search(r'</h1>(.*?)<div class="cta-row hero-top-cta">', hero(page), re.S)[1]
+    assert visible_text(between) == (
+        "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
+    )
+    project = re.search(r'<section [^>]*id="app"[^>]*>(.*?)</section>', page, re.S)[1]
+    assert "On Mac, the Pro coding agent can read your project, change files and run your tests." in project
+    plans = page.split('id="features"', 1)[1].split("</section>", 1)[0]
+    assert "Mac: all six models and every feature. Windows: Nano and Lite only" in plans
+    assert "Web search, projects and memory" in plans and "Coding agent on Mac" in plans
 
 
 def test_a_windows_visitor_is_not_promised_the_coding_agent():
-    """The coding agent runs on a Mac only, so the line goes away on Windows, where the line under Buy says what Pro adds there."""
-    script = re.search(r"data-mac-pro>.*?</p>\s*<script>([^<]*)</script>", hero(home()), re.S)[1]
-    assert script == 'if(/Windows/.test(navigator.userAgent))document.querySelector("[data-mac-pro]").hidden=true;'
+    page = home()
+    pricing = page.split('id="pricing"', 1)[1].split("</section>", 1)[0]
+    assert HERO_WINDOWS_PRO in pricing
+    assert "The coding agent requires a Mac." in hero(page)
+    windows = page.split('id="windows">', 1)[1].split("</section>", 1)[0]
+    assert "Windows: Nano and Lite only</a>, even with Pro." in hero(page)
+    assert windows.count("<td>Nano and Lite</td>") == 2
+    assert "Pro adds web search, projects and memory. The coding agent and larger models need a Mac." in windows

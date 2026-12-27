@@ -125,6 +125,11 @@ def canonical(page, slug):
     assert urls == [f"{SITE}/{slug}/"], f"/{slug}/ needs one self-canonical"
 
 
+def mail_recipients(page):
+    # Emailing yourself a download link opens a draft with a subject and no recipient.
+    return {url.path for url in map(urlsplit, page.links) if url.scheme == "mailto" and url.path}
+
+
 def check_help(raw, sitemap, home):
     page = Page(raw)
     assert not page.noindex, "help is noindex"
@@ -157,10 +162,10 @@ def check_help(raw, sitemap, home):
         heading, answer = faq_nodes[2 * i:2 * i + 2]
         assert heading.tag == "h3" and heading.text() == question["name"], "FAQ question differs or hidden"
         assert answer.tag == "p" and answer.text() == question["acceptedAnswer"]["text"], "FAQ answer differs or hidden"
-    source_emails = {urlsplit(link).path for link in Page(home).links if link.startswith("mailto:")}
-    help_emails = {urlsplit(link).path for link in page.links if link.startswith("mailto:")}
+    source_emails = mail_recipients(Page(home))
+    help_emails = mail_recipients(page)
     visible_emails = set(re.findall(r"[\w.+-]+@[\w.-]+\.[a-z]+", article.text()))
-    assert len(source_emails) == 1 and help_emails == visible_emails == source_emails, "support email differs from home"
+    assert help_emails == visible_emails == source_emails == {"support@outlier.host"}, "support email differs from home"
     for link in ("/download/", "/pricing/", "/terms.html", "/privacy.html",
                  "/learn/check-an-ai-app-is-offline-on-mac/", RELEASES,
                  *(f"/how-to/{guide}/" for guide in GUIDES)):
@@ -194,8 +199,13 @@ class HelpPages(unittest.TestCase):
         print(f"help: {check(raw)} visible article words", flush=True)
         self.control(check, raw, raw.replace("</head>", '<meta name="robots" content="noindex"></head>'),
                      "help is noindex", "help noindex")
-        self.control(check, raw, raw.replace("matt@outlier.host", "other@example.com"),
+        self.control(check, raw, raw.replace("support@outlier.host", "other@example.com"),
                      "support email differs", "wrong support email")
+        self.control(check, raw, raw.replace("mailto:support@outlier.host", "mailto:other@example.com", 1),
+                     "support email differs", "wrong recipient behind correct text")
+        self.control(lambda value: check_help(raw, sitemap, value), home,
+                     home.replace("mailto:?", "mailto:other@example.com?", 1),
+                     "support email differs", "unexpected recipient on a share link")
         self.control(check, raw, raw.replace('<h3>How do I activate Pro?</h3>', '<h3 hidden>How do I activate Pro?</h3>'),
                      "FAQ question differs or hidden", "hidden FAQ question")
         self.control(check, raw, raw.replace('    <p>Open Settings &gt; license,', '    <p>Open another menu,'),

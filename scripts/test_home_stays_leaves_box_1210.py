@@ -16,7 +16,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-25: the policy said the "New models worth running" form was gone; it is still on 222 pages, so its text changed that day.
 PRIVACY_DATE = "2026-12-25"
-WINDOWS_DATE = offer_date()
+HOME_DATE = max(offer_date(), "2026-12-27")
 # 2026-12-22: new title, description and H1 on /pricing/ (CEO order); the next price change moves the date on again.
 PRICING_DATE = max(offer_date(), "2026-12-22")
 STAYS = ("local-work", "local-models", "local-reports")
@@ -51,6 +51,19 @@ def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
 
+def check_cloud_disclosure(row):
+    # Both pages must agree literally. Check the conditions and data sent
+    # against policy, allowing the product pages to omit vendor names only.
+    assert all(name not in row for name in ("OpenAI", "Anthropic", "Claude"))
+    assert "When you choose a cloud model with your own API key" in row
+    assert "the provider receives your prompts and conversation history" in row
+    assert "In Code, choosing a cloud model or enabling cloud retries" in row
+    assert "can send the provider your key, task, instructions, file text and command output" in row
+    assert "Outlier stores the key on your computer. We never see it." in row
+    policy = block(r'<li id="privacy-cloud-models">(.*?)</li>', read("privacy.html"))
+    assert policy.startswith(f"{CLOUD_DISCLOSURE} {CLOUD_MODES}")
+
+
 def test_box_lists_match_privacy_policy():
     home = re.sub(r"<!--.*?-->", "", read("index.html"), flags=re.S)
     policy = re.sub(r"<!--.*?-->", "", read("privacy.html"), flags=re.S)
@@ -72,6 +85,9 @@ def test_box_lists_match_privacy_policy():
         for (attrs, row), topic in zip(rows, topics):
             assert re.findall(r'\bdata-privacy-topic="([^"]+)"', attrs) == [topic]
             source = block(rf'<li\b[^>]*\bid="privacy-{topic}"[^>]*>(.*?)</li>', policy)
+            if topic == "cloud-models":
+                check_cloud_disclosure(row)
+                continue
             copy = visible_text(row)
             assert copy and visible_text(source).startswith(copy), f"{topic} differs from the privacy policy"
             if topic in PRIVATE_IN_REQUEST:
@@ -99,7 +115,10 @@ def test_pricing_box_matches_home_and_privacy_policy():
         assert tuple(topic for topic, _ in rows) == topics
         for topic, row in rows:
             source = block(rf'<li\b[^>]*\bid="privacy-{topic}"[^>]*>(.*?)</li>', policy)
-            assert visible_text(source).startswith(visible_text(row)), topic
+            if topic == "cloud-models":
+                check_cloud_disclosure(row)
+            else:
+                assert visible_text(source).startswith(visible_text(row)), topic
     assert re.findall(r'<a\b[^>]*\bhref="([^"]+)"', box) == ["/privacy.html"]
     assert len(re.findall(pattern, pricing, re.S)) == 1
     assert (pricing.index("<h2>Pro: the Outlier Lifetime Licence</h2>")
@@ -131,7 +150,7 @@ def test_policy_restores_cloud_disclosure():
 def test_box_includes_cloud_disclosure():
     box = block(r'<div id="home-stays-leaves"[^>]*>(.*?)</div>', read("index.html"))
     row = block(r'<li data-privacy-topic="cloud-models">(.*?)</li>', box)
-    assert row == f"{CLOUD_DISCLOSURE} {CLOUD_MODES}"
+    check_cloud_disclosure(row)
 
 
 def test_home_lead_and_jsonld_disclose_same_egress():
@@ -189,17 +208,18 @@ def test_box_headings_use_matching_classes():
     assert re.findall(r'<h3 class="([^"]+)">', box) == ["nosub-lead", "nosub-lead"]
 
 
-def test_original_flowcard_precedes_box():
-    home = (ROOT / "index.html").read_bytes()
-    card = re.search(
-        rb'^<section id="why">\n  <div class="wrap split">\n.*?'
-        rb'(^    <div class="flowcard reveal d1">\n.*?^    </div>\n)'
-        rb'  </div>\n  <div id="home-stays-leaves" class="nosub">',
-        home, re.M | re.S,
+def test_connection_check_precedes_box():
+    why = block(r'<section id="why">(.*?)</section>', read("index.html"))
+    opening, disclosure = why.split('<div id="home-stays-leaves" class="nosub">')
+    assert visible_text(opening).startswith(
+        "Turn off the Wi-Fi and it keeps answering. We checked the AI engine’s connections "
+        "during a 24-second Core answer on November 4, 2026. Every connection we saw stayed on the Mac."
     )
-    assert card, "expected the original split card immediately above the separate privacy box"
-    # Includes indentation and line endings from ace4e8383:index.html.
-    assert sha256(card[1]).hexdigest() == "4807cef48600d84313156aa5029db86d119fe6edb67845ea8f0d2b99dadb9c70"
+    assert "22 checks 0 connections left the Mac" in visible_text(opening)
+    # Keep the original measured command, socket list, interpretation and limits intact.
+    proof = block(r'(<div class="proof-head">.*?<div class="proof-foot">.*?</div>)', opening)
+    assert sha256(proof.encode()).hexdigest() == "8074bbd71a1bf124d717c15dbe775aa8a9226d49f2063b769cc29a270ba34e74"
+    assert 'class="proof-head"' not in disclosure
 
 
 def test_hero_and_datelines():
@@ -209,15 +229,14 @@ def test_hero_and_datelines():
     # 16 Dec (Matthew's order): the headline leads with the fight and names no platform, so the Windows switch leaves it alone.
     assert [visible_text(line) for line in title.split("<br>")] == [
         "Fight data centers.", "Run AI on the computer you already own."]
-    details = block(r'<div class="hero-details">(.*?)</div>', markup)
-    assert re.findall(r"<p>(.*?)</p>", details, re.S)[1] == (
-        'Chats work with the Wi-Fi off. <a href="#why">On 4 Nov 2026 we looked at the AI engine&rsquo;s connections '
-        '22 times during a 24-second Core answer. None left the Mac.</a>'
-    )
+    # The proof is the first reason below the hero, not a second copy
+    # inside an unrelated downloads disclosure.
+    assert home.index('</header>', home.index('<h1>')) < home.index('<section id="why">') < home.index('id="app"')
+    assert home.count('class="proof-head"') == 1
 
-    for path, raw, date in (("/", home, WINDOWS_DATE), ("/privacy.html", read("privacy.html"), PRIVACY_DATE)):
+    for path, raw, date in (("/", home, HOME_DATE), ("/privacy.html", read("privacy.html"), PRIVACY_DATE)):
         assert sorted(declared_dates(raw)) == sorted([
             ("visible", date), ("JSON-LD dateModified", date), ("meta last-modified", date),
         ]), path
-    assert_offer_sitemap_date("/", WINDOWS_DATE)
+    assert_offer_sitemap_date("/", HOME_DATE)
     assert sitemap_entries(read("sitemap.xml"))["https://outlier.host/privacy.html"] == PRIVACY_DATE

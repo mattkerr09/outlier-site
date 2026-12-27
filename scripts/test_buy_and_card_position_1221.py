@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buy sits beside Download and the price card comes right after the buttons, as on 2 December 2026.
+"""Buy sits beside Download with the price directly below. The plans follow the examples.
 
 The CEO's order of 21 December, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md: Buy clicks fell from 3.2 to 0.5 per 100
 visitors after Buy dropped to its own row and the price card moved down. Measured in a browser, Buy / price card, from the top:
@@ -12,7 +12,10 @@ visitors after Buy dropped to its own row and the price card moved down. Measure
 from pathlib import Path
 import re
 
-HOME = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+from test_home_hero_fills_its_columns import rule
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 
 
 def hero(page):
@@ -25,10 +28,9 @@ def buy_follows_download(page):
                           hero(page), re.S))
 
 
-def lines_above_card(page):
-    """The text blocks a reader passes between the buttons and the price card."""
-    between = hero(page).split('<div class="cta-row hero-top-cta">', 1)[1].split("data-price-card>", 1)[0].split("</div>", 1)[1]
-    return re.findall(r'<(?:p|div) class="([a-z-]+)', between)
+def lines_after_buy(page):
+    intro = hero(page).split('data-buy="hero"', 1)[1].split("</header>", 1)[0]
+    return re.findall(r'<(?:p|div) class="([a-z-]+)', intro)
 
 
 def buy_shares_the_row(page):
@@ -45,18 +47,29 @@ def test_buy_keeps_the_same_row_on_a_computer():
     assert not buy_shares_the_row(HOME.replace("calc(100% - 17.5rem)", "100%"))
 
 
-def test_only_the_short_lines_sit_above_the_price_card():
-    # 23 Dec 2026 (CEO): the three scores stand beside the card again, as on 28 November, so they come before it here.
-    assert [line for line in lines_above_card(HOME) if not line.startswith("hp")] == [
-        "hero-price", "trust", "phone-link", "win-link", "hero-proof", "future-line", "sub", "nosub"]
+def test_price_stays_with_buy_and_the_comparison_follows_the_examples():
+    # Dec 27: the full comparison moved out of the opening. Both the dated
+    # price and its fallback still belong with Buy, before the answer sheet.
+    assert lines_after_buy(HOME) == ["offer", "hero-price", "platform-limit"]
+    assert hero(HOME).index('data-hero-sale') < hero(HOME).index('class="hero-price"') < hero(HOME).index('id="chat"')
+    assert HOME.count("data-price-card") == 1
+    assert (HOME.index('id="coding"') < HOME.index('id="pricing"') < HOME.index("data-price-card")
+            < HOME.index('id="models"'))
     moved = HOME.replace('<p class="hero-price">', '<div class="hero-details"></div><p class="hero-price">', 1)
-    assert lines_above_card(moved) != lines_above_card(HOME)
+    assert lines_after_buy(moved) != lines_after_buy(HOME)
 
 
-def test_a_phone_shows_the_card_before_the_details():
-    phone = re.search(r"@media \(max-width:560px\)\{((?:[^{}]|\{[^{}]*\})*)\}", HOME)[1]
-    assert ".hero .wrap > .nosub{order:2;}" in phone and ".hero .wrap > *{order:3;}" in phone
-    assert ".hero .wrap > .hero-more{order:3;" in HOME
+def test_a_phone_stacks_the_answer_after_buy_and_free_before_pro():
+    # The old phone order rules put a card ahead of the setup steps. Setup
+    # now opens on request and the two grids use their reading order.
+    css = (ROOT / "css/outlier-home.css").read_text(encoding="utf-8")
+    base, narrow = css.split("@media (max-width: 600px)", 1)
+    phone = narrow.split("@media", 1)[0]
+    assert "grid-template-columns:minmax(0,1fr)" in rule(base, ".hero .wrap")
+    assert "grid-template-columns:minmax(0,1fr)" in rule(phone, ".price-card")
+    assert hero(HOME).index('data-buy="hero"') < hero(HOME).index('id="chat"') < hero(HOME).index('popover id="setup"')
+    plans = HOME.split("data-price-card>", 1)[1].split("</section>", 1)[0]
+    assert re.findall(r"<h3>(.*?)</h3>", plans) == ["Free", "Pro"]
 
 
 def test_every_moved_line_is_still_on_the_page():

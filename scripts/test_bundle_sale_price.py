@@ -138,6 +138,11 @@ class BundleSalePrice(unittest.TestCase):
             home, = [i for i, link in enumerate(expected_links) if "Back to outlier.host" in link.decode("utf-8")]
             expected_links[home:home] = [b'<a href="mailto:matt@outlier.host">matt@outlier.host</a>', b'<a href="/help/">help page</a>']
         if page == "pricing/index.html":
+            # CEO GO for the new home page, 2026-12-27: refunds are asked for at support@outlier.host (an outside mail arrived there on 2026-12-08).
+            refund, = [i for i, link in enumerate(expected_links) if b"subject=Refund%20request" in link]
+            expected_links[refund] = b'<a href="mailto:support@outlier.host?subject=Refund%20request">support@outlier.host</a>'
+            paid = " ".join(re.sub(r"<[^>]+>", "", (ROOT / page).read_text(encoding="utf-8")).split())
+            self.assertIn("Refund window: 30 days, no questions asked. To get a refund, email support@outlier.host.", paid)
             terms, = [i for i, link in enumerate(expected_links) if b'href="/terms.html"' in link]
             expected_links.insert(terms + 1, b'<a href="/privacy.html">Read the privacy policy</a>')
             # CEO, 2026-12-22: the pricing footer's one company link is the partner programme.
