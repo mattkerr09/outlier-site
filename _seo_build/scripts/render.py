@@ -221,7 +221,7 @@ META_DESCRIPTION = {
         "A 397B-parameter MoE too big for unified memory is paged from disk. The router picks experts per token; the "
         "engine keeps top-K in RAM and reads the rest.",
     "run/run-vision-on-m3-max-macbook-pro":
-        "Outlier Vision 3.8 (27B dense, 15.5 GB) on MacBook Pro M3 Max (36, 48, 64, 96 or 128 GB, 300-400 GB/s): "
+        "Outlier Vision 3.8 (27B dense, 16.05 GB) on MacBook Pro M3 Max (36, 48, 64, 96 or 128 GB, 300-400 GB/s): "
         "estimated speed, RAM headroom, install steps.",
     # 2026-11-04: these two read the price and the OS floor from the same two sources as the rest of this file.
     "how-to/set-up-the-companion-window":
@@ -1350,7 +1350,7 @@ def build_howto_pages() -> list[dict]:
             "FastAPI sidecar; that is the entire chat path.</p>",
         "free-up-disk-space-for-large-models":
             "<h2>How big is each Outlier tier on disk?</h2>"
-            "<p>Nano 2.37 GB, Lite 5.04 GB, Quick 15.61 GB, Core 15.13 GB, Vision 3.8 15.5 GB, "
+            "<p>Nano 2.37 GB, Lite 5.04 GB, Quick 15.61 GB, Core 15.13 GB, Vision 3.8 16.05 GB, "
             "Plus 224 GB. Plus alone is about 44% of a 512 GB drive (224 \u00f7 512) before the OS is accounted for; the v1.9 streaming "
             "engine improvements only reduce the working RAM requirement, not the disk requirement.</p>",
         "write-unit-tests-with-local-ai":
@@ -1453,11 +1453,11 @@ def build_howto_pages() -> list[dict]:
         # accurate history but reads stale (458 builds old) on a v1.11.469 launch site.
         _ = v181_blurbs  # retained for reference; intentionally not emitted
         related_tier_lines = {
-            "install-outlier-on-mac": "After install, the model picker shows six tiers in display order: Nano (2.37 GB), Lite (5.04 GB), Quick (15.61 GB), Core (15.13 GB), Vision 3.8 (15.5 GB), and Plus (224 GB). Tiers above the Mac&rsquo;s unified-memory headroom appear greyed out.",
+            "install-outlier-on-mac": "After install, the model picker shows six tiers in display order: Nano (2.37 GB), Lite (5.04 GB), Quick (15.61 GB), Core (15.13 GB), Vision 3.8 (16.05 GB), and Plus (224 GB). Tiers above the Mac&rsquo;s unified-memory headroom appear greyed out.",
             "download-a-model-tier": "The Plus tier is the outlier on size: 224 GB versus the next-largest Quick at 15.61 GB. Most users start with Nano or Lite, then graduate to Core once they have a use case that exercises the heavier weights.",
             "run-a-local-coding-assistant-on-mac": "Code mode pairs naturally with the project chip. A typical session opens a single file, asks for a refactor or test scaffold, then iterates inline; the chat history persists across mode switches.",
             "keep-prompts-private-on-mac": "If your threat model excludes even outbound HTTPS, disable the auto-updater (Settings &gt; General &gt; Updates) and leave the 🌐 web switch off. Once both are off, the chat path touches only loopback (on Pro the app still re-checks its licence key once a day), and an agent command that downloads from the internet asks you first.",
-            "free-up-disk-space-for-large-models": "A clean Outlier install with Nano + Lite costs about 8 GB. Adding Core lifts that to 23 GB, Vision 3.8 adds 15.5 GB, Quick adds 16 GB, Plus alone adds 224 GB. Quick numbers in the model picker.",
+            "free-up-disk-space-for-large-models": "A clean Outlier install with Nano + Lite costs about 8 GB. Adding Core lifts that to 23 GB, Vision 3.8 adds 16.05 GB, Quick adds 16 GB, Plus alone adds 224 GB. Quick numbers in the model picker.",
             "write-unit-tests-with-local-ai": "Lite is good enough for most pytest scaffolds; Core is the upgrade for tricky fixtures or property-based tests. Quick is not the tier for agent-driven test work: it produced no patch in any of 50 blind SWE-bench Verified tries.",
             "review-a-pull-request-locally": "For a 500-line diff, Core&rsquo;s context window holds the diff plus surrounding source. For longer diffs, paste the diff alone and reference the surrounding files by name; Outlier loads them via the project chip if needed.",
             "draft-shell-scripts-with-the-nano-tier": "Nano&rsquo;s context (8K on Free, 32K on Pro) is enough for shell-script generation. The 6 GB unified-memory minimum means even an entry-level M1 Air handles this; the M4 Air is comfortable headroom.",
@@ -1555,7 +1555,7 @@ def build_learn_pages() -> list[dict]:
             "OUTLIER_MMAP_EXPERTS=0, lazy_load=True</code>; this is what ships.</p>",
         "what-is-unified-memory":
             "<h2>What does this mean for the heaviest tiers?</h2>"
-            "<p>For dense tiers up to Vision 3.8 (a 15.5 GB download), the bottleneck is unified-memory "
+            "<p>For dense tiers up to Vision 3.8 (a 16.05 GB download), the bottleneck is unified-memory "
             f"bandwidth and tok/s scales accordingly. Nano at 2.4 GB on disk runs at {toks('nano')} tok/s on "
             f"the M1 Ultra (800 GB/s); Core at 15 GB runs at {toks('compact')} tok/s on the same machine. So "
             f"Nano decodes {float(toks('nano')) / float(toks('compact')):.2f} times faster while its weights are 6.25 times smaller (15 / 2.4): "

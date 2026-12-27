@@ -30,7 +30,7 @@ for h2 in ["What your Mac needs", "Pick a model for your RAM", "Step by step, wi
     check(f"<h2>{h2}</h2>" in PAGE, f"section removed: {h2}")
 # 2026-12-22: 223.86 GB from tier_pins.py; 209 was GiB labelled GB.
 # Quick needs 15.61 GB plus 1.5 GB free, so it cannot load on a 16 GB or 18 GB Mac.
-for row in ["Nano (4B)</td><td>2.37&nbsp;GB</td><td><strong>6&nbsp;GB</strong>", "Lite (9B)</td><td>5.04&nbsp;GB</td><td>12&nbsp;GB", "Quick (26B, 4B active)</td><td>15.61&nbsp;GB</td><td>24&nbsp;GB", "Core (27B)</td><td>15.13&nbsp;GB</td><td>24&nbsp;GB", "Vision 3.8 (27B, reads images)</td><td>15.5&nbsp;GB</td><td>24&nbsp;GB", "Plus (397B)</td><td>224&nbsp;GB</td><td>64&nbsp;GB"]:
+for row in ["Nano (4B)</td><td>2.37&nbsp;GB</td><td><strong>6&nbsp;GB</strong>", "Lite (9B)</td><td>5.04&nbsp;GB</td><td>12&nbsp;GB", "Quick (26B, 4B active)</td><td>15.61&nbsp;GB</td><td>24&nbsp;GB", "Core (27B)</td><td>15.13&nbsp;GB</td><td>24&nbsp;GB", "Vision 3.8 (27B, reads images)</td><td>16.05&nbsp;GB</td><td>24&nbsp;GB", "Plus (397B)</td><td>224&nbsp;GB</td><td>64&nbsp;GB"]:
     check(row in PAGE, f"tier row changed: {row[:20]}")
 check("<strong>Which Mac runs what.</strong>" in PAGE, "Mac-by-RAM list missing")
 for gb in ["8 GB:", "16 GB:", "24 GB to 48 GB:", "64 GB or more:"]:
