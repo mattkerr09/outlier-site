@@ -140,7 +140,7 @@ def test_local_assets_and_original_loads_only():
     assert [s["src"].split("?")[0] for s in scripts] == [
         "/js/offer-price.js", "/js/tap-safety.js",
         "https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js",
-        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/sale-bar.js", "/js/year-sale.js",
+        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/sale-bar.js", "/js/year-sale.js", "/js/scene.js",
         "https://kerr-lead-agent.kerrco.workers.dev/embed.js",
     ]
     assert scripts[4]["data-app"] == "outlier"
@@ -160,7 +160,7 @@ def test_local_assets_and_original_loads_only():
     styles = CSS + "".join(s.text(False) for s in HOME.find("style")) + "".join(n.attrs["style"] for n in tagged("style"))
     assert "@import" not in styles
     assert set(re.findall(r"""url\(['"]?([^'")]+)""", styles)) == {
-        "/fonts/home-hanken-grotesk.woff2", "/fonts/home-ibm-plex-mono.woff2",
+        "/brand/grain.svg", "/fonts/home-hanken-grotesk.woff2", "/fonts/home-ibm-plex-mono.woff2",
         "/fonts/instrument-serif-italic-latin.woff2"}
     js = "\n".join(s.children[0] for s in HOME.find("script") if "src" not in s.attrs and "type" not in s.attrs)
     assert re.findall(r"""\.src\s*=\s*['"]([^'"]+)""", js) == [re.search(r"/js/mac-only\.js\?v=\w+", HTML)[0]]
@@ -471,7 +471,9 @@ def test_short_page_with_no_sale_strip():
     assert len(faq.find("details")) == 6
     count = len(first_read(HOME).split())
     assert 0 < count <= 1100, count
-    assert "gradient(" not in CSS and "backdrop-filter" not in CSS
+    # The flat look was dropped on 27 December: the page has light, layers and one switch that works.
+    assert "prefers-reduced-motion: reduce" in CSS and ".plate" in CSS
+    assert 'class="wifi"' in (ROOT / "index.html").read_text()
     assert "html.outlier.kc-sale-space body { padding-top: 0 }" in HTML
     assert "html.outlier body > .kc-sale { display: none !important }" in HTML
     assert "About Outlier and the downloads" not in HOME.text()

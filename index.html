@@ -69,7 +69,7 @@
   <meta name="twitter:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 27% off, only $28.47 once until January 31.">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/home-hanken-grotesk.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/outlier-home.css?v=382bd732">
+  <link rel="stylesheet" href="/css/outlier-home.css?v=ea80ce73">
   <script>
     // Choose before layout. A missing or unfamiliar platform leaves both explicit choices intact.
     (() => {
@@ -323,7 +323,13 @@
         <p class="platform-limit" data-not-mac><a href="#windows">Windows: Nano and Lite only</a>, even with Pro.</p>
       </div>
     </header>
-    <div class="samples" id="demos">
+    <div class="samples" id="demos" data-wifi="on">
+      <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="stack" aria-hidden="true">
+        <div class="plate base"><b></b><u></u></div>
+        <div class="plate model"><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
+        <div class="plate files"><em></em><em></em><em></em><em></em></div>
+      </div>
       <figure class="sample nano" id="chat">
         <blockquote class="question" id="free">Suggest a name for a coffee shop. Just the name.</blockquote>
         <div class="answer">
@@ -347,6 +353,10 @@
           <span><strong>Outlier Nano</strong> on an M1 Ultra Mac · Web search off</span>
         </figcaption>
       </figure>
+      <p class="tag tag-files" aria-hidden="true"><b>Your files</b> read here</p>
+      <p class="tag tag-model" aria-hidden="true"><b>The model</b> runs here</p>
+      <p class="tag tag-base" aria-hidden="true"><b>Your computer</b> no data center</p>
+      <button type="button" class="wifi" aria-pressed="true"><span class="switch" aria-hidden="true"></span><span class="wifi-say">Wi-Fi on. Try turning it off.</span></button>
     </div>
   </div>
   <aside popover id="setup" aria-label="Installation">
@@ -369,6 +379,15 @@
     </div>
   </aside>
 </section>
+
+<div class="spectrum" aria-hidden="true"></div>
+<div class="facts-strip">
+  <ul class="page">
+    <li><strong>6 models</strong> on a Mac, 2 on Windows</li>
+    <li><strong>Wi-Fi off</strong> and it still answers</li>
+    <li><strong>1 payment</strong> and no subscription</li>
+  </ul>
+</div>
 
 <section id="why">
   <div class="page">
@@ -695,7 +714,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
 
   <footer class="page">
     <nav class="links" aria-label="Resources">
-      <a class="brand" href="#top"><img src="/shots/home-outlier.png" alt="" width="30" height="30">Outlier</a>
+      <a class="brand" href="#top"><img src="/brand/outlier-mark.svg" alt="" width="34" height="34">Outlier</a>
       <a href="/download/">Download</a>
       <a href="/pricing/" aria-label="Pricing, in the footer">Pricing</a>
       <a href="/vs/" aria-label="Compare, in the footer">Compare</a>
@@ -850,6 +869,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
 </script>
 <!-- Assistant. Served from the worker so every site shares one widget and one
      factbase; nothing to keep in sync here. -->
+<script src="/js/scene.js?v=a137a2cd" defer></script>
 <script src="https://kerr-lead-agent.kerrco.workers.dev/embed.js" defer></script>
 
 <!-- Windows downloads are available at /download/. -->
