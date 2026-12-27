@@ -16,7 +16,7 @@ def rule(css, selector):
 
 def test_home_hero_fills_its_columns():
     page = home()
-    assert '<link rel="stylesheet" href="/css/outlier-home.css">' in page
+    assert re.search(r'<link rel="stylesheet" href="/css/outlier-home\.css\?v=[0-9a-f]{8}">', page)
     css = (ROOT / "css/outlier-home.css").read_text()
     # The sheet now sits beside the headline. It used to sit below both
     # intro columns and the cropped screenshot could omit the function.
