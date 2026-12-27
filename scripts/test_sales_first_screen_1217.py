@@ -34,16 +34,28 @@ def has_title(page):
             and title == "Outlier: The anti-data-center AI. Runs on your own computer" and len(title) <= 60)
 
 
+def visible(part):
+    """The words a person sees without opening anything: no popover, no fold-out, nothing hidden, no script."""
+    for tag, attrs in (("aside", r"[^>]*\bpopover\b[^>]*"), ("div", r"[^>]*\bpopover\b[^>]*"), ("p", r"[^>]*\bhidden\b[^>]*"),
+                       ("details", r"(?![^>]*\bopen\b)[^>]*"), ("noscript", "[^>]*"), ("script", "[^>]*"), ("style", "[^>]*")):
+        part = re.sub(rf"<{tag}\b{attrs}>.*?</{tag}>", " ", part, flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", "", re.sub(r"<!--.*?-->", " ", part, flags=re.S)).split())
+
+
+def pricing(page):
+    start = page.index('<section class="tier" id="pricing"')
+    return page[start:page.index("</section>", start)]
+
+
+# 27 Dec (Astra, CEO): both used to pass on words inside the closed Installation box, which nobody sees on the first screen.
 def has_after_pay(page):
-    h = hero(page)
-    return bool(re.search(r'<li class="hero-after">[^<]*Dodo Payments emails you a license key[^<]*Settings, then License[^<]*</li>', h)
-                and h.index("hero-after") > h.index("hero-top-cta"))
+    words = visible(pricing(page))
+    return "Dodo Payments emails your key. Paste it into Outlier under Settings, then License." in words
 
 
 def has_who(page):
-    h = hero(page)
-    return bool(re.search(r'<p class="hero-who">[^<]*Mac or Windows PC[^<]*</p>', h)
-                and h.index("hero-top-cta") < h.index('class="hero-who"') < h.index('class="hero-maker"'))
+    words = visible(hero(page))
+    return "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment." in words
 
 
 def has_shot(page):
@@ -85,8 +97,11 @@ def test_title_leads_with_the_data_center_angle_everywhere():
 
 def test_first_screen_says_who_and_what_happens_after_paying():
     assert has_who(HOME) and has_after_pay(HOME)
-    assert not has_who(HOME.replace('<p class="hero-who">', '<p class="x">'))
-    assert not has_after_pay(HOME.replace("Settings, then License", "Settings"))
+    assert not has_who(HOME.replace('<p class="lead">', '<p class="lead" hidden>'))
+    assert not has_after_pay(HOME.replace("Paste it into Outlier under Settings, then License.", ""))
+    boxed = HOME.replace('<p class="note">Prices in USD', '<aside popover id="x"><p class="note">Prices in USD').replace("then License.</p>", "then License.</p></aside>")
+    assert boxed != HOME and not has_after_pay(boxed)       # the same words in a closed box don't count
+    assert "Dodo Payments emails you a license key" in hero() and "Dodo Payments emails you a license key" not in visible(hero())
 
 
 def test_real_examples_follow_the_headline_and_are_honestly_captioned():
@@ -115,6 +130,10 @@ def test_windows_lines_follow_the_windows_switch():
     off = windows_switch.render(HOME, "index.html", None)
     assert re.search(r"<title>(.*?)</title>", off)[1] == re.search(r"<title>(.*?)</title>", HOME)[1]    # the title is the same switched off
     off_hero = hero(off)
+    assert "Free on Mac. Pro is one payment." in visible(off_hero) and "Free on Mac and Windows" not in visible(off_hero)
+    for page in (HOME, off):
+        assert len(re.findall(r'\bid="windows"', page)) == 1
+    assert re.search(r'<div id="windows" data-win-notify', off) and '<details id="windows">' in HOME
     assert "Windows" not in re.search(r'<p class="hero-who">(.*?)</p>', off_hero)[1]
     assert "Windows" not in re.search(r"<summary>Who is it for\?</summary>\s*<div class=\"body\">(.*?)</div>", off, re.S)[1]
     assert "Windows" not in faq_jsonld(off)["Who is it for?"]

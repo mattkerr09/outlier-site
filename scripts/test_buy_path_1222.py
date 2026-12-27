@@ -18,7 +18,8 @@ def test_the_windows_line_stands_at_buy_and_goes_away_with_the_windows_switch():
     # Dec 27: on the new home page the line stands in the price block, right above its Buy button, so it is read before the press.
     assert re.search(r'data-lt-price>(?:(?!data-buy=).)*<p class="hero-fund" data-win-pro hidden>(?:(?!<a ).)*<a class="button" data-buy="lifetime"', HOME, re.S)
     line = re.search(r"data-win-pro hidden>([^<]*)<", HOME)[1]
-    assert line == "On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac."
+    # 27 Dec (Merge Desk, CEO): a Windows buyer reads which models run there right at this Buy, not only further down.
+    assert line == "On Windows, Pro runs Nano and Lite only and adds web search, projects and memory across chats. The bigger models need a Mac."
     url = windows_switch.live_installer_url(ROOT / windows_switch.RECORD)
     off = windows_switch.render(HOME, "index.html", None)
     assert "data-win-pro" not in off and windows_switch.render(off, "index.html", url) == HOME

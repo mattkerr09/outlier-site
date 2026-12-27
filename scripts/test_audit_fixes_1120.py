@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 import typed_url_pages
-from founding_offer_strip import strip_home, swap_text
+from founding_offer_strip import swap_text
 from sitemap_test_helpers import assert_sitemap_lastmod, fixture_commit
 from test_help_pages_1120 import write_generator_fixture
 from test_home_says_the_price_early import check_no_home_sale_copy, check_no_sale_copy
@@ -25,8 +25,6 @@ CORRECTION = ('Outlier has one price, paid once: <strong>$39 once</strong>; '
               'the Black Friday sale lowers it through December 2.')
 PRICE_QUESTION = "What happens after December 2?"
 PRICE_ANSWER = "The Black Friday sale ends. From December 3, Outlier is $39 once and the bundle is $79 once. Nano and Lite stay free."
-HOME_PRICE_COMMENT = "the current $39 regular price and $16.99 sale price"
-HOME_BNPL_COMMENT = "$39 and $16.99 are under Dodo's $50.01"
 RECEIPT_FALLBACK = "if (_o && _o.offer === 'founding' && (Date.now() - (_o.t || 0)) < 864e5) _value = 16.99;"
 # 2026-12-22 (CEO): the licence activates on a Mac or a Windows PC, so the terms say "3 Macs or PCs".
 # 2026-12-22: terms.html names Windows PCs and support@ (CEO order of the same day), so its change note grew by one entry.
@@ -167,13 +165,10 @@ def check_thanks(raw):
 
 def check_home(raw):
     assert "reaches Matthew directly" in raw and "reaches Matt directly" not in raw, "maker name is stale"
-    if typed_url_pages.is_sale("index.html", raw):
-        assert HOME_PRICE_COMMENT in raw, "instalment comment is stale"
-        assert HOME_BNPL_COMMENT in raw, "BNPL comment is stale"
-    else:
+    if not typed_url_pages.is_sale("index.html", raw):
         check_no_home_sale_copy(raw)
-        assert strip_home(f"and {HOME_PRICE_COMMENT} are under both floors") in raw, "instalment comment is stale"
-        assert strip_home(f"// 2026-11-19: {HOME_BNPL_COMMENT} instalment floor") in raw, "BNPL comment is stale"
+    # 27 Dec (Astra, CEO): the payment provider's limits and our notes on instalment copy are ours, not a visitor's.
+    assert not re.search(r"instal?lment|Klarna|Afterpay|\$50\.01|BNPL", raw, re.I), "internal payment notes are in the page"
     comments = " ".join(re.findall(r'/\*.*?\*/|//[^\n]*', raw, re.S))
     assert not re.search(r'\$49(?![\d.])', comments), "comment still says $49"
 
@@ -250,8 +245,8 @@ class AuditFixes(unittest.TestCase):
     def test_5_home_name_and_comments(self):
         raw = read("index.html")
         self.control(check_home, raw, raw.replace("reaches Matthew directly", "reaches Matt directly"), "Matt directly")
-        comment = "the current $39 regular price" if typed_url_pages.is_sale("index.html", raw) else "the current $39 price"
-        self.control(check_home, raw, raw.replace(comment, comment.replace("$39", "$49")), "stale price comment")
+        self.control(check_home, raw, raw.replace("<script>", "<script> // it was $49 once\n", 1), "stale price comment")
+        self.control(check_home, raw, raw.replace("</body>", "<!-- under Dodo's $50.01 floor --></body>"), "internal payment note")
 
     def test_unrelated_copy_is_allowed(self):
         for check, rel in ((check_pricing, "pricing/index.html"),

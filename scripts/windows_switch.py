@@ -34,7 +34,7 @@ MAC_LINK_HELPER = """<script>
 
 HERO_FUND = '        <p class="hero-fund">Every purchase funds the next update. Our goal: frontier-level AI on your own computer.</p>\n'
 # CEO, 2026-12-22: a Windows visitor reads what Pro adds there right under Buy. Each feature works on Windows in the app's code.
-HERO_WINDOWS_PRO = """        <p class="hero-fund" data-win-pro hidden>On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac.</p>
+HERO_WINDOWS_PRO = """        <p class="hero-fund" data-win-pro hidden>On Windows, Pro runs Nano and Lite only and adds web search, projects and memory across chats. The bigger models need a Mac.</p>
         <script>if(/Windows/.test(navigator.userAgent))document.querySelector("[data-win-pro]").hidden=false;</script>
 """
 # CEO, 2026-12-22: what runs on Windows is a plain fact beside the Windows download, and a Mac visitor does not see it. The class
@@ -91,6 +91,9 @@ EDITS = {
         ('"processorRequirements": "Apple Silicon (M1 or later)"',
          '"processorRequirements": "Mac: Apple Silicon (M1 or later). Windows: 64-bit x86 with AVX2."'),
         (HERO_FUND, HERO_WINDOWS_PRO + HERO_FUND),
+        ("Free on Mac. Pro is one payment.", "Free on Mac and Windows. Pro is one payment."),
+        # Switched off, the waiting list below has this id, and the menu's Windows link has to land on it.
+        ('<details id="windows-models">', '<details id="windows">'),
         (HOME_WAITLIST_NOTE,
          '      ' + MAC_VISITOR + '\n      <p class="win-link"><a href="/download/">See downloads for Mac and Windows</a>. ' + HERO_WINDOWS_RUNS + '</p>'),
         (HOME_WAITLIST, "<!-- Windows downloads are available at /download/. -->"),
