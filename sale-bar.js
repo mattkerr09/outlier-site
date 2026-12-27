@@ -73,7 +73,14 @@
 
   function offer(now, app) { return offerText(state(now, app)); }
 
-  function css(el, styles) { for (var k in styles) { el.style[k] = styles[k]; } return el; }
+  function css(el, styles) {
+    for (var k in styles) { if (el.style[k] !== styles[k]) { el.style[k] = styles[k]; } }
+    return el;
+  }
+
+  function setText(el, text) {
+    if (el.textContent !== text) { el.textContent = text; }
+  }
 
   function mount(win) {
     var doc = win.document;
@@ -91,11 +98,11 @@
     function render() {
       var now = Date.now();
       var st = state(now, app);
-      var text = offerText(st);
+      var text = st ? ", " + offerText(st) : "";
       var offers = doc.querySelectorAll("[data-sale-offer]");
       for (var i = 0; i < offers.length; i++) {
-        offers[i].textContent = text ? ", " + text : "";
-        offers[i].hidden = !text;
+        setText(offers[i], text);
+        if (offers[i].hidden !== !text) { offers[i].hidden = !text; }
       }
       if (bar) { bar.parentNode && bar.parentNode.removeChild(bar); bar = null; }
       ownBars(!st);
@@ -131,7 +138,7 @@
       copy.textContent = "Copy";
       copy.setAttribute("aria-label", "Copy code " + st.code);
       copy.addEventListener("click", function () {
-        var done = function () { copy.textContent = "Copied"; };
+        var done = function () { setText(copy, "Copied"); };
         try { win.navigator.clipboard.writeText(st.code).then(done, done); } catch (e) { done(); }
       });
       var tail = doc.createElement("span");
@@ -163,7 +170,7 @@
       var shown = bar && bar.getAttribute("aria-label");
       if (!st || !bar || shown !== st.name || shownSoon !== st.soon) { render(); return; }
       var left = bar.querySelector(".kc-sale-left");
-      if (left) { left.textContent = st.left; }
+      if (left) { setText(left, st.left); }
     }
 
     if (!app || !APPS[app]) { return; }

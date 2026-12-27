@@ -6,11 +6,16 @@
   let press, preview, dismissed;
   const show = () => d.outlierShowSale() && dismissed !== d.outlierSaleCode();
 
+  function reserveSaleSpace(visible) {
+    const classes = d.documentElement.classList;
+    if (classes.contains('kc-sale-space') !== visible) classes.toggle('kc-sale-space', visible);
+  }
+
   // Use the same generated offer as the page while waiting for the full
   // countdown and Copy controls. Never leave two banners on screen.
   d.outlierSale = hero => {
     const visible = show();
-    if (!press) d.documentElement.classList.toggle('kc-sale-space', visible);
+    if (!press) reserveSaleSpace(visible);
     if (!hero || !visible || d.querySelector('body > .kc-sale:not(.kc-sale-preview)')) {
       preview?.remove();
       preview = null;
@@ -28,7 +33,9 @@
       preview.append(d.createElement('span'), close);
       d.body.prepend(preview);
     }
-    preview.firstChild.textContent = 'Outlier' + hero;
+    const label = preview.firstChild;
+    const text = 'Outlier' + hero;
+    if (label.textContent !== text) label.textContent = text;
   };
   d.addEventListener('click', e => {
     if (!e.target.closest?.('.kc-sale [aria-label="Hide the sale bar"]')) return;
@@ -74,7 +81,7 @@
     press.observer?.disconnect();
     for (const restore of press.restore) restore();
     press = null;
-    d.documentElement.classList.toggle('kc-sale-space', show());
+    reserveSaleSpace(show());
   }
 
   function start(e) {
