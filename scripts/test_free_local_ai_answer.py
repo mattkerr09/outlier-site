@@ -65,6 +65,10 @@ def release_neutral(raw):
     raw = raw.replace('href="https://kerrandcompanyholdings.com/" rel="nofollow noopener"',
                       'href="https://kerrandcompanyholdings.com/"')
     raw = RELEASE_ASSET.sub(r"\1VERSION\2VERSION\3", raw)
+    # The pins were taken when the installer was 277 MB. Only the size this release really has reads as that one;
+    # any other figure still breaks the pin (1.11.1040 is 278 MB; with 277 put back both pins match byte for byte).
+    size = json.loads((ROOT / "seo/_data/release.json").read_text(encoding="utf-8"))["dmg_mb"]
+    raw = raw.replace(f"{size} MB", "277 MB")
     return MAC_ONLY_STAMP.sub(r"\g<1>20261123", raw)
 
 

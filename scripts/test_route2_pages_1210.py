@@ -41,6 +41,7 @@ PAGES = {
 }
 IMAC = "how-to/check-an-imac-for-local-ai"
 BUDGET = "learn/how-much-to-download-for-your-first-local-ai-chat"
+CHANGED = {BUDGET: "2026-12-27"}  # it states the installer's size: 1.11.1040 is 278 MB, not 277, so its text changed that day
 RAM = "how-to/how-much-ram-for-local-ai"
 FOOTER_LINE = "Cloud models and online tools send requests when you use them."
 FAQ_HEADING = "<h2>Frequently asked questions</h2>"
@@ -100,7 +101,8 @@ def sitemap_entries(raw):
 def check_discovery(raw, slug, entries, hub, hosts):
     url = f"/{slug}/"
     dates = DATE_LINE.search(raw)
-    assert dates and dates.groups() == (DATE, DATE), "missing or incorrect visible update date"
+    changed = CHANGED.get(slug, DATE)
+    assert dates and dates.groups() == (changed, changed), "missing or incorrect visible update date"
     assert f"published {DATE}" in raw, "byline must show the first live date"
     assert HOST + url in entries, "new page missing from sitemap"
     assert entries[HOST + url] == dates[2], "sitemap lastmod must match visible date"
@@ -145,8 +147,8 @@ def check_page(raw, slug):
     assert desc == meta(raw, "property", "og:description") == meta(raw, "name", "twitter:description") == article["description"],         "descriptions must agree"
     crumbs = schema(raw, "BreadcrumbList")
     for item in (article, crumbs):
-        assert item.get("datePublished") == item.get("dateModified") == DATE, "schema dates must match the visible date"
-    assert meta(raw, "name", "last-modified") == DATE, "meta date must match the visible date"
+        assert (item.get("datePublished"), item.get("dateModified")) == (DATE, CHANGED.get(slug, DATE)), "schema dates must match the visible date"
+    assert meta(raw, "name", "last-modified") == CHANGED.get(slug, DATE), "meta date must match the visible date"
     assert article["author"]["name"] == "Matthew Kerr", "wrong author"
     url = f"{HOST}/{slug}/"
     assert article["mainEntityOfPage"]["@id"] == crumbs["itemListElement"][-1]["item"] == url, "wrong schema URL"
