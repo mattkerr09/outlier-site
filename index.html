@@ -69,7 +69,7 @@
   <meta name="twitter:description" content="AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is 27% off, only $28.47 once until January 31.">
   <meta name="twitter:image" content="https://outlier.host/og-card.png">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/home-hanken-grotesk.woff2" crossorigin>
-  <link rel="stylesheet" href="/css/outlier-home.css">
+  <link rel="stylesheet" href="/css/outlier-home.css?v=382bd732">
   <script>
     // Choose before layout. A missing or unfamiliar platform leaves both explicit choices intact.
     (() => {
@@ -271,8 +271,8 @@
 
 
 <body id="top">
-<div class="year-sale" id="year-sale"><a href="#pricing"><b>New Year sale:</b> <span>27% off, only $28.47 until January 31. Then $39.</span> <i></i></a></div>
-<script src="/js/year-sale.js?v=9ce4bcbb"></script>
+<div class="year-sale" id="year-sale" hidden></div>
+<script src="/js/year-sale.js?v=8ca39068"></script>
   <header class="masthead">
     <div class="page">
     <a class="brand" href="#top"><img src="/brand/outlier-mark-white.svg" width="38" height="38" alt="">Outlier</a>
@@ -734,6 +734,11 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
         <a href="/data/outlier-tier-benchmarks-2026-08/">Test scores</a>
         <a href="/data/v11-streaming-engine-benchmarks/">How Plus uses the SSD</a>
         <a href="/vs/ollama-vs-lm-studio/">Ollama vs LM Studio</a>
+        <a href="/data/mac-ram-to-model-size/">Which model fits your Mac’s memory</a>
+        <a href="/data/outlier-vs-claude-54-prompt-benchmark/">54 prompts, Outlier and Claude</a>
+        <a href="/vs/m1-vs-m4-for-local-ai/">M1 or M4 for local AI</a>
+        <a href="/vs/mac-mini-vs-mac-studio-local-ai/">Mac mini or Mac Studio for local AI</a>
+        <a href="/vs/mac-vs-pc-for-local-ai/">Mac or PC for local AI</a>
         <a href="/best/free-local-ai-mac/">Free local AI for Mac</a>
         <a href="/how-to/use-ai-offline-mac/">Use AI offline on your Mac</a>
         <a href="/vs/best-chatgpt-alternative-mac-offline/">An offline ChatGPT alternative</a>
@@ -778,11 +783,12 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
 
     for (const choice of document.querySelectorAll('.installer.win')) {
       const mac = choice.parentElement.querySelector('a[href*=".dmg"]');
+      const atTop = choice.parentElement.classList.contains('hero-top-cta');
       pointAtWindows(choice, mac.href);
       if (device === 'windows') {
-        if (mac.classList.contains('hero-download') && !mac.closest('.hero-top-cta')) choice.classList.add('hero-download');
+        if (mac.classList.contains('hero-download') && !atTop) choice.classList.add('hero-download');
         // The first screen offers both computers, each by its name. Everywhere else a PC sees only its own file.
-        if (!mac.closest('.hero-top-cta')) mac.remove();
+        if (!atTop) mac.remove();
       }
     }
 

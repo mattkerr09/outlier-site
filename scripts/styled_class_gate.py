@@ -35,7 +35,7 @@ from pathlib import Path
 MIN_PAGES = 50
 CLASS_ATTR = re.compile(r'class="([^"]+)"')
 STYLE_BLOCK = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
-CSS_LINK = re.compile(r'<link[^>]+href="([^"]+\.css)"')
+CSS_LINK = re.compile(r'<link[^>]+href="([^"?]+\.css)(?:\?v=\w+)?"')
 SELECTOR = re.compile(r"\.([A-Za-z_][\w-]*)")
 
 

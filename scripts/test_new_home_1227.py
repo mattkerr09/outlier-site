@@ -1,6 +1,7 @@
 """December 27 home. Run offline, including the actual offer and click handlers."""
 from collections import Counter
 from pathlib import Path
+import hashlib
 import re
 from urllib.parse import parse_qs, urlsplit
 
@@ -131,13 +132,15 @@ def test_heat_pump_screenshot_has_a_plain_link_fallback():
 
 def test_local_assets_and_original_loads_only():
     assert one("link", "rel", "preload").attrs["href"] == "/fonts/home-hanken-grotesk.woff2"
-    assert one("link", "rel", "stylesheet").attrs["href"] == "/css/outlier-home.css"
+    # Browsers keep the style file for four hours, so its address carries the file's own number.
+    number = hashlib.sha256((ROOT / "css/outlier-home.css").read_bytes()).hexdigest()[:8]
+    assert one("link", "rel", "stylesheet").attrs["href"] == f"/css/outlier-home.css?v={number}"
     assert CSS.count("font-display: swap") == CSS.count("@font-face") == 3
     scripts = [n.attrs for n in HOME.find("script") if "src" in n.attrs]
     assert [s["src"].split("?")[0] for s in scripts] == [
         "/js/offer-price.js", "/js/tap-safety.js",
         "https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js",
-        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/sale-bar.js",
+        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/sale-bar.js", "/js/year-sale.js",
         "https://kerr-lead-agent.kerrco.workers.dev/embed.js",
     ]
     assert scripts[4]["data-app"] == "outlier"
@@ -331,7 +334,7 @@ for(const [userAgent,platform,maxTouchPoints] of [
 ]) {
   const choices=macs.map((href,i)=>{
     const a={href, classList:{contains:k=>k==='hero-download' && !i}, remove(){this.removed=true}};
-    return {dataset:{},parentElement:{querySelector:()=>a},classList:new Set(),mac:a};
+    return {dataset:{},parentElement:{querySelector:()=>a,classList:{contains:k=>k==='hero-top-cta' && !i}},classList:new Set(),mac:a};
   });
   const document={documentElement:{dataset:{}},
     querySelector:s=>s==='#hardware a[href*=".exe"]'?{href:exe,rel:'nofollow'}:null,
@@ -347,12 +350,12 @@ process.stdout.write(JSON.stringify(results));
     assert [system for system, _ in states] == ["windows", "mac", "phone", "phone", "phone", "other"]
     for system, links in states:
         for slot, (href, marked, removed, primary) in zip(("top", "final"), links):
-            if system in ("windows", "other"):
+            if system != "phone":  # a Mac shows both downloads too (Matthew, 27 December)
                 url = urlsplit(href)
                 assert url.netloc == "outlier.host" and url.path == "/dl/outlier"
                 assert parse_qs(url.query) == {"src": [f"home-{slot}-windows"], "to": [live_installer_url(ROOT / RECORD)]}
-                assert marked and removed == (system == "windows")
-                assert primary == (system == "windows" and slot == "top")
+                assert marked and removed == (system == "windows" and slot == "final")
+                assert not primary  # the first screen keeps both buttons, each with its own name
             else:
                 assert not any((href, marked, removed, primary))
 
