@@ -122,6 +122,7 @@ EDITS = {
         ("<h2>Download FAQ</h2>",
          "<h2>How to install Outlier on Windows</h2>\n"
          "    <p>Select Download for Windows above and open the installer. Open Outlier and download a model tier.</p>\n"
+         "    <p>Updating by hand? Leave the delete box unticked, your chats stay.</p>\n"
          "    <h2>Download FAQ</h2>"),
         ("<p>Pro adds Quick, Core, Vision and Plus.",
          "<p>On Mac, Pro adds Quick, Core, Vision and Plus."),
