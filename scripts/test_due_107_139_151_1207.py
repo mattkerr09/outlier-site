@@ -11,6 +11,7 @@ import json
 import re
 
 from honesty_claim_gate import NOTHING_UPLOADED, scan
+from test_help_pages_1120 import Page
 
 ROOT = Path(__file__).resolve().parents[1]
 CAVEAT = "unless you use web search, Research or a cloud model"
@@ -25,18 +26,6 @@ TITLES = {
 BOX_PAGES = (
     "mac-vs-pc-for-local-ai", "deepseek-vs-qwen", "m1-vs-m4-for-local-ai",
     "cursor-alternatives-local-mac", "local-ai-vs-claude-code", "apple-intelligence-vs-local-ai",
-)
-SHOTS = (
-    ("outlier-first-launch.webp", "920", "611",
-     "First launch: the Outlier window says Ready", "Open it"),
-    ("outlier-pick-model-card.webp", "520", "253",
-     "First launch: Outlier suggests Outlier Nano, a 2.4 GB download", "Pick a model"),
-    ("outlier-first-download.webp", "520", "337",
-     "Outlier downloading its AI model once, with a progress bar and time left", "Download once"),
-)
-CAPTION = (
-    # CEO, 2026-12-22: one plain line on what the pictures show, no test notes.
-    "Real screens from the app: open it, pick a model, download it once."
 )
 
 
@@ -167,23 +156,31 @@ def check_sale_bar_space(root, rel, js, want):
 
 def test_real_screens(root=ROOT):
     raw = read(root, "index.html")
-    row = re.search(
-        r"<figcaption>Interface illustration\..*?</figcaption>\s*</figure>\s*"
-        r'<figure class="real-screens">(.*?)</figure>', raw, re.S,
-    )
-    assert row, "home: real screens must follow the illustrated hero figure"
-    assert f"<figcaption>{CAPTION}</figcaption>" in row[1]
-    images = Tags(row[1]).get("img")
-    assert len(images) == len(SHOTS), "home: expected three real screens"
-    assert re.findall(r"<span>([^<]+)</span>", row[1]) == [shot[-1] for shot in SHOTS]
-    for attrs, (file, width, height, alt, _) in zip(images, SHOTS):
-        path = f"shots/{file}"
-        assert (root / path).is_file(), f"missing {path}"
-        # RULES 112: the first-launch screen (920 px wide) also names a 460 px copy, so the engine sees screen size hints.
-        hints = ({"srcset": "/shots/outlier-first-launch-460.webp 460w, /shots/outlier-first-launch.webp 920w",
-                  "sizes": "(max-width: 920px) 100vw, 920px"} if file == "outlier-first-launch.webp" else {})
-        assert attrs == {"src": f"/{path}", "width": width, "height": height,
-                         "alt": alt, "loading": "lazy", "decoding": "async", **hints}, path
+    # Dec 27: the blue setup screens show the old app. Core's full window
+    # accompanies its answer. The cropped Nano capture opens from the footer.
+    assert not re.search(r"/shots/outlier-(first-launch|pick-model-card|first-download)", raw)
+    page = Page(raw).root
+    project, = [f for f in page.find("figure") if f.attrs.get("id") == "coding"]
+    core, = project.find("img")
+    assert core.attrs == {
+        "id": "core-screen", "src": "/shots/home-core-meeting-rooms.webp", "width": "1600", "height": "1000",
+        "loading": "lazy", "decoding": "async",
+        "alt": "Outlier Core on Mac shows its three steps beside the Python function it wrote to find the fewest meeting rooms needed.",
+    }
+    assert core.parent.tag == "a" and core.parent.attrs["href"] == core.attrs["src"]
+    assert project.find("figcaption")[0].text().startswith("Outlier Core ran on a Mac with web search off.")
+    footer, = page.find("footer")
+    button, = [b for b in footer.find("button") if b.attrs.get("popovertarget") == "nano-screen"
+               and "popovertargetaction" not in b.attrs]
+    assert button.text() == "See Nano explain a heat pump"
+    capture, = [d for d in footer.find("div") if d.attrs.get("id") == "nano-screen" and "popover" in d.attrs]
+    nano, = capture.find("img")
+    assert nano.attrs == {
+        "src": "/shots/home-nano-heat-pump.webp", "width": "1044", "height": "769", "loading": "lazy",
+        "alt": "Outlier Nano explaining how a heat pump works. The screenshot cuts off at the start of the third sentence.",
+    }
+    for image in (core, nano):
+        assert (root / image.attrs["src"].lstrip("/")).is_file(), image.attrs["src"]
 
 
 def main():

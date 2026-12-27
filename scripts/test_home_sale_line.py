@@ -100,38 +100,60 @@ window.addEventListener('load', async () => {
   const label = buy.querySelector('.btn-label') || buy;
   const button = buy.getBoundingClientRect();
   const range = document.createRange();
-  range.selectNodeContents(label);
+  range.selectNodeContents(label.firstChild);
   const boxes = Array.from(range.getClientRects());
-  // Layout offsets ignore the reveal animation on cards outside the viewport.
-  const card = hero.querySelector('[data-price-card]');
-  const why = hero.querySelector('.whypay');
-  const proof = hero.querySelector('.hero-proof');
+  const card = document.querySelector('[data-price-card]');
   const [free, pro] = card.querySelectorAll('.pc-col');
-  const cardBuy = pro.querySelector('[data-buy="hero-card"]');
-  const refund = pro.querySelector('.pc-refund');
-  const beside = (a, b) => a.offsetTop === b.offsetTop && a.offsetLeft + a.offsetWidth <= b.offsetLeft;
-  const above = (a, b) => a.offsetTop + a.offsetHeight <= b.offsetTop;
+  const pricing = document.querySelector('#pricing');
+  const cardBuy = pricing.querySelector('[data-buy="lifetime"]');
+  const refund = pricing.querySelector('.pc-refund');
+  const download = [...row.querySelectorAll('a,button')].find(el => el.offsetWidth);
+  const sheet = hero.querySelector('#chat');
+  const question = hero.querySelector('.nano .question');
+  const answer = hero.querySelector('.nano .result');
+  const credit = hero.querySelector('.nano .drawing-credit');
+  const offer = row.querySelector('[data-hero-sale]');
+  const box = n => n.getBoundingClientRect();
+  const above = (a, b) => box(a).bottom <= box(b).top;
   const output = document.createElement('script');
   output.type = 'application/json';
   output.id = 'buy-layout';
   output.textContent = JSON.stringify({
-    text: label.innerText,
+    text: label.textContent,
+    sale: offer.innerText,
+    saleVisible: box(offer).height > 0 && box(offer).bottom <= innerHeight
+      && box(offer).left >= 0 && box(offer).right <= innerWidth && above(buy, offer)
+      && box(row.querySelector('.hero-price')).height === 0,
     width: innerWidth,
     lines: new Set(boxes.map(box => box.top)).size,
     left: Math.min(...boxes.map(box => box.left)),
     right: Math.max(...boxes.map(box => box.right)),
     buttonLeft: button.left,
     buttonRight: button.right,
-    // Measure the hero content against the viewport, outside the decorative glow.
+    adjacent: box(download).right <= button.left && Math.abs(box(download).top - button.top) < 6,
+    bannerGone: !parseFloat(getComputedStyle(document.body).paddingTop)
+      && ![...document.querySelectorAll('.kc-sale')].some(el => el.offsetHeight),
+    height: document.documentElement.scrollHeight,
+    sheetVisible: box(sheet).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
+      && (innerWidth > 940 ? box(row).right <= box(sheet).left && box(sheet).bottom <= innerHeight
+        : above(offer, sheet)),
+    readable: parseFloat(getComputedStyle(answer).fontSize) >= (innerWidth > 940 ? 70 : 44),
+    singleOffer: !label.querySelector('[data-sale-offer]').offsetHeight
+      && !pricing.querySelector('[data-lt-price]').offsetHeight,
+    visibleWords: document.body.innerText.trim().split(/\\s+/).length,
     heroFits: contentLeft >= 0 && contentLeft + content.scrollWidth <= innerWidth,
     rowOverflow: row.scrollWidth - row.clientWidth,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    // 23 Dec 2026 (CEO): on a computer the scores and the card stand side by side in the first screen, as on 28 November.
-    cardLayout: above(card, why) && (innerWidth >= 1200
-      ? proof.offsetLeft + proof.offsetWidth <= card.offsetLeft && proof.offsetTop + 130 <= 900 && card.offsetTop <= 720
-        && Math.abs(proof.offsetTop - card.offsetTop) < 60
-      : above(why, proof)),
-    planLayout: innerWidth > 560 ? beside(free, pro) : above(free, pro),
+    cardLayout: above(answer, card) && above(pricing.querySelector('[data-hero-sale]'), cardBuy)
+      && above(document.querySelector('#app'), pricing) && above(pricing, document.querySelector('#models')),
+    planLayout: innerWidth > 600
+      ? box(free).top === box(pro).top && box(free).right <= box(pro).left
+      : above(free, pro),
+    answerLayout: above(question, answer) && above(answer, sheet.querySelector('.byline')),
+    creditVisible: box(credit).height > 0 && credit.checkVisibility({visibilityProperty: true, opacityProperty: true})
+      && credit.clientHeight <= Math.ceil(parseFloat(getComputedStyle(credit).lineHeight))
+      && credit.offsetTop >= answer.offsetTop + answer.offsetHeight && above(credit, sheet.querySelector('.byline'))
+      && box(credit).left >= box(sheet).left && box(credit).right <= box(sheet).right,
     refundBelowBuy: cardBuy.offsetWidth > 0 && refund.offsetHeight > 0 && above(cardBuy, refund),
   });
   document.body.appendChild(output);
@@ -161,18 +183,16 @@ def test_home_has_only_one_hero_offer():
     assert not re.search(r"data-sale-line|mountSaleLines|sale-line|saleLine", page)
     tag, markup = hero_buy(page)
     assert tag == BUY_TAG
-    # 16 Dec (CEO lever L13): Download is the first button, so the offer sits in the second one, then the funding line.
-    # 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): Buy follows Download with nothing between them, as on
-    # 2 December. The 18 Dec plain-words line (free, no account, which Macs) opens the block below the price card; the version
-    # line above the card still says free, M1 or newer and macOS 15+.
+    # Platform alternatives come first. Nothing separates the Mac link and Buy.
     assert re.search(
-        r'<div class="cta-row hero-top-cta">\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
-        # 22 Dec 2026 (CEO): one line that only Windows visitors see may sit between Buy and the funding line.
-        + re.escape(tag + markup) + r'</a>\s*'
-        + r'(?:<p class="hero-fund" data-win-pro hidden>[^<]*</p>\s*<script>[^<]*</script>\s*)?' + r'<p class="hero-fund">',
+        r'<div class="cta-row hero-top-cta">\s*<a class="button installer win"[^>]*>.*?</a>\s*'
+        r'<span class="mac-only-note"><button [^>]*data-send-mac-link[^>]*>.*?</button>.*?</span>\s*'
+        r'<noscript><a [^>]*href="mailto:[^>]*>.*?</a></noscript>\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
+        + re.escape(tag + markup) + r'</a>\s*<p class="offer" data-hero-sale(?: hidden)?>',
         hero(page), re.S,
     )
-    assert re.search(r'<div class="hero-more">\s*<p class="hero-fits">[^<]*no account[^<]*</p>', hero(page))
+    assert 'class="hero-fits"' in hero(page) and "Download &amp; start" in hero(page)
+    assert "No account." in page.split('id="features"', 1)[1].split('</section>', 1)[0]
     assert re.search(r'<p class="trust">[^<]*Free[^<]*M1 or newer[^<]*macOS 15\+', hero(page))
 
 
@@ -186,8 +206,8 @@ def test_hero_offer_shares_the_buy_label_text_flow():
 
 def test_hero_buy_allows_wrapping():
     page = home()
-    generic = re.search(r"^\s*\.btn\s*\{([^{}]+)\}", page, re.M)
-    assert generic and "white-space:nowrap;" in generic[1]
+    css = (ROOT / "css/outlier-home.css").read_text()
+    assert ".outlier .btn-label { min-width: 0 }" in css
     buy = re.search(r'^\s*\.hero-top-cta \[data-buy="hero"\]\s*\{([^{}]+)\}', page, re.M)
     assert buy, "missing wrapping rule for the hero Buy link"
     for declaration in ("white-space:normal;", "text-align:center;", "line-height:1.3;", "max-width:100%;"):
@@ -206,31 +226,36 @@ def test_hero_holiday_offer_joins_the_buy_label():
     assert result == [[False, HOLIDAY, "Buy Outlier Pro, 50% off, only $19.50 until December 24"]]
 
 
-# 21 Dec 2026 (CEO, from launch/ORG/AUDIT/2026-12-21-opus-sales-drop.md): Buy is beside Download again, as on 2 December, so its label takes
-# two lines on a computer instead of a row of its own.
-@pytest.mark.parametrize("width, lines", [(375, 2), (1280, 2)])
+# The Buy label fits on one line and the dated price occupies its own full row.
+@pytest.mark.parametrize("width, lines", [(375, 1), (1280, 1)])
 def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
     if not chrome:
         pytest.skip("Chrome Headless Shell is unavailable")
 
     # The temporary page uses the real fonts and sale script with a fixed holiday clock.
-    fonts = (ROOT / "fonts/fonts.css").read_text(encoding="utf-8")
+    fonts = (ROOT / "css/outlier-home.css").read_text(encoding="utf-8")
 
     def inline_font(match):
         font = b64encode((ROOT / match[1]).read_bytes()).decode("ascii")
         return f"url('data:font/woff2;base64,{font}')"
 
     fonts = re.sub(r"url\('/(fonts/[^']+)'\)", inline_font, fonts)
+    # Exercise real platform choice even when the runner itself is Linux.
+    device = 'iPhone' if width < 600 else 'Macintosh'
     page = home().replace("<head>", '<head><meta http-equiv="Content-Security-Policy" '
                           'content="default-src \'none\'; script-src \'unsafe-inline\'; '
                           'style-src \'unsafe-inline\'; font-src data:; img-src data:">'
-                          f'<script>Date.now = () => Date.parse("{TIMES[2][0]}");</script>', 1)
-    page = re.sub(r'<link rel="stylesheet" href="/fonts/fonts\.css[^" ]*">',
+                          f'<script>Object.defineProperty(navigator, "userAgent", {{value:"{device}"}});'
+                          f'Date.now = () => Date.parse("{TIMES[2][0]}");</script>', 1)
+    page = re.sub(r'<link rel="stylesheet" href="/css/outlier-home\.css[^" ]*">',
                   lambda _: f"<style>{fonts}</style>", page)
     sale_script = (ROOT / "sale-bar.js").read_text(encoding="utf-8")
     page = re.sub(r'<script src="/sale-bar\.js[^" ]*" data-app="outlier" defer></script>',
                   lambda _: f'<script data-app="outlier">{sale_script}</script>', page)
+    # With network loads blocked, also run the actual deferred price writer after parsing the body.
+    script = (ROOT / "js/offer-price.js").read_text(encoding="utf-8")
+    page = page.replace("</body>", f"<script>{script}</script></body>", 1)
     path = tmp_path / "home.html"
     path.write_text(page.replace("</body>", LAYOUT_PROBE + "</body>", 1), encoding="utf-8")
 # A plain start first. Single-process mode is Chromium's unsupported mode: on this Mac it died with EXC_BREAKPOINT and put a crash
@@ -240,7 +265,7 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
         "--headless", "--no-sandbox",
         "--disable-gpu", "--mute-audio", "--disable-background-networking", "--disable-component-update",
         "--no-first-run", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars",
-        f"--user-data-dir={tmp_path / 'profile'}", f"--window-size={width},900",
+        f"--user-data-dir={tmp_path / 'profile'}", f"--window-size={width},{664 if width < 600 else 900}",
         "--virtual-time-budget=3000", "--dump-dom", path.as_uri(),
     ]
     result = subprocess.run([chrome, *flags], capture_output=True, text=True, timeout=30)
@@ -253,19 +278,27 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     layout = json.loads(probe[1])
     assert layout["width"] == width, layout
     assert layout["text"] == BUY_TEXT + HOLIDAY, layout
+    assert layout["sale"] == HOLIDAY[2:] + ". Then $28.47." and layout["saleVisible"], layout
     assert layout["lines"] == lines, layout
     assert layout["buttonLeft"] <= layout["left"] <= layout["right"] <= layout["buttonRight"], layout
+    assert layout["adjacent"] and layout["sheetVisible"] and layout["readable"], layout
+    assert layout["creditVisible"], layout
+    assert layout["bannerGone"] and layout["singleOffer"], layout
+    assert layout["visibleWords"] <= 1100, layout
+    if width == 1280:
+        assert layout["height"] < 6000, layout
     assert layout["heroFits"], layout
     assert layout["rowOverflow"] == 0, layout
     assert layout["pageOverflow"] == 0, layout
-    assert layout["cardLayout"] and layout["planLayout"] and layout["refundBelowBuy"], layout
+    assert layout["answerLayout"] and layout["cardLayout"] and layout["planLayout"] and layout["refundBelowBuy"], layout
 
 
 def test_hero_buttons_keep_the_phone_width():
-    phone_rules = re.search(r"@media\s*\(max-width:440px\)\s*{((?:[^{}]+|\{[^{}]*\})*)}", home())
-    assert phone_rules
-    assert ".btn{width:100%;}" in phone_rules[1]
-    assert ".cta-row{width:100%;}" in phone_rules[1]
+    css = (ROOT / "css/outlier-home.css").read_text()
+    phone = css.rsplit("@media (max-width: 600px)", 1)[1]
+    assert ".outlier .hero-top-cta { width: 100%;" in phone
+    assert ".outlier .hero-top-cta .btn, .outlier .actions a { max-width: 100% }" in phone
+    assert "min-height: 48px" in css.split("@media (max-width: 600px)", 1)[1]
 
 
 @pytest.mark.parametrize("now, expected", TIMES)

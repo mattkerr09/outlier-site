@@ -212,7 +212,7 @@ def pricing_faq(privacy_box: str) -> str:
     return ("    <h2>Mac requirements and refunds</h2>\n"
             "    <p>Apple Silicon (M1 or newer) on macOS 15 or later, which is a free update. Intel Macs are not supported.</p>\n"
             "    <p>Refund window: 30 days, no questions asked. To get a refund, email "
-            '<a href="mailto:matt@outlier.host?subject=Refund%20request">matt@outlier.host</a>. '
+            '<a href="mailto:support@outlier.host?subject=Refund%20request">support@outlier.host</a>. '
             'Read the <a href="/terms.html">terms</a> for the licence details.</p>\n'
             + privacy_box + "    <h2>Pricing FAQ</h2>\n" + "".join(
                 "    <h3>" + html.escape(q) + "</h3>\n    <p>"

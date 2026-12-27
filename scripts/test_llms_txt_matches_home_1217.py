@@ -41,9 +41,11 @@ def home_facts(home: str) -> dict:
     hero_price = re.search(
         r'<p class="hero-price">Free to download\. Pro is <span data-pbox-regular>(' + MONEY + r') once</span>, '
         r'with a 30-day refund\.</p>', home)
-    free = re.search(r"Free: ([A-Z][a-z]+ and [A-Z][a-z]+), 8K context", home)
+    free = re.search(r'<li class="pc-y">([A-Z][a-z]+) \(4B\) and ([A-Z][a-z]+) \(9B\), offline</li>', home)
+    if "8K of context per chat" not in home:
+        free = None
     trust = re.search(r'<p class="trust">[^<]*M1 or newer · macOS (\d+)\+', home)
-    return {"price": hero_price and hero_price.group(1), "free": free and free.group(1),
+    return {"price": hero_price and hero_price.group(1), "free": free and " and ".join(free.groups()),
             "macos": trust and trust.group(1), "no_account": bool(re.search(r"no account", home, re.I))}
 
 
@@ -65,7 +67,7 @@ def problems(llms: str, home: str, min_macos: str) -> list[str]:
         return bad
     out: list[str] = []
     facts = home_facts(home)
-    for key, label in (("price", "hero price line"), ("free", "'Free: ... 8K context' line"),
+    for key, label in (("price", "hero price line"), ("free", "'free models and 8K context' line"),
                        ("macos", "trust line (M1 or newer, macOS N+)")):
         if not facts[key]:
             out.append(f"home page: cannot find the {label}; if the first screen changed, update this test with it")
