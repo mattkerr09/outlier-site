@@ -253,7 +253,7 @@ def test_switched_off_windows_button_opens_the_windows_followup(browser, selecto
         p.locator(selector).click()
         assert urlsplit(p.url).fragment == "windows-download"
         destination = p.locator("#windows-download")
-        assert destination.get_by_role("link", name="Send me the link").is_visible()
+        destination.get_by_role("link", name="Send me the link").wait_for(state="visible")   # shown on hashchange, which comes a moment after the click
         assert not destination.locator('a[href*=".dmg"]').is_visible()
         assert nav == []
     context.close()
@@ -265,7 +265,10 @@ def test_the_version_and_the_price_card_are_the_visitors_own(computer):
     p, _ = load(width=1440)
     button = p.locator(".hero-top-cta .hero-download").evaluate("n => new URL(n.href).searchParams.get('to')")
     version = re.search(r"/download/(v[\d.]+)/", button).group(1)
+    p.locator("details:has(.nav-ver) > summary").click()   # Dec 27: on the new page the version stands inside the menu
     assert p.locator(".nav-ver").inner_text() == version
+    p.locator("details:has(.nav-ver) > summary").click()
+    p.locator(".price-card details:has(.pc-req) > summary").click()   # Dec 27: what each computer needs is a fold-out under the price
     line, needs = p.locator(".trust").inner_text(), p.locator(".price-card .pc-req").inner_text()
     models = p.locator(".price-card .pc-n").first.inner_text()
     assert p.locator("#pc-platform").text_content() == "For " + system

@@ -14,8 +14,9 @@ HOME = (ROOT / "index.html").read_text(encoding="utf-8")
 NODE = shutil.which("node")
 
 
-def test_the_windows_line_follows_buy_and_goes_away_with_the_windows_switch():
-    assert re.search(r'data-buy="hero"(?:(?!</a>).)*</a>\s*<p class="hero-fund" data-win-pro hidden>', HOME, re.S)
+def test_the_windows_line_stands_at_buy_and_goes_away_with_the_windows_switch():
+    # Dec 27: on the new home page the line stands in the price block, right above its Buy button, so it is read before the press.
+    assert re.search(r'data-lt-price>(?:(?!data-buy=).)*<p class="hero-fund" data-win-pro hidden>(?:(?!<a ).)*<a class="button" data-buy="lifetime"', HOME, re.S)
     line = re.search(r"data-win-pro hidden>([^<]*)<", HOME)[1]
     assert line == "On Windows, Pro adds web search, projects and memory across chats. The bigger models need a Mac."
     url = windows_switch.live_installer_url(ROOT / windows_switch.RECORD)

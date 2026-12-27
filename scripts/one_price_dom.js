@@ -1,6 +1,9 @@
 // Run the actual deferred scripts in parser-created DOMs. Keep the hub pending
 // until after the first inspection. A blocked bar never gets a mount call.
 (async () => {
+  // Dec 27: the new home page's Buy button says only "Buy Outlier Pro"; its price is the [data-lt-price] right above it
+  // (test_home_says_the_price_early.py). Exactly that button has no price of its own to compare. Every other element must.
+  const priced = n => !(n.hasAttribute('data-lt-btn') && n.textContent === 'Buy Outlier Pro');
   const [pages, times, script, bar] = inputs;
   const install = Function('document','Date','setTimeout','clearTimeout','addEventListener',script);
   const runBar = Function('window','Date',bar);
@@ -8,7 +11,7 @@
   for (const [name, html] of Object.entries(pages)) {
     const doc = parser.parseFromString(html,'text/html');
     const all = s => Array.from(doc.querySelectorAll(s));
-    const products = all('[data-pro],[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn]');
+    const products = all('[data-pro],[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn]').filter(priced);
     const links = () => all('a').map(a=>a.getAttribute('href')).join('|');
     const original = links();
     const listeners = {};
@@ -48,7 +51,7 @@
     now=Date.parse(jan);
     check(!snapshot.takeRecords().length,'unexpected hydration write');
     snapshot.disconnect();
-    check([...cached.querySelectorAll('[data-pro],[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn]')]
+    check([...cached.querySelectorAll('[data-pro],[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn]')].filter(priced)
       .every(n=>n.textContent.includes(times[jan][0])),'cached page');
     // The original HTML is left in place. No network, no hub, no banner.
     const entries = Object.entries(times);
