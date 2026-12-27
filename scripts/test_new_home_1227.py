@@ -156,7 +156,7 @@ def test_local_assets_and_original_loads_only():
             if value and not value.startswith("data:"):
                 for source in value.split(","):
                     path = source.strip().split()[0]
-                    assert path.startswith("/") and not path.startswith("//") and (ROOT / path[1:]).is_file()
+                    assert path.startswith("/") and not path.startswith("//") and (ROOT / path[1:].split("?")[0]).is_file()
     styles = CSS + "".join(s.text(False) for s in HOME.find("style")) + "".join(n.attrs["style"] for n in tagged("style"))
     assert "@import" not in styles
     assert set(re.findall(r"""url\(['"]?([^'")]+)""", styles)) == {
