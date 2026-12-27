@@ -54,7 +54,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = "Outlier-host/outlier-app-releases"
-API = f"https://api.github.com/repos/{REPO}/releases/latest"
+API = f"https://api.github.com/repos/{REPO}/releases"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120"
 
 #: Below this, assume the scan broke rather than that the site got smaller.
@@ -74,7 +74,7 @@ PROSE_SITES = [
 ]
 
 
-def latest_tag() -> str:
+def _read(url: str):
     # 10-21: the 1.11.952 bump sat on next for 20 minutes because this read hit GitHub's UNAUTHENTICATED limit (60 an
     # hour per address, shared by every job on a hosted runner): "HTTP Error 403: rate limit exceeded". CI passes the
     # job's own token (read-only here); without one the read is unauthenticated, as before.
@@ -82,9 +82,38 @@ def latest_tag() -> str:
     tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if tok:
         headers["Authorization"] = f"Bearer {tok}"
-    req = urllib.request.Request(API, headers=headers)
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)["tag_name"].lstrip("v")
+        return json.load(r)
+
+
+def published() -> tuple[str, str]:
+    """(latest release, latest release with a Mac app).
+
+    2026-12-27: a system goes live when its own checks have passed, so a release can hold the Windows setup alone for a few
+    hours. The Mac links then stay on the newest release that has a Mac app; one version older or newer still fails. Read from
+    what is published, never from a switch in this file, so the exception ends by itself when the Mac app is up."""
+    latest = _read(f"{API}/latest")
+    return versions(latest, [] if has(latest, MAC_APP) else _read(f"{API}?per_page=50"))
+
+
+MAC_APP, WINDOWS_SETUP = "Outlier-{}-arm64.dmg", "Outlier_{}_x64-setup.exe"
+
+
+def has(release: dict, name: str) -> bool:
+    return name.format(release["tag_name"].lstrip("v")) in [a["name"] for a in release["assets"] if a.get("state", "uploaded") == "uploaded"]
+
+
+def versions(latest: dict, others: list) -> tuple[str, str]:
+    current = latest["tag_name"].lstrip("v")
+    if has(latest, MAC_APP):
+        return current, current
+    if not has(latest, WINDOWS_SETUP):
+        raise ValueError(f"v{current} holds neither the Mac app nor the Windows setup")
+    macs = [r["tag_name"].lstrip("v") for r in others if not r["draft"] and not r["prerelease"] and has(r, MAC_APP)]
+    if not macs:
+        raise ValueError(f"v{current} is for Windows alone and no earlier release holds a Mac app")
+    return current, max(macs, key=lambda v: tuple(int(n) for n in v.split(".")))
 
 
 def scan(root: Path):
@@ -118,14 +147,14 @@ SEO_FREEZE_PREFIX = "seo/"
 def main(root_arg: str = ".") -> int:
     root = Path(root_arg)
     try:
-        current = latest_tag()
+        release, current = published()   # `current` is the Mac app the links below must name
     except Exception as e:
         print(f"FAIL: could not read the latest release from GitHub: {e}")
         print("      (refusing to pass without knowing what is published)")
         return 1
 
     hits = scan(root)
-    print(f"latest published release: v{current}")
+    print(f"latest published release: v{release}" + ("" if release == current else f" (Windows alone; latest Mac app: v{current})"))
     print(f"download URLs found:      {len(hits)}")
 
     if len(hits) < MIN_URLS:
@@ -215,16 +244,18 @@ def main(root_arg: str = ".") -> int:
             feed = json.loads(mirror.read_text(encoding="utf-8"))
             plats = (feed.get("platforms") or {}) if isinstance(feed, dict) else {}
             ver = str(feed.get("version", "") if isinstance(feed, dict) else "").lstrip("v")
-            print(f"  mirror updates/latest.json   v{ver}" + ("" if ver == current else "  <- STALE"))
-            if ver != current:
-                mirror_fails.append(f"updates/latest.json says v{ver}, current release is v{current}")
+            print(f"  mirror updates/latest.json   v{ver}" + ("" if ver == release else "  <- STALE"))
+            if ver != release:
+                mirror_fails.append(f"updates/latest.json says v{ver}, current release is v{release}")
             if not plats:
                 mirror_fails.append("updates/latest.json has no platforms")
+            if release != current and set(plats) != {"windows-x86_64"}:
+                mirror_fails.append(f"updates/latest.json lists {sorted(plats)}, but v{release} is for Windows alone")
             for name, plat in plats.items():
                 # 2026-12-20: Tauri names the Windows installer Outlier_<ver>_x64-setup.exe (underscores); the version must still be in the URL.
                 url = str((plat or {}).get("url", ""))
-                if f"-{current}-" not in url and f"_{current}_" not in url:
-                    mirror_fails.append(f"updates/latest.json {name}: the download URL does not name v{current}")
+                if f"-{release}-" not in url and f"_{release}_" not in url:
+                    mirror_fails.append(f"updates/latest.json {name}: the download URL does not name v{release}")
                 if not str((plat or {}).get("signature", "")).strip():
                     mirror_fails.append(f"updates/latest.json {name}: no signature")
         except ValueError as e:
@@ -252,7 +283,7 @@ def main(root_arg: str = ".") -> int:
         print(f"\nPASS — every page outside the {SEO_FREEZE_PREFIX} freeze names v{current} "
               f"({len(stale)} frozen page(s) still on an older build, by decision)")
     else:
-        print(f"\nPASS — {len(hits)} download URLs, {len(PROSE_SITES)} prose sites and the updater mirror all name v{current}")
+        print(f"\nPASS — {len(hits)} download URLs and {len(PROSE_SITES)} prose sites name v{current}, the updater mirror names v{release}")
     return 0
 
 

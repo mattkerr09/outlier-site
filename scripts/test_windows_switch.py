@@ -364,12 +364,15 @@ def test_live_site_passes_content_gate(live_site, gate):
 
 def test_live_site_passes_mac_version_check_offline(live_site):
     run(sys.executable, "-c", """
+import json
 import sys
 sys.path.insert(0, 'scripts')
 import download_size
 import download_version_gate
 from pathlib import Path
-download_version_gate.latest_tag = lambda: download_size.load(Path('.'))['version']
+mac = download_size.load(Path('.'))['version']
+win = json.loads(Path('data/windows_release.json').read_text())['version']
+download_version_gate.published = lambda: (max(mac, win, key=lambda v: [int(n) for n in v.split('.')]), mac)   # each system has its own latest release
 sys.exit(download_version_gate.main('.'))
 """, cwd=live_site)
 
