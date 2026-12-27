@@ -130,14 +130,17 @@ def test_mac_fit_parity():
 
 
 def test_quick_answer_and_hub_example():
-    quick_answer = "Quick loads at 16 GB but runs fully in memory only from 20 GB, so expect it to swap."
+    # Quick needs 15.61 GB plus 1.5 GB free, so it cannot load on a 16 GB or 18 GB Mac.
+    quick_answer = "Quick needs 24 GB of memory. It does not load on a 16 GB or 18 GB Mac. Use Lite on those Macs."
     assert f"<p>{quick_answer}</p>" in read("/macs/outlier-quick/")
 
     _, expected = checker_fit()
     hub = read(HUB)
-    assert "Macs with 16 GB or 18 GB can load Quick but may need to swap." in hub
+    assert "Macs with 16 GB or 18 GB cannot load Quick." in hub
+    for ram in (16, 18):
+        assert expected["Outlier Quick", ram] == ("Not on this memory", "no")
     assert f"<q>{expected['Outlier Quick', 18][0]}</q>" in hub
-    assert "Quick runs fully in memory from 20 GB." in hub
+    assert "Quick needs 24 GB of memory." in hub
     for route in INDEX_LINKS:
         block = read(route).split("<!-- mac-pages:start -->", 1)[1].split("<!-- mac-pages:end -->", 1)[0]
         assert "For Quick at 18 GB" not in block, route

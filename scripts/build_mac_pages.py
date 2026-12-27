@@ -279,9 +279,9 @@ def fit_explanation():
 
 def checker_example(tiers):
     quick = next(tier for tier in tiers if tier.key == "quick")
-    return ('Macs with 16 GB or 18 GB can load Quick but may need to swap. '
+    return ('Macs with 16 GB or 18 GB cannot load Quick. '
             f'For Quick at 18 GB, the {a(CHECKER, "Mac checker")} says <q>{FIT_LABELS[quick.status(18)]}</q>. '
-            f'Quick runs fully in memory from {full_memory_ram(quick.disk)} GB.')
+            f'Quick needs {quick.minimum} GB of memory.')
 
 
 def chip_path(chip):
@@ -382,7 +382,10 @@ def tier_page(tier, macs, tiers, baseline):
     lead = f"{tier.name} needs at least {tier.minimum} GB of unified memory to load. "
     first_load = next(ram for ram in capacities if tier.status(ram) != "no")
     fit = tier.fit(first_load)
-    if fit.memory == "swap":
+    if tier.key == "quick":
+        lead = (f"Quick needs {tier.minimum} GB of memory. It does not load on a 16 GB or 18 GB Mac. "
+                "Use Lite on those Macs.")
+    elif fit.memory == "swap":
         lead = (f"{tier.short_name} loads at {first_load} GB but runs fully in memory only from "
                 f"{full_memory_ram(tier.disk)} GB, so expect it to swap.")
     elif fit.memory == "ssd":
@@ -393,7 +396,9 @@ def tier_page(tier, macs, tiers, baseline):
     else:
         lead += f"The smallest option in the Mac catalog that fits comfortably has {first_config} GB."
     columns = [(status, None) for status in FIT_LABELS]
-    if tier.key == "plus":
+    if tier.key == "quick":
+        columns = [(status, None) for status in FIT_LABELS if any(tier.status(ram) == status for ram in capacities)]
+    elif tier.key == "plus":
         columns = [("no", None), ("tight", "ssd"), ("yes", "ssd")]
     examples = []
     for mac in macs:

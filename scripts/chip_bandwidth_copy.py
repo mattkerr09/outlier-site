@@ -10,7 +10,7 @@ NOTES = {
         "so compare that chip if writing speed is the reason you are looking beyond the base M1.",
         "If you are looking at a used M1, ask for the memory size before comparing the Air, mini, and iMac. "
         "Nano is the starting point on the smaller memory option. On the 16 GB option, Lite fits and Quick "
-        "loads with swap. Keep the test short at first "
+        "needs 24 GB. Keep the test short at first "
         "so you can see how writing feels before trying a long chat.",
     ),
     "M1 Pro": (
@@ -59,7 +59,7 @@ NOTES = {
         "If you are choosing between Core and Quick on the larger M2 Pro build, both clear the catalog floor. "
         "Run the same short job on each when deciding which to use. The faster writing rate helps when you need a "
         "long reply. The answer itself tells you whether the model is a good match for the task. On the 16 GB build, "
-        "Quick loads with swap.",
+        "Lite fits and Quick needs 24 GB.",
     ),
     "M2 Max": (
         "Its bandwidth helps predict writing speed once a model fits, and the RAM option can change which models start.",
@@ -95,7 +95,7 @@ NOTES = {
         "above it on bandwidth has a lower RAM ceiling in our catalog. Within M3, the base chip is below it and "
         "M3 Max is higher even at the low end of its listed range.",
         "If the choice is between an M2 Pro and an M3 Pro, check how much memory is in each listing. "
-        "An M3 Pro on its larger option has space for Core and Vision. On the 18 GB option, Quick loads with swap. "
+        "An M3 Pro on its larger option has space for Core and Vision. On the 18 GB option, Lite fits and Quick needs 24 GB. "
         "Compare the two laptops with whichever "
         "model you actually want to use.",
     ),
@@ -123,8 +123,8 @@ NOTES = {
         "and a mini with the base M4 start from the same figure here, so compare their memory options and the "
         "kind of work you do before paying for a different machine.",
         "The base M4 has enough memory options in the catalog to make the RAM check worth doing even if the "
-        "chip is settled. Core and Vision run at 24 GB with no memory to spare and fit comfortably at 32 GB. "
-        "Quick loads with swap at 16 GB. If you are using local AI while you work in other apps, leave room for those "
+        "chip is settled. Quick, Core and Vision run at 24 GB with no memory to spare and fit comfortably at 32 GB. "
+        "If you are using local AI while you work in other apps, leave room for those "
         "before counting on the speed in the table.",
     ),
     "M4 Pro": (
@@ -221,10 +221,9 @@ READING_NOTES = {
     "M2 Pro": (
         "When the M2 Pro fits your usual task",
         "A used listing may show an M2 Pro badge without giving the installed memory. For a chat model, ask the "
-        "seller for that number before comparing offers. Quick loads with swap on the smaller choice, while "
-        "Lite fits there. If the buyer mostly works through quick notes and short messages, a test of Lite on "
-        "that machine is the most useful check. A long reply that makes heavy use of the "
-        "SSD may give a different impression from a short test in an empty chat.",
+        "seller for that number before comparing offers. Lite fits on the smaller choice. Quick needs "
+        "24 GB. If the buyer mostly works through quick notes and short messages, a test of Lite on "
+        "that machine is the most useful check.",
         "On the larger build, you can compare Quick and Core with a task such as reorganizing meeting notes. "
         "Give both the same notes and ask for the owner and due date of each task. Then check how many entries "
         "you would have to correct before sending the list. If both work, the rate column helps explain how "
@@ -276,10 +275,8 @@ READING_NOTES = {
     "M3 Pro": (
         "When the extra M3 Pro memory helps",
         "The 18 GB and 36 GB choices call for different tests. On the smaller choice, try Lite with a few "
-        "pages of notes, then ask Quick to answer the same question. If Quick feels slow, "
-        "check whether the Mac is using swap during the reply. The space on the SSD used "
-        "by swap is different from RAM, and disk work can change the wait. Seeing Quick load is only the "
-        "first part of checking whether you would use it each day.",
+        "pages of notes. Quick needs 24 GB, so use the 36 GB model to ask Quick the same question. "
+        "Compare the replies against your notes to see whether the larger model helps with a task you do each day.",
         "Consider a larger M3 Pro if you need a model that can read pictures. Start with a real screenshot "
         "from your work and ask Vision to pick out specific details you can check. Ask one follow-up on the "
         "same image. Record how long it takes to get a correct answer to the whole task. That includes some "
@@ -366,7 +363,7 @@ METHOD_NOTES = {
         "To estimate writing speed on M2 Pro, multiply the Studio's recorded rate by the ratio of {bandwidth} to "
         "{baseline:g} GB/s. Each date identifies the Studio test used for that model. The Mac checker adds "
         "{working_set:g} GB to the download size when checking how much space a model needs to stay "
-        "in RAM. Quick can open on the smaller M2 Pro but still use the SSD as extra space."
+        "in RAM. Quick needs 24 GB, so only the larger M2 Pro can load it."
     ),
     "M2 Max": (
         "The M2 Max estimate starts with a dated M1 Ultra test of Nano or Plus. Divide {bandwidth} by "

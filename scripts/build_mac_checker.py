@@ -67,9 +67,9 @@ def full_memory_ram(disk_gb):
 def fit_details(tier, m, ram):
     """render.py's rule, applied to the memory the visitor picked rather than the base model's."""
     need, disk = int(m["min_ram_gb"]), m["disk_gb"]
+    if ram < need:
+        return Fit("no", f"needs at least {need} GB", "no")
     if tier == "plus":
-        if ram < need:
-            return Fit("no", f"needs at least {need} GB", "no")
         if ram == need:
             return Fit("tight", f"runs at its {need} GB minimum by streaming experts from the SSD, "
                        "with no memory to spare; slow by design", "ssd")
@@ -77,8 +77,6 @@ def fit_details(tier, m, ram):
         return Fit("yes", "runs by streaming experts from the SSD; slow by design", "ssd")
     full = full_memory_ram(disk)
     if ram < full:
-        if ram < need:
-            return Fit("no", f"needs at least {need} GB", "no")
         return Fit("partial", f"loads, but runs fully in memory only from {full} GB; at {ram} GB expect it to swap", "swap")
     if ram == need:
         return Fit("tight", f"runs, but {ram} GB is exactly its minimum, so there is no memory to spare", "full")

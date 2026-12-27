@@ -229,7 +229,7 @@ META_DESCRIPTION = {
         f"Runs on your Mac: Apple silicon, {OS_OR_LATER}.",
     "how-to/download-a-model-tier":
         "Download any Outlier tier from inside the app: it pulls the model from Hugging Face onto your Mac. "
-        "Nano needs 6 GB of memory, Lite 12 GB, Quick 16 GB.",
+        "Nano needs 6 GB of memory, Lite 12 GB, Quick 24 GB.",
     "how-to/upgrade-to-the-pro-tier":
         f"Outlier Pro adds the Quick, Core, Vision 3.8 and Plus tiers for {PRICE} once, with a 30-day refund. "
         "How to upgrade inside the app.",
@@ -589,9 +589,7 @@ def build_run_pages(models, macs) -> list[dict]:
             )
         # 2026-09-29: "fits" means what the app's recommender means: the weights plus a
         # working set fit in memory (server.py _tier_fits_resident, WORKING_SET_GB). The
-        # catalog's min_ram_gb is only the floor the picker lets someone TRY a tier at, so
-        # Quick's 16 GB told a 16 GB base SKU "fits comfortably" while the same page said it
-        # swaps. Plus keeps the floor test: its pages already describe SSD streaming.
+        # catalog minimum must also be met. Plus streams its experts from the SSD.
         #
         # 2026-11-04 (audit): "fits comfortably" printed beside "Headroom over the 24 GB Core minimum is 0 GB" (Core on a
         # 24 GB Mac) and "... Plus minimum is 0 GB" (Plus on a 64 GB Mac Studio), and Plus got it on every Mac at or above
@@ -609,7 +607,7 @@ def build_run_pages(models, macs) -> list[dict]:
         elif _base_ram == int(m["min_ram_gb"]) and _base_ram >= float(m["disk_gb"]) + WORKING_SET_GB:
             ram_ok = (f"runs, but the {_base_ram} GB base model sits exactly on the {m['min_ram_gb']} GB minimum, "
                       f"so there is no spare memory")
-        elif _base_ram >= float(m["disk_gb"]) + WORKING_SET_GB:
+        elif _base_ram >= max(int(m["min_ram_gb"]), float(m["disk_gb"]) + WORKING_SET_GB):
             ram_ok = "fits comfortably"
         elif _base_ram >= int(m["min_ram_gb"]):
             ram_ok = "loads on the base SKU but needs a higher-RAM SKU to run fully in memory"
@@ -815,7 +813,7 @@ def build_run_pages(models, macs) -> list[dict]:
         # Tier-and-mac-keyed adjacent-tier suggestions (varied phrasing).
         # Display names, not catalog ids — "Compact" is the internal id for Core and
         # was leaking into prose. The ladder is by unified-memory floor:
-        # Nano 6, Lite 12, Quick 16, Core 24, Vision 3.8 24, Plus 64.
+        # Nano 6, Lite 12, Quick 24, Core 24, Vision 3.8 24, Plus 64.
         smaller = {"lite": "Nano", "quick": "Lite", "compact": "Quick",
                    "plus": "Core", "vision38": "Quick"}.get(tier_id)
         bigger = {"nano": "Lite", "lite": "Quick or Core", "quick": "Core",
@@ -1060,7 +1058,7 @@ def build_vs_pages(competitors, use_cases) -> list[dict]:
             rec_run_label = f"Run the Plus tier on an M3 Ultra Mac Studio"
         elif rec_tier == "quick":
             rec_run_mac = "m4-air-15"
-            rec_run_label = f"Run the Quick tier on a 16 GB M4 Air"
+            rec_run_label = f"Run the Quick tier on a 24 GB M4 Air"
         elif rec_tier == "lite":
             rec_run_mac = "m4-air-13"
             rec_run_label = f"Run the Lite tier on a 16 GB M4 Air"
@@ -1278,7 +1276,7 @@ def build_howto_pages() -> list[dict]:
             ("<p>Code mode was renamed from Agent mode. The system prompt is tuned for "
              "code-first responses, default temperature is lowered, and the autonomy mode toggles "
              "default to manual approval.</p>"
-               "<p>Core defaults to a 32K-token context window and goes up to 128K on Pro, so a whole file plus its imports usually fits without truncation. It needs 24 GB of unified memory. Below that, drop to Quick and scope each question to a single function rather than a whole file.</p>",
+               "<p>Core defaults to a 32K-token context window and goes up to 128K on Pro, so a whole file plus its imports usually fits without truncation. It needs 24 GB of unified memory. Below that, drop to Lite and scope each question to a single function rather than a whole file.</p>",
              "Core is one model; the separate Code entry that shared its safetensors has been folded back in."),
         "keep-prompts-private-on-mac":
             ("<p>The chat path calls only <code>http://127.0.0.1:8766</code>: the "
@@ -1396,7 +1394,7 @@ def build_howto_pages() -> list[dict]:
         description = lead
         quick = f"<p>{lead} The whole sequence below stays on the Mac.</p>"
         body = [f"<h2>What you need first for &ldquo;{h1.lower()}&rdquo;</h2>",
-                f"<p>Apple Silicon Mac, {OS_OR_LATER}, and for {h1.lower()} the unified-memory minimum that the chosen tier requires (6 GB for Nano, 12 GB for Lite, 16 GB for Quick (24 GB to run it fully in memory), 24 GB for Core and Vision 3.8, 64 GB for Plus). For {slug.replace('-', ' ')}, those are the minimums to load a tier; a long agent session needs more. You need the internet to download each model (and once to activate a Pro key); after that, chat works offline.</p>",
+                f"<p>Apple Silicon Mac, {OS_OR_LATER}, and for {h1.lower()} the unified-memory minimum that the chosen tier requires (6 GB for Nano, 12 GB for Lite, 24 GB for Quick, Core and Vision 3.8, 64 GB for Plus). For {slug.replace('-', ' ')}, those are the minimums to load a tier; a long agent session needs more. You need the internet to download each model (and once to activate a Pro key); after that, chat works offline.</p>",
                 "<h2>Steps</h2>", "<ol>"]
         for k, v in steps:
             body.append(f"<li><strong>{k}.</strong> {v}</li>")

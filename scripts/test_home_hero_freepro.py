@@ -88,7 +88,8 @@ def test_november_price_card():
         # Matthew, 23 Dec 2026 ("Yes, on every app"): the card also says the sale price, its last day and the next price.
         + (current().line + " " if current().line else "") +
         "An M1 or newer Mac on macOS 15+. Memory each model needs: Nano 6 GB, Lite 12 GB, "
-        "Quick 16 GB, Core and Vision 3.8 24 GB, Plus 64 GB."
+        # Quick needs 15.61 GB plus 1.5 GB free, so it cannot load on a 16 GB or 18 GB Mac.
+        "Quick, Core and Vision 3.8 24 GB, Plus 64 GB."
     )
     assert re.findall(r'<li class="(pc-.)">', pro) == ["pc-y", "pc-y"]
     assert f'<p class="pc-price" data-pbox-regular>only {current().price} <small>once</small></p>' in pro

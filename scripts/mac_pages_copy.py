@@ -14,7 +14,7 @@ MAC_NOTES = {
         "Pro in its name. Check About This Mac for the actual chip. The active cooling is a hardware difference "
         "from the M1 Air, but the bandwidth method gives both Macs the same rate. We have no timed run here to "
         "tell you what the fan changes in a long session.",
-        "On the 16 GB model, Lite fits and Quick loads with swap. "
+        "On the 16 GB model, Lite fits and Quick needs 24 GB. "
         "Start with Lite if you plan to keep a browser or editor open beside the chat.",
     ),
     "m1-mac-mini": (
@@ -30,13 +30,13 @@ MAC_NOTES = {
         "before you compare it with a faster chip in a bare desktop. Look at the memory field on the listing "
         "even if the chip and case match a machine you already know. Both memory options in the Mac list use "
         "the same bandwidth estimate, but they give you different models to try.",
-        "For a Mac already on your desk, start with a short prompt in Nano. A higher-memory iMac opens Lite "
-        "and lets you try Quick with swap. For Core or Vision, compare newer iMac configurations.",
+        "For a Mac already on your desk, start with a short prompt in Nano. The 16 GB iMac runs Lite. "
+        "Quick needs 24 GB. For Quick, Core or Vision, compare newer iMac configurations.",
     ),
     "m1-pro-macbook-pro": (
         "This is the MacBook Pro with an M1 Pro chip. The base M1 MacBook Pro is a different machine with "
         "a different set of memory options. The higher-memory M1 Pro is worth asking for if you use both "
-        "text and image models. On the 16 GB version, Nano and Lite fit and Quick loads with swap. "
+        "text and image models. On the 16 GB version, Nano and Lite fit and Quick needs 24 GB. "
         "Ask for the memory as well as the chip name when you buy used.",
         "Compare it with the M2 Pro by memory and bandwidth before paying for a newer badge. In these tables, "
         "the two Pros have the same limits and projected rates. Buy based on the other differences you need.",
@@ -59,7 +59,7 @@ MAC_NOTES = {
     ),
     "m2-macbook-air": (
         "An M2 Air with the smallest memory option has a straightforward choice in this lineup. Start with "
-        "Nano. At 16 GB, Lite fits and Quick loads with swap. Look for the largest "
+        "Nano. At 16 GB, Lite fits and Quick needs 24 GB. Look for the largest "
         "option if you need Core for text or Vision for images. The chip name stays the same as you move "
         "up the list, so a seller who lists only the chip has left out the buying decision.",
         "Compare the M2 Air with the M2 MacBook Pro if you want a laptop. The Air has no fan. Equal "
@@ -84,7 +84,7 @@ MAC_NOTES = {
     ),
     "m2-pro-macbook-pro": (
         "On this MacBook Pro, the bigger of the two memory choices is the one to look for if you "
-        "already know you want Core or Vision. At 16 GB, Quick will load but expect it to swap. "
+        "already know you want Quick, Core or Vision. At 16 GB, Lite fits and Quick needs 24 GB. "
         "Try Lite first on a machine you already own if you want more room for your other apps. "
         "Check the amount of memory on a used laptop carefully. Both choices carry the same chip name.",
         "The M2 Max is the nearby laptop to check for Plus. Moving from a lower-memory M2 Pro to the "
@@ -125,11 +125,11 @@ MAC_NOTES = {
         "option on the M4 iMac is a comparison worth making.",
     ),
     "m3-pro-macbook-pro": (
-        "The M3 Pro has an unusual split in the Mac list. At 18 GB, Quick loads with swap, and Core "
-        "and Vision need more memory. Both Core and Vision fit at 36 GB. If you see a listing for an M3 MacBook Pro with a memory "
+        "The M3 Pro has an unusual split in the Mac list. At 18 GB, Lite fits. Quick, Core "
+        "and Vision need 24 GB and fit at 36 GB. If you see a listing for an M3 MacBook Pro with a memory "
         "amount that's new to you, check that it says M3 Pro in About This Mac.",
         "Capacity and bandwidth can move in different directions between generations. The earlier "
-        "M2 Pro has higher listed bandwidth. Quick loads with swap on the smaller memory option "
+        "M2 Pro has higher listed bandwidth. Quick does not load on the smaller memory option "
         "of either laptop. Use the capacity result for fit and the bandwidth estimate for speed.",
     ),
     "m3-max-macbook-pro": (
@@ -234,12 +234,11 @@ TIER_NOTES = {
         "downloaded. It will not move a lower-memory Mac over the floor.",
     ),
     "quick": (
-        "Quick loads at 16 GB and 18 GB, but expect it to swap at both sizes. "
-        "Save your work and try a small prompt if this is the Mac "
-        "you already have. If you often have a browser and editor open, compare the next "
+        "Quick needs as much memory as Core and Vision. "
+        "If you often have a browser and editor open, compare the next "
         "memory choice for the same chip.",
-        "Lite fits in less memory than Quick. If Quick starts swapping, "
-        "try Lite on the same Mac before changing hardware. The number for Quick on disk "
+        "Lite fits in less memory than Quick. Try Lite on the same Mac "
+        "before changing hardware. The number for Quick on disk "
         "is a separate check. Keep enough drive space for the models you want to switch "
         "between, and use the Mac's memory figure to decide which ones will start.",
     ),
@@ -395,19 +394,19 @@ BUYING_CHECKS = {
     "m1-macbook-air": (
         "If this Air is a spare laptop, test the kind of prompt you would use away from your desk. A long "
         "reply can keep the machine busy after you know enough to get back to work. Try a shorter question "
-        "before judging Nano by its rate. If you are checking the larger Air for Quick, run the same prompt "
-        "with Lite too. Quick loads with swap on that machine."
+        "before judging Nano by its rate. On the 16 GB Air, run the same prompt "
+        "with Lite too. Quick needs 24 GB."
     ),
     "m1-macbook-pro-13": (
         "If most of your work is in an editor, try a small code question with just the file you need. Leaving "
         "a whole project in the prompt takes part of the space shared with the editor. On this Pro, the next "
-        "step above the small-memory model can start Lite. Compare its reply with Quick at the upper "
-        "configuration before you buy a different Mac to run a larger tier."
+        "step above the small-memory model can start Lite. Compare its reply with Nano's "
+        "before you buy a different Mac to run a larger tier."
     ),
     "m1-mac-mini": (
         "When the mini doubles as your main desk machine, leave your usual apps open for the first test. "
         "A short reply in Nano lets you check whether the chat and the rest of the desktop feel usable "
-        "together. On the 16 GB mini, Quick loads with swap. If you expect bigger "
+        "together. On the 16 GB mini, Lite fits and Quick needs 24 GB. If you expect bigger "
         "prompts on a mini, look at the base M4 options before settling on a used M1."
     ),
     "m1-imac": (
@@ -418,7 +417,7 @@ BUYING_CHECKS = {
     ),
     "m1-pro-macbook-pro": (
         "If the Mac will be your main laptop, decide which app you'll keep open while you chat. "
-        "Core and Vision fit on the larger M1 Pro configuration. Quick loads with swap on the smaller one. "
+        "Quick, Core and Vision fit on the larger M1 Pro configuration. Quick needs 24 GB. "
         "Start with Lite if you "
         "want to give your editor and the AI some space on a machine you already own."
     ),
@@ -436,19 +435,19 @@ BUYING_CHECKS = {
     ),
     "m2-macbook-pro-13": (
         "Owners of the smaller Pro who keep their normal apps open can start at Nano and use a prompt "
-        "from a real workday. On the upper configurations, make the same test with Lite and Quick. "
+        "from a real workday. At 16 GB, make the same test with Lite. Quick needs 24 GB. "
         "If you are shopping specifically for Vision, verify the top memory choice on this model or "
         "compare the M2 Pro laptop with its larger memory option. An asking price alone won't identify either machine."
     ),
     "m2-mac-mini": (
         "If this mini is replacing an M1 mini, compare the exact configurations. At matched memory, "
         "the M2 carries a higher bandwidth estimate, but it starts the same tiers. The top M2 option "
-        "adds Core and Vision when compared with the top M1 mini. For a buyer who will keep the same "
+        "adds Quick, Core and Vision when compared with the top M1 mini. For a buyer who will keep the same "
         "monitor and desk, that is the model-access difference to check."
     ),
     "m2-pro-macbook-pro": (
         "If the alternative is an M3 Pro laptop, compare the memory and the chip together. Quick "
-        "loads with swap on its smaller option, and its listed bandwidth is lower than the M2 Pro's. "
+        "needs 24 GB, so it only fits the larger option. The M3 Pro's listed bandwidth is lower than the M2 Pro's. "
         "Keep Core or Vision in mind if that is why you are buying the Mac. Both laptops need "
         "their larger option to reach those models."
     ),

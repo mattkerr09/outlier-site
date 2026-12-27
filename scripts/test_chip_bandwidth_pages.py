@@ -152,11 +152,12 @@ def test_speed_method_links_to_mac_checker():
         assert "Peak memory describes one run." in method, page.path
 
 
-def test_swap_reason_and_plus_streaming():
+def test_quick_minimum_and_plus_streaming():
+    # Quick needs 15.61 GB plus 1.5 GB free, so it cannot load on a 16 GB or 18 GB Mac.
     rows = {(page, tier): cells[3:] for page, tier, cells in guide_rates()}
     for chip in ("m1-pro", "m3-pro"):  # The smaller options are 16 GB and 18 GB, respectively.
         assert rows[f"/macs/{chip}-memory-bandwidth/", "/macs/outlier-quick/"] == [
-            "Loads, expect it to swap<br>Needs 20 GB to avoid swap.", "Runs",
+            "Not on this memory", "Runs",
         ]
     route = "/macs/m3-ultra-memory-bandwidth/"
     assert rows[route, "/macs/outlier-plus/"] == [
