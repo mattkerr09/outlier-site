@@ -271,9 +271,11 @@
 
 
 <body id="top">
+<div class="year-sale" id="year-sale"><a href="#pricing"><b>New Year sale:</b> <span>27% off, only $28.47 until January 31. Then $39.</span> <i></i></a></div>
+<script src="/js/year-sale.js?v=9ce4bcbb"></script>
   <header class="masthead">
     <div class="page">
-    <a class="brand" href="#top"><img src="/shots/home-outlier.png" width="34" height="34" alt="">Outlier</a>
+    <a class="brand" href="#top"><img src="/brand/outlier-mark-white.svg" width="38" height="38" alt="">Outlier</a>
     <nav aria-label="Main">
       <a class="wide-nav" href="#models">What fits my Mac?</a>
       <a class="wide-nav" href="#app">Coding</a>
@@ -762,7 +764,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
   // for the Windows release. The fragment destination also works without JS.
   (() => {
     const device = document.documentElement.dataset.device;
-    if (device !== 'windows' && device !== 'other') return;
+    if (device === 'phone') return;
     const windows = document.querySelector('#hardware a[href*=".exe"]');
     if (!windows) return;
 
@@ -778,8 +780,9 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
       const mac = choice.parentElement.querySelector('a[href*=".dmg"]');
       pointAtWindows(choice, mac.href);
       if (device === 'windows') {
-        if (mac.classList.contains('hero-download')) choice.classList.add('hero-download');
-        mac.remove();
+        if (mac.classList.contains('hero-download') && !mac.closest('.hero-top-cta')) choice.classList.add('hero-download');
+        // The first screen offers both computers, each by its name. Everywhere else a PC sees only its own file.
+        if (!mac.closest('.hero-top-cta')) mac.remove();
       }
     }
 
