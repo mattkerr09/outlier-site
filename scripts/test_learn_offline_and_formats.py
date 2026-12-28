@@ -33,7 +33,9 @@ def test_guide(slug):
     for term in GUIDES[slug]:
         assert term in text
     body = article[answer.start():]
-    assert visible(body).text.count("Outlier") == 1
+    # 2026-12-28: the Buy box that product_box.py --top-buy puts on every Learn guide names Outlier too, so it is not counted here
+    own = re.sub(r'<div class="pbox" data-pbox="topbuy">.*?</div>', "", body, flags=re.S)
+    assert own != body and visible(own).text.count("Outlier") == 1
     assert body.count("<table") == 1 and 2 <= body.count('scope="row"') <= 5
     assert "/download/" in anchor_paths(body) and "/buy/outlier" in anchor_paths(body)
     assert not re.search(r"[\u2013\u2014]|\bMatt\b|\bwas\s+\$", visible(body).text)
