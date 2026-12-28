@@ -201,8 +201,8 @@
     <p>You might also see <code>Q4_K</code> or <code>Q6_K</code> on an old download. Both labels predate GGUF. If all you have is a file called <code>model-Q4_K.bin</code>, check those four bytes before you decide to replace it.</p>
 
     <h2>Should you convert your old GGML file?</h2>
-    <p>If the same edition is available in GGUF, use that copy. The <a href="https://github.com/ggml-org/llama.cpp/blob/master/convert_llama_ggml_to_gguf.py">llama.cpp converter</a> warns that some special tokens may convert incorrectly. Those markers can tell a chat model where a message ends.</p>
-    <p>If your old file is a custom model you can’t replace, keep the original. Try any conversion on a copy. Open a fresh chat and ask a short question, then ask a follow-up that depends on the first answer. Watch for the model repeating your question or writing both sides of the conversation.</p>
+    <p>If the same edition is available in GGUF, use that copy. The <a href="https://github.com/ggml-org/llama.cpp/blob/master/convert_llama_ggml_to_gguf.py">llama.cpp converter</a> is best-effort, and it warns that special tokens may convert incorrectly. Those markers can tell a chat model where a message ends.</p>
+    <p>If your old file is a custom model you can’t replace, keep the original. The converter is written for LLaMA models, and it turns down some of the oldest compressed files. Save the converted file under a new name. Open a fresh chat and ask a short question, then ask a follow-up that depends on the first answer. Watch for the model repeating your question or writing both sides of the conversation.</p>
 
     <h2>What the four bytes can’t tell you</h2>
     <p>The header can survive an interrupted download. If you see <code>GGUF</code> and the file still won’t load, compare its size with the one the publisher lists. If they match, check the app’s list of supported models and <a href="/how-to/how-much-ram-for-local-ai/">how much memory you need</a> before downloading the same file again.</p>
