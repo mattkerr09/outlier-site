@@ -51,7 +51,7 @@
   <title>MLX vs llama.cpp on a Mac: MLX is faster on small models</title>
   <meta name="description" content="On a Mac, MLX generates tokens faster on small and mid-size models. llama.cpp runs far more models and hardware, with a fuller server. Both MIT, both free.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-16">
+  <meta name="last-modified" content="2026-12-28">
   <link rel="canonical" href="https://outlier.host/vs/mlx-vs-llama-cpp/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MLX vs llama.cpp on a Mac: MLX is faster on small models">
@@ -150,7 +150,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"MLX vs llama.cpp on a Mac: MLX is faster on small models","description":"On a Mac, MLX generates tokens faster on small and mid-size models. llama.cpp runs far more models and hardware, with a fuller server. Both MIT, both free.","datePublished":"2026-07-23","dateModified":"2026-12-16","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/mlx-vs-llama-cpp/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"MLX vs llama.cpp on a Mac: MLX is faster on small models","description":"On a Mac, MLX generates tokens faster on small and mid-size models. llama.cpp runs far more models and hardware, with a fuller server. Both MIT, both free.","datePublished":"2026-07-23","dateModified":"2026-12-28","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/mlx-vs-llama-cpp/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://outlier.host/vs/"},{"@type":"ListItem","position":3,"name":"Apple MLX vs llama.cpp","item":"https://outlier.host/vs/mlx-vs-llama-cpp/"}]}
@@ -187,7 +187,7 @@
     <h1>MLX is faster on small models; llama.cpp runs more of them</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-07-23</span>
-      <span class="updated-pill">Last updated 2026-12-16</span>
+      <span class="updated-pill">Last updated 2026-12-28</span>
       <span class="byline" data-claims-checked="2026-11-24" data-claims-set="MLX and llama.cpp">MLX and llama.cpp licences and release state checked 2026-11-24</span>
     </div>
 <!-- phone-send-top -->
@@ -289,6 +289,20 @@
     <p><strong>Where llama.cpp wins outright:</strong> it is free under MIT, so you can embed it in a commercial product and owe nobody; one codebase runs on Metal, CUDA, Vulkan and plain CPU across macOS, Linux, Windows, Android and iOS; Ollama, LM Studio and GPT4All are built on or around it, so what you learn transfers; and its server speaks the OpenAI API, so your own tools can call it.</p>
 
     <p><strong>Where a packaged app like Outlier fits better:</strong> you are on an Apple Silicon Mac, you want local AI to behave like software rather than a project, and you would rather someone else made the quantisation and RAM calls. Outlier bundles the models, a native window and the tuning in one download. The choices are narrower. The weights are public, the app is closed source, and there is no image generation or mobile app. Plenty of people should use both: llama.cpp for experiments and servers, a packaged app for daily work.</p>
+
+    <section class="one-app">
+      <h2>Works today</h2>
+      <ul>
+        <li>For a finished app in place of a runtime you set up yourself: chat with a local model, with the Wi-Fi off.</li>
+        <li>Nano and Lite are free: download one once and keep using it with no monthly bill.</li>
+        <li>On a Mac with Pro, a coding agent reads and edits your files and runs your tests.</li>
+        <li>On a Mac with Pro, your own tools can call the model through a local API.</li>
+        <li>On a Mac with Pro, you also get web research, projects and memory.</li>
+      </ul>
+      <h3>Coming next</h3>
+      <p>Next: chat with models from other makers on your own API key. After that: use your own AI plan inside Outlier where its maker allows it.</p>
+      <p>Outlier is private by default. A message you send to an outside AI leaves your computer. <a href="https://outlier.host/learn/ai-plans-in-other-apps/">Paying for an AI plan too? See which plans can be used inside other apps</a>.</p>
+    </section>
 
     <div class="receipts">
       <strong>Sources and receipts:</strong> MLX and mlx-lm capabilities, license and platform requirements from the <a href="https://github.com/ml-explore/mlx">ml-explore/mlx</a> and <a href="https://github.com/ml-explore/mlx-lm">mlx-lm</a> repos plus the <a href="https://ml-explore.github.io/mlx/build/html/install.html">MLX install docs</a>; nvfp4/mxfp8 support dated to the <a href="https://github.com/ml-explore/mlx/releases/tag/v0.30.3">MLX v0.30.3 release notes</a> (2026-01-13, &ldquo;Support nvfp4 and mxfp8 quantized ops on Metal&rdquo;) and mlx-lm v0.30.1 (PR #709); Windows CUDA and Linux CPU builds from the <a href="https://github.com/ml-explore/mlx/releases/tag/v0.32.0">MLX v0.32.0 release notes</a> (2026-07-07) and the repo README's <code>mlx[cpu]</code>/<code>mlx[cuda]</code> install lines; server caveat from mlx-lm's SERVER.md; Swift build caveat from <a href="https://github.com/ml-explore/mlx-swift">mlx-swift</a>. llama.cpp backends and server features from <a href="https://github.com/ggml-org/llama.cpp">ggml-org/llama.cpp</a>, its build docs and tools/server README. M5-vs-M4 figures from <a href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5">Apple Machine Learning Research</a> (2025-11-19). Ollama figures from <a href="https://ollama.com/blog/mlx">ollama.com/blog/mlx</a> (tested 2026-03-29, preview build); independent decode numbers from <a href="https://github.com/john-rocky/apple-silicon-llm-bench">apple-silicon-llm-bench</a>. Release state checked 2026-11-24. Outlier tier specs measured on an M1 Ultra Mac Studio. Both projects move fast: versions and feature lists change, and neither publishes a privacy or telemetry policy.
