@@ -90,6 +90,7 @@
     .quick-answer .qa-label { display: block; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
     .quick-answer p { margin-bottom: 0; }
     article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    #check-header { scroll-margin-top: 5rem; }
     article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
     article p { margin-bottom: 1.1rem; }
     article p strong { font-weight: 600; }
@@ -111,12 +112,15 @@
     footer a:hover { color: var(--accent-light); text-decoration: none; }
     @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
 </style>
+  <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
+  <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Article", "headline": "GGML vs GGUF: which file should you use?", "description": "Choose GGUF for llama.cpp. Check an old file on your Mac, tell the format from the library, and find the matching model without guessing from its name.", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/learn/ggml-vs-gguf/"}, "author": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "BreadcrumbList", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "GGML vs GGUF: which file should you use?", "item": "https://outlier.host/learn/ggml-vs-gguf/"}]}
   </script>
+<script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <style data-pbox-style>
 .pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
 .pbox p{margin:.3rem 0}
@@ -160,9 +164,9 @@
       <p>For a language model in llama.cpp, choose GGUF. It replaced the GGML file format, but llama.cpp still uses the ggml library to run the model.</p>
     </div>
 
-    <h2>Is your file already GGUF?</h2>
-    <p>On a Mac, open Terminal in the folder with your file. Replace <code>model.bin</code> with its name. Keep the quotes.</p>
-    <p><code>od -An -N 4 -t c &lt; "model.bin"</code></p>
+    <h2 id="check-header">Is your file already GGUF?</h2>
+    <p>On a Mac, open Terminal and run this command as written. Choose your model file in the window that opens. Don’t paste the filename into Terminal.</p>
+    <p><code>od -An -N 4 -t c &lt; "$(osascript -e 'POSIX path of (choose file)')"</code></p>
     <p>This shows the first four bytes. Ignore the spaces between letters. The first letter in <code>lmgg</code> is a lowercase L.</p>
     <table aria-label="How to read a model file’s first four bytes">
       <thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
