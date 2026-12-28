@@ -22,7 +22,7 @@ import product_box  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
 from apply_offer import LOADER, TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
-from windows_buy_line import BUY_LINES as WINDOWS_LINE  # noqa: E402
+import windows_buy_line as buy_line  # noqa: E402
 import download_size  # noqa: E402
 import windows_switch  # noqa: E402
 from founding_offer_strip import strip_home, strip_html, strip_llms, swap_text  # noqa: E402
@@ -33,6 +33,9 @@ SALE_BAR_SOURCE = ROOT / "sale-bar.js"
 WINDOWS_RELEASE = ROOT / windows_switch.RECORD
 OFFER = current()
 BUNDLE_PRICE = f'<span data-bundle-price>{OFFER.bundle}</span>'
+FREE_MEMORY = (f'On Mac, Nano needs {buy_line.MODELS["nano"].memory} GB of memory '
+               f'and Lite needs {buy_line.MODELS["lite"].memory} GB')
+PRO_MEMORY = buy_line.memory_needs("quick", "compact", "vision38")
 # The buy box shows this line only to a visitor whose clock is on Turkey's time zone (CEO, 23 Dec 2026). The FAQ keeps it for everyone.
 TURKEY_PAYMENT = "Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on."
 TURKEY_LINE = (f'<span data-turkey hidden>{TURKEY_PAYMENT}</span>'
@@ -44,6 +47,36 @@ OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
     .pbox[data-pbox="answer"] .pbox-dl { background: transparent; border: 1px solid currentColor; color: var(--text); }
     .pbox[data-pbox="answer"] .pbox-btns a { padding-inline: .8rem; }
 '''
+
+# mac-only.js can insert a phone email prompt after the buttons. Keep it below the table.
+PRICING_MEMORY_CSS = '''    .pbox { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pbox > p + p { margin-top: 0; }
+    .pbox > .mac-only-note, .pbox > .pbox-req { order: 1; }
+    .pro-fit { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .95rem; line-height: 1.4; }
+    .pro-fit strong { color: var(--amber); }
+    .pro-memory { width: 100%; max-width: 30rem; margin-bottom: .4rem; border-collapse: collapse; font-size: .92rem; line-height: 1.35; }
+    .pro-memory th, .pro-memory td { text-align: left; padding: .2rem 0; }
+    .pro-memory tr > :last-child { text-align: right; padding-left: .6rem; }
+    .pro-memory tbody tr { border-top: 1px solid var(--border); }
+    .pro-memory tbody th { font-weight: normal; }
+'''
+
+
+def pricing_buy_box(box: str) -> str:
+    """Put the decision before Buy and the full table just below it in the initial HTML."""
+    paid = [model for tier, model in buy_line.MODELS.items() if tier not in {"nano", "lite"}]
+    paid.sort(key=lambda model: model.memory)
+    advice = (f'<p class="pro-fit"><strong>Under {paid[0].memory} GB, try the free version first: the bigger Pro models won’t run.</strong> '
+              f'<span>{buy_line.LINE}</span></p>\n')
+    rows = "".join(f'<tr><th scope="row">{html.escape(model.name)}</th><td>{model.memory} GB</td></tr>\n'
+                   for model in paid)
+    table = ('<table class="pro-memory" aria-label="Minimum Mac memory for Outlier Pro models">\n'
+             '<thead><tr><th scope="col">Pro model on Mac</th><th scope="col">Minimum memory</th></tr></thead>\n'
+             '<tbody>\n' + rows + '</tbody>\n</table>\n')
+    # Move the existing Windows sentence out of the small print. Keep the download sizes and refund terms.
+    box = box.replace(buy_line.BUY_LINES, buy_line.NEEDS, 1)
+    return re.sub(r'<p class="pbox-btns">.*?</p>\n', lambda m: advice + m[0] + table, box, count=1)
+
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
@@ -76,10 +109,10 @@ def after_download_panel(windows: bool) -> str:
         '<ol data-after="mac">\n'
         '<li>Open the file you downloaded and drag Outlier to Applications.</li>\n'
         '<li>Open Outlier. It is free to start, with no account.</li>\n'
-        '<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about 2.4 GB. A model downloads once.</li>\n'
+        f'<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about {buy_line.MODELS["nano"].disk:.1f} GB. A model downloads once.</li>\n'
         '</ol>\n'
         + (AFTER_DOWNLOAD_WINDOWS if windows else "")
-        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>. ' + WINDOWS_LINE + '</p>\n'
+        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>. ' + buy_line.BUY_LINES + '</p>\n'
         '<p class="pbox-btns" data-after="mac"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-after" '
         'rel="nofollow" aria-label="Buy Outlier Pro, after your download">Buy Outlier Pro</a></p>\n'
         '</div>\n'
@@ -156,7 +189,7 @@ def download_content(version: str) -> str:
     <p>Current version: v{version}. The installer is about {size} MB. The app is signed and notarized. Model tiers download separately when you first use them.</p>
     <h2>Before you download</h2>
     <p>{DOWNLOAD_REQUIREMENTS}</p>
-    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB, so both fit a 16 GB MacBook Air. Quick, Core and Vision need 24 GB.</p>
+    <p>{FREE_MEMORY}, so both fit a 16 GB MacBook Air. {PRO_MEMORY}.</p>
 """)
 
 
@@ -181,7 +214,7 @@ def download_details() -> str:
 
 
 def pricing_content() -> str:
-    return """    <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
+    return f"""    <p class="lead">Start with Free for everyday chat on your Mac. Choose Pro for the other four model tiers and every feature. Both plans run local AI on your own Mac. There is no monthly plan and no token bill.</p>
     <h2>Free: Nano and Lite</h2>
     <p>Free costs $0 and stays free. It is for everyday private chat, with no account needed. It includes:</p>
     <ul>
@@ -190,9 +223,9 @@ def pricing_content() -> str:
       <li>The model picker and model downloads.</li>
       <li>An 8K context window per conversation.</li>
     </ul>
-    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB. Both fit a 16 GB MacBook Air. Start here to see how local chat works before you pay.</p>
+    <p>{FREE_MEMORY}. Start here to see how local chat works before you pay.</p>
     <h2>Pro: the Outlier Lifetime Licence</h2>
-    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. Quick, Core and Vision need 24 GB.</p>
+    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. {PRO_MEMORY}.</p>
     <p>The licence activates on up to 3 Macs at a time. Pay once to keep everything Pro has, including future model releases, for as long as Outlier exists. There is no subscription, no renewal and no per-token charge for local generation.</p>
 """
 
@@ -336,8 +369,11 @@ def build(slug: str) -> str:
     extra_css = ""
     if slug == "pricing":
         box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_LINE}</p>", 1)
+        box = pricing_buy_box(box)
         privacy_box, extra_css = pricing_privacy_box()
-        content = pricing_content() + pricing_faq(privacy_box) + product_box.end_box("pricing", version, requirements=False)
+        extra_css += PRICING_MEMORY_CSS
+        end_box = product_box.end_box("pricing", version, requirements=False)
+        content = pricing_content() + pricing_faq(privacy_box) + pricing_buy_box(end_box)
     else:
         content = download_content(version) + download_details()
         extra_css = AFTER_DOWNLOAD_CSS

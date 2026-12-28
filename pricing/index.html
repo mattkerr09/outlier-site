@@ -128,6 +128,16 @@
     .nosub-when{opacity:.6;font-size:.82em;white-space:nowrap;}
     .nosub-foot{margin:.7rem 0 0;opacity:.85;}
     @media (max-width:560px){.nosub{margin-inline:16px;}.nosub-when{display:block;}}
+    .pbox { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pbox > p + p { margin-top: 0; }
+    .pbox > .mac-only-note, .pbox > .pbox-req { order: 1; }
+    .pro-fit { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .95rem; line-height: 1.4; }
+    .pro-fit strong { color: var(--amber); }
+    .pro-memory { width: 100%; max-width: 30rem; margin-bottom: .4rem; border-collapse: collapse; font-size: .92rem; line-height: 1.35; }
+    .pro-memory th, .pro-memory td { text-align: left; padding: .2rem 0; }
+    .pro-memory tr > :last-child { text-align: right; padding-left: .6rem; }
+    .pro-memory tbody tr { border-top: 1px solid var(--border); }
+    .pro-memory tbody th { font-weight: normal; }
   </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -167,8 +177,18 @@
 <p class="pbox-price">Outlier Pro is only <span data-pbox-regular>$28.47 once</span> for a lifetime licence. No subscription.</p>
 <p data-hero-sale>27% off, only $28.47 until January 31. Then $39.</p>
 <p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>
+<p class="pro-fit"><strong>Under 24 GB, try the free version first: the bigger Pro models won’t run.</strong> <span>On Windows, only Nano and Lite run, even with Pro.</span></p>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Outlier Pro</a> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1041/Outlier-1.11.1041-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=pricing-page-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1041/Outlier_1.11.1041_x64-setup.exe" rel="nofollow">Download for Windows</a></p>
-<p class="pbox-req">Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax. <span data-turkey hidden>Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</span><script>if(/Istanbul|Turkey/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))document.querySelector("[data-turkey]").hidden=false</script></p>
+<table class="pro-memory" aria-label="Minimum Mac memory for Outlier Pro models">
+<thead><tr><th scope="col">Pro model on Mac</th><th scope="col">Minimum memory</th></tr></thead>
+<tbody>
+<tr><th scope="row">Quick</th><td>24 GB</td></tr>
+<tr><th scope="row">Core</th><td>24 GB</td></tr>
+<tr><th scope="row">Vision 3.8</th><td>24 GB</td></tr>
+<tr><th scope="row">Plus</th><td>64 GB</td></tr>
+</tbody>
+</table>
+<p class="pbox-req">Free to start (Nano and Lite). Mac: macOS 15+, Apple silicon. Windows: 10 22H2 or 11, 64-bit with AVX2. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax. <span data-turkey hidden>Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</span><script>if(/Istanbul|Turkey/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))document.querySelector("[data-turkey]").hidden=false</script></p>
 <p class="pbox-req">Or all three apps, Outlier, Crisp and Check Engine SEO, <span data-pbox-regular data-bundle-price>$64.99 once through January 31</span>. <a href="https://kerr-affiliate-hub.kerrco.workers.dev/buy/bundle?src=outlier-pricing-bundle" rel="nofollow noopener">Get the bundle</a>.</p>
 </div>
     <p class="updated-pill">Last updated 2026-12-25</p>
@@ -182,7 +202,7 @@
       <li>The model picker and model downloads.</li>
       <li>An 8K context window per conversation.</li>
     </ul>
-    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB. Both fit a 16 GB MacBook Air. Start here to see how local chat works before you pay.</p>
+    <p>On Mac, Nano needs 6 GB of memory and Lite needs 12 GB. Start here to see how local chat works before you pay.</p>
     <h2>Pro: the Outlier Lifetime Licence</h2>
     <p>On Mac, Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. Quick, Core and Vision need 24 GB.</p>
     <p>On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Pro chats there hold more than 8K of context when the PC has the memory for it. The bigger models need a Mac.</p>
@@ -222,8 +242,18 @@
     <p>Paying from Turkey? Use a Visa or Mastercard with international online purchases turned on.</p>
 <div class="pbox" data-pbox="end">
 <p class="pbox-price">Outlier Pro<span data-pbox-regular>: $28.47 once</span></p>
+<p class="pro-fit"><strong>Under 24 GB, try the free version first: the bigger Pro models won’t run.</strong> <span>On Windows, only Nano and Lite run, even with Pro.</span></p>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-box-end" rel="nofollow" aria-label="Buy Pro, in the closing box">Buy Pro</a></p>
-<p class="pbox-req">On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<table class="pro-memory" aria-label="Minimum Mac memory for Outlier Pro models">
+<thead><tr><th scope="col">Pro model on Mac</th><th scope="col">Minimum memory</th></tr></thead>
+<tbody>
+<tr><th scope="row">Quick</th><td>24 GB</td></tr>
+<tr><th scope="row">Core</th><td>24 GB</td></tr>
+<tr><th scope="row">Vision 3.8</th><td>24 GB</td></tr>
+<tr><th scope="row">Plus</th><td>64 GB</td></tr>
+</tbody>
+</table>
+<p class="pbox-req">On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
 </div>
     <p><a href="https://outlier.host/">← Back to outlier.host</a></p>
   </div>
