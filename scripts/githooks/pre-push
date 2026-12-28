@@ -3,7 +3,8 @@
 # when CI has run every gate on `next` and fast-forwarded main to that exact commit (.github/workflows/gates.yml,
 # "Promote next to main"). This hook is the local half:
 #   - a direct push to main (or deleting it) is refused: push to next instead;
-#   - a push to next first runs the two fast claim gates on the exact commit being pushed.
+#   - a push to next first runs the two fast claim gates on the exact commit being pushed, and asks the update-file gate whether a buyer's
+#     whole job was done on the file its updates/latest.json names (CEO, 2026-12-28). No tool, no push.
 # Installed per checkout:  git config core.hooksPath scripts/githooks
 # Its limit, stated in the README: `git push --no-verify`, or a push from a checkout without this hook, still reaches
 # main. CI's promote step is what holds; this only catches a mistake before it costs a CI run.
@@ -27,10 +28,11 @@ for line in $input; do
       case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac
       tmp=$(mktemp -d "${TMPDIR:-/tmp}/outlier-site-prepush.XXXXXX") || { status=1; continue; }
       git archive "$local_sha" | tar -x -C "$tmp"
-      if ( cd "$tmp" && python3 scripts/claim_freshness_gate.py . && python3 scripts/faq_schema_visible_gate.py . ) >&2; then
+      if ( cd "$tmp" && python3 scripts/claim_freshness_gate.py . && python3 scripts/faq_schema_visible_gate.py . &&
+             /Library/Developer/CommandLineTools/usr/bin/python3 "$HOME/ops/bin/feed-gate.py" passed outlier --feed updates/latest.json ) >&2; then
         echo "pre-push: claim gates pass on $(echo "$local_sha" | cut -c1-9); CI runs the rest before main moves." >&2
       else
-        echo "pre-push: a claim gate failed on $(echo "$local_sha" | cut -c1-9) — not pushed." >&2
+        echo "pre-push: a claim gate or the update-file gate failed on $(echo "$local_sha" | cut -c1-9) — not pushed." >&2
         status=1
       fi
       rm -rf "$tmp" ;;
