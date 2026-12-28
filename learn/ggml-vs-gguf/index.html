@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/js/offer-price.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Outlier tap space -->
+  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
+                   ["NEWYEAR27", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
+      // gets the Send buttons wired and the Buy and Download events recorded.
+      document.onOutlierSend = function (b, f) { b.addEventListener("click", f); };
+      document.afterOutlierClick = function (e, f) { if (e.isTrusted && !e.defaultPrevented) f(); };
+      if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+  <style>
+    /* Keep the hero in place when the sale bar arrives. The space is reserved only while the inline
+       script in <head> says the sale bar script will show the bar (a sale is on and the bar was not closed). */
+    html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space); }
+    html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space); }
+    .kc-sale-preview { display: grid; place-items: center; background: #111827; color: white;
+      text-align: center; padding: 9px 44px 9px 14px; font: 15px/1.45 system-ui, sans-serif; }
+    .kc-sale-preview button { position: absolute; right: 8px; padding: 8px; background: transparent;
+      border: 0; color: white; cursor: pointer; font-size: 18px; }
+    @media (max-width: 1220px) { html.kc-sale-space body { --sale-bar-space: 64px; } }
+    @media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px; } }
+    @media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px; } }
+    @media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px; } }
+    @media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }
+  </style>
+  <script src="/js/tap-safety.js"></script>
+<!-- End Outlier tap space -->
+  <title>GGML vs GGUF: which file should you use?</title>
+  <meta name="description" content="Choose GGUF for llama.cpp. Check an old file on your Mac, tell the format from the library, and find the matching model without guessing from its name.">
+  <meta name="theme-color" content="#07060b">
+  <meta name="last-modified" content="2026-12-28">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="canonical" href="https://outlier.host/learn/ggml-vs-gguf/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="GGML vs GGUF: which file should you use?">
+  <meta property="og:description" content="Choose GGUF for llama.cpp. Check an old file on your Mac, tell the format from the library, and find the matching model without guessing from its name.">
+  <meta property="og:url" content="https://outlier.host/learn/ggml-vs-gguf/">
+  <meta property="og:site_name" content="Outlier">
+  <meta property="og:image" content="https://outlier.host/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GGML vs GGUF: which file should you use?">
+  <meta name="twitter:description" content="Choose GGUF for llama.cpp. Check an old file on your Mac, tell the format from the library, and find the matching model without guessing from its name.">
+  <meta name="twitter:image" content="https://outlier.host/og-card.png">
+  <style>
+    :root { --bg: #07060b; --surface: #0e0d14; --surface-2: #15131e; --text: #f0eef5; --text-mid: #a8a3b5; --text-dim: #a8a3b5; --accent: #A855F7; --accent-light: #C084FC; --green: #34d399; --green-light: #6ee7b7; --amber: #fbbf24; --border: rgba(168,85,247,0.10); --radius: 14px; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-light); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: var(--text); text-decoration: underline; }
+    .wrap { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(7,6,11,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text); font-size: 1.05rem; letter-spacing: -0.01em; }
+    .nav-brand:hover { color: var(--accent-light); text-decoration: none; }
+    .nav-logo { width: 26px; height: 26px; display: block; border-radius: 6px; }
+    .nav-links { display: flex; gap: 1.2rem; list-style: none; font-size: 0.92rem; }
+    .nav-links a { color: var(--text-mid); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    article { padding: 3rem 0 4rem; }
+    .crumb { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+    .crumb a { color: var(--text-dim); }
+    .crumb a:hover { color: var(--accent-light); }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 1rem; font-weight: 700; }
+    .byline-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+    .byline { font-family: var(--mono); font-size: 0.875rem; color: var(--text-dim); }
+    .updated-pill { font-family: var(--mono); font-size: 0.875rem; font-weight: 500; color: var(--green-light); padding: 0.2rem 0.6rem; border: 1px solid rgba(52,211,153,0.25); border-radius: 100px; background: rgba(52,211,153,0.06); display: inline-flex; align-items: center; }
+    .quick-answer { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 2rem; }
+    .quick-answer .qa-label { display: block; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 0.65rem; font-weight: 600; font-family: var(--mono); }
+    .quick-answer p { margin-bottom: 0; }
+    article h2 { font-size: 1.4rem; line-height: 1.28; letter-spacing: -0.01em; margin: 2.4rem 0 1rem; font-weight: 700; }
+    #check-header { scroll-margin-top: 5rem; }
+    article h3 { font-size: 1.1rem; margin: 1.6rem 0 0.7rem; font-weight: 600; }
+    article p { margin-bottom: 1.1rem; }
+    article p strong { font-weight: 600; }
+    article ul, article ol { margin: 0.8rem 0 1.2rem 1.4rem; }
+    article li { margin-bottom: 0.4rem; }
+    article code { font-family: var(--mono); font-size: 0.92em; background: var(--surface-2); padding: 0.12em 0.4em; border-radius: 4px; color: var(--accent-light); }
+    @media (max-width:640px){article :not(pre) > code{overflow-wrap:anywhere}}
+    article table { width: 100%; border-collapse: collapse; margin: 1.2rem 0 1.6rem; font-size: 0.92rem; }
+    article th, article td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    article th[scope=row] { width: 34%; }
+    article th, article td { overflow-wrap: anywhere; }
+    article figure { margin: 1rem 0 0; }
+    article figure img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
+    article a { text-decoration: underline; text-underline-offset: 0.15em; }
+    article th[scope=col] { color: var(--text-mid); font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--text-dim); font-size: 0.86rem; }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+    footer a { color: var(--text-dim); }
+    footer a:hover { color: var(--accent-light); text-decoration: none; }
+    @media (max-width: 600px) { .nav-links { gap: 0.7rem; font-size: 0.86rem; } article { padding: 1.8rem 0 2.4rem; } h1 { font-size: 1.6rem; } }
+</style>
+  <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
+  <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Article", "headline": "GGML vs GGUF: which file should you use?", "description": "Choose GGUF for llama.cpp. Check an old file on your Mac, tell the format from the library, and find the matching model without guessing from its name.", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://outlier.host/learn/ggml-vs-gguf/"}, "author": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}, "publisher": {"@type": "Organization", "name": "Outlier", "url": "https://outlier.host/", "logo": {"@type": "ImageObject", "url": "https://outlier.host/logo.png"}}}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Outlier", "item": "https://outlier.host/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://outlier.host/learn/"}, {"@type": "ListItem", "position": 3, "name": "GGML vs GGUF: which file should you use?", "item": "https://outlier.host/learn/ggml-vs-gguf/"}]}
+  </script>
+<script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
+<style data-pbox-style>
+.pbox{margin:1.6rem 0;padding:1rem 1.15rem;border:1px solid rgba(127,127,127,.35);border-radius:12px}
+.pbox p{margin:.3rem 0}
+.pbox .pbox-price{font-weight:600}
+.pbox .pbox-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 .5rem}
+.pbox .pbox-btns a{display:inline-block;padding:.55rem 1.05rem;border-radius:9px;text-decoration:none;font-weight:600}
+.pbox .pbox-dl{background:#0071e3;color:#fff}
+.pbox .pbox-buy{border:1px solid currentColor}
+.pbox .pbox-req{font-size:.85rem;opacity:.75}
+</style>
+<script src="/sale-bar.js?v=3dcfac57" data-app="outlier" defer></script>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="https://outlier.host/"><img src="/logo.png" alt="" class="nav-logo" width="26" height="26">Outlier</a>
+    <ul class="nav-links">
+      <li><a href="/learn/">Learn</a></li>
+      <li><a href="/#pricing">Pricing</a></li>
+      <li><a href="/#app">App</a></li>
+    </ul>
+  </div>
+</nav>
+<main id="main">
+<article>
+  <div class="wrap">
+    <div class="crumb"><a href="/learn/">Learn</a></div>
+    <h1>GGML vs GGUF: which file should you use?</h1>
+    <div class="byline-row">
+      <span class="updated-pill">Last updated <time datetime="2026-12-28">2026-12-28</time></span>
+    </div>
+<!-- phone-send-top -->
+<div class="phone-send-top" hidden>
+<style>.phone-send-top{margin:.75rem 0 1.25rem}</style>
+<button type="button" data-send-mac-link data-kc-cta style="display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:.65rem 1rem;font:inherit;font-size:.95rem;font-weight:600;line-height:1.3;text-align:center;color:var(--text,inherit);background:transparent;border:1.5px solid currentColor;border-color:color-mix(in srgb,currentColor 45%,transparent);border-radius:10px;cursor:pointer">Send the Mac link to yourself</button>
+<script>(function(){var u=navigator.userAgent||'';if(/iPhone|iPod|iPad|Android/.test(u)||(/Macintosh/.test(u)&&(navigator.maxTouchPoints||0)>1)){document.currentScript.parentNode.hidden=false;}})();</script>
+</div>
+<!-- /phone-send-top -->
+    <div class="quick-answer">
+      <span class="qa-label">Quick answer</span>
+      <p>For a language model in llama.cpp, choose GGUF. It replaced the GGML file format, but llama.cpp still uses the ggml library to run the model.</p>
+    </div>
+
+    <h2 id="check-header">Is your file already GGUF?</h2>
+    <p>On a Mac, open Terminal and run this command as written. Choose your model file in the window that opens. Don’t paste the filename into Terminal.</p>
+    <p><code>od -An -N 4 -t c &lt; "$(osascript -e 'POSIX path of (choose file)')"</code></p>
+    <p>This shows the first four bytes. Ignore the spaces between letters. The first letter in <code>lmgg</code> is a lowercase L.</p>
+    <table aria-label="How to read a model file’s first four bytes">
+      <thead><tr><th scope="col">You see</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>GGUF</code></th><td>You have a GGUF header. Check that your app supports the model.</td></tr>
+        <tr><th scope="row"><code>lmgg</code>, <code>fmgg</code> or <code>tjgg</code></th><td>For these older formats, look for a GGUF copy of the same model.</td></tr>
+        <tr><th scope="row">Other bytes</th><td>Check the download page to see which app the file is for.</td></tr>
+      </tbody>
+    </table>
+
+<div class="pbox" data-pbox="answer">
+<p>In Outlier on Mac, you can pick a built-in model. To import your own, <a href="/how-to/choose-an-mlx-version-of-a-gguf-model/">look for the matching MLX edition</a>.</p>
+<p class="pbox-price">Pro<span data-pbox-regular>: $28.47 once</span></p>
+<p class="pbox-btns"><a class="pbox-dl" href="/download/" aria-label="Download free for Mac or Windows">Download free</a> <a class="pbox-buy" href="https://outlier.host/buy/outlier?src=learn-ggml-vs-gguf-box-answer" rel="nofollow">Buy Pro</a></p>
+<p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. Windows 10 22H2 or 11, 64-bit with AVX2. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<figure><img src="/shots/outlier-pick-model-card.webp" width="520" height="253" loading="lazy" decoding="async" alt="The Nano model picker with Download &amp; start and an option to pick a different model"></figure>
+</div>
+
+    <h2>Why does a GGUF download say ggml?</h2>
+    <p>Look at where the name appears. On GitHub, <code>ggml-org</code> is the name of the organization that hosts llama.cpp and ggml. The <a href="https://github.com/ggml-org/ggml">ggml library</a> does the math. The GGUF file holds the numbers the model learned, called weights, and information about how to use them.</p>
+    <p>A <a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">GGUF file</a> can also hold the tokenizer that splits your message into pieces and the chat template that marks where a reply starts.</p>
+    <p>An old tutorial might tell you to pick a GGML file. On August 21, 2023, <a href="https://github.com/ggml-org/llama.cpp/pull/2398">llama.cpp switched to GGUF</a>. That change broke compatibility with the old files. Renaming a file from <code>.bin</code> to <code>.gguf</code> changes the name on your disk. The four bytes you just checked stay the same.</p>
+    <p>There’s one more reason to check the app first. If you found <code>ggml-base.en.bin</code> while setting up transcription, that’s a <a href="https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md">whisper.cpp speech model</a>. Keep the file its instructions call for.</p>
+
+    <h2>How to find the same model in GGUF</h2>
+    <p>Take a real file from <a href="/vs/gguf-vs-ggml/">our look inside a GGUF model</a>. Its name is <code>tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf</code>. Read it from left to right.</p>
+    <ol>
+      <li><strong>Match the model and size.</strong> Here you want TinyLlama with 1.1 billion parameters. A model in the same family with a different size can give different answers.</li>
+      <li><strong>Match the edition.</strong> Look for Chat and version 1.0 on the model page. If you want a conversation, switching to the base model can leave you with a model that continues your sentence instead of answering you.</li>
+      <li><strong>Pick a copy that fits.</strong> The <code>Q4_K_M</code> part tells you how the weights are packed. That choice, called <a href="/vs/4-bit-vs-8-bit-quantization/">quantization</a>, affects size and quality. Leave room in memory for your conversation, too.</li>
+    </ol>
+    <p>You might also see <code>Q4_K</code> or <code>Q6_K</code> on an old download. Both labels predate GGUF. If all you have is a file called <code>model-Q4_K.bin</code>, check those four bytes before you decide to replace it.</p>
+
+    <h2>Should you convert your old GGML file?</h2>
+    <p>If the same edition is available in GGUF, use that copy. The <a href="https://github.com/ggml-org/llama.cpp/blob/master/convert_llama_ggml_to_gguf.py">llama.cpp converter</a> is best-effort, and it warns that special tokens may convert incorrectly. Those markers can tell a chat model where a message ends.</p>
+    <p>If your old file is a custom model you can’t replace, keep the original. The converter is written for LLaMA models, and it turns down some of the oldest compressed files. Save the converted file under a new name. Open a fresh chat and ask a short question, then ask a follow-up that depends on the first answer. Watch for the model repeating your question or writing both sides of the conversation.</p>
+
+    <h2>What the four bytes can’t tell you</h2>
+    <p>The header can survive an interrupted download. If you see <code>GGUF</code> and the file still won’t load, compare its size with the one the publisher lists. If they match, check the app’s list of supported models and <a href="/how-to/how-much-ram-for-local-ai/">how much memory you need</a> before downloading the same file again.</p>
+    <p>The file format alone can’t tell you which copy will answer faster or write better. To compare two copies, give each the same passage and ask for the same edit. Check what each one left out or changed.</p>
+  </div>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Outlier</span>
+    <span>Cloud models and online tools send requests when you use them.</span>
+    <span><a href="/pricing/" aria-label="Pricing, in the footer">Pricing</a> &middot; <a href="/download/" aria-label="Download, in the footer">Download</a> &middot; <a href="/privacy.html">Privacy</a> &middot; <a href="/learn/">Learn</a> &middot; <a href="https://outlier.host/">outlier.host</a></span>
+  </div>
+</footer>
+<script src="/js/mac-only.js?v=28426884" defer></script>
+<!-- phone-send-top handler -->
+<script>
+(function () {
+/* Send the Mac link to yourself: the link carries the visitor's source and any affiliate id (kcCarry). */
+function kcCarry(url){try{var s=JSON.parse(localStorage.getItem('kc_aff')||'null');var v=(s&&s.exp>Date.now()&&s.v)||{};var q=[];var r=v.ref||v.landing_source;if(r)q.push('ref='+encodeURIComponent(r));['via','rekomi_ref','affonso_referral','awc','cjevent','irclickid'].forEach(function(k){if(v[k])q.push(k+'='+encodeURIComponent(v[k]));});return q.length?url+'&'+q.join('&'):url;}catch(e){return url;}}
+document.querySelectorAll('[data-send-mac-link]').forEach(function (b) {
+  document.onOutlierSend(b, function () {
+    var url = kcCarry('https://outlier.host/?utm_source=phone-share&utm_medium=share&utm_campaign=learn-ggml-vs-gguf');
+    var text = 'Outlier for Mac is free to start. Open this on your Mac to download it.';
+    if (window.plausible) { try { window.plausible('Send Mac Link'); } catch (e) {} }
+    if (navigator.share) { navigator.share({ title: 'Outlier for Mac', text: text, url: url }).catch(function () {}); }
+    else { location.href = 'mailto:?subject=' + encodeURIComponent('Outlier for Mac: download link') + '&body=' + encodeURIComponent(text + '\n\n' + url); }
+  });
+});
+})();
+</script>
+<!-- /phone-send-top handler -->
+</body>
+</html>

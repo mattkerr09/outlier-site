@@ -2,7 +2,8 @@
 """Check for internal coordination notes in the site and tracked text.
 
 The Pages workflow publishes the site's files and excludes build tools and
-tests. Check published HTML, CSS and JavaScript comments, plus the full text
+tests. Reject unresolved source notes even on new, untracked HTML pages.
+Check published HTML, CSS and JavaScript comments, plus the full text
 of published JSON, TXT and XML files. Keep the older whole-file check as well.
 
     python3 scripts/no_internal_docs_gate.py .
@@ -32,6 +33,7 @@ ALLOWED = {"README.md", "NOTICES.txt", "llms.txt", "robots.txt",
            # a detector must contain the patterns it detects
            "scripts/no_internal_docs_gate.py"}
 
+SOURCE_NOTE = re.compile(r"<!--\s*SOURCE\s*:", re.I)
 COMMENT_MARKERS = re.compile(
     r"\b(?:RULES\s+\d+|CEO|work\s+order|fix\s+\d+)\b"
     r"|\(Matthew\)|\bMatthew:|\bMatthew\s+confirmed\b"
@@ -175,7 +177,11 @@ def repo_files(root: Path) -> list[str]:
     if (root / ".git").exists():
         out = subprocess.run(["git", "ls-files", "-z", "--"], cwd=root,
                              capture_output=True, text=True, check=True)
-        return [f for f in out.stdout.split("\0") if f]
+        # A draft can be checked before git add. Keep the legacy text scan tracked-only.
+        drafts = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard",
+                                 "--", ":(icase)*.html"], cwd=root,
+                                capture_output=True, text=True, check=True)
+        return [f for f in (out.stdout + drafts.stdout).split("\0") if f]
     # A git archive has the tracked files on disk without Git metadata.
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
 
@@ -223,6 +229,9 @@ def main(root_arg: str = ".") -> int:
                 bad.update((name, 1 + text.count("\n", 0, m.start()), m.group().strip())
                            for m in legacy.finditer(text))
         if name in site_files:
+            if name.lower().endswith(".html"):
+                bad.update((name, 1 + text.count("\n", 0, m.start()), "unresolved SOURCE: note")
+                           for m in SOURCE_NOTE.finditer(text))
             if reference := PUBLIC_REFERENCES.get(name):
                 text = text.replace(reference, " ")
             for first_line, region in content_regions(name, text):
