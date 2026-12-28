@@ -469,7 +469,9 @@ _TOP_BUY = {
         vs/gguf-vs-mlx-model-formats will-it-run
         will-it-run/gpt-oss-20b
         will-it-run/mac-16gb will-it-run/mac-24gb will-it-run/mac-8gb will-it-run/qwen3-14b will-it-run/qwen3-8-27b
-        will-it-run/qwen3-8b""",
+        will-it-run/qwen3-8b
+        learn/claude-code-codex-outlier learn/ai-coding-agent-works-offline learn/chatgpt-is-down-keep-working
+        learn/ggml-vs-gguf learn/does-apple-intelligence-work-offline""",
     "h2": "about best data developers for how-to learn run vs",
     "lead": "tools/can-my-mac-run-it",
     "#activate": "help",

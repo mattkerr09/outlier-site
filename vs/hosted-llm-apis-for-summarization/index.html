@@ -47,7 +47,7 @@
 <meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
 <title>Outlier vs hosted LLM APIs for summarization | Outlier</title>
 <meta name="description" content="How an on-device, MLX-quantized model differs from hosted LLM APIs when the task is summarization. Throughput, privacy, and friction compared.">
-<meta name="last-modified" content="2026-12-10">
+<meta name="last-modified" content="2026-12-28">
 <link rel="canonical" href="https://outlier.host/vs/hosted-llm-apis-for-summarization/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -64,7 +64,7 @@
 <meta name="twitter:image" content="https://outlier.host/og-card.png">
 <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><script src="https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Compared to","item":"https://outlier.host/vs/"},{"@type":"ListItem","position":3,"name":"Outlier vs hosted LLM APIs for summarization","item":"https://outlier.host/vs/hosted-llm-apis-for-summarization/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Outlier vs hosted LLM APIs for summarization | Outlier","description":"How an on-device, MLX-quantized model differs from hosted LLM APIs when the task is summarization. Throughput, privacy, and friction compared.","url":"https://outlier.host/vs/hosted-llm-apis-for-summarization/","datePublished":"2026-06-17","dateModified":"2026-12-10","author":{"@type":"Organization","name":"Outlier"},"publisher":{"@type":"Organization","name":"Outlier"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Outlier vs hosted LLM APIs for summarization | Outlier","description":"How an on-device, MLX-quantized model differs from hosted LLM APIs when the task is summarization. Throughput, privacy, and friction compared.","url":"https://outlier.host/vs/hosted-llm-apis-for-summarization/","datePublished":"2026-06-17","dateModified":"2026-12-28","author":{"@type":"Organization","name":"Outlier"},"publisher":{"@type":"Organization","name":"Outlier"}}</script>
 <style>
 :root{--fg:#111;--mut:#666;--acc:#0b6;--bg:#fff;--bd:#eee}
 *{box-sizing:border-box}
@@ -120,7 +120,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 </nav>
 <span class="tag">Compared to</span>
 <h1>Outlier vs hosted LLM APIs for summarization</h1>
-<p class="byline">Last updated 2026-12-10</p>
+<p class="byline">Last updated 2026-12-28</p>
 
 <div class="qa"><strong>Quick answer</strong><p>Condensing notes and meeting transcripts into a brief. The hosted LLM APIs category answers this with a remote model; Outlier answers it with the on-device Core tier. This page is the side-by-side specifically for summarization workloads.</p></div>
 <div class="pbox" data-pbox="answer">
@@ -143,7 +143,7 @@ code{background:#f3f3f3;padding:1px 5px;border-radius:3px;font-size:13px;overflo
 <h2>What about quality at the Core tier for summarization?</h2>
 <p>For a summarization workload moving off hosted LLM APIs onto the Core tier: Core is the best general-purpose tier in the lineup for code and reasoning quality. The <a href="/learn/mlx-explained/">MLX explainer</a> has the per-tier breakdown if you want to see how it compares with hosted LLM APIs. The measured accuracy figures are on the <a href="/data/outlier-tier-benchmarks-2026-08/">tier benchmarks page</a> (MMLU for every tier but Plus; HumanEval for Core and Vision 3.8 only), and for summarization specifically: HumanEval is a code benchmark and does not speak to summarisation quality; for this workload the context ceiling matters far more than pass@1.</p>
 <h2>What is the shape of summarization as a workload?</h2>
-<p>Summarization on long-source material wants the wider context windows on the heavier tiers. Core defaults to 32K context and goes up to 128K on Pro; Plus also defaults to 32K with the same ceiling.</p>
+<p>Core defaults to 32K context and goes up to 128K on Pro; Plus also defaults to 32K with the same ceiling.</p>
 <h2>How does the Outlier path look operationally for summarization?</h2>
 <p>Outlier&rsquo;s local-only chat path has no sign-in, no auth token and no metered usage: the summarization workflow runs against the on-disk Core tier, no token leaves the device.</p>
 <h2>What does Outlier <em>not</em> claim about summarization versus hosted LLM APIs?</h2>

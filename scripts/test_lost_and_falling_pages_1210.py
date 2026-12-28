@@ -233,7 +233,8 @@ def test_revised_page(slug, expected, sitemap):
                  # 2026-12-22: the page now says our separate test script, not the app's agent, ran the SWE-bench model
                  "vs/outlier-vs-continue-dev": "2026-12-22",
                  # 2026-12-22: the page gained the steps for bringing chats in from ChatGPT and Claude (import-steps-1222)
-                 "how-to/move-from-chatgpt-to-local-ai": "2026-12-22",
+                 # 2026-12-28: its row on long documents now says "Questions about a short PDF" (what the app does today)
+                 "how-to/move-from-chatgpt-to-local-ai": "2026-12-28",
                  # 2026-12-22: Core's withdrawn 20.7 came out of this page
                  "learn/run-ai-without-gpu": "2026-12-22"}
         # 2026-12-25: these two show the price only in the shared Buy box, so a new sale leaves their dateline alone

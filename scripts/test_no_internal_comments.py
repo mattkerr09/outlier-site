@@ -9,6 +9,25 @@ from no_internal_docs_gate import COMMENT_MARKERS, content_regions, main
 
 
 class InternalCommentsTest(unittest.TestCase):
+    def test_unresolved_sources_block_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for i in range(5):
+                (root / f"{i}.txt").write_text("Public text")
+            (root / "scripts").mkdir()
+            (root / "scripts/example.html").write_text("<!-- SOURCE: test fixture -->")
+            page = root / "learn/draft/index.html"
+            page.parent.mkdir(parents=True)
+            clean = "<p>Source: project documentation</p>\n<!-- source link checked -->\n"
+            for note in ("<!-- SOURCE: verify the file header -->", "<!--\n source : check Apple\n-->"):
+                page.write_text(clean + note)
+                with self.subTest(note=note), contextlib.redirect_stdout(io.StringIO()) as report:
+                    self.assertEqual(main(directory), 1)
+                    self.assertIn("learn/draft/index.html:3:", report.getvalue())
+            page.write_text(clean)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(directory), 0)
+
     def test_markers(self):
         samples = (
             "RULES 42", "CEO", "work order", "fix 21",

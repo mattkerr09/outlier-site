@@ -22,8 +22,8 @@ DATE = "2026-12-16"  # first publish; change it only with the page's body
 TITLE = "Data center moratorium: what it is and who has one"
 H1 = "What is a data center moratorium, and who has one?"
 INBOUND = ("learn/fighting-data-centers", "learn/does-chatgpt-use-a-data-center")
-# 12-17 shift: the data-center page got its own text change (title, meta, answer block), so its date moved with it.
-INBOUND_DATES = {"learn/does-chatgpt-use-a-data-center": "2026-12-18"}
+# The data center article added advice on offline tasks, model files and hardware on December 28.
+INBOUND_DATES = {"learn/does-chatgpt-use-a-data-center": "2026-12-28"}
 SOURCES = {
     "https://www.govinfo.gov/content/pkg/BILLS-119s5889is/html/BILLS-119s5889is.htm",
     "https://www.govinfo.gov/content/pkg/BILLS-119s4214is/html/BILLS-119s4214is.htm",
