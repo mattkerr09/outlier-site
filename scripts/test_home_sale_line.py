@@ -141,6 +141,8 @@ window.addEventListener('load', async () => {
       && ![...document.querySelectorAll('.kc-sale')].some(el => el.offsetHeight),
     height: document.documentElement.scrollHeight,
     // 8a789cb2f (Matthew's picture): on a phone the unplugged data center comes first and the laptop stands below it.
+    ownFileFirst: download.matches(navigator.platform.startsWith('Mac') ? '.hero-download' : '.win') || innerWidth <= 940,
+    laptopNear: box(sheet).top - box(hero.querySelector('#demos')).top <= 120,
     sheetVisible: box(innerWidth > 940 ? sheet : hero.querySelector('#demos')).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
       && (innerWidth > 940 ? box(row).right <= box(sheet).left && box(sheet).bottom <= innerHeight
         : above(offer, sheet)),
@@ -287,6 +289,7 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     assert layout["lines"] == lines, layout
     assert layout["buttonLeft"] <= layout["left"] <= layout["right"] <= layout["buttonRight"], layout
     assert layout["adjacent"] and layout["sheetVisible"] and layout["readable"], layout
+    assert layout["ownFileFirst"] and layout["laptopNear"], layout
     assert layout["creditVisible"], layout
     assert layout["bannerGone"] and layout["singleOffer"], layout
     # 28 December: four short sections of answers came back below the first screen (test_home_answers_1228.py).

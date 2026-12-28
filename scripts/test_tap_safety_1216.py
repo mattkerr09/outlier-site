@@ -54,7 +54,7 @@ def browser():
         # plain start from producing any output at all.
         try:
             b = launch_sealed(driver.chromium, executable_path=chrome)
-        except Exception:
+        except pw.Error:      # the browser didn't start; a seal that isn't proved (RuntimeError) stops here
             b = launch_sealed(driver.chromium, executable_path=chrome, args=[
                 "--single-process", "--in-process-gpu", "--disable-gpu", "--mute-audio",
                 "--disable-background-networking"])
@@ -320,14 +320,14 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
 
 @pytest.mark.parametrize("cancel", ["late", "pointercancel"])
 def test_cancelled_top_download_on_a_computer(computer, cancel):
-    _, load = computer
+    system, load = computer
     p, nav = load(width=1280)
     if cancel == "late":
         p.evaluate("window.addEventListener('click', e => e.preventDefault())")
     else:
         p.evaluate("""document.addEventListener('pointerdown', e =>
             e.target.dispatchEvent(new Event('pointercancel', {bubbles:true})), {once:true})""")
-    p.locator(".hero-top-cta .hero-download").click()
+    p.locator(OWN[system]).click()
     events, stored, stamps, shares = result(p)
     assert not any(e[0].startswith("Download") for e in events) and nav == []
     assert not stored and stamps == shares == 0
