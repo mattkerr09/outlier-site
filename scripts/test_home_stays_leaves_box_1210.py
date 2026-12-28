@@ -16,7 +16,7 @@ from test_web_off_claims_1121 import HOME_EGRESS
 ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-25: the policy said the "New models worth running" form was gone; it is still on 222 pages, so its text changed that day.
 PRIVACY_DATE = "2026-12-25"
-HOME_DATE = max(offer_date(), "2026-12-27")
+HOME_DATE = max(offer_date(), "2026-12-28")
 # 2026-12-22: new title, description and H1 on /pricing/ (CEO order); the next price change moves the date on again.
 PRICING_DATE = max(offer_date(), "2026-12-22")
 STAYS = ("local-work", "local-models", "local-reports")
