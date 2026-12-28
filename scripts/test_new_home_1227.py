@@ -57,8 +57,8 @@ def test_order_and_product_evidence():
     assert all(line in evidence for line in lines), "the answer on the home page is not the published one"
     assert "The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in sheet.text()
     main, = HOME.find("main")
-    assert [n.attrs.get("id") for n in main.find("section") if n.parent is main][:6] == [
-        None, "why", "app", "pricing", "models", "faq"]
+    assert [n.attrs.get("id") for n in main.find("section") if n.parent is main][:7] == [
+        None, "why", "app", "pricing", "why-pay", "models", "faq"]
     why = one("section", "id", "why")
     assert why.find("h2")[0].text() == "Turn off the Wi-Fi and it keeps answering."
     assert "24-second Core answer" in why.text()
@@ -172,9 +172,9 @@ def test_scheduled_price_in_html_and_no_script_fallback():
         offer = at_ms(now)
         raw = apply_offer.render(HTML, offer, "index.html")
         page = Page(raw).root
-        assert len(tagged("data-hero-sale", page)) == 3
+        assert len(tagged("data-hero-sale", page)) == 4
         for section in (one("div", "class", "hero-top-cta", page),
-                        one("section", "id", "pricing", page), one("section", "id", "bottom", page)):
+                        one("section", "id", "pricing", page), one("section", "id", "why-pay", page), one("section", "id", "bottom", page)):
             line, = tagged("data-hero-sale", section)
             assert line.text() == offer.line and line.hidden == (now >= END)
             siblings = [n for n in line.parent.children if isinstance(n, Node)]
@@ -233,9 +233,9 @@ process.stdout.write(JSON.stringify([delay,before,held,state()]));
 """, {"writer": writer, "end": END, "nodes": nodes})
     delay, before, held, after = result
     assert delay == 1
-    assert before == held == [[[False, ", " + SALE.split(". Then")[0]]] + [[False, SALE]] * 3,
-                              ["$28.47", "$28.47", "Buy Outlier Pro", "$28.47", "$28.47"]]
-    assert after == [[[True, ""]] * 4, ["$39", "$39", "Buy Outlier Pro", "$39", "$39"]]
+    assert before == held == [[[False, ", " + SALE.split(". Then")[0]]] + [[False, SALE]] * 4,
+                              ["$28.47", "$28.47", "Buy Outlier Pro", "$28.47", "$28.47", "$28.47"]]
+    assert after == [[[True, ""]] * 5, ["$39", "$39", "Buy Outlier Pro", "$39", "$39", "$39"]]
 
 
 def test_each_action_once():
@@ -465,9 +465,10 @@ def first_read(node):
 
 def test_short_page_with_no_sale_strip():
     faq = one("section", "id", "faq")
-    assert len(faq.find("details")) == 6
+    # 28 December (CEO): the answers buyers look for came back below the first screen, so 9 questions and a higher limit.
+    assert len(faq.find("details")) == 9
     count = len(first_read(HOME).split())
-    assert 0 < count <= 1100, count
+    assert 0 < count <= 1600, count
     # The flat look was dropped on 27 December: the page has light, layers and one switch that works.
     # 28 December (Matthew): a moving scene; it can be paused, and with less motion it stands still at its end.
     calm = CSS.split("@media (prefers-reduced-motion: reduce)", 1)[1]
