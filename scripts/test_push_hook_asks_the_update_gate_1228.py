@@ -1,4 +1,4 @@
-"""A push to next asks the update-file gate (~/ops/bin/feed-gate.py) about updates/latest.json. A no, or no tool, means no push."""
+"""A push to next asks the update-file gate about updates/latest.json. A no, or no tool, means no push."""
 import os
 from pathlib import Path
 import subprocess
