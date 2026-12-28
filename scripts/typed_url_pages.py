@@ -66,7 +66,7 @@ def pricing_buy_box(box: str) -> str:
     """Put the decision before Buy and the full table just below it in the initial HTML."""
     paid = [model for tier, model in buy_line.MODELS.items() if tier not in {"nano", "lite"}]
     paid.sort(key=lambda model: model.memory)
-    advice = (f'<p class="pro-fit"><strong>Under {paid[0].memory} GB, stay on the free version.</strong> '
+    advice = (f'<p class="pro-fit"><strong>Under {paid[0].memory} GB, try the free version first: the bigger Pro models won’t run.</strong> '
               f'<span>{buy_line.LINE}</span></p>\n')
     rows = "".join(f'<tr><th scope="row">{html.escape(model.name)}</th><td>{model.memory} GB</td></tr>\n'
                    for model in paid)

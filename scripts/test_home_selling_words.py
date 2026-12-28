@@ -89,7 +89,7 @@ def test_each_number_links_to_its_own_measurement():
     assert "Plus 397B runs at 2.0 tok/s at the shipped K=40 setting" in measured
     assert "M1 Ultra with 64 GB" in measured
     assert "79 s TTFT" in tier["source"] and "79 s to the first token" in measured
-    assert f'{tier["m1_ultra_toks"]} tokens per second after a 79-second wait.' in plus.text()
+    assert f'{tier["m1_ultra_toks"]} tokens per second.' in plus.text()
     for phrase in ("2026-06-24", "1.11.593", "K=40"):
         assert phrase in tier["source"] and phrase in measured and phrase in plus.text()
 

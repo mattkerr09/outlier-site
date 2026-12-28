@@ -20,7 +20,7 @@ def check_pricing_memory(raw, root):
                     for row in csv.DictReader(source) if row["tier_id"] in paid}
     assert len(expected) == len(paid)
     minimum = min(floors[tier] for tier in paid)
-    warning = f"Under {minimum:g} GB, stay on the free version."
+    warning = f"Under {minimum:g} GB, try the free version first: the bigger Pro models won’t run."
     windows = "On Windows, only Nano and Lite run, even with Pro."
 
     page = Page(raw)
