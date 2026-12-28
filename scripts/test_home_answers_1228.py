@@ -24,7 +24,11 @@ def test_the_answers_sit_below_the_first_screen():
                    for name in ("hero", "facts-strip"))
     assert hero < facts < parts.index(APP) < parts.index(WHY)
     assert WHY.find("h2")[0].text().replace("\xa0", " ") == "Why pay when LM Studio and Ollama are free?"
-    assert "Both run AI models on your own computer for free" in WHY.text()
+    # The four reasons of the November page. Nothing here may send a buyer away.
+    for reason in ("No account.", "No cloud to sell you.", "One payment, then it’s yours.", "Sized to your computer."):
+        assert reason in WHY.text(), reason
+    for away in ("may not need to", "start there", "for free too"):
+        assert away not in WHY.text(), away
     assert ("Outlier is an offline alternative to ChatGPT and Claude for work you want to keep on your own computer."
             in APP.text())
 
