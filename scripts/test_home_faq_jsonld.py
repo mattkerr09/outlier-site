@@ -24,7 +24,8 @@ def test_every_visible_faq_item_is_a_question_and_no_price_is_frozen_in():
     page = [b for b in blocks if b.get("@type") == "FAQPage"]
     # Dec 27: activation, offline use and licence terms are combined. The
     # measured code answer and hardware picker now live above the questions.
-    assert len(page) == 1 and len(page[0]["mainEntity"]) == visible == 6
+    # Dec 28: what is free, which computer, and an honest answer about the cloud AIs came back.
+    assert len(page) == 1 and len(page[0]["mainEntity"]) == visible == 9
     text = json.dumps(page[0])
     assert "$16.99" not in text and "$39" not in text      # prices live in the dated Offers, not in a frozen answer
 
