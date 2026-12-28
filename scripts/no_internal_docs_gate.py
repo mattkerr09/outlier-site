@@ -168,8 +168,9 @@ BUILD_DIRS = {".git", ".github", "scripts", "_seo_build", "_site"}
 EXCLUDED_NAMES = {".gitignore", "README.md", ".DS_Store"}
 # These public references use a model name that also serves as an internal label.
 PUBLIC_REFERENCES = {
-    "data/outlier-vs-claude-54-prompt-benchmark/dataset.json": "Claude Opus 4.7",
-    "sitemap.xml": "https://outlier.host/vs/outlier-core-27b-vs-claude-opus/",
+    "data/outlier-vs-claude-54-prompt-benchmark/dataset.json": ("Claude Opus 4.7",),
+    "sitemap.xml": ("https://outlier.host/vs/outlier-core-27b-vs-claude-opus/",
+                    "https://outlier.host/learn/claude-code-codex-outlier/"),
 }
 
 
@@ -232,7 +233,7 @@ def main(root_arg: str = ".") -> int:
             if name.lower().endswith(".html"):
                 bad.update((name, 1 + text.count("\n", 0, m.start()), "unresolved SOURCE: note")
                            for m in SOURCE_NOTE.finditer(text))
-            if reference := PUBLIC_REFERENCES.get(name):
+            for reference in PUBLIC_REFERENCES.get(name, ()):
                 text = text.replace(reference, " ")
             for first_line, region in content_regions(name, text):
                 for pattern in (COMMENT_MARKERS, legacy):
