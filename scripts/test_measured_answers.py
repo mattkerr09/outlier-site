@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 from phone_send_top import BLOCKS
 
+# Since 2026-12-28 the push hook asks the update-file gate too, which is only on the Mac that pushes. gates.yml runs both claim gates by itself.
+where_the_hook_runs = unittest.skipUnless(os.path.exists("/Library/Developer/CommandLineTools/usr/bin/python3"), "the hook runs on the Mac that pushes")
+
 PAGES = (
     "how-to/run-qwen-locally-mac/index.html",
     "how-to/run-ai-on-16gb-mac/index.html",
@@ -147,6 +150,7 @@ class MeasuredAnswers(unittest.TestCase):
                     check_answer(raw[:quick.start()] + missing + raw[quick.end():])
                 print(f"{rel}: sourced answer passes; invented figure and missing data link fail", flush=True)
 
+    @where_the_hook_runs
     def test_pre_push_to_next(self):
         with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-") as temp:
             objects = Path(temp) / "objects"

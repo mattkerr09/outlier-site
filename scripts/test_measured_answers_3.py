@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_measured_answers import QUICK, check_answer, git, visible
+from test_measured_answers import QUICK, check_answer, git, visible, where_the_hook_runs
 
 
 # Retired the Round 3 O5 measured-answer job's old-base scope and byte pins:
@@ -68,6 +68,7 @@ class MeasuredAnswersRoundThree(unittest.TestCase):
                                      required_sources=(SOURCE, RAM_SOURCE))
                 print(f"O5 {rel}: sourced answer passes; invented figure and either missing data link fail", flush=True)
 
+    @where_the_hook_runs
     def test_pre_push_to_next(self):
         with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-3-") as temp:
             objects = Path(temp) / "objects"

@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_measured_answers import QUICK, SOURCE, check_answer, git, visible
+from test_measured_answers import QUICK, SOURCE, check_answer, git, visible, where_the_hook_runs
 
 
 # 2026-11-24 (RED row 26): Nano's figure follows models.csv, now 82.3 (1.11.1025, 2026-12-22).
@@ -57,6 +57,7 @@ class MeasuredAnswersRoundTwo(unittest.TestCase):
                 print(f"{question} {rel}: sourced answer passes; invented figure and missing data link fail",
                       flush=True)
 
+    @where_the_hook_runs
     def test_pre_push_to_next(self):
         with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-2-") as temp:
             objects = Path(temp) / "objects"
