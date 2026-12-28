@@ -52,7 +52,7 @@
   <title>GGUF vs MLX: Which should you use on a Mac?</title>
   <meta name="description" content="See how GGUF and MLX ran the same model on one Mac. GGUF showed the first word sooner in our test, while MLX wrote the rest faster.">
   <meta name="theme-color" content="#07060b">
-  <meta name="last-modified" content="2026-12-16">
+  <meta name="last-modified" content="2026-12-28">
   <link rel="canonical" href="https://outlier.host/vs/gguf-vs-mlx-model-formats/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="GGUF vs MLX: Which should you use on a Mac?">
@@ -159,7 +159,7 @@
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"GGUF vs MLX: Which should you use on a Mac?","description":"GGUF is a portable single-file container read by llama.cpp; MLX is Apple's runtime for Apple silicon. Which to download on a Mac, and the limits of each.","datePublished":"2026-07-23","dateModified":"2026-12-16","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/gguf-vs-mlx-model-formats/"}}
+  {"@context":"https://schema.org","@type":"Article","headline":"GGUF vs MLX: Which should you use on a Mac?","description":"GGUF is a portable single-file container read by llama.cpp; MLX is Apple's runtime for Apple silicon. Which to download on a Mac, and the limits of each.","datePublished":"2026-07-23","dateModified":"2026-12-28","author":{"@type":"Person","name":"Matthew Kerr","url":"https://outlier.host/about/"},"publisher":{"@type":"Organization","name":"Outlier","url":"https://outlier.host","logo":{"@type":"ImageObject","url":"https://outlier.host/logo.png"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://outlier.host/vs/gguf-vs-mlx-model-formats/"}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Outlier","item":"https://outlier.host/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://outlier.host/vs/"},{"@type":"ListItem","position":3,"name":"GGUF vs MLX model formats","item":"https://outlier.host/vs/gguf-vs-mlx-model-formats/"}]}
@@ -196,7 +196,7 @@
     <h1>GGUF vs MLX: how the two local model formats actually differ</h1>
     <div class="byline-row">
       <span class="byline">Matthew Kerr · Outlier · published 2026-07-23</span>
-      <span class="updated-pill">Last updated 2026-12-16</span>
+      <span class="updated-pill">Last updated 2026-12-28</span>
     </div>
 
 <div class="pbox" data-pbox="top">
@@ -304,13 +304,27 @@
 
     <p><strong>Pick neither, directly, if you just want to use a model.</strong> Neither GGUF nor MLX is a product a normal person can use: no installer, no GUI, no model picker, no update mechanism. Reaching a working chat window means assembling a runtime like Ollama or LM Studio, or writing code. Outlier is one example of the other approach: an app with six fixed tiers on Apple silicon where the format question is decided for you rather than configured. You pick Nano or Core, not a quant type. That's a genuine trade: the 235,864-model catalog and every knob above, given up in exchange for not touching any of it. If turning those knobs is the fun part, run the frameworks directly. It costs nothing.</p>
 
+    <section class="one-app">
+      <h2>Works today</h2>
+      <ul>
+        <li>You can skip the format choice: Outlier picks it for its own models, and chat works with the Wi-Fi off.</li>
+        <li>Nano and Lite are free: download one once and keep using it with no monthly bill.</li>
+        <li>On a Mac, you can also add your own public MLX model by its address, on the free plan too.</li>
+        <li>On a Mac with Pro, a coding agent reads and edits your files and runs your tests.</li>
+        <li>On a Mac with Pro, you also get web research, projects and memory.</li>
+      </ul>
+      <h3>Coming next</h3>
+      <p>Next: chat with models from other makers on your own API key. After that: use your own AI plan inside Outlier where its maker allows it.</p>
+      <p>Outlier is private by default. A message you send to an outside AI leaves your computer. <a href="https://outlier.host/learn/one-app-for-all-your-ai/">Read where this is going: one app for all your AI</a>.</p>
+    </section>
+
     <div class="receipts">
       <strong>Sources and receipts:</strong> Spec, versions and type codes from the <a href="https://github.com/ggml-org/ggml/blob/master/docs/gguf.md">ggml GGUF docs</a>; backends from the <a href="https://github.com/ggml-org/llama.cpp">llama.cpp README</a> and its <code>imatrix</code> docs. MLX properties and requirements from the <a href="https://github.com/ml-explore/mlx">MLX repo</a> and <a href="https://ml-explore.github.io/mlx/build/html/install.html">install docs</a>; quantization detail from <code>LEARNED_QUANTS.md</code>, the server caveat from <code>SERVER.md</code>, GGUF loading from the <code>mlx.core.load</code> reference. Hugging Face counts retrieved 2026-12-16 from huggingface.co/models?library=gguf and ?library=mlx; they move daily. Throughput and NVFP4 claims are Ollama's own, from their <a href="https://ollama.com/blog/mlx">MLX preview</a> and <a href="https://ollama.com/blog/mlx-performance">performance</a> posts, not reproduced here. Both stacks are MIT-licensed, but runtimes wrapping them change pricing and policy, so verify at source. Outlier tiers: <a href="https://outlier.host/#pricing">outlier.host</a>.
     </div>
 
     <div class="cta">
       <h3>Want the packaged version instead?</h3>
-      <p>On-device on Apple silicon: no account and no caps. Free tier is Nano 4B and Lite 9B. No image generation. Your words go online only through features you use, such as web search and Research, or a cloud model you pick with your own API key.</p><p>Free: Nano + Lite. Pro<span data-pbox-regular>: $28.47 once</span>. macOS 15+. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+      <p>On-device on Apple silicon: no account and no caps. Free tier is Nano 4B and Lite 9B. No image generation. Your words go online only through features you use, such as web search and Research.</p><p>Free: Nano + Lite. Pro<span data-pbox-regular>: $28.47 once</span>. macOS 15+. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
       <a class="btn" href="https://outlier.host/dl/outlier?src=vs-gguf-vs-mlx-model-formats&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1041/Outlier-1.11.1041-arm64.dmg" rel="nofollow">Download for Mac (278 MB)</a> <a class="btn" href="https://outlier.host/buy/outlier?src=vs-gguf-vs-mlx-model-formats-end" rel="nofollow" style="background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--border);margin:.5rem 0 0 .5rem" aria-label="Buy Pro, at the end of the page">Buy Pro</a>
       <p class="phone-link">On your phone? <button type="button" data-send-mac-link>Send the Mac link to yourself</button></p>
     </div>
