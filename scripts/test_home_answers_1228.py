@@ -29,6 +29,9 @@ def test_the_answers_sit_below_the_first_screen():
         assert reason in WHY.text(), reason
     for away in ("may not need to", "start there", "for free too"):
         assert away not in WHY.text(), away
+    # 1.11.1041: the agent asks before each change; a plan to approve comes only after /plan.
+    assert HOME.text().count("Type /plan to approve its plan first.") == 2
+    assert "Once you approve" not in HOME.text() and "reject its plan" not in HOME.text()
     assert ("Outlier is an offline alternative to ChatGPT and Claude for work you want to keep on your own computer."
             in APP.text())
 
