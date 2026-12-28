@@ -71,8 +71,9 @@ def test_hero_layout():
             < markup.index("hero-price") < markup.index('class="samples"'))
     # A single sheet replaces the tab switch. Neither the prompt nor the
     # reply requires a click, JS or an image download.
-    sheet = markup.split('<div class="samples"', 1)[1].split("</figure>", 1)[0]
-    assert sheet.index('class="question"') < sheet.index('class="result"') < sheet.index('class="byline"')
+    sheet = markup.split('<div class="samples"', 1)[1]
+    assert sheet.index('class="s-u"') < sheet.index('class="s-an"') < sheet.index('class="s-one"')
+    sheet = sheet.split('<aside', 1)[0]
     assert "<input" not in sheet and "<details" not in sheet and "popover" not in sheet
     assert "About Outlier and the downloads" not in markup
 
@@ -99,12 +100,14 @@ def test_full_exchange_and_current_window():
     assert "outlier-install-dmg.webp" not in page and "outlier-first-launch" not in page
     assert "heat-pump" not in hero(page)
     record = (HOME.parent / "data/local-ai-same-answer-every-time-mac/index.html").read_text()
-    question = 'Suggest a name for a coffee shop. Just the name.'
-    reply = 'Brew &amp; Bloom'
-    assert question in record and f'"{reply}" on Nano' in record
+    question = 'What should I ask before I sign this lease? Three questions, under 12 words each.'
+    reply = ['1. Does the deposit increase if rent goes up?', '2. What does "reasonable time" mean for repairs?', '3. Can I get written notice for entry?']
+    assert question in record and all(line in record for line in reply)
     assert 'Mac Studio with an M1 Ultra' in record and 'incognito, web search off' in record
-    assert re.findall(r'<blockquote[^>]*>(.*?)</blockquote>', hero(page)) == [question, reply]
-    assert '<strong>Outlier Nano</strong> on an M1 Ultra Mac · Web search off' in hero(page)
+    asked, said = re.findall(r'<blockquote[^>]*>(.*?)</blockquote>', hero(page))
+    assert asked == "<i>Lease.pdf</i>" + question
+    assert re.findall(r'<p class="s-l s-l\d">(.*?)</p>', said) == reply
+    assert "A practice lease. The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in hero(page)
     window = re.search(r'<a class="window" href="([^"]+)"[^>]*>\s*<img ([^>]+)>', page)
     assert window
     attrs = dict(re.findall(r'(\w+)="([^"]*)"', window[2]))

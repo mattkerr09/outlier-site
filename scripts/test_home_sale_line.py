@@ -108,10 +108,10 @@ window.addEventListener('load', async () => {
   const cardBuy = pricing.querySelector('[data-buy="lifetime"]');
   const refund = pricing.querySelector('.pc-refund');
   const download = [...row.querySelectorAll('a,button')].find(el => el.offsetWidth);
-  const sheet = hero.querySelector('#chat');
-  const question = hero.querySelector('.nano .question');
-  const answer = hero.querySelector('.nano .result');
-  const credit = hero.querySelector('.nano .drawing-credit');
+  const sheet = hero.querySelector('#demos .s-lp');
+  const question = hero.querySelector('.s-u');
+  const answer = hero.querySelector('.s-an');
+  const credit = hero.querySelector('.s-one small');
   const offer = row.querySelector('[data-hero-sale]');
   const box = n => n.getBoundingClientRect();
   const above = (a, b) => box(a).bottom <= box(b).top;
@@ -137,7 +137,7 @@ window.addEventListener('load', async () => {
     sheetVisible: box(sheet).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
       && (innerWidth > 940 ? box(row).right <= box(sheet).left && box(sheet).bottom <= innerHeight
         : above(offer, sheet)),
-    readable: parseFloat(getComputedStyle(answer).fontSize) >= (innerWidth > 940 ? 70 : 44),
+    readable: parseFloat(getComputedStyle(answer).fontSize) >= 14,
     singleOffer: !label.querySelector('[data-sale-offer]').offsetHeight
       && !pricing.querySelector('[data-lt-price]').offsetHeight,
     visibleWords: document.body.innerText.trim().split(/\\s+/).length,
@@ -149,11 +149,9 @@ window.addEventListener('load', async () => {
     planLayout: innerWidth > 600
       ? box(free).top === box(pro).top && box(free).right <= box(pro).left
       : above(free, pro),
-    answerLayout: above(question, answer) && above(answer, sheet.querySelector('.byline')),
+    answerLayout: above(question, answer) && above(answer, credit),
     creditVisible: box(credit).height > 0 && credit.checkVisibility({visibilityProperty: true, opacityProperty: true})
-      && credit.clientHeight <= Math.ceil(parseFloat(getComputedStyle(credit).lineHeight))
-      && credit.offsetTop >= answer.offsetTop + answer.offsetHeight && above(credit, sheet.querySelector('.byline'))
-      && box(credit).left >= box(sheet).left && box(credit).right <= box(sheet).right,
+      && above(sheet, credit) && box(credit).left >= box(sheet).left && box(credit).right <= box(sheet).right,
     refundBelowBuy: cardBuy.offsetWidth > 0 && refund.offsetHeight > 0 && above(cardBuy, refund),
   });
   document.body.appendChild(output);

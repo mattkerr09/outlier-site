@@ -1,26 +1,18 @@
-/* The scene beside the headline: a Wi-Fi switch, and layers that lean a little toward the pointer. */
+/* The moving scene beside the headline: a pause button, and it rests while nobody can see it. */
 (function () {
   var scene = document.querySelector("#demos");
-  if (!scene) return;
-  var button = scene.querySelector(".wifi"), say = scene.querySelector(".wifi-say");
+  var button = scene && scene.querySelector(".s-pause");
+  if (!button || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var paused = false, away = false;
+  function show() { scene.toggleAttribute("data-still", paused || away); }
+  button.hidden = false;
   button.addEventListener("click", function () {
-    var on = scene.dataset.wifi !== "on";
-    scene.dataset.wifi = on ? "on" : "off";
-    button.setAttribute("aria-pressed", String(on));
-    say.textContent = on ? "Wi-Fi on. Try turning it off." : "Wi-Fi off. Outlier still answers.";
+    paused = !paused;
+    button.setAttribute("aria-pressed", String(paused));
+    show();
   });
-  if (!window.matchMedia || matchMedia("(prefers-reduced-motion: reduce), (hover: none)").matches) return;
-  var hero = document.querySelector(".hero"), waiting = false, x = 0, y = 0;
-  hero.addEventListener("pointermove", function (event) {
-    var box = hero.getBoundingClientRect();
-    x = (event.clientX - box.left) / box.width - .5;
-    y = (event.clientY - box.top) / box.height - .5;
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(function () {
-      waiting = false;
-      scene.style.setProperty("--lean-x", x.toFixed(3));
-      scene.style.setProperty("--lean-y", y.toFixed(3));
-    });
-  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (seen) {
+    away = !seen[seen.length - 1].isIntersecting;
+    show();
+  }).observe(scene);
 })();

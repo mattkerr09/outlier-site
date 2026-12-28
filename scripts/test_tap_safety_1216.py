@@ -288,7 +288,7 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
     p, _ = load(width=390)
     p.set_viewport_size({"width": 390, "height": 664})
     buy = p.locator(BUY).bounding_box()
-    sheet = p.locator("#chat").bounding_box()
+    sheet = p.locator("#demos").bounding_box()
     offer = p.locator(".hero-top-cta [data-hero-sale]")
     assert 664 - sheet["y"] >= 80, sheet
     assert buy["width"] >= 44 and buy["height"] >= 44 and buy["y"] >= 0
@@ -296,11 +296,11 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
     assert buy["y"] + buy["height"] <= price["y"] and price["y"] + price["height"] <= sheet["y"]
     assert offer.inner_text() == "50% off, only $19.50 until December 24. Then $28.47."
     assert p.locator("body > .kc-sale:visible").count() == 0
-    credit = p.locator("#chat .result + .drawing-credit")
+    credit = p.locator("#demos .s-one b")
     for width in WIDTHS:
         p.set_viewport_size({"width": width, "height": 664})
         assert credit.is_visible() and credit.evaluate("""n => {
-            const r = n.getBoundingClientRect(), sheet = n.closest('figure').getBoundingClientRect();
+            const r = n.getBoundingClientRect(), sheet = n.closest('#demos').getBoundingClientRect();
             return r.left >= sheet.left && r.right <= sheet.right && n.scrollWidth <= n.clientWidth
                 && n.clientHeight <= Math.ceil(parseFloat(getComputedStyle(n).lineHeight));
         }"""), width

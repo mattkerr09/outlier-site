@@ -48,17 +48,14 @@ def test_order_and_product_evidence():
         "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
     )
     # One full reply in the first screen, with the longer example in the work section.
-    sheet = one("figure", "id", "chat")
-    question, answer = [b.text() for b in sheet.find("blockquote")]
+    sheet = one("div", "id", "demos")
+    question, answer = sheet.find("blockquote")
     evidence = (ROOT / "data/local-ai-same-answer-every-time-mac/index.html").read_text()
-    assert question == "Suggest a name for a coffee shop. Just the name." and question in evidence
-    assert answer == "Brew & Bloom" and 'Nano said "Brew &amp; Bloom"' in evidence
-    result = one("blockquote", "class", "result", sheet)
-    credit = one("p", "class", "drawing-credit", sheet)
-    siblings = [n for n in result.parent.children if isinstance(n, Node)]
-    assert siblings[siblings.index(result) + 1] is credit
-    assert credit.text() == "The name is Outlier's answer. The drawing is ours."
-    assert "Outlier Nano on an M1 Ultra Mac · Web search off" in sheet.text()
+    assert question.text().removeprefix("Lease.pdf").strip() == 'What should I ask before I sign this lease? Three questions, under 12 words each.' and 'What should I ask before I sign this lease? Three questions, under 12 words each.' in evidence
+    lines = [p.text() for p in answer.find("p")]
+    assert lines == ['1. Does the deposit increase if rent goes up?', '2. What does "reasonable time" mean for repairs?', '3. Can I get written notice for entry?']
+    assert all(line in evidence for line in lines), "the answer on the home page is not the published one"
+    assert "The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in sheet.text()
     main, = HOME.find("main")
     assert [n.attrs.get("id") for n in main.find("section") if n.parent is main][:6] == [
         None, "why", "app", "pricing", "models", "faq"]
@@ -90,7 +87,7 @@ def test_order_and_product_evidence():
 def test_lilac_sections_keep_small_text_readable():
     colors = dict(re.findall(r"--(\w+):\s*#([\da-f]{6});", CSS))
     assert colors["paper"] == "f6f4fc" and "background: var(--paper)" in CSS
-    for section in ("#why", "#faq", ".sample.nano"):
+    for section in ("#why", "#faq"):
         assert re.search(re.escape(section) + r"\s*\{\s*background: white;", CSS)
 
     def rgb(name):
@@ -458,7 +455,7 @@ def first_read(node):
     # Only closed content, markup and alternative attribution slots are omitted.
     if not isinstance(node, Node):
         return node
-    if node.tag in ("head", "style", "script", "template") or "popover" in node.attrs or "data-entry" in node.attrs:
+    if node.tag in ("head", "style", "script", "template") or "popover" in node.attrs or node.attrs.get("aria-hidden") == "true" or "data-entry" in node.attrs:
         return ""
     if node.tag == "details":
         assert "open" not in node.attrs
@@ -472,8 +469,10 @@ def test_short_page_with_no_sale_strip():
     count = len(first_read(HOME).split())
     assert 0 < count <= 1100, count
     # The flat look was dropped on 27 December: the page has light, layers and one switch that works.
-    assert "prefers-reduced-motion: reduce" in CSS and ".plate" in CSS
-    assert 'class="wifi"' in (ROOT / "index.html").read_text()
+    # 28 December (Matthew): a moving scene; it can be paused, and with less motion it stands still at its end.
+    calm = CSS.split("@media (prefers-reduced-motion: reduce)", 1)[1]
+    assert "#demos * { animation: none !important }" in CSS and ".s-fly, .s-in, .s-a, .s-spark" in calm
+    assert 'class="s-pause" aria-pressed="false"' in (ROOT / "index.html").read_text()
     assert "html.outlier.kc-sale-space body { padding-top: 0 }" in HTML
     assert "html.outlier body > .kc-sale { display: none !important }" in HTML
     assert "About Outlier and the downloads" not in HOME.text()

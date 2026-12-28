@@ -63,7 +63,7 @@ def has_shot(page):
     # The short answer has a first-party published test record. Only
     # the project example has a complete window with the function in view.
     return all(fragment in page for fragment in (
-        'Brew &amp; Bloom', 'on an M1 Ultra Mac · Web search off',
+        'What does "reasonable time" mean for repairs?', 'Outlier Nano on an M1 Ultra Mac, web search off.',
         'href="/data/local-ai-same-answer-every-time-mac/"',
         'ran on a Mac with web search off.',
         'popover id="nano-screen"', 'src="/shots/home-nano-heat-pump.webp"',
@@ -109,8 +109,8 @@ def test_real_examples_follow_the_headline_and_are_honestly_captioned():
     assert not has_shot(HOME.replace("ran on a Mac with web search off.", "ran on a virtual machine."))
     assert not has_shot(HOME.replace("on an M1 Ultra Mac", "on an unspecified Mac"))
     assert not has_shot(HOME.replace('popover id="nano-screen"', 'popover id="missing"'))
-    assert hero().index("hero-top-cta") < hero().index('class="sample nano"')
-    assert HOME.index('class="sample nano"') < HOME.index('id="app"') < HOME.index('class="sample core"')
+    assert hero().index("hero-top-cta") < hero().index('id="demos"')
+    assert HOME.index('id="demos"') < HOME.index('id="app"') < HOME.index('class="sample core"')
 
 
 def test_faq_has_cost_and_who_in_the_page_and_in_the_schema():

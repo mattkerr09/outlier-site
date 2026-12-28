@@ -51,7 +51,7 @@ def test_price_stays_with_buy_and_the_comparison_follows_the_examples():
     # Dec 27: the full comparison moved out of the opening. Both the dated
     # price and its fallback still belong with Buy, before the answer sheet.
     assert lines_after_buy(HOME) == ["offer", "hero-price", "platform-limit"]
-    assert hero(HOME).index('data-hero-sale') < hero(HOME).index('class="hero-price"') < hero(HOME).index('id="chat"')
+    assert hero(HOME).index('data-hero-sale') < hero(HOME).index('class="hero-price"') < hero(HOME).index('id="demos"')
     assert HOME.count("data-price-card") == 1
     assert (HOME.index('id="coding"') < HOME.index('id="pricing"') < HOME.index("data-price-card")
             < HOME.index('id="models"'))
@@ -67,7 +67,7 @@ def test_a_phone_stacks_the_answer_after_buy_and_free_before_pro():
     phone = narrow.split("@media", 1)[0]
     assert "grid-template-columns:minmax(0,1fr)" in rule(base, ".hero .wrap")
     assert "grid-template-columns:minmax(0,1fr)" in rule(phone, ".price-card")
-    assert hero(HOME).index('data-buy="hero"') < hero(HOME).index('id="chat"') < hero(HOME).index('popover id="setup"')
+    assert hero(HOME).index('data-buy="hero"') < hero(HOME).index('id="demos"') < hero(HOME).index('popover id="setup"')
     plans = HOME.split("data-price-card>", 1)[1].split("</section>", 1)[0]
     assert re.findall(r"<h3>(.*?)</h3>", plans) == ["Free", "Pro"]
 

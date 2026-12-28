@@ -23,8 +23,7 @@ def test_home_hero_fills_its_columns():
     mobile, wide = css.split("@media (min-width: 960px)", 1)
     assert {"display:grid", "grid-template-columns:minmax(0,1fr)"} <= set(rule(mobile, ".hero .wrap"))
     assert "grid-template-columns:minmax(0,1.08fr)minmax(0,1fr)" in rule(wide, ".hero .wrap")
-    assert "width:100%" in rule(mobile, ".samples")
-    assert "background:white" in rule(mobile, ".sample.nano")
+    assert "width:100%" in rule(css, "#demos")
     assert "background:var(--purple)" in rule(mobile, ".masthead, .hero, #pricing")
     assert "width:100%" in rule(mobile, ".window img")
     assert "object-fit:contain" in rule(mobile, ".window img")
@@ -35,10 +34,10 @@ def test_home_hero_fills_its_columns():
     assert re.search(r'class="hero-intro opening tier">\s*<h1>.*?</h1>\s*<div>\s*'
                      r'<p class="lead">.*?class="cta-row hero-top-cta".*?class="hero-price"', intro, re.S)
     assert not re.search(r'class="hero-(?:details|maker|fits|after|who)\b', intro)
-    assert re.search(r'class="sample nano".*?class="question".*?class="result".*?class="byline"', sheet, re.S)
+    assert re.search(r'class="s-fly s-f1".*?class="s-u".*?class="s-an".*?class="s-one"', sheet, re.S)
     assert re.search(r'id="app".*?class="sample core".*?class="window".*?class="question".*?'
                      r'class="result transcript".*?class="explanation"', page, re.S)
-    assert "reveal" not in intro + sheet.split("</figure>")[0]
+    assert "reveal" not in intro + sheet.split("<aside")[0]
 
 
 if __name__ == "__main__":
