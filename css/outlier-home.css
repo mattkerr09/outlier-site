@@ -328,6 +328,9 @@ body:has(#features:target) .actions .buy[data-entry="features"],
   .pc-col { display: grid; grid-template-columns: 58px 1fr; gap: 12px }
   .pc-col h3 { font-size: 23px }
   .pc-pro { padding: 16px 0 0; border: none; border-top: 1px solid #966fe4 }
+  /* The "One payment" mark lay on top of the first line of the list beside it. */
+  .pc-pro h3 { grid-column: 1 / -1 }
+  .pc-pro .pc-list { grid-column: 2 }
   .memory th, .memory td { font-size: 15px; padding-inline: 4px }
   .memory .tierchip { padding-left: 8px }
   .subscribe-form { display: grid; grid-template-columns: minmax(0, 1fr) }
@@ -689,8 +692,3 @@ html[data-device="windows"] .closing .actions .win { background: linear-gradient
 .reasons { list-style: none; margin: 14px 0 0; padding: 0; max-width: 34em }
 .reasons li { margin: 0 0 12px }
 .reasons strong { display: block }
-/* On a phone the "One payment" mark lay on top of the first line of the list beside it. */
-@media (max-width: 600px) {
-  .pc-pro h3 { grid-column: 1 / -1 }
-  .pc-pro .pc-list { grid-column: 2 }
-}
