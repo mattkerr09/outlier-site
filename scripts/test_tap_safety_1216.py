@@ -75,6 +75,11 @@ COMPUTERS = {
 }
 
 
+# f5878aa8a (Matthew, 2026-12-27: "every app with Windows must say so beside the Mac button"): the first screen of a computer
+# offers both files, each by its name. Until then a PC saw one button, the Mac one with its address changed.
+OWN = {"Mac": '.hero-top-cta .hero-download', "Windows": '.hero-top-cta .installer.win'}
+
+
 def visitor(browser, system, touch=False):
     """Someone at a computer: a mouse, or a finger for a Windows tablet."""
     agent, platform = COMPUTERS[system]
@@ -204,8 +209,8 @@ def test_top_download_on_a_computer(computer):
     """The first button a Mac or Windows visitor sees gives them their own file, once, and is counted once."""
     system, load = computer
     p, nav = load(width=1280)
-    top = p.locator(".hero-top-cta .hero-download")
-    assert top.is_visible()
+    top = p.locator(OWN[system])
+    assert all(p.locator(button).is_visible() for button in OWN.values())
     place, kind = ("home-top", ".dmg") if system == "Mac" else ("home-top-windows", ".exe")
     assert top.evaluate("n => { const q = new URL(n.href).searchParams; return [q.get('src'), q.get('to').slice(-4)]; }") == [place, kind]
     assert top.inner_text().startswith("Download for " + system)
@@ -264,7 +269,7 @@ def test_the_version_and_the_price_card_are_the_visitors_own(computer):
     """CEO, 2026-12-23: a PC saw the Mac version, "For Mac" and the Mac needs. The version is the one in the button's own file."""
     system, load = computer
     p, _ = load(width=1440)
-    button = p.locator(".hero-top-cta .hero-download").evaluate("n => new URL(n.href).searchParams.get('to')")
+    button = p.locator(OWN[system]).evaluate("n => new URL(n.href).searchParams.get('to')")
     version = re.search(r"/download/(v[\d.]+)/", button).group(1)
     p.locator("details:has(.nav-ver) > summary").click()   # Dec 27: on the new page the version stands inside the menu
     assert p.locator(".nav-ver").inner_text() == version
@@ -303,8 +308,14 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
         assert credit.is_visible() and credit.evaluate("""n => {
             const r = n.getBoundingClientRect(), sheet = n.closest('#demos').getBoundingClientRect();
             return r.left >= sheet.left && r.right <= sheet.right && n.scrollWidth <= n.clientWidth
-                && n.clientHeight <= Math.ceil(parseFloat(getComputedStyle(n).lineHeight));
+                && n.clientHeight <= Math.ceil(parseFloat(getComputedStyle(n).lineHeight) * (innerWidth < 375 ? 2 : 1));
         }"""), width
+        # On the narrowest phones "All in one spot. Yours forever." (8a789cb2f) takes two lines: one sentence on each.
+        assert credit.evaluate("""n => n.textContent.match(/[^.]+[.]/g).every(part => {
+            const at = n.textContent.indexOf(part.trim()), range = document.createRange();
+            range.setStart(n.firstChild, at); range.setEnd(n.firstChild, at + part.trim().length);
+            return new Set([...range.getClientRects()].map(r => r.top)).size === 1;
+        })"""), width
 
 
 @pytest.mark.parametrize("cancel", ["late", "pointercancel"])
@@ -326,7 +337,7 @@ def test_a_windows_tablet_keeps_the_top_download(browser):
     context = visitor(browser, "Windows", touch=True)       # d60499a8b: it can install the Windows app
     for load in opener(context):
         p, _ = load(width=1024)
-        top = p.locator(".hero-top-cta .hero-download")
+        top = p.locator(OWN["Windows"])
         assert top.is_visible() and ".exe" in top.get_attribute("href")
     context.close()
 

@@ -107,7 +107,9 @@ window.addEventListener('load', async () => {
   const pricing = document.querySelector('#pricing');
   const cardBuy = pricing.querySelector('[data-buy="lifetime"]');
   const refund = pricing.querySelector('.pc-refund');
-  const download = [...row.querySelectorAll('a,button')].find(el => el.offsetWidth);
+  const buttons = [...row.querySelectorAll('a,button')].filter(el => el.offsetWidth);
+  // The visitor's own file stands on the left: a Mac and a PC see the two in another order.
+  const [download, second] = innerWidth > 940 ? buttons.filter(el => el !== buy).sort((a, b) => a.offsetLeft - b.offsetLeft) : buttons;
   const sheet = hero.querySelector('#demos .s-lp');
   const question = hero.querySelector('.s-u');
   const answer = hero.querySelector('.s-an');
@@ -130,11 +132,16 @@ window.addEventListener('load', async () => {
     right: Math.max(...boxes.map(box => box.right)),
     buttonLeft: button.left,
     buttonRight: button.right,
-    adjacent: box(download).right <= button.left && Math.abs(box(download).top - button.top) < 6,
+    // Computers since f5878aa8a (Matthew, 27 December 2026: Windows beside the Mac button): both files side by side, Buy right below.
+    adjacent: innerWidth > 940
+      ? box(download).right <= box(second).left && Math.abs(box(download).top - box(second).top) < 6
+        && button.left === box(download).left && button.top >= box(download).bottom && button.top - box(download).bottom <= 16
+      : box(download).right <= button.left && Math.abs(box(download).top - button.top) < 6,
     bannerGone: !parseFloat(getComputedStyle(document.body).paddingTop)
       && ![...document.querySelectorAll('.kc-sale')].some(el => el.offsetHeight),
     height: document.documentElement.scrollHeight,
-    sheetVisible: box(sheet).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
+    // 8a789cb2f (Matthew's picture): on a phone the unplugged data center comes first and the laptop stands below it.
+    sheetVisible: box(innerWidth > 940 ? sheet : hero.querySelector('#demos')).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
       && (innerWidth > 940 ? box(row).right <= box(sheet).left && box(sheet).bottom <= innerHeight
         : above(offer, sheet)),
     readable: parseFloat(getComputedStyle(answer).fontSize) >= 14,
