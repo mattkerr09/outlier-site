@@ -1,9 +1,10 @@
 const { chromium } = require('playwright');
+const { launchSealed } = require('./sealed.cjs');      // an exact copy of ops/kit/sealed-buy (M-125)
 const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path');
 // Run from the site root. All requests resolve to local fixtures or are blocked.
 const root=path.resolve(__dirname, '..');
 (async()=>{
-const browser=await chromium.launch({headless:true,args:['--mute-audio']});
+const browser=await launchSealed(chromium,{args:['--mute-audio']});
 try {
 for(const width of [375,1280]){
  const p=await browser.newPage({viewport:{width,height:width===375?667:850},serviceWorkers:'block'});

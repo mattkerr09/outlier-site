@@ -8,6 +8,7 @@ import shutil
 
 import pytest
 
+from sealed import launch_sealed      # an exact copy of ops/kit/sealed-buy (M-125): the browser has no route to the internet
 from windows_switch import render as render_windows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,9 +53,9 @@ def browser():
         # box on the screen (chrome-headless-shell, 2026-12-17). It stays only as the fallback for a runner whose restrictions stop a
         # plain start from producing any output at all.
         try:
-            b = driver.chromium.launch(executable_path=chrome)
+            b = launch_sealed(driver.chromium, executable_path=chrome)
         except Exception:
-            b = driver.chromium.launch(executable_path=chrome, args=[
+            b = launch_sealed(driver.chromium, executable_path=chrome, args=[
                 "--single-process", "--in-process-gpu", "--disable-gpu", "--mute-audio",
                 "--disable-background-networking"])
         context = b.new_context(offline=True, service_workers="block", has_touch=True, is_mobile=True,
