@@ -20,7 +20,7 @@ SAFETY = {"support": "contact", "faq": "faq",
 RELEASES = "https://github.com/Outlier-host/outlier-app-releases/releases"
 GUIDES = ("fix-local-ai-wont-load-mac", "how-much-ram-for-local-ai",
           "free-up-disk-space-for-ai-models", "speed-up-local-ai-mac")
-EDIT_DATE = "2026-12-22"  # seats: "3 Macs or PCs"
+EDIT_DATE = "2026-12-28"  # what to do when the chat storage is full
 
 
 class Node:
