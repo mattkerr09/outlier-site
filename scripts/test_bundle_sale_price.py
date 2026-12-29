@@ -149,6 +149,12 @@ class BundleSalePrice(unittest.TestCase):
             company, = [i for i, link in enumerate(expected_links) if b'href="https://kerrandcompanyholdings.com/"' in link]
             expected_links[company] = (b'<a href="https://kerrandcompanyholdings.com/affiliates/" rel="nofollow noopener">'
                                        b'Earn with us</a>')
+        # CEO GO, 2026-12-29: one line under the Back link names the three pages a buyer choosing an app reads.
+        back, = [i for i, link in enumerate(expected_links) if "Back to outlier.host" in link.decode("utf-8")]
+        expected_links[back + 1:back + 1] = [
+            b'<a href="/best/local-ai-for-mac/">apps to run AI models locally on a Mac</a>',
+            b'<a href="/vs/lm-studio-alternative/">LM Studio alternatives for Mac</a>',
+            b'<a href="/best/local-llm-mac-one-time/">local LLM apps for Mac you pay for once</a>']
         # CEO, 2026-12-22: every footer links the pricing and download pages, ahead of its other links.
         faq_link, = [i for i, link in enumerate(expected_links) if b'href="https://outlier.host/#faq">FAQ</a>' in link]
         expected_links[faq_link:faq_link] = [b'<a href="/pricing/">Pricing</a>', b'<a href="/download/">Download</a>']

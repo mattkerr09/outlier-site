@@ -322,6 +322,10 @@ COMPANY_FOOTER = 'Made by <a href="https://kerrandcompanyholdings.com/" rel="nof
 PARTNER_PAGES = {"pricing", "contact", "support"}
 
 
+# 2026-12-29 (CEO GO): download and pricing link the three pages a buyer choosing an app reads.
+CHOOSE_LINE = ('    <p>Choosing an app? See <a href="/best/local-ai-for-mac/">apps to run AI models locally on a Mac</a>, <a href="/vs/lm-studio-alternative/">LM Studio alternatives for Mac</a> and <a href="/best/local-llm-mac-one-time/">local LLM apps for Mac you pay for once</a>.</p>\n')
+
+
 def build(slug: str) -> str:
     meta = PAGES[slug] if slug in PAGES else HELP_PAGES[slug]
     head, nav, footer, tail = _shell()
@@ -384,6 +388,7 @@ def build(slug: str) -> str:
         + '    <p class="byline">By Matthew Kerr &middot; founder, Outlier</p>\n'
         + content
         + "    <p><a href=\"https://outlier.host/\">← Back to outlier.host</a></p>\n"
+        + CHOOSE_LINE
         + "  </div>\n</article>\n</main>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + windows_switch.MAC_NOTE + '\n'
         + (AFTER_DOWNLOAD_SCRIPT if slug == "download" else "")
