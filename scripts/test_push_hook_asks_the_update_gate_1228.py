@@ -10,8 +10,8 @@ PYTHON = "/Library/Developer/CommandLineTools/usr/bin/python3"
 pytestmark = pytest.mark.skipif(not os.path.exists(PYTHON), reason="the hook runs on the Mac that pushes")
 
 
-@pytest.mark.parametrize("answer, code", [("yes", 0), ("no", 1), (None, 1)])
-def test_a_push_to_next_needs_the_gates_yes(tmp_path, answer, code):
+@pytest.mark.parametrize("answer, words, code", [("yes", 0, 0), ("no", 0, 1), (None, 0, 1), ("yes", 1, 1), ("yes", None, 1)])
+def test_a_push_to_next_needs_the_gates_yes(tmp_path, answer, words, code):
     repo, home = tmp_path / "site", tmp_path / "home"
     (repo / "scripts").mkdir(parents=True)
     (repo / "updates").mkdir()
@@ -24,6 +24,11 @@ def test_a_push_to_next_needs_the_gates_yes(tmp_path, answer, code):
         (home / "ops/bin/feed-gate.py").write_text(
             "import pathlib, sys\nassert sys.argv[1:] == ['passed', 'outlier', '--feed', 'updates/latest.json']\n"
             f"assert pathlib.Path(sys.argv[4]).read_text() == '{{}}'\nsys.exit({answer == 'no'})\n")
+
+    if answer and words is not None:     # the selling-words check: red, or missing, means no push
+        (home / "ops/bin/ceo").mkdir()
+        (home / "ops/bin/ceo/selling-pages.py").write_text(
+            f"import sys\nassert sys.argv[1:] == ['--before', 'outlier.host', '.']\nsys.exit({words})\n")
 
     def git(*args):
         return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.test", *args],
