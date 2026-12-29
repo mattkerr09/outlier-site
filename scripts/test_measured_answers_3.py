@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_measured_answers import QUICK, check_answer, git, visible, where_the_hook_runs
+from test_measured_answers import QUICK, check_answer, git, lead_of, visible, where_the_hook_runs
 
 
 # Retired the Round 3 O5 measured-answer job's old-base scope and byte pins:
@@ -32,7 +32,8 @@ class MeasuredAnswersRoundThree(unittest.TestCase):
                 raw = (ROOT / rel).read_text(encoding="utf-8")
                 quick, answer = check_answer(raw, required_sources=(SOURCE, RAM_SOURCE))
                 self.assertEqual([RAM_SOURCE, SOURCE], [href for href, _label in answer.links])
-                self.assertIn("for free on Apple silicon", answer.text)
+                # CEO, 2026-12-29: these words moved up, right under the headline.
+                self.assertIn("for free on Apple silicon", visible(lead_of(raw).group(1)).text)
                 self.assertIn("Nano", answer.text)
                 self.assertIn("build 1.11.908", answer.text)
                 self.assertIn("0.31 to 0.33 seconds", answer.text)

@@ -80,6 +80,25 @@ def git(*args, **kwargs):
                           capture_output=True, **kwargs).stdout
 
 
+# CEO, 2026-12-29: on these eight pages the answer's first words stand right under the headline, above the Download strip.
+# There, and only there, that paragraph is part of the answer: it is counted on its own (at most 50 words), and
+# what comes before it keeps the old limit of 70. On every other page a paragraph above the Quick answer still counts.
+ANSWER_FIRST = {"best/local-ai-for-mac", "vs/lm-studio-alternative", "vs/outlier-vs-ollama", "how-to/run-llama-locally-mac",
+                "best/free-local-ai-mac", "best/local-llm-mac-one-time", "how-to/run-ai-on-16gb-mac", "vs/ollama-vs-lm-studio"}
+LEAD = re.compile(r"<!-- /phone-send-top -->\n<p>(.*?)</p>", re.S)
+
+
+def lead_of(raw):
+    """The paragraph under the headline on one of the eight pages, or None."""
+    page = re.search(r'<link rel="canonical" href="https://outlier\.host/([^"]*?)/?"', raw)
+    if not page or page.group(1) not in ANSWER_FIRST:
+        return None
+    leads = list(LEAD.finditer(raw))
+    assert len(leads) == 1, "expected one answer paragraph under the headline"
+    assert len(visible(leads[0].group(1)).text.split()) <= 50, "the paragraph under the headline is too long"
+    return leads[0]
+
+
 def check_answer(raw, required_sources=()):
     matches = list(QUICK.finditer(raw))
     assert len(matches) == 1, "expected one quick answer"
@@ -90,6 +109,9 @@ def check_answer(raw, required_sources=()):
     # The Download strip above the answer (data-pbox="top") is product chrome, not prose a reader must get through.
     before_answer = re.sub(r'<div class="pbox" data-pbox="top">.*?</div>', "",
                            raw[raw.index("<article>"):quick.start()], flags=re.S)
+    lead = lead_of(raw)
+    if lead:
+        before_answer = before_answer.replace(lead.group(1), "", 1)
     # The phone order of 2026-12-22: a hidden Send button only a phone sees (scripts/phone_send_top.py), not prose either.
     before_answer = BLOCKS.sub("", before_answer)
     assert len(visible(before_answer).text.split()) < 70, \

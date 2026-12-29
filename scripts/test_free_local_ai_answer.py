@@ -21,12 +21,13 @@ from phone_send_top import BLOCKS
 from typed_url_pages import strip_page
 from windows_buy_line import BUY_LINES as WINDOWS_LINE
 from offer_source import offer_date
+from test_measured_answers import lead_of
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "best/free-local-ai-mac/index.html"
 PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/best/free-local-ai-mac/"
-EDIT_DATE = max(offer_date(), "2026-12-18")   # a price change moves it too; re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
+EDIT_DATE = max(offer_date(), "2026-12-29")   # 2026-12-29: the answer's first sentence stands under the headline (CEO); before that: a price change moves it too; re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
 
 
 def text(raw):
@@ -83,7 +84,9 @@ class FreeLocalAIAnswer(unittest.TestCase):
 
     def test_early_answer(self):
         quick = block(r'<div class="quick-answer">.*?</div>', self.article)
-        answer = text(block(r"<p>.*?</p>", quick))
+        # CEO, 2026-12-29: the answer's first sentence stands right under the headline; the two are read together.
+        lead = lead_of(self.raw).group(1)
+        answer = text(lead) + " " + text(block(r"<p>.*?</p>", quick))
         for phrase in ("Outlier", "free", "Apple silicon",   # "M1 or newer" left with the 11-20 /best/ rewrite; Apple silicon says the same
                        
                        "macOS 15 or later", "Nano 4B", "Lite 9B", "chat",
@@ -93,7 +96,7 @@ class FreeLocalAIAnswer(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, answer)
         # The phone order of 2026-12-22: the Send button only a phone sees (scripts/phone_send_top.py) is not prose.
-        self.assertLess(len(text(BLOCKS.sub("", self.article.split(quick)[0])).split()), 70)
+        self.assertLess(len(text(BLOCKS.sub("", self.article.split(quick)[0].replace(lead, "", 1))).split()), 70)
         self.assertLess(self.article.index(quick), self.article.index('data-pbox="answer"'))
         self.assertNotIn("zero setup", self.prose.lower())
         self.assertNotIn("zero-setup", self.prose.lower())

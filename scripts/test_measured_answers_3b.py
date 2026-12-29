@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_measured_answers import QUICK, check_answer, git, visible, where_the_hook_runs
+from test_measured_answers import QUICK, check_answer, git, lead_of, visible, where_the_hook_runs
 
 
 # Retired the Round 3b O1, O2 and O3 measured-answer job's old-base scope and byte pins:
@@ -66,7 +66,9 @@ class MeasuredAnswersRoundThreeB(unittest.TestCase):
                                      ["Core", "Capital of Canada, one word", "20.83", "0.90"])
                     self.assertIn("The model was already loaded in every run", source_text)
                 elif question == "O3":
-                    for text in ("Ollama alternative", "chat and a coding agent in one app",
+                    # CEO, 2026-12-29: these words moved up, right under the headline.
+                    self.assertIn("Ollama alternative", visible(lead_of(raw).group(1)).text)
+                    for text in ("chat and a coding agent in one app",
                                  "build 1.11.593", "Plus 397B ran at 2.0 tokens per second",
                                  # 2026-12-22: the "not tested Ollama" note came out; the figure stays Outlier's own.
                                  "18.0 GB of peak memory"):
