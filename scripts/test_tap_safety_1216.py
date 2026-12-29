@@ -604,3 +604,19 @@ def test_every_page_head_carries_the_fallbacks_and_the_measured_reservations():
         assert "@media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px; } }" in head, page
     assert marked >= 200
 
+
+@pytest.mark.parametrize("width", [320, 375, 960, 1024, 1100, 1152, 1240, 1279, 1280, 1440])
+def test_the_laptop_shows_its_whole_answer(load, width):
+    # 28 December: at 1024 the third answer ran below the laptop's screen, and its label lay on the answer.
+    p, _ = load(width=width)
+    p.evaluate("document.fonts.ready")
+    assert p.evaluate("""() => {
+      const box = s => document.querySelector('#demos ' + s).getBoundingClientRect();
+      const screen = box('.s-ap'), label = box('.s-sv'), last = box('.s-l3'), on = document.querySelector('#demos .s-on');
+      const text = document.createRange(); text.selectNodeContents(document.querySelector('#demos .s-l3'));
+      return {
+        whole: last.bottom <= screen.bottom && label.bottom <= screen.bottom,
+        labelFree: ![...text.getClientRects()].some(r => r.right > label.left && r.left < label.right && r.bottom > label.top + 3 && r.top < label.bottom - 3),
+        menuFits: innerWidth < 960 || on.scrollWidth <= on.clientWidth,      // a phone shortens it with an ellipsis
+      };
+    }""") == {"whole": True, "labelFree": True, "menuFits": True}
