@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 FLAG = "--single" + "-process"  # built in two parts so this file never matches its own scan
-FALLBACK_GUARDS = ("except Exception", "returncode != 0")
+FALLBACK_GUARDS = ("except Exception", "returncode != 0", "except pw.Error")
 
 
 def plain_first(source):
