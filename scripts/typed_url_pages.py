@@ -196,7 +196,7 @@ def download_content(version: str) -> str:
 def download_details() -> str:
     return ("""    <h2>What is free, and what does Pro add?</h2>
     <p>Start with free local chat and saved sessions. Nano 4B and Lite 9B come with the model picker, model downloads and an 8K context window per conversation. There is no account to set up.</p>
-    <p>Pro adds Quick, Core, Vision and Plus. It also adds the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The Outlier Lifetime Licence is one payment, with no subscription or renewal. It covers up to 3 Macs or PCs at a time and includes future model releases for as long as Outlier exists. Read the <a href="/pricing/">Free and Pro pricing</a> before you buy.</p>
+    <p>Pro adds Quick, Core, Vision and Plus. It also adds the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. Memory is off until you turn it on in Settings, Privacy, Long-term Memory. The Outlier Lifetime Licence is one payment, with no subscription or renewal. It covers up to 3 Macs or PCs at a time and includes future model releases for as long as Outlier exists. Read the <a href="/pricing/">Free and Pro pricing</a> before you buy.</p>
     <h2>How to install Outlier</h2>
     <ol>
       <li>Download the DMG using the Download for Mac button above.</li>
@@ -225,7 +225,7 @@ def pricing_content() -> str:
     </ul>
     <p>{FREE_MEMORY}. Start here to see how local chat works before you pay.</p>
     <h2>Pro: the Outlier Lifetime Licence</h2>
-    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. The coding agent reads your codebase, edits files and runs your tests. {PRO_MEMORY}.</p>
+    <p>Pro adds Quick, Core, Vision and Plus to Nano and Lite. The Mac app includes all six tiers and every feature, including the coding agent, local memory, projects, a 128K context window and on-device fine-tuning. Memory is off until you turn it on in Settings, Privacy, Long-term Memory. The coding agent reads your codebase, edits files and runs your tests. {PRO_MEMORY}.</p>
     <p>The licence activates on up to 3 Macs at a time. Pay once to keep everything Pro has, including future model releases, for as long as Outlier exists. There is no subscription, no renewal and no per-token charge for local generation.</p>
 """
 
