@@ -49,7 +49,7 @@ PRICING_MEMORY_CSS = '''    .pbox { display: grid; grid-template-columns: minmax
     .pbox > p + p { margin-top: 0; }
     .pbox > .mac-only-note, .pbox > .pbox-req { order: 1; }
     .pro-fit { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .95rem; line-height: 1.4; }
-    .pro-fit strong { color: var(--amber); }
+    h1 + .pbox .pro-fit strong { color: var(--amber); }
     .pro-memory { width: 100%; max-width: 30rem; margin-bottom: .4rem; border-collapse: collapse; font-size: .92rem; line-height: 1.35; }
     .pro-memory th, .pro-memory td { text-align: left; padding: .2rem 0; }
     .pro-memory tr > :last-child { text-align: right; padding-left: .6rem; }

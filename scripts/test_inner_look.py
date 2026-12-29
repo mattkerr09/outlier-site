@@ -66,7 +66,9 @@ def test_every_table_has_a_local_scroll_region():
             parent = table.parent
             classes = parent.attrs.get("class", "").split()
             assert (parent.tag == "article" or set(classes) & {"wrap", "quick-answer", "table-scroll", "chk-wrap"}
-                    or parent.tag == "div" and "overflow-x:auto" in parent.attrs.get("style", "")), page
+                    or parent.tag == "div" and "overflow-x:auto" in parent.attrs.get("style", "")
+                    # Two short columns in the pricing card: measured at 320 px, nothing sticks out.
+                    or table.attrs.get("class") == "pro-memory" and "pbox" in classes), page
 
 
 def test_text_contrast_on_paper_and_the_sale_strip():
@@ -130,3 +132,11 @@ def test_comparison_detects_changes(old, new):
             '<body><h1>A</h1><h2>B</h2><p>Hi there</p><a href="/buy/?src=x">Buy</a>'
             '<a href="/file.dmg">Free</a><a href="#section">More</a></body>')
     assert content(page) != content(page.replace(old, new))
+
+
+def test_amber_words_stay_on_the_dark_box_and_the_hero_date_is_readable():
+    """2026-12-29: amber on the white closing box (1.5:1) and a date in its own pill's colour (1.0:1) were both invisible."""
+    price = (ROOT / "pricing/index.html").read_text()
+    assert "h1 + .pbox .pro-fit strong { color: var(--amber); }" in price
+    assert not re.search(r"(?m)^\s*\.pro-fit strong\s*\{[^}]*amber", price)
+    assert ".hero .updated-pill { color: #43169a }" in CSS.read_text()

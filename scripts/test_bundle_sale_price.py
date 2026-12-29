@@ -152,6 +152,15 @@ class BundleSalePrice(unittest.TestCase):
         # CEO, 2026-12-22: every footer links the pricing and download pages, ahead of its other links.
         faq_link, = [i for i, link in enumerate(expected_links) if b'href="https://outlier.host/#faq">FAQ</a>' in link]
         expected_links[faq_link:faq_link] = [b'<a href="/pricing/">Pricing</a>', b'<a href="/download/">Download</a>']
+        # 2026-12-29: the inner pages take the home page's look: one font and one sheet after the canonical link, and the white mark.
+        after = [i for i, link in enumerate(expected_links) if b'rel="canonical"' in link][0] + 1
+        expected_links[after:after] = [
+            b'<link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>',
+            b'<link rel="stylesheet" href="/css/outlier-inner.css">']
+        old_mark = b'src="https://outlier.host/logo.png" alt="" class="nav-logo" width="26" height="26"'
+        new_mark = b'src="/brand/outlier-mark-white.svg" alt="" class="nav-logo" width="38" height="38"'
+        self.assertEqual(sum(old_mark in link for link in expected_links), 1)
+        expected_links = [link.replace(old_mark, new_mark) for link in expected_links]
         # RULES 112 (17 Dec 2026): a button may carry an aria-label naming its place on the page; the words and hrefs are what is pinned.
         named = [re.sub(rb' aria-label="[^"]*"', b"", link) for link in LINKS.findall(raw)]
         self.assertEqual(named, expected_links, "Links differ from the expected slots")
