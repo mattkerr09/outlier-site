@@ -293,9 +293,10 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     assert layout["creditVisible"], layout
     assert layout["bannerGone"] and layout["singleOffer"], layout
     # 28 December: four short sections of answers came back below the first screen (test_home_answers_1228.py).
-    assert layout["visibleWords"] <= 1600, layout
+    assert layout["visibleWords"] <= 1700, layout
     if width == 1280:
-        assert layout["height"] < 8000, layout
+        # 29 December (CEO): the section on what Outlier does adds about 600 pixels.
+        assert layout["height"] < 8600, layout
     assert layout["heroFits"], layout
     assert layout["rowOverflow"] == 0, layout
     assert layout["pageOverflow"] == 0, layout

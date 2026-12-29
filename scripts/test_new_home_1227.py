@@ -471,8 +471,9 @@ def test_short_page_with_no_sale_strip():
     faq = one("section", "id", "faq")
     # 28 December (CEO): the answers buyers look for came back below the first screen, so 9 questions and a higher limit.
     assert len(faq.find("details")) == 9
+    # 29 December (CEO): Matthew's section on what Outlier does came in, so the limit is 1,700; the footer stays open.
     count = len(first_read(HOME).split())
-    assert 0 < count <= 1600, count
+    assert 0 < count <= 1700, count
     # The flat look was dropped on 27 December: the page has light, layers and one switch that works.
     # 28 December (Matthew): a moving scene; it can be paused, and with less motion it stands still at its end.
     calm = CSS.split("@media (prefers-reduced-motion: reduce)", 1)[1]

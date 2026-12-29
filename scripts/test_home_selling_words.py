@@ -64,7 +64,7 @@ def test_local_benefits_in_reading_order():
     assert [(li.find("h3")[0].text(), li.find("p")[0].text()) for li in points] == [
         ("No usage caps.", "Ask Outlier's own models as much as you like. There's no message limit and no meter."),
         ("Works offline.", "Once a model is on your computer, turn off the Wi-Fi and keep going."),
-        ("Private.", "With web search off, your chats and files stay on your computer."),
+        ("Private.", "Use Outlier's own models with web search and connectors off, and your chats and files stay on your computer."),
         ("Everything in one spot.", "Files, chats and projects, kept on your own disk."),
     ]
     assert local.find("p")[-1].text() == (
