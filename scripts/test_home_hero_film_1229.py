@@ -207,3 +207,17 @@ def test_the_finished_picture_stands_alone(site, width, height, more):
     assert page.locator("#demos .s-pic").is_visible() and not page.locator("#demos .s-pause").is_visible()
     assert page.locator("#demos video").count() == 0
     context.close()
+
+
+def test_data_saver_keeps_the_picture_and_loads_no_film(site):
+    browser, url = site
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.add_init_script("Object.defineProperty(Navigator.prototype, 'connection', {get: () => ({saveData: true})})")
+    films = []
+    page.on("request", lambda r: films.append(r.url) if r.url.endswith(".mp4") else None)
+    page.goto(url, wait_until="load")
+    page.locator("#demos .s-view").scroll_into_view_if_needed()
+    page.wait_for_timeout(1500)
+    assert not films and page.locator("#demos video").count() == 0 and not page.locator("#demos .s-pause").is_visible()
+    assert page.evaluate("document.querySelector('#demos .s-pic').naturalWidth") > 0
+    page.close()
