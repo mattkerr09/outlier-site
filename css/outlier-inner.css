@@ -1,0 +1,325 @@
+/* The Latin subset has the same variable weights as the home face. A late
+   font must not reflow a price or move the button under a finger. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: optional;
+}
+:root {
+  --purple: #4b1aa6;
+  --deep: #1c0748;
+  --lilac: #cdb4ff;
+  --amber: #ffc774;
+  --paper: #f6f4fc;
+  --text: #211832;
+  --text-mid: #594f68;
+  --text-dim: var(--text-mid);
+  --border: #d9d3df;
+  --accent: var(--purple);
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter: clamp(18px, 5vw, 84px);
+  --space: clamp(46px, 5vw, 84px);
+  --page: min(1190px, 100% - 2 * var(--gutter));
+  --column: min(800px, 100% - 2 * var(--gutter));
+  --inset: clamp(16px, 3vw, 28px);
+  background: var(--paper);
+  color: var(--text);
+  font: 400 18px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 18px;
+}
+*, *::before, *::after { box-sizing: border-box }
+body, h1, h2, h3, h4, p, figure, blockquote, ul, ol, pre { margin: 0 }
+[hidden] { display: none !important }
+body { overflow-wrap: anywhere }
+img { max-width: 100%; height: auto }
+figure img { display: block; border-radius: 12px; margin-inline: auto }
+figure { margin-block: 24px }
+a, summary, button { color: var(--purple); cursor: pointer; text-underline-offset: .18em }
+a:hover, summary:hover, button:hover { text-decoration: underline; text-decoration-thickness: 2px }
+button, input, select { font: inherit }
+button { background: none; border: 0; padding: 0 }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px }
+h1, h2, h3 { text-wrap: balance; color: var(--deep) }
+h1 { font-size: clamp(34px, 8.6vw, 60px); font-weight: 755; line-height: 1.04; letter-spacing: -.052em; margin-bottom: 16px }
+h2 { font-size: clamp(28px, 4.5vw, 40px); font-weight: 730; line-height: 1.1; letter-spacing: -.043em; margin: var(--space) 0 16px }
+h3 { font-size: clamp(22px, 3vw, 27px); line-height: 1.16; letter-spacing: -.03em; margin: 30px 0 10px }
+strong, th { font-weight: 690 }
+p, ul, ol { margin-bottom: 18px }
+ul, ol { padding-left: 1.3em }
+li + li { margin-top: 8px }
+/* Breadcrumb guides use main itself as the column. Their masthead sits
+   directly under the sale strip, with no extra article inset. */
+.wrap, :where(main:not(.wrap):has(> h1)), body > .sublist, body > .foot,
+main:not(.wrap) > .sublist, main > article > .sublist {
+  width: var(--column); margin-inline: auto;
+}
+article, :where(main:not(.wrap):has(> h1)) { padding-block: var(--space) }
+article h2[id] { scroll-margin-top: 80px }
+
+/* Both the preview and the longer Copy / countdown strip occupy the same
+   reserved row. The kit sets its own colors and typography inline. */
+html.kc-sale-space body { position: relative; --sale-bar-space: 44px; padding-top: var(--sale-bar-space) }
+html.kc-sale-space body > .kc-sale { position: absolute !important; inset: 0 0 auto; min-height: var(--sale-bar-space) }
+@media (max-width: 1340px) { html.kc-sale-space body { --sale-bar-space: 64px } }
+@media (max-width: 650px) { html.kc-sale-space body { --sale-bar-space: 86px } }
+@media (max-width: 480px) { html.kc-sale-space body { --sale-bar-space: 108px } }
+@media (max-width: 365px) { html.kc-sale-space body { --sale-bar-space: 130px } }
+@media (max-width: 310px) { html.kc-sale-space body { --sale-bar-space: 152px } }
+body > .kc-sale {
+  background: var(--amber) !important; color: #211832 !important;
+  font: 600 15px/1.35 var(--sans) !important; padding: 7px 44px 7px 14px !important;
+  text-align: center; align-content: center;
+}
+.kc-sale strong, .kc-sale button { color: inherit !important; border-color: currentColor !important }
+.kc-sale strong { font-size: .9em; white-space: nowrap }
+.kc-sale [aria-label^="Copy code"] { min-width: 68px; min-height: 24px; font-weight: 700 !important }
+.kc-sale [aria-label="Hide the sale bar"] { min-width: 36px; min-height: 38px }
+.kc-sale button:hover { background: #ffffff59 !important }
+@media (max-width: 720px) {
+  body > .kc-sale { font-size: 14px !important; letter-spacing: -.01em; padding-block: 4px !important }
+}
+
+/* Use the existing navigation on every template, including the guides
+   whose only header is a breadcrumb. */
+body > nav, body > header, .crumbs {
+  background: #43169a; color: white; border-bottom: 1px dashed #ffffff2e;
+}
+.nav-inner, header > .wrap, .nav-brand, .nav-links { display: flex; align-items: center }
+.nav-inner, header > .wrap {
+  width: var(--page); margin-inline: auto; min-height: 80px;
+  gap: 0 12px; flex-wrap: wrap; padding-block: 6px;
+}
+.nav-inner { justify-content: space-between; font-size: 17px; font-weight: 600 }
+.nav-inner a, .crumbs a { color: white; text-decoration: none }
+.nav-inner a:hover, .crumbs a:hover, footer a:hover, .foot a:hover { text-decoration: underline }
+.nav-inner a { display: inline-flex; align-items: center; min-height: 44px }
+.nav-brand, header > .wrap { gap: 8px; font-size: 24px; font-weight: 780; letter-spacing: -.045em }
+.nav-logo { flex: none }
+.nav-links { flex-wrap: wrap; gap: 0 clamp(12px, 3vw, 44px); list-style: none; margin: 0; padding: 0 }
+.nav-links li { margin: 0 }
+.crumbs {
+  padding: 20px 0; margin-bottom: 26px; font-size: 16px; font-weight: 600;
+  border-image: linear-gradient(#43169a, #43169a) fill 0 / / 0 100vw;
+}
+.crumbs span { color: #ede6fc }
+.nav-inner:not(.wrap) .nav-brand::before, header > .wrap::before, .crumbs::before {
+  content: ""; display: inline-block; width: 38px; height: 38px; flex: none;
+  background: url("/brand/outlier-mark-white.svg") center / contain no-repeat;
+}
+.crumbs::before { vertical-align: middle; margin-right: 8px }
+:is(nav, header, .hero, .cta-band, div.cta) :focus-visible { outline-color: white }
+
+/* A short introduction and a readable measure for long answers. */
+.crumb, .byline, .source-label, .chip, .source, .meta, .src-note, figcaption, .disclaim {
+  color: var(--text-mid); font-size: 16px; line-height: 1.4;
+}
+.crumb { margin-bottom: 14px }
+.crumb a { font-weight: 620 }
+.byline-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px }
+.byline-row, p.byline { margin-bottom: 22px }
+.updated-pill, .pill, .tag, .m {
+  display: inline-block; background: #ede6fc; color: var(--purple); border-radius: 20px;
+  padding: 4px 10px; font-weight: 650; font-size: 14px; line-height: 1.3;
+}
+p.updated-pill { margin-bottom: 8px }
+.pill, .tag { margin-bottom: 14px }
+.lead, .lede { font-size: clamp(19px, 2.5vw, 22px); line-height: 1.4; margin-bottom: 26px }
+.quick-answer, .qa, .receipts, .pledge, .notice, main > .note, blockquote, .stat {
+  margin-block: 24px; padding: var(--inset); background: white;
+  border-radius: 0 14px 14px 0; border-left: 4px solid var(--purple);
+}
+.qa-label, .qa > strong:first-child, .r-label, .stat span {
+  display: block; color: var(--purple); font-size: 15px; line-height: 1.35; font-weight: 730; margin-bottom: 8px;
+}
+.receipts, .pledge, main > .note, blockquote { color: var(--text-mid); font-size: 16px; border-color: var(--lilac) }
+.notice { border-color: var(--amber) }
+:is(.quick-answer, .qa, .receipts, .pledge, .notice, blockquote, .card) > :last-child { margin-bottom: 0 }
+.big { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px }
+.stat { margin: 0; flex: 1 1 150px }
+.stat b { font-size: 30px; letter-spacing: -.04em }
+.faq { margin-top: 24px }
+.faq-item { border-top: 1px solid var(--border); padding-block: 20px }
+.faq-item h3 { font-size: 21px; margin: 0 0 8px }
+.faq-item p { color: var(--text-mid); margin: 0 }
+.related { margin-top: var(--space); padding-top: 24px; border-top: 1px solid var(--border) }
+.related h2, .related h3 { margin-top: 0 }
+.nosub { padding-block: 8px 16px; border-block: 1px solid var(--border) }
+.nosub-lead { margin-top: 20px }
+.nosub-list { list-style: none; padding: 0 }
+.nosub-foot { margin: 0 }
+
+/* Section indexes retain their wider grid. */
+.hero, div.cta, .cta-band, .pbox[data-pbox="top"], h1 + .pbox[data-pbox="answer"] {
+  --text: white; --text-mid: #ede6fc; --border: var(--lilac);
+  color: white; background: linear-gradient(160deg, var(--purple), var(--deep));
+}
+.hero { padding-block: var(--space); text-align: center; background: linear-gradient(#43169a, #260a66) }
+.hero h1, .hero a { color: white }
+.hero p { color: var(--text-mid); max-width: 62ch; margin-inline: auto }
+.hero p:last-child { margin-bottom: 0 }
+.hero + section { padding-top: 12px }
+main > section:not(.hero) > .wrap { width: var(--page) }
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) }
+.card { background: white; padding: 24px; border-radius: 14px; border: 1px solid var(--border); text-decoration: none }
+.data-card { border-top: 4px solid var(--lilac) }
+.card:hover { border-color: var(--purple); text-decoration: none }
+.card:hover h3 { color: var(--purple); text-decoration: underline }
+.card h3 { margin: 0 0 10px; font-size: 23px }
+.card p { font-size: 17px; color: var(--text-mid) }
+
+/* The product-box generator also supplies a small inline fallback. Keep
+   its visibility rules for the joined phone row and the platform helpers. */
+body .pbox, .chk {
+  margin-block: 24px; padding: var(--inset); border: 1px solid var(--border);
+  border-radius: 16px; background-color: white;
+}
+body > .pbox, main > article > .pbox, main > .wrap + .pbox { width: var(--column); margin-inline: auto }
+body .pbox :is(.pbox-price, [data-hero-sale]) { font-weight: 690 }
+body .pbox .pbox-req { font-size: 16px; line-height: 1.4; color: var(--text-mid); opacity: 1 }
+body .pbox .pbox-btns { display: flex; flex-wrap: wrap; margin-block: 14px 12px; gap: 12px }
+body .pbox .pbox-btns:first-of-type { margin-top: 0 }
+.pbox[data-pbox="top"], h1 + .pbox[data-pbox="answer"] { border: 0 }
+h1 + .pbox[data-pbox="answer"] [data-hero-sale] { color: var(--amber) }
+:where(h1 + .pbox, div.cta, .cta-band) a { color: inherit }
+.pbox-after {
+  --text: #211832; --text-mid: #594f68; background: var(--paper); color: var(--text);
+  margin-block: 18px; border-radius: 12px; padding: 16px;
+}
+.pbox-after ol { margin-block: 12px }
+div.cta, .cta-band { padding: clamp(20px, 4vw, 40px); margin-block: var(--space); border-radius: 20px }
+:is(div.cta, .cta-band) :is(h2, h3) { margin-top: 0; color: white }
+:is(div.cta, .cta-band) p { color: var(--text-mid) }
+a.cta { margin-block: 10px }
+.btn, a.cta, body .pbox .pbox-btns a, .subscribe-strip-btn, .sublist button {
+  display: inline-block; vertical-align: middle; max-width: 100%; min-height: 56px;
+  font: 720 18px/1.25 var(--sans); text-align: center; text-decoration: none;
+  border-radius: 12px; border: 2px solid var(--edge, transparent); padding: 14px 20px;
+  color: var(--label, white); background: var(--face, var(--purple));
+}
+.btn:hover, a.cta:hover, body .pbox .pbox-btns a:hover, .subscribe-strip-btn:hover, .sublist button:hover {
+  color: var(--hover-label, white); background: var(--hover-face, #371477); border-color: transparent;
+}
+.pbox-buy:where(:not(:only-child, .pbox-buy-main)) {
+  --label: var(--purple); --face: transparent; --edge: currentColor;
+}
+:is([data-pbox="top"], h1 + .pbox) > .pbox-btns > .pbox-dl:not(:first-child) {
+  --label: var(--purple); --face: white; --hover-label: var(--deep); --hover-face: #ede6fc;
+}
+/* The platform helper puts the preferred installer first. Pricing and
+   download lead with Buy instead. An offer span stays in the label flow. */
+div.cta .btn:first-of-type, .cta-band .btn:first-of-type,
+[data-pbox="top"] .pbox-dl:first-child, h1 + .pbox > .pbox-btns > .pbox-buy {
+  --label: #2a0b5f; --face: linear-gradient(#ffd899, #ffbf5e); --edge: transparent;
+  --hover-label: var(--deep); --hover-face: var(--amber);
+}
+.btn + .btn, [data-pbox="top"] .pbox-buy {
+  --label: white; --face: transparent; --edge: white; --hover-label: var(--purple); --hover-face: white;
+}
+/* Older secondary links set their color, outline and background inline. */
+.btn + .btn { box-shadow: none !important; margin-top: 0 !important }
+.btn + .btn:hover { background: white !important; color: var(--purple) !important }
+:is([data-pbox="top"], h1 + .pbox) :focus-visible { outline-color: white }
+body .pbox .pbox-after :focus-visible { outline-color: var(--purple) }
+.phone-link { margin: 12px 0 0; font-size: 16px; color: var(--text-mid) }
+.phone-link button { color: var(--text); text-decoration: underline; min-height: 44px }
+.phone-send-top button, body .mac-only-phone .mac-link-btn, body .mac-only-note a.mac-win-btn {
+  font-weight: 720 !important; border-radius: 12px !important; color: var(--text) !important;
+}
+.hero .phone-send-top button { background: var(--amber) !important; color: var(--deep) !important }
+
+/* Preserve native tables inside existing scroll regions. Older articles
+   have a bare table, so its own box handles the wide columns. */
+.table-scroll, .chk-wrap, div[style*="overflow-x:auto"], :is(.wrap, article, .quick-answer) > table, pre {
+  overflow-x: auto; max-width: 100%; margin-block: 22px;
+}
+:is(.wrap, article, .quick-answer) > table { display: block }
+table {
+  width: 100%; border-spacing: 0; border-collapse: collapse; font-size: 16px; line-height: 1.4;
+  font-variant-numeric: tabular-nums; text-align: left; overflow-wrap: normal;
+}
+caption { text-align: left; color: var(--text-mid); margin-bottom: 12px }
+th, td { padding: 12px; min-width: 7em; border-bottom: 1px solid var(--border); vertical-align: top }
+th { text-align: left; color: var(--deep) }
+thead th, tr:first-child > th:not([scope="row"]) { background: #ede6fc }
+tbody tr:nth-child(even) { background: #ffffffb3 }
+table.cmp :is(th, td), table.src th, .chk-out td { min-width: 9em }
+.cmp td:first-child, .speed-value, .chk-v { font-weight: 690 }
+#speed-table td { min-width: 11em }
+.source-label, .speed-value, .chip, samp { display: block }
+details, samp { font: 400 15px/1.45 var(--sans); color: var(--text-mid); margin-top: 8px }
+summary { text-decoration: underline }
+code { font: .91em/1.45 var(--mono); padding: .1em .28em; color: var(--purple); background: #ede6fc; border-radius: 4px; overflow-wrap: anywhere }
+pre { color: white; background: #211832; font: 15px/1.6 var(--mono); padding: 18px; border-radius: 10px; white-space: pre; overflow-wrap: normal }
+pre code { padding: 0; background: none; color: inherit; font: inherit; overflow-wrap: normal }
+pre a { color: var(--amber) }
+.chk label { display: block; margin-bottom: 6px; font-weight: 650 }
+.chk select, .subscribe-strip-input, .sublist input[type="email"] {
+  color: var(--text); background: white; border: 1px solid #887b9e; min-height: 48px;
+  border-radius: 10px; padding: 10px 14px; min-width: 0; max-width: 100%;
+}
+.chk select { width: 100%; margin-bottom: 16px }
+.chk-note { font-size: 16px; color: var(--text-mid) }
+.v-yes, .meas { color: #14604a }
+.meas { background: #d3f8eb }
+.v-tight, .v-partial, .est { color: #794107 }
+.est { background: #ffe6c1 }
+.v-no { color: var(--text-mid) }
+
+/* Newsletter, then the resource and policy links. */
+.subscribe-strip, .sublist { border-top: 1px solid var(--border); padding-block: var(--space) }
+.subscribe-strip h2, .sublist h3 { margin-top: 0 }
+.subscribe-strip-why, .sublist p { max-width: 60ch; color: var(--text-mid) }
+.subscribe-strip-form, .sublist form { display: flex; flex-wrap: wrap; gap: 12px }
+.subscribe-strip-input, .sublist input[type="email"] { flex: 1 1 250px }
+.subscribe-strip-label, .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.subscribe-strip-note, .sublist .note { color: var(--text-mid); font-size: 16px; margin: 14px 0 0 }
+button:disabled { opacity: .7; cursor: default }
+footer, .foot { border-top: 1px solid var(--border); padding-block: 34px; font-size: 16px; color: var(--text-mid) }
+footer .wrap { width: var(--page) }
+footer .wrap:has(> span) { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center }
+footer .wrap span:first-child { margin-right: auto }
+footer .wrap:first-child::before, .foot p:first-child::before {
+  content: ""; display: inline-block; width: 32px; height: 32px; vertical-align: middle;
+  background: var(--purple); -webkit-mask: url("/brand/outlier-mark-white.svg") center / contain no-repeat;
+  mask: url("/brand/outlier-mark-white.svg") center / contain no-repeat;
+}
+footer .wrap:not(:has(> span))::before, .foot p:first-child::before { margin-right: 8px }
+footer a, .foot a {
+  display: inline-flex; align-items: center; min-height: 44px; max-width: 100%;
+  color: var(--text); font-weight: 550; text-decoration: none;
+}
+.foot p { margin: 0 }
+footer a:hover, .foot a:hover { color: var(--purple) }
+
+@media (max-width: 600px) {
+  .nav-inner, header > .wrap { min-height: 62px; font-size: 16px }
+  .nav-brand { font-size: 22px }
+  .nav-links { gap: 0 12px }
+  .crumbs { padding-block: 12px; margin-bottom: 18px }
+  article, :where(main:not(.wrap):has(> h1)) { padding-block: 22px 40px }
+  .crumb { margin-bottom: 10px }
+  .byline, .crumb, .updated-pill { font-size: 14px }
+  .byline-row, p.byline { margin-bottom: 16px }
+  body .pbox, .quick-answer, .qa { margin-block: 16px }
+  body .pbox .pbox-req { font-size: 15px }
+  .btn, a.cta, body .pbox .pbox-btns a, .subscribe-strip-btn, .sublist button {
+    font-size: 16px; min-height: 48px; padding: 12px 14px;
+  }
+  body .pbox .pbox-btns { gap: 8px }
+  .pbox-btns > a, .subscribe-strip-btn, .sublist button { flex: 1 1 auto }
+  :is(div.cta, .cta-band) .btn { width: 100%; margin-inline: 0 !important }
+  .btn + .btn { margin-top: 10px !important }
+  th, td { padding: 10px 8px }
+  pre { font-size: 14px; padding: 14px }
+}
+@media (max-width: 365px) {
+  .nav-brand { font-size: 20px; gap: 4px }
+  .nav-links { gap: 0 10px; font-size: 15px }
+}
+@media (forced-colors: active) {
+  .btn, a.cta, body .pbox .pbox-btns a, button { border: 2px solid ButtonText }
+}

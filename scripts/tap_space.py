@@ -3,7 +3,7 @@ import re
 
 # The sale window test checks the windows against sale-bar.js. A sale ends when checkout stops taking its code: now < end
 # (kit PORT-2026-12-16-last-second.md, 20 Dec update), the same edge as sale-bar.js, js/offer-price.js and the static writer.
-SALE_SPACE_SCRIPT = '''  <script>
+SALE_CLOCK = '''  <script>
   (function () {
       var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
                    ["NEWYEAR27", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
@@ -18,11 +18,24 @@ SALE_SPACE_SCRIPT = '''  <script>
         try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
         catch (e) { return true; }
       };
-      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
+'''
+SALE_SPACE_SCRIPT = SALE_CLOCK + '''      // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
       // gets the Send buttons wired and the Buy and Download events recorded.
       document.onOutlierSend = function (b, f) { b.addEventListener("click", f); };
       document.afterOutlierClick = function (e, f) { if (e.isTrusted && !e.defaultPrevented) f(); };
       if (document.outlierShowSale()) document.documentElement.classList.add("kc-sale-space");
+  })();
+  </script>
+'''
+
+# Guides without the tap helper use the same clock before paint. No new
+# download, price writer, preview or change to their link handlers.
+RESERVE_ONLY = SALE_CLOCK + '''      if (!document.outlierShowSale()) return;
+      document.documentElement.classList.add("kc-sale-space");
+      document.addEventListener("click", function (event) {
+        if (event.target.closest('.kc-sale [aria-label="Hide the sale bar"]'))
+          document.documentElement.classList.remove("kc-sale-space");
+      });
   })();
   </script>
 '''
@@ -45,7 +58,13 @@ BLOCK = ("<!-- Outlier tap space -->\n" + SALE_SPACE_SCRIPT + "  <style>\n" + SA
          '  </style>\n  <script src="/js/tap-safety.js"></script>\n<!-- End Outlier tap space -->\n')
 
 
+def reserve_only(text):
+    """Keep the sale strip out of the flow on pages without the tap helper."""
+    return re.sub(r'(<meta name="viewport"[^>]*>\n)', r'\1' + RESERVE_ONLY, text.replace(RESERVE_ONLY, ""), count=1)
+
+
 def add_space(text):
+    text = text.replace(RESERVE_ONLY, "")
     text = re.sub(r"<!-- Outlier tap space -->.*?<!-- End Outlier tap space -->\n", "", text, flags=re.S)
     # Older article templates attach the share action directly on click.
     if "document.querySelectorAll('[data-send-mac-link]')" in text:

@@ -4,52 +4,37 @@
 <script src="/js/offer-price.js" defer></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+  (function () {
+      var sales = [["HOLIDAY", Date.UTC(2026, 11, 6, 8, 16, 44), Date.UTC(2026, 11, 25, 4, 59, 59)],
+                   ["NEWYEAR27", Date.UTC(2026, 11, 25, 5, 0, 0), Date.UTC(2027, 1, 1, 4, 59, 59)]];
+      document.outlierSaleCode = function () {
+        var now = Date.now();
+        var sale = sales.find(function (s) { return s[1] <= now && now < s[2]; });
+        return sale ? sale[0] : "";
+      };
+      document.outlierShowSale = function () {
+        var code = document.outlierSaleCode();
+        if (!code) return false;
+        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        catch (e) { return true; }
+      };
+      if (!document.outlierShowSale()) return;
+      document.documentElement.classList.add("kc-sale-space");
+      document.addEventListener("click", function (event) {
+        if (event.target.closest('.kc-sale [aria-label="Hide the sale bar"]'))
+          document.documentElement.classList.remove("kc-sale-space");
+      });
+  })();
+  </script>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://outlier.host/macs/m2-macbook-air/">
   <meta property="og:url" content="https://outlier.host/macs/m2-macbook-air/">
   <title>Can a MacBook Air M2 run local AI?</title>
   <meta name="description" content="Check which Outlier tiers fit a MacBook Air M2 with 8 GB, 16 GB and 24 GB of memory. See what to buy and how fast Nano may write.">
-  <meta name="theme-color" content="#07060b">
-  <style>
-    /* Colours, type, article width and answer box follow the supplied learn template. */
-    :root { --bg: #07060b; --surface: #0e0d14; --text: #f0eef5; --text-mid: #a8a3b5;
-      --accent-light: #c084fc; --green: #34d399; --border: rgba(168,85,247,0.20);
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); }
-    .wrap { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
-    header, footer { padding: 1rem 0; border-bottom: 1px solid var(--border); color: var(--text-mid); }
-    article { padding: 2.5rem 0 4rem; }
-    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.18; letter-spacing: -0.02em; }
-    h2 { font-size: 1.4rem; line-height: 1.28; margin: 2.4rem 0 1rem; }
-    h3 { font-size: 1.1rem; }
-    p { margin: 0 0 1.1rem; }
-    .byline, .source-label, .chip { display: block; color: var(--text-mid); font-size: 0.85rem; }
-    .byline { margin-bottom: 1.6rem; }
-    .quick-answer, .cta { padding: 1.2rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
-    .qa-label { color: var(--accent-light); font-weight: 600; }
-    .quick-answer ul { margin: 0.6rem 0 0; padding-left: 1.2rem; }
-    .quick-answer li { margin-bottom: 0.5rem; }
-    .table-scroll { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    caption { text-align: left; color: var(--text-mid); margin-bottom: 0.7rem; }
-    th, td { padding: 0.65rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
-    thead th { color: var(--text-mid); font-size: 0.8rem; }
-    tbody th { font-weight: 500; overflow-wrap: anywhere; min-width: 11rem; }
-    #speed-table { min-width: 900px; }
-    #speed-table td { min-width: 10rem; }
-    .speed-value { display: block; font-weight: 600; }
-    details { margin-top: 0.5rem; font-size: 0.78rem; color: var(--text-mid); }
-    summary { cursor: pointer; color: var(--accent-light); }
-    samp { display: block; margin-top: 0.6rem; font: inherit; }
-    a { color: var(--accent-light); }
-    .cta { margin-top: 2.5rem; }
-    .btn { display: inline-block; padding: 0.7rem 1.4rem; background: var(--green); color: #051b11; border-radius: 8px; font-weight: 700; text-decoration: none; }
-    :focus-visible { outline: 2px solid var(--accent-light); outline-offset: 4px; }
-    footer { border-top: 1px solid var(--border); border-bottom: 0; font-size: 0.86rem; }
-    @media (max-width: 600px) { article { padding-top: 1.5rem; } th, td { padding: 0.5rem; } }
-    .receipts { padding: 1rem 1.2rem; background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.20); border-radius: 14px; margin: 1.4rem 0; font-size: 0.9rem; color: var(--text-mid); }
-  </style>
+  <meta name="theme-color" content="#4b1aa6">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/outlier-inner.css">
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
 <style data-pbox-style>

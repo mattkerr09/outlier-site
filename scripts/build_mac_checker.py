@@ -29,6 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "_seo_build" / "scripts"))
 from render import WORKING_SET_GB  # noqa: E402
 from stamp_sale_bar_version import sale_bar_tag  # noqa: E402
+from tap_space import BLOCK  # noqa: E402
 
 OUT = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
 URL = "https://outlier.host/tools/can-my-mac-run-it/"
@@ -146,7 +147,7 @@ def main(date):
               + "; ".join(steps) + ". Pick your Mac below to see every model and how fast it writes.")
 
     shell = SHELL.read_text(encoding="utf-8")
-    style = re.search(r"  <style>\n.*?\n  </style>\n", shell, re.S).group(0)
+    resources = re.search(r'  <link rel="preload" as="font"[^>]*>\n  <link rel="stylesheet"[^>]*>\n', shell)[0]
     head_scripts = re.search(r"  <script async src=\"https://(?:plausible\.io|stats\.kerrandcompanyholdings\.com)/js/[^\n]*\n  <script>window\.plausible[^\n]*\n",
                              shell).group(0)
     snippet = re.search(r"<script src=\"https://kerr-affiliate-hub\.kerrco\.workers\.dev/snippet\.js\" defer></script>\n"
@@ -184,10 +185,10 @@ def main(date):
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
+{BLOCK}<meta name="msvalidate.01" content="34D102FD9C044A2BDA597B176842725B" />
   <title>{html.escape(title)} | Outlier</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="theme-color" content="#07060b">
+  <meta name="theme-color" content="#4b1aa6">
   <meta name="last-modified" content="{date}">
   <link rel="canonical" href="{URL}">
   <meta property="og:type" content="website">
@@ -202,23 +203,7 @@ def main(date):
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(title)}">
   <meta name="twitter:description" content="{html.escape(desc)}">
-{style}
-  <style>
-    .chk {{ border:1px solid rgba(127,127,127,.35); border-radius:12px; padding:1rem 1.15rem; margin:1.4rem 0; }}
-    .chk label {{ display:block; font-size:.9rem; margin:.2rem 0 .3rem; opacity:.85; }}
-    .chk select {{ font:inherit; width:100%; max-width:26rem; padding:.45rem .55rem; border-radius:8px; margin-bottom:.8rem;
-      background:transparent; color:inherit; border:1px solid rgba(127,127,127,.5); }}
-    .chk select option {{ color:#111; }}
-    .chk-out {{ width:100%; border-collapse:collapse; margin-top:.4rem; font-size:.95rem; }}
-    .chk-out th, .chk-out td {{ text-align:left; padding:.5rem .4rem; border-top:1px solid rgba(127,127,127,.25); vertical-align:top; }}
-    .chk-v {{ font-weight:600; white-space:nowrap; }}
-    .v-yes {{ color:#34c759; }} .v-tight {{ color:#d0a000; }} .v-partial {{ color:#ff9f0a; }} .v-no {{ opacity:.6; }}
-    .chk-note {{ font-size:.85rem; opacity:.8; margin-top:.7rem; }}
-    .chk-wrap {{ overflow-x:auto; }}
-    table.src {{ width:100%; border-collapse:collapse; font-size:.9rem; }}
-    table.src th, table.src td {{ text-align:left; padding:.4rem; border-top:1px solid rgba(127,127,127,.25); }}
-  </style>
-{head_scripts}  <script type="application/ld+json">
+{resources}{head_scripts}  <script type="application/ld+json">
   {json.dumps(ld_article)}
   </script>
   <script type="application/ld+json">

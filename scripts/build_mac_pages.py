@@ -615,10 +615,9 @@ def jsonld(data):
 def render(page, day, version):
     source = SHELL.read_text(encoding="utf-8")
     head = re.sub(SALE_BAR_TAG_PATTERN + "\n", "", source.split("</head>", 1)[0])
-    # The shared shell carries the tap-space block for offer pages; Mac guides do not. They keep the
-    # shell's price correction script, because their boxes now carry price markers.
-    from tap_space import BLOCK
-    head = head.replace(BLOCK, "")
+    # Keep the space for the strip without installing the shell's tap helper.
+    from tap_space import BLOCK, reserve_only
+    head = reserve_only(head.replace(BLOCK, ""))
     # A shell with sale words names the script by its hash; a Mac guide has price markers only.
     from apply_offer import LOADER, TAG
     head = LOADER.sub(lambda match: TAG, head)

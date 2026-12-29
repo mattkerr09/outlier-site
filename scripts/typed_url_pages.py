@@ -19,7 +19,7 @@ from textwrap import indent
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import product_box  # noqa: E402
-from tap_space import BLOCK  # noqa: E402
+from tap_space import BLOCK, reserve_only  # noqa: E402
 from apply_offer import LOADER, TAG, bundle_loader, render, sale_line  # noqa: E402
 from offer_source import current, offer_date  # noqa: E402
 import windows_buy_line as buy_line  # noqa: E402
@@ -42,12 +42,8 @@ TURKEY_LINE = (f'<span data-turkey hidden>{TURKEY_PAYMENT}</span>'
                '<script>if(/Istanbul|Turkey/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))'
                'document.querySelector("[data-turkey]").hidden=false</script>')
 
-OFFER_CSS = '''    .pbox[data-pbox="answer"] { margin-top: 0; }
-    .pbox[data-pbox="answer"] .pbox-buy { background: #0071e3; border-color: transparent; color: #fff; }
-    .pbox[data-pbox="answer"] .pbox-dl { background: transparent; border: 1px solid currentColor; color: var(--text); }
-    .pbox[data-pbox="answer"] .pbox-btns a { padding-inline: .8rem; }
-'''
 
+# Page-only layout; the shared look is css/outlier-inner.css.
 # mac-only.js can insert a phone email prompt after the buttons. Keep it below the table.
 PRICING_MEMORY_CSS = '''    .pbox { display: grid; grid-template-columns: minmax(0, 1fr); }
     .pbox > p + p { margin-top: 0; }
@@ -59,6 +55,9 @@ PRICING_MEMORY_CSS = '''    .pbox { display: grid; grid-template-columns: minmax
     .pro-memory tr > :last-child { text-align: right; padding-left: .6rem; }
     .pro-memory tbody tr { border-top: 1px solid var(--border); }
     .pro-memory tbody th { font-weight: normal; }
+    /* The memory table sits inside the purple box: the table colours for light paper do not apply. */
+    body .pbox .pro-memory tr > :is(th, td) { color: var(--text); background: none; min-width: 0; }
+    body .pbox .pro-memory tbody tr { background: none; }
 '''
 
 
@@ -89,11 +88,6 @@ PAGES = {
 
 # The after-download panel on /download/ (CEO order 2026-12-17: a real click on a download button reveals three steps and
 # one Buy link, in place). It starts hidden as a sibling after the product box; the script puts it under the button row.
-AFTER_DOWNLOAD_CSS = '''    .pbox-after { margin: .8rem 0 .4rem; padding: .8rem 1rem; border-left: 3px solid #0071e3; background: rgba(0,113,227,.08); border-radius: 8px; }
-    .pbox-after p { margin: .3rem 0; }
-    .pbox-after ol { margin: .4rem 0 .6rem 1.2rem; padding: 0; }
-    .pbox-after li { margin: .25rem 0; }
-'''
 AFTER_DOWNLOAD_WINDOWS = '''<ol data-after="win" hidden>
 <li>Run the installer you downloaded and follow its steps.</li>
 <li>Open Outlier. It is free to start, with no account.</li>
@@ -230,15 +224,14 @@ def pricing_content() -> str:
 """
 
 
-def pricing_privacy_box() -> tuple[str, str]:
+def pricing_privacy_box() -> str:
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     box = re.search(r'^  <div id="home-stays-leaves" class="nosub">\n.*?^  </div>\n', home, re.M | re.S)
-    css = re.search(r'^    \.nosub\{.*?^    @media \(max-width:560px\)\{\.nosub\{[^\n]*\n', home, re.M | re.S)
-    if not box or not css:
-        raise ValueError("Missing home privacy box or its styles")
+    if not box:
+        raise ValueError("Missing home privacy box")
     markup = box[0].replace('id="home-stays-leaves"', 'id="pricing-stays-leaves"', 1)
     markup = markup.replace('class="btn btn-ghost btn-sm" href="/privacy.html"', 'href="/privacy.html"', 1)
-    return indent(markup, "  "), css[0]
+    return indent(markup, "  ")
 
 
 def pricing_faq(privacy_box: str) -> str:
@@ -273,6 +266,9 @@ def is_sale(path: str, text: str) -> bool:
     return strip_page(path, text) != text
 
 
+SHEET_LINE = '  <link rel="stylesheet" href="/css/outlier-inner.css">\n'
+
+
 def _shell() -> tuple[str, str, str, str]:
     """(head, nav, footer, tail) from /about/, so the pages carry the site's own chrome."""
     s = (ROOT / "about" / "index.html").read_text(encoding="utf-8")
@@ -287,7 +283,7 @@ def _shell() -> tuple[str, str, str, str]:
     return head, nav, footer, tail
 
 
-def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
+def _page_head(head: str, slug: str, meta: dict) -> str:
     url = f"https://outlier.host/{slug}/"
     h = re.sub(r"(?s)\s*<script type=\"application/ld\+json\">.*?</script>", "", head)
     h = re.sub(r'\s*<meta (?:property="og:[^"]+"|name="twitter:[^"]+")[^>]*>', "", h)
@@ -300,9 +296,11 @@ def _page_head(head: str, slug: str, meta: dict, extra_css: str = "") -> str:
         h = h.replace('  <link rel="canonical"',
                       f'  <meta name="last-modified" content="{meta["updated"]}">\n  <link rel="canonical"', 1)
     if slug in HELP_PAGES:
+        h = reserve_only(h)
         h += '  <meta name="robots" content="noindex">\n'
     if slug in {"pricing", "download"}:
-        h = h.replace("  </style>", OFFER_CSS + extra_css + "  </style>", 1)
+        if slug == "pricing":
+            h = h.replace(SHEET_LINE, SHEET_LINE + "  <style>\n" + PRICING_MEMORY_CSS + "  </style>\n", 1)
         faq = FAQ if slug == "pricing" else DOWNLOAD_FAQ
         schema = [
             {"@context": "https://schema.org", "@type": "WebPage", "name": meta["title"],
@@ -366,21 +364,18 @@ def build(slug: str) -> str:
                             + re.sub(r' aria-label="[^"]*"', "", m.group(2)) + "Download for Mac</a></p>"),
                  box, count=1)
     box = box.replace('</div>\n', bundle + '</div>\n', 1)
-    extra_css = ""
     if slug == "pricing":
         box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_LINE}</p>", 1)
         box = pricing_buy_box(box)
-        privacy_box, extra_css = pricing_privacy_box()
-        extra_css += PRICING_MEMORY_CSS
+        privacy_box = pricing_privacy_box()
         end_box = product_box.end_box("pricing", version, requirements=False)
         content = pricing_content() + pricing_faq(privacy_box) + pricing_buy_box(end_box)
     else:
         content = download_content(version) + download_details()
-        extra_css = AFTER_DOWNLOAD_CSS
     url = windows_switch.live_installer_url(WINDOWS_RELEASE)
     panel = after_download_panel(windows=url is not None) if slug == "download" else ""
     page = (
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta, extra_css) + "</head>\n<body>\n"
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + _page_head(head, slug, meta) + "</head>\n<body>\n"
         + nav + "\n<main id=\"main\">\n<article>\n  <div class=\"wrap\">\n"
         + f"    <div class=\"crumb\"><a href=\"https://outlier.host/\">Outlier</a> &nbsp;›&nbsp; {meta['crumb']}</div>\n"
         + f"    <h1>{meta['title']}</h1>\n"

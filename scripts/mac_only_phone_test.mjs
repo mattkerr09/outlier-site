@@ -211,8 +211,8 @@ function trace(test, path) {
 
 // Windows visitors (CEO, 21 Dec 2026, buying-path finding 6): on a page with a Windows button, every Mac download button takes
 // the Windows name and file, a row that holds both puts Windows first, and nobody else's page changes.
-const WINDOWS_NOTE = 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2). ' +
-  'Get Outlier for Windows.';
+const WINDOWS_RUNS = 'Outlier runs on Apple Silicon Macs (macOS 15+) and Windows PCs (10 22H2 or 11, 64-bit with AVX2).';
+const WINDOWS_NOTE = WINDOWS_RUNS + ' Get Outlier for Windows.';
 
 function windowsLabels(test) {
   const EXE = 'https://github.com/Outlier-host/outlier-app-releases/releases/download/v9.8.7/Outlier_9.8.7_x64-setup.exe';
@@ -333,8 +333,15 @@ if (process.argv.includes('--first-tap')) {
       if (kind !== 'Windows') assert.equal(button.type, 'button');
       if (kind === 'Windows') {
         assert.equal(note.className, 'mac-only-note', `${where}: Windows note`);
-        assert.equal(note.textContent, WINDOWS_NOTE);
-        assert.equal(note.querySelectorAll('a')[0].href, '/download/');
+        // Mac-only Download rows put a Windows button above the requirements.
+        // A Buy-only row still ends with the inline link checked below.
+        assert.equal(note.querySelectorAll('a').length, 1);
+        const link = note.querySelectorAll('a')[0];
+        assert.equal(note.childNodes[0], link);
+        assert.equal(link.className, 'mac-link-btn mac-win-btn');
+        assert.equal(link.href, '/download/');
+        assert.equal(link.textContent, 'Get Outlier for Windows');
+        assert.equal(note.textContent, 'Get Outlier for Windows' + WINDOWS_RUNS);
       } else if (test.phone) {
         assert.equal(note.className, 'mac-only-note mac-only-phone', `${where}: phone note`);
         assert.equal(button.className, 'mac-link-btn');
