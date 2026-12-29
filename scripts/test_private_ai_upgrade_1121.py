@@ -17,7 +17,7 @@ from offer_source import offer_date
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = 'best/private-ai-no-cloud/index.html'
-EDIT_DATE = max(offer_date(), '2026-12-21')  # a price change moves it too; 2026-12-21: the first line now says where your words go; 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
+EDIT_DATE = max(offer_date(), '2026-12-28')  # 2026-12-28 (CEO): the page says how to turn memory on; a price change moves it too; 2026-12-21: the first line now says where your words go; 2026-12-18: the AI-referral retitle and promise block moved the dateline; 2026-12-17: the claims1 re-read (read 2026-12-16)
 DESCRIPTION = ('Outlier keeps your chats on your Mac and off the internet when you use a downloaded '
                'local model in Chat or Code mode without online tools.')
 ORIGINAL_H2 = [

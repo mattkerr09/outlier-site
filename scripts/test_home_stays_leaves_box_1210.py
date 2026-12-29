@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIVACY_DATE = "2026-12-25"
 HOME_DATE = max(offer_date(), "2026-12-28")
 # 2026-12-22: new title, description and H1 on /pricing/ (CEO order); the next price change moves the date on again.
-PRICING_DATE = max(offer_date(), "2026-12-22")
+PRICING_DATE = max(offer_date(), "2026-12-28")  # 2026-12-28: how to turn memory on, in both plan paragraphs
 STAYS = ("local-work", "local-models", "local-reports")
 LEAVES = (
     "app-updates", "licence", "model-downloads", "web-search",

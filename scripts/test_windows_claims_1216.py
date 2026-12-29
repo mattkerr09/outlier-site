@@ -54,7 +54,7 @@ def test_published_copy():
 def test_plan_limits():
     for name, phrase in (
         # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md
-        ("pricing/index.html", "On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Pro chats there hold more than 8K of context when the PC has the memory for it. The bigger models need a Mac."),
+        ("pricing/index.html", "On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Memory is off until you turn it on in Settings, Privacy, Long-term Memory. Pro chats there hold more than 8K of context when the PC has the memory for it. The bigger models need a Mac."),
         # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md
         ("download/index.html", "Runs Nano and Lite."),
         ("index.html", "One payment buys Pro. On Mac it includes all six models and every feature; on Windows it offers Nano and Lite."),

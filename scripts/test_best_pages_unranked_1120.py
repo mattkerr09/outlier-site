@@ -36,10 +36,11 @@ DATE = "2026-11-20"
 PAGE_DATES = {"best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-21"),
               "best/local-llm-for-coding/index.html": "2026-12-17", "best/index.html": "2026-12-17",
               "best/free-local-ai-mac/index.html": max(offer_date(), "2026-12-18"), "best/local-llm-2026/index.html": "2026-12-17",
-              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-22"),
+              "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-28"),  # 2026-12-28: how to turn memory on
               "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-21")}
 # 2026-12-22: the withdrawn Lite, Quick, Core and Vision speeds came out of these two pages.
-PAGE_DATES.update({"best/local-llm-2026/index.html": "2026-12-22", "best/local-llm-for-coding/index.html": "2026-12-22"})
+PAGE_DATES.update({"best/local-llm-2026/index.html": "2026-12-22", "best/local-llm-for-coding/index.html": "2026-12-28",
+                   "best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-28")})   # 2026-12-28 (CEO): the page says how to turn memory on
 EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
     "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",
@@ -315,7 +316,8 @@ class BestPagesUnranked(unittest.TestCase):
                 if path == "best/private-ai-no-cloud/index.html":
                     tables = lambda raw: re.findall(r'<table\b.*?</table>', raw, re.S)
                     expected = reread_1216(base_text(path).replace("bundled agent + memory; Mac-only",
-                                                                   "bundled agent + memory on Mac"), path)
+                                                                   "bundled agent + memory on Mac (memory is off until "
+                                                                   "you turn it on in Settings, Privacy, Long-term Memory)"), path)   # our own row; 2026-12-28 (CEO): the page says how to turn memory on
                     self.assertEqual(tables(new_raw), tables(expected), "original rivals table changed")
                 self.assertEqual(len(old_tables), len(new_tables))
                 for old, new in zip(old_tables, new_tables):

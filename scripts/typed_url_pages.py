@@ -80,10 +80,10 @@ def pricing_buy_box(box: str) -> str:
 
 PAGES = {
     "pricing": {"title": "Outlier pricing", "crumb": "pricing", "src": "pricing-page",
-                "updated": max(offer_date(), "2026-12-22"),  # CEO 2026-12-22: retitled
+                "updated": max(offer_date(), "2026-12-28"),  # 2026-12-28 (CEO): the page says how to turn memory on
                 "description": "Compare Outlier Free and Pro for Mac. Nano and Lite are free. Pay once for Pro, with no subscription and a 30-day refund."},
     "download": {"title": "Download Outlier", "crumb": "download", "src": "download-page",
-                 "updated": offer_date(),
+                 "updated": max(offer_date(), "2026-12-28"),  # 2026-12-28 (CEO): the page says how to turn memory on
                  "description": f"Download Outlier for Mac: free to start, signed and notarized, for Apple silicon on {product_box.OS_REQ}."},
 }
 

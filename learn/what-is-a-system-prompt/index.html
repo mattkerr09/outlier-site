@@ -251,7 +251,7 @@
 
     <h2>The corollary that bit us</h2>
     <p>If a stable top-of-conversation is worth that much, then anything that mutates it between turns throws that away. I learned this the direct way.</p>
-    <p>Outlier has a memory feature that recalls relevant facts and injects them into the conversation. It is off until you turn it on in Settings, Privacy, Long-term Memory. It was running its recall against the most recent user message, which sounds right, and is completely wrong for caching. Every step of an agent loop produced a new "most recent message," so the recalled facts changed, so the injected block changed, so the system block changed. Prefix reuse fell to zero. Every single step re-prefilled the whole conversation from scratch.</p>
+    <p>Outlier has a memory feature that recalls relevant facts and injects them into the conversation. It is off until you turn it on in Settings, Privacy, Long-term Memory. The feature was running its recall against the most recent user message, which sounds right, and is completely wrong for caching. Every step of an agent loop produced a new "most recent message," so the recalled facts changed, so the injected block changed, so the system block changed. Prefix reuse fell to zero. Every single step re-prefilled the whole conversation from scratch.</p>
     <p>The fix was one decision: recall against the <em>first</em> user message instead. The block became stable, and the reuse held. Nothing about the model changed. The lesson generalizes past our codebase: if your top-of-conversation block is dynamic, you're paying full price on every turn, and you probably can't see it. It looks like the model being slow. It's the plumbing.</p>
 
     <h2>System prompt or user message? A simple split</h2>

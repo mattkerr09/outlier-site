@@ -146,7 +146,7 @@ EDITS = {
         # Only Nano and Lite have tested Windows downloads (gguf_pins.py).
         # A hardware fit alone does not make another tier available.
         ("<p>The licence activates on up to 3 Macs at a time.",
-         "<p>On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Pro chats there hold more than 8K of context when the PC has the memory for it. "
+         "<p>On Windows, Pro adds web search, projects and memory, with the Nano and Lite models. Memory is off until you turn it on in Settings, Privacy, Long-term Memory. Pro chats there hold more than 8K of context when the PC has the memory for it. "
          "The bigger models need a Mac.</p>\n"
          "    <p>One licence covers Mac and Windows and activates on up to 3 Macs or PCs at a time."),
         ("<h2>Mac requirements and refunds</h2>\n"
