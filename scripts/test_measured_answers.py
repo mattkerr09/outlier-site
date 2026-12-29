@@ -110,6 +110,7 @@ def check_answer(raw, required_sources=()):
     before_answer = re.sub(r'<div class="pbox" data-pbox="top">.*?</div>', "",
                            raw[raw.index("<article>"):quick.start()], flags=re.S)
     lead = lead_of(raw)
+    lead_text = visible(lead.group(1)).text + " " if lead else ""
     if lead:
         before_answer = before_answer.replace(lead.group(1), "", 1)
     # The phone order of 2026-12-22: a hidden Send button only a phone sees (scripts/phone_send_top.py), not prose either.
@@ -121,7 +122,7 @@ def check_answer(raw, required_sources=()):
     answer = visible(paragraphs[0])
     assert 2 <= len(re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.text)) <= 4, \
         "expected two to four sentences"
-    assert not re.search(r"[\u2013\u2014()]", answer.text), "use plain punctuation"
+    assert not re.search(r"[\u2013\u2014()]", lead_text + answer.text), "use plain punctuation"
     for source in required_sources:
         assert source in [href for href, _label in answer.links], f"missing data link: {source}"
     sources = []
@@ -137,6 +138,7 @@ def check_answer(raw, required_sources=()):
     assert sources, "missing data link"
     figures = NUMBER.findall(answer.text)
     assert figures, "answer has no number"
+    figures += NUMBER.findall(lead_text)
     sourced = {number for source in sources for number in NUMBER.findall(source)}
     for figure in figures:
         assert figure in sourced, f"unsourced number: {figure}"
@@ -145,6 +147,21 @@ def check_answer(raw, required_sources=()):
 
 
 class MeasuredAnswers(unittest.TestCase):
+    def test_the_paragraph_under_the_headline_is_short_on_all_eight_pages(self):
+        for page in sorted(ANSWER_FIRST):
+            with self.subTest(page=page):
+                lead = lead_of((ROOT / page / "index.html").read_text(encoding="utf-8"))
+                self.assertIsNotNone(lead)
+                self.assertNotRegex(visible(lead.group(1)).text, r"[\u2013\u2014]")
+
+    def test_the_paragraph_under_the_headline_keeps_the_answer_rules(self):
+        raw = (ROOT / "best/local-ai-for-mac/index.html").read_text(encoding="utf-8")
+        check_answer(raw)
+        lead = lead_of(raw)
+        for planted, why in ((" It writes 987.6 words a second.", "unsourced number"), (" Fast \u2014 and free.", "plain punctuation"), (" It is free (really).", "plain punctuation")):
+            with self.subTest(planted=planted), self.assertRaisesRegex(AssertionError, why):
+                check_answer(raw[:lead.end(1)] + planted + raw[lead.end(1):])
+
     def test_answers_and_controls(self):
         for rel in PAGES:
             with self.subTest(page=rel):
