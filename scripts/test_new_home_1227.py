@@ -45,7 +45,7 @@ def inline(marker):
 def test_order_and_product_evidence():
     assert HOME.find("h1")[0].text() == "Fight data centers. Run AI on the computer you already own."
     assert one("header", "class", "opening").find("p")[0].text() == (
-        "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
+        "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
     )
     # One full reply in the first screen, with the longer example in the work section.
     sheet = one("div", "id", "demos")
@@ -57,8 +57,10 @@ def test_order_and_product_evidence():
     assert all(line in evidence for line in lines), "the answer on the home page is not the published one"
     assert "The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in sheet.text()
     main, = HOME.find("main")
-    assert [n.attrs.get("id") for n in main.find("section") if n.parent is main][:7] == [
-        None, "why", "app", "pricing", "why-pay", "models", "faq"]
+    hero, *sections = [n for n in main.find("section") if n.parent is main]
+    assert hero is one("section", "class", "hero") and hero.attrs.get("id") is None
+    assert [n.attrs.get("id") for n in sections[:7]] == [
+        "local", "why", "app", "pricing", "why-pay", "models", "faq"]
     why = one("section", "id", "why")
     assert why.find("h2")[0].text() == "Turn off the Wi-Fi and it keeps answering."
     assert "24-second Core answer" in why.text()
@@ -94,6 +96,8 @@ def test_lilac_sections_keep_small_text_readable():
         return dict(zip("rgb", bytes.fromhex(colors[name])))
 
     assert contrast(rgb("muted"), rgb("paper")) >= 4.5
+    for color in ("deep", "purple", "ink"):
+        assert contrast(rgb(color), rgb("lilac")) >= 4.5
 
 
 def test_fragments_controls_and_footer():

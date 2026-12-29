@@ -20,7 +20,7 @@ TITLE = "Outlier: The anti-data-center AI. Runs on your own computer"
 DESCRIPTION = ("AI that runs on your computer, with no data center. Private, offline, yours. "
                f"Free to start. Pro is {current().deal}.")
 HEADLINE = "Fight data centers. Run AI on the computer you already own."
-LEAD = "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
+LEAD = "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
 CORE = "/data/outlier-tier-benchmarks-2026-08/"
 PLUS = "/data/v11-streaming-engine-benchmarks/"
 PRO = "Pro on Mac can read your codebase, edit files, run your tests and search the web"
@@ -43,15 +43,43 @@ def test_first_screen_and_search_copy():
 
 def band():
     main, = HOME.find("main")
-    hero, divider, facts, following = [n for n in main.children if isinstance(n, Node)][:4]
+    parts = [n for n in main.children if isinstance(n, Node)]
+    hero, divider, facts, local = parts[:4]
     assert hero is one("section", "class", "hero")
     wrap = one("div", "class", "wrap", hero)
     assert [n for n in wrap.children if isinstance(n, Node)] == [
         one("header", "class", "opening"), one("div", "id", "demos", hero)]
     assert divider.attrs.get("class") == "spectrum" and not divider.text()
-    assert facts is one("div", "class", "facts-strip") and following.attrs["id"] == "why"
+    assert facts is one("div", "class", "facts-strip") and local is one("section", "id", "local")
+    assert parts[4] is one("section", "id", "why")
     assert not facts.hidden and not facts.find("details") and not facts.find("noscript")
     return facts
+
+
+def test_local_benefits_in_reading_order():
+    local = one("section", "id", "local")
+    title = one("h2", "id", local.attrs["aria-labelledby"], local)
+    assert title.text() == "No caps. No cloud. No company in the middle."
+    points = local.find("li")
+    assert [(li.find("h3")[0].text(), li.find("p")[0].text()) for li in points] == [
+        ("No usage caps.", "Ask Outlier's own models as much as you like. There's no message limit and no meter."),
+        ("Works offline.", "Once a model is on your computer, turn off the Wi-Fi and keep going."),
+        ("Private.", "With web search off, your chats and files stay on your computer."),
+        ("Everything in one spot.", "Files, chats and projects, kept on your own disk."),
+    ]
+    assert local.find("p")[-1].text() == (
+        "Big AI needs data centers and a monthly bill. Outlier needs the computer on your desk.")
+    for li in points:
+        drawing, = li.find("svg")
+        assert drawing.attrs["aria-hidden"] == "true" and drawing.attrs["focusable"] == "false"
+        assert int(drawing.attrs["width"]) > 0 and int(drawing.attrs["height"]) > 0
+
+
+def test_learn_pages_scope_the_claim_before_the_downloads():
+    for slug in ("one-app-for-all-your-ai", "ai-without-usage-limits"):
+        page = (ROOT / "learn" / slug / "index.html").read_text()
+        opening = page.split("</h1>", 1)[1].split('data-pbox="top"', 1)[0]
+        assert Page(opening).root.text().count("Outlier's own models have no usage caps.") == 1
 
 
 def proof(path):
@@ -124,7 +152,7 @@ window.addEventListener('load', async () => {
   const visible = e => e.checkVisibility({visibilityProperty:true, opacityProperty:true})
     && rect(e).height > 0 && rect(e).width > 0 && rect(e).left >= 0 && rect(e).right <= innerWidth;
   const text = e => e.innerText.replace(/\s+/g,' ').trim();
-  const facts = get('.facts-strip'), scene = get('#demos'), hero = get('.hero');
+  const facts = get('.facts-strip'), scene = get('#demos'), hero = get('.hero'), local = get('#local');
   const controls = [...get('.hero-top-cta').querySelectorAll('a, button, p')].filter(visible);
   const opening = [get('h1'), get('.opening .lead'), ...controls];
   const rows = [...facts.querySelectorAll('li')];
@@ -137,7 +165,9 @@ window.addEventListener('load', async () => {
     scene:visible(scene) && visible(get('.s-lp')) && visible(get('.s-dc'))
       && rect(get('.s-dc')).top < innerHeight && rect(scene).bottom <= rect(hero).bottom,
     after:rect(facts).top === rect(get('.spectrum')).bottom && rect(facts).top >= rect(hero).bottom
-      && rect(facts).bottom <= rect(get('#why')).top,
+      && rect(facts).bottom <= rect(local).top && rect(local).bottom <= rect(get('#why')).top,
+    pointsFit:[...local.querySelectorAll('h2, h3, p, svg')].every(e => visible(e)
+      && e.scrollWidth <= e.clientWidth + 1),
     words:text(facts),
     fits:[...facts.querySelectorAll('a')].every(visible)
       && [facts, ...facts.querySelectorAll('p, li, li a, small')].every(e => visible(e)
@@ -177,6 +207,7 @@ def offline_page(agent):
 
 @pytest.mark.parametrize("width,height,agent,device", [
     (1512, 982, "Macintosh", "mac"), (1280, 900, "Windows NT 10.0", "windows"),
+    (1440, 900, "Macintosh", "mac"), (1440, 900, "Windows NT 10.0", "windows"),
     (820, 1180, "iPad", "phone"), (390, 844, "iPhone", "phone"), (320, 667, "iPhone", "phone"),
 ])
 def test_selling_words_in_headless_chrome(tmp_path, width, height, agent, device):
@@ -201,5 +232,6 @@ def test_selling_words_in_headless_chrome(tmp_path, width, height, agent, device
     assert layout["opening"] == [HEADLINE, LEAD, *actions, "Buy Outlier Pro", price]
     assert layout["inView"] and layout["scene"] and layout["stable"], layout
     assert layout["after"] and layout["fits"] and layout["overflow"] == 0, layout
+    assert layout["pointsFit"], layout
     assert layout["stacked" if width <= 390 else "across"], layout
     assert "".join(layout["words"].split()) == "".join(band().text().split())

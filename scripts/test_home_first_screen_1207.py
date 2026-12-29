@@ -122,7 +122,7 @@ def test_intro_then_project_and_pro_features():
     page = home()
     between = re.search(r'</h1>(.*?)<div class="cta-row hero-top-cta">', hero(page), re.S)[1]
     assert visible_text(between) == (
-        "Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
+        "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
     )
     project = re.search(r'<section [^>]*id="app"[^>]*>(.*?)</section>', page, re.S)[1]
     assert "On Mac, the Pro coding agent can read your project, change files and run your tests." in project
