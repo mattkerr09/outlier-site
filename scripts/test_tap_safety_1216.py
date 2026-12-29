@@ -607,19 +607,23 @@ def test_every_page_head_carries_the_fallbacks_and_the_measured_reservations():
 
 @pytest.mark.parametrize("width", [320, 341, 360, 375, 960, 979, 1009, 1010, 1024, 1100, 1152, 1240, 1279, 1280, 1440])
 def test_the_laptop_shows_its_whole_answer(load, width):
-    # 28 December: at 1024 the third answer ran below the laptop's screen, and its label lay on the answer.
+    # 28 December: at 1024 the third answer ran below the laptop's screen. Since 29 December the laptop is a picture of the real app:
+    # at every width its four lines must stand inside the window, below the page's top bar and above the caption, at a readable size.
     p, _ = load(width=width)
-    p.emulate_media(reduced_motion="reduce")       # the label at its full size: its animation holds it smaller for most of the round
+    p.emulate_media(reduced_motion="reduce")
     p.evaluate("document.fonts.ready")
     if width >= 960:                               # a PC's scrollbar takes 17 px
         p.add_style_tag(content="html { padding-right: 17px }")
-    assert p.evaluate("""() => {
-      const box = s => document.querySelector('#demos ' + s).getBoundingClientRect();
-      const screen = box('.s-ap'), label = box('.s-sv'), last = box('.s-l3'), on = document.querySelector('#demos .s-on');
-      const text = document.createRange(); text.selectNodeContents(document.querySelector('#demos .s-l3'));
+    seen = p.evaluate("""() => {
+      const pic = document.querySelector('#demos .s-pic').getBoundingClientRect(), phone = innerWidth < 600;
+      const [l, t, r, b, letters] = phone ? [.09, .50, .935, .655, .0291] : [.25, .42, .565, .57, .0124];     // where the four lines stand in the picture
+      const right = document.documentElement.clientWidth - (innerWidth >= 960 ? 17 : 0);
       return {
-        whole: last.bottom <= screen.bottom && label.bottom <= screen.bottom,
-        labelFree: ![...text.getClientRects()].some(r => r.right > label.left && r.left < label.right && r.bottom > label.top && r.top < label.bottom),
-        menuFits: innerWidth < 960 || on.scrollWidth <= on.clientWidth,      // a phone shortens it with an ellipsis
+        inside: pic.left + pic.width * l >= 0 && pic.left + pic.width * r <= right,
+        free: pic.top + pic.height * b < document.querySelector('#demos .s-one').getBoundingClientRect().top
+          && pic.top + pic.height * t > document.querySelector('.masthead').getBoundingClientRect().bottom,
+        letters: pic.width * letters,
       };
-    }""") == {"whole": True, "labelFree": True, "menuFits": True}
+    }""")
+    assert seen["inside"] and seen["free"], seen
+    assert seen["letters"] >= (9.3 if width < 360 else 10.4 if width < 600 else 11.6), seen

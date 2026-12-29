@@ -49,12 +49,10 @@ def test_order_and_product_evidence():
     )
     # One full reply in the first screen, with the longer example in the work section.
     sheet = one("div", "id", "demos")
+    # 29 December (Matthew: "Use the actual app"): the recorded run itself; test_home_hero_film_1229.py compares every word with its record.
     question, answer = sheet.find("blockquote")
-    evidence = (ROOT / "data/local-ai-same-answer-every-time-mac/index.html").read_text()
-    assert question.text().removeprefix("Lease.pdf").strip() == 'What should I ask before I sign this lease? Three questions, under 12 words each.' and 'What should I ask before I sign this lease? Three questions, under 12 words each.' in evidence
-    lines = [p.text() for p in answer.find("p")]
-    assert lines == ['1. Does the deposit increase if rent goes up?', '2. What does "reasonable time" mean for repairs?', '3. Can I get written notice for entry?']
-    assert all(line in evidence for line in lines), "the answer on the home page is not the published one"
+    assert question.text() == "Before I sign, what should I ask? Four short questions."
+    assert len(answer.find("li")) == 4
     assert "The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in sheet.text()
     main, = HOME.find("main")
     hero, *sections = [n for n in main.find("section") if n.parent is main]
@@ -461,6 +459,8 @@ def first_read(node):
         return node
     if node.tag in ("head", "style", "script", "template") or "popover" in node.attrs or node.attrs.get("aria-hidden") == "true" or "data-entry" in node.attrs:
         return ""
+    if node.attrs.get("class") == "s-said":      # the words in the film, only for screen readers and search engines
+        return ""
     if node.tag == "details":
         assert "open" not in node.attrs
         return node.find("summary")[0].text()
@@ -475,9 +475,10 @@ def test_short_page_with_no_sale_strip():
     count = len(first_read(HOME).split())
     assert 0 < count <= 1700, count
     # The flat look was dropped on 27 December: the page has light, layers and one switch that works.
-    # 28 December (Matthew): a moving scene; it can be paused, and with less motion it stands still at its end.
-    calm = CSS.split("@media (prefers-reduced-motion: reduce)", 1)[1]
-    assert "#demos * { animation: none !important }" in CSS and ".s-fly, .s-in, .s-a, .s-spark" in calm
+    # 28 December (Matthew): a moving scene; it can be paused. Since 29 December it is a film of the real app over a finished picture:
+    # with less motion only the picture stands there.
+    assert "@media (prefers-reduced-motion: reduce) { #demos :is(video, .s-pause) { display: none } }" in CSS
+    assert "prefers-reduced-motion: reduce" in (ROOT / "js/scene.js").read_text()
     assert 'class="s-pause" aria-pressed="false"' in (ROOT / "index.html").read_text()
     assert "html.outlier.kc-sale-space body { padding-top: 0 }" in HTML
     assert "html.outlier body > .kc-sale { display: none !important }" in HTML

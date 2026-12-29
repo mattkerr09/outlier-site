@@ -34,7 +34,7 @@ def test_home_hero_fills_its_columns():
     assert re.search(r'class="hero-intro opening tier">\s*<h1>.*?</h1>\s*<div>\s*'
                      r'<p class="lead">.*?class="cta-row hero-top-cta".*?class="hero-price"', intro, re.S)
     assert not re.search(r'class="hero-(?:details|maker|fits|after|who)\b', intro)
-    assert re.search(r'class="s-fly s-f1".*?class="s-u".*?class="s-an".*?class="s-one"', sheet, re.S)
+    assert re.search(r'class="s-pic".*?class="s-u".*?class="s-an".*?class="s-one"', sheet, re.S)
     assert re.search(r'id="app".*?class="sample core".*?class="window".*?class="question".*?'
                      r'class="result transcript".*?class="explanation"', page, re.S)
     assert "reveal" not in intro + sheet.split("<aside")[0]

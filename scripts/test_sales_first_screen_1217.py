@@ -60,10 +60,10 @@ def has_who(page):
 
 def has_shot(page):
     h = hero(page)
-    # The short answer has a first-party published test record. Only
+    # The short answer is the recorded run in the film (scripts/home_hero_run.json). Only
     # the project example has a complete window with the function in view.
     return all(fragment in page for fragment in (
-        'What does "reasonable time" mean for repairs?', 'Outlier Nano on an M1 Ultra Mac, web search off.',
+        'Does the "reasonable time" for repairs have a deadline?', 'Outlier Nano on an M1 Ultra Mac, web search off.',
         'href="/data/local-ai-same-answer-every-time-mac/"',
         'ran on a Mac with web search off.',
         'popover id="nano-screen"', 'src="/shots/home-nano-heat-pump.webp"',

@@ -94,7 +94,6 @@ window.addEventListener('load', async () => {
   await document.fonts.ready;
   const hero = document.querySelector('.hero');
   const content = hero.querySelector('.wrap');
-  const contentLeft = content.getBoundingClientRect().left;
   const buy = hero.querySelector('[data-buy="hero"]');
   const row = buy.parentElement;
   const label = buy.querySelector('.btn-label') || buy;
@@ -110,7 +109,13 @@ window.addEventListener('load', async () => {
   const buttons = [...row.querySelectorAll('a,button')].filter(el => el.offsetWidth);
   // The visitor's own file stands on the left: a Mac and a PC see the two in another order.
   const [download, second] = innerWidth > 940 ? buttons.filter(el => el !== buy).sort((a, b) => a.offsetLeft - b.offsetLeft) : buttons;
-  const sheet = hero.querySelector('#demos .s-lp');
+  // The laptop inside the picture: its edges as shares of the picture (a phone shows a closer crop, cut at the right edge).
+  const picture = hero.querySelector('#demos .s-pic');
+  const [l, t, r, b] = innerWidth < 600 ? [.026, .243, 1, .96] : [.162, .197, .779, .842];
+  const sheet = {getBoundingClientRect: () => {
+    const p = picture.getBoundingClientRect();
+    return {left: p.left + p.width * l, top: p.top + p.height * t, right: p.left + p.width * r, bottom: p.top + p.height * b};
+  }};
   const question = hero.querySelector('.s-u');
   const answer = hero.querySelector('.s-an');
   const credit = hero.querySelector('.s-one small');
@@ -142,15 +147,20 @@ window.addEventListener('load', async () => {
     height: document.documentElement.scrollHeight,
     // 8a789cb2f (Matthew's picture): on a phone the unplugged data center comes first and the laptop stands below it.
     ownFileFirst: download.matches(document.documentElement.dataset.device === 'windows' ? '.win' : '.hero-download') || innerWidth <= 940,
-    laptopNear: box(sheet).top - box(hero.querySelector('#demos')).top <= 120,
+    // Since 29 December the racks and the plug stand over the laptop: 146 px of a 390 px phone picture.
+    laptopNear: box(sheet).top - box(hero.querySelector('#demos')).top <= (innerWidth < 600 ? innerWidth * .38 : 120),
     sheetVisible: box(innerWidth > 940 ? sheet : hero.querySelector('#demos')).top <= 584 && box(sheet).left >= 0 && box(sheet).right <= innerWidth
       && (innerWidth > 940 ? box(row).right <= box(sheet).left && box(sheet).bottom <= innerHeight
         : above(offer, sheet)),
-    readable: parseFloat(getComputedStyle(answer).fontSize) >= 14,
+    // The answer's letters as they stand in the picture: 18 px in the app's own window, which is 860 wide on 617 of the picture's
+    // 1,040 px (phones: 800 wide on 504 of 390 px, cut at the edge). Until 29 December the drawing had 14 px letters of its own.
+    readable: innerWidth < 600 ? box(picture).width * .0291 >= 10.5 : box(picture).width * .0124 >= 12,
     singleOffer: !label.querySelector('[data-sale-offer]').offsetHeight
       && !pricing.querySelector('[data-lt-price]').offsetHeight,
     visibleWords: document.body.innerText.trim().split(/\\s+/).length,
-    heroFits: contentLeft >= 0 && contentLeft + content.scrollWidth <= innerWidth,
+    // The picture runs past the column on purpose (the page clips it, see pageOverflow); every word and button stays inside.
+    heroFits: [...content.querySelectorAll('h1, .lead, .hero-top-cta, .hero-top-cta .btn, .s-cap span, .s-one, .s-one small')]
+      .every(n => box(n).left >= 0 && box(n).right <= innerWidth && n.scrollWidth <= n.clientWidth + 1 || !n.offsetWidth),
     rowOverflow: row.scrollWidth - row.clientWidth,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     cardLayout: above(answer, card) && above(pricing.querySelector('[data-hero-sale]'), cardBuy)

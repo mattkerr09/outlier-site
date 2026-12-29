@@ -151,19 +151,21 @@ window.addEventListener('load', async () => {
   const rect = e => e.getBoundingClientRect();
   const visible = e => e.checkVisibility({visibilityProperty:true, opacityProperty:true})
     && rect(e).height > 0 && rect(e).width > 0 && rect(e).left >= 0 && rect(e).right <= innerWidth;
+  // The picture's soft edges run past the column, so only its place counts here.
+  const shown = e => e.checkVisibility({visibilityProperty:true, opacityProperty:true}) && rect(e).height > 0 && rect(e).width > 0;
   const text = e => e.innerText.replace(/\s+/g,' ').trim();
   const facts = get('.facts-strip'), scene = get('#demos'), hero = get('.hero'), local = get('#local');
   const controls = [...get('.hero-top-cta').querySelectorAll('a, button, p')].filter(visible);
   const opening = [get('h1'), get('.opening .lead'), ...controls];
   const rows = [...facts.querySelectorAll('li')];
-  const positions = () => [...opening, scene, get('.s-lp')].map(rect);
+  const positions = () => [...opening, scene, get('.s-pic')].map(rect);
   const result = {
     width:innerWidth, device:document.documentElement.dataset.device,
     title:document.title, description:get('meta[name=description]').content,
     opening:opening.map(text),
     inView:opening.every(e => visible(e) && rect(e).top >= 0 && rect(e).bottom <= innerHeight),
-    scene:visible(scene) && visible(get('.s-lp')) && visible(get('.s-dc'))
-      && rect(get('.s-dc')).top < innerHeight && rect(scene).bottom <= rect(hero).bottom,
+    scene:visible(scene) && shown(get('.s-pic')) && visible(get('.s-cap'))
+      && rect(get('.s-cap')).top < innerHeight && rect(scene).bottom <= rect(hero).bottom,
     after:rect(facts).top === rect(get('.spectrum')).bottom && rect(facts).top >= rect(hero).bottom
       && rect(facts).bottom <= rect(local).top && rect(local).bottom <= rect(get('#why')).top,
     pointsFit:[...local.querySelectorAll('h2, h3, p, svg')].every(e => visible(e)

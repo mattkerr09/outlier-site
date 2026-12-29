@@ -4,6 +4,7 @@
 from html import unescape
 from pathlib import Path
 from offer_source import current
+import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
@@ -99,14 +100,12 @@ def test_full_exchange_and_current_window():
     # cuts off after "This", so it cannot stand for a complete reply either.
     assert "outlier-install-dmg.webp" not in page and "outlier-first-launch" not in page
     assert "heat-pump" not in hero(page)
-    record = (HOME.parent / "data/local-ai-same-answer-every-time-mac/index.html").read_text()
-    question = 'What should I ask before I sign this lease? Three questions, under 12 words each.'
-    reply = ['1. Does the deposit increase if rent goes up?', '2. What does "reasonable time" mean for repairs?', '3. Can I get written notice for entry?']
-    assert question in record and all(line in record for line in reply)
-    assert 'Mac Studio with an M1 Ultra' in record and 'incognito, web search off' in record
+    # Since 29 December 2026 the scene is a film of the app itself; the words in the page are that recorded run.
+    record = json.loads((HOME.parent / "scripts/home_hero_run.json").read_text(encoding="utf-8"))
+    assert (record["computer"], record["web_search"]) == ("M1 Ultra Mac", "off")
     asked, said = re.findall(r'<blockquote[^>]*>(.*?)</blockquote>', hero(page))
-    assert asked == "<i>Lease.pdf</i>" + question
-    assert re.findall(r'<p class="s-l s-l\d">(.*?)</p>', said) == reply
+    assert asked == record["question"]
+    assert re.findall(r"<li>(.*?)</li>", said) == record["answer"]
     assert "A practice lease. The answer is from Outlier Nano on an M1 Ultra Mac, web search off." in hero(page)
     window = re.search(r'<a class="window" href="([^"]+)"[^>]*>\s*<img ([^>]+)>', page)
     assert window

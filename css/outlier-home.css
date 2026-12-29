@@ -457,125 +457,54 @@ html.outlier .hero-intro .hero-top-cta [data-buy="hero"]:hover { background: whi
 .hero-top-cta :is(.win, .hero-download, .send):hover { transform: translateY(-2px); box-shadow: 0 1px 0 #ffffffb0 inset, 0 16px 34px #12033a80 }
 html:not([data-device="windows"]) .hero .hero-intro .hero-top-cta .hero-download, html[data-device="windows"] .hero .hero-intro .hero-top-cta .win, .hero .hero-intro .hero-top-cta .send { background: linear-gradient(180deg, #ffd899, #ffbf5e) !important; color: #2a0b5f !important }
 
+/* The real app beside the headline. The box has a fixed size, so nothing on the page moves while the picture or the film loads. */
 #demos { position: relative; align-self: center; width: 100%; max-width: none; min-width: 0; margin: 0 }
 #demos * { box-sizing: border-box; margin: 0 }
-#demos .s-sc { --T:12s;position:relative;width:114%;margin-left:-4%;padding-top:112px;font-family:inherit }
-#demos .s-dc { position:absolute;right:0;top:-16px;width:330px }
-@media (min-width: 941px) and (max-width: 1385px) { #demos .s-dc { right: 24px } }   /* its caption ran past the edge of the window */
-#demos .s-dc svg { display:block;width:100%;overflow:visible;fill:none;stroke:#8d78bd;stroke-width:2.4;stroke-linecap:round }
-#demos .s-dc .s-racks rect { fill:#24104d }
-#demos .s-dc .s-racks circle { fill:#ffb24d;stroke:none;animation:s-lights var(--T) infinite }
-#demos .s-dc .s-in, #demos .s-dc .s-out, #demos .s-dc .s-spark { stroke:#ffc774;stroke-width:5 }
-#demos .s-dc .s-body { fill:#ffc774 }
-#demos .s-dc .s-in { animation:s-in var(--T) infinite }
-#demos .s-dc .s-out { animation:s-out var(--T) infinite }
-#demos .s-dc .s-hd { transform:translate(-56px,49px) rotate(-32deg) }
-#demos .s-dc .s-spark { stroke:#fff;stroke-width:4;opacity:0;animation:s-spark var(--T) infinite }
-@keyframes s-lights { 0%,31%{fill:#ffb24d}33%,98%{fill:#4a3872}100%{fill:#ffb24d} }
-@keyframes s-in { 0%,31%{opacity:1}31.6%,98%{opacity:0}100%{opacity:1} }
-@keyframes s-out { 0%,31%{opacity:0;transform:translate(10px,22px)}31.6%{opacity:1;transform:translate(10px,22px)}35%{opacity:1;transform:translate(-3px,-6px)}38%,97%{opacity:1;transform:none}98%,100%{opacity:0} }
-@keyframes s-spark { 0%,31%{opacity:0}31.8%,33.5%{opacity:1}35%,100%{opacity:0} }
-#demos .s-dc p { position:absolute;left:228px;top:30px;font-size:15.5px;color:#dccbff;line-height:1.25;white-space:nowrap }
-#demos .s-dc p b { display:block;color:#fff;font-size:20px }
-#demos .s-dc .s-a { animation:s-in var(--T) infinite }
-#demos .s-dc .s-b { position:absolute;left:0;top:0;animation:s-pb var(--T) infinite }
-@keyframes s-pb { 0%,33%{opacity:0}36%,97%{opacity:1}98%,100%{opacity:0} }
-#demos .s-lp { position:relative;z-index:2 }
-#demos .s-sr { position:relative;margin:0 5%;padding:13px 13px 15px;border-radius:20px 20px 4px 4px;background:linear-gradient(#383150,#100c1b);box-shadow:0 0 0 1.5px #7a7196,0 0 130px #b18cff8c }
-#demos .s-ap { display:grid;grid-template-columns:178px 1fr;height:352px;border-radius:7px;overflow:hidden;background:#faf8ff;color:#1c0748;text-align:left }
-#demos .s-side { background:#ece4fd;padding:14px 12px;font-size:14.5px }
-#demos .s-side .s-name { padding:0;font-weight:700; display:flex;align-items:center;gap:7px;font-size:17px;margin-bottom:9px!important }
-#demos .s-side .s-name svg { width:23px }
-#demos .s-side .s-head { padding:0; font-size:12.5px;font-weight:650;color:#6b5a93;margin:11px 0 3px 8px!important }
-#demos .s-side p { position:relative;padding:5px 8px;border-radius:7px;white-space:nowrap;color:#1c0748 }
-#demos .s-side .s-on { background:#d6c4fb;font-weight:650 }
-#demos .s-chat { position:relative;padding:18px 20px }
-#demos .s-u { margin-left:auto!important;width:fit-content;max-width:88%;padding:11px 15px;border-radius:15px;background:#e7dbff;font-size:16px;line-height:1.35 }
-#demos .s-u i { display:block;width:fit-content;font-style:normal;font-size:13px;font-weight:650;background:#fff;border-radius:6px;padding:2px 8px;margin-bottom:6px!important;color:#4b1aa6 }
-#demos .s-an { margin-top:18px!important;font-size:17px;line-height:1.36 }
-#demos .s-an p { color:#1c0748;margin-bottom:12px!important }
-#demos .s-sv { position:absolute;right:16px;bottom:13px;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:#1c0748;color:#fff!important;font-size:14px;font-weight:650 }
-#demos .s-sv svg { width:17px;fill:none;stroke:#8ff0cf;stroke-width:3;stroke-linecap:round;stroke-linejoin:round }
-#demos .s-kb { height:21px;border-radius:3px 3px 26px 26px;background:linear-gradient(#e2deee,#958da8 60%,#5f586f);box-shadow:0 34px 60px #0b0129a6 }
-#demos .s-kb i { display:block;width:15%;height:8px;margin:auto!important;border-radius:0 0 9px 9px;background:#7b748d }
-#demos .s-gl { position:absolute;z-index:-1;left:14%;right:14%;bottom:-26px;height:70px;border-radius:50%;background:radial-gradient(#ffb24d,transparent 68%);filter:blur(10px);animation:s-glow var(--T) infinite }
-#demos .s-fly { position:absolute;z-index:4;display:flex;flex-direction:column;align-items:center;gap:5px;filter:drop-shadow(0 12px 18px #0b0129a6);animation:var(--T) cubic-bezier(.6,0,.3,1) infinite }
-#demos .s-fly svg { width:52px }
-#demos .s-fly b { font-size:14px;color:#fff;background:#1c0748d9;border-radius:6px;padding:2px 8px;white-space:nowrap }
-#demos .s-f1 { left:-30px;top:24px;animation-name:s-f1 }
-#demos .s-f2 { left:40px;top:-22px;animation-name:s-f2 }
-#demos .s-f3 { left:138px;top:-4px;animation-name:s-f3 }
-@keyframes s-f1 { 0%,6%{transform:none;opacity:1}15%{transform:translate(110px,162px) scale(.35);opacity:1}16%,97%{transform:translate(110px,162px) scale(.3);opacity:0}100%{transform:none;opacity:1} }
-@keyframes s-f2 { 0%,11%{transform:none;opacity:1}21%{transform:translate(50px,310px) scale(.35);opacity:1}22%,97%{transform:translate(50px,310px) scale(.3);opacity:0}100%{transform:none;opacity:1} }
-@keyframes s-f3 { 0%,16%{transform:none;opacity:1}27%{transform:translate(-48px,354px) scale(.35);opacity:1}28%,97%{transform:translate(-48px,354px) scale(.3);opacity:0}100%{transform:none;opacity:1} }
-#demos .s-r { animation:var(--T) infinite }
-#demos .s-r1 { animation-name:s-r1 }
-#demos .s-r2 { animation-name:s-r2 }
-#demos .s-r3 { animation-name:s-r3 }
-@keyframes s-r1 { 0%,14%{opacity:0;background:#ffc774}16%{opacity:1;background:#ffc774}26%,97%{opacity:1;background:#ffc77400}100%{opacity:0} }
-@keyframes s-r2 { 0%,20%{opacity:0;background:#8ff0cf}22%{opacity:1;background:#8ff0cf}32%,97%{opacity:1;background:#8ff0cf00}100%{opacity:0} }
-@keyframes s-r3 { 0%,26%{opacity:0;background:#ffc774}28%{opacity:1;background:#ffc774}38%,97%{opacity:1;background:#ffc77400}100%{opacity:0} }
-#demos .s-u { animation:s-u var(--T) infinite }
-@keyframes s-u { 0%,38%{opacity:0;transform:translateY(14px)}42%,97%{opacity:1;transform:none}100%{opacity:0} }
-#demos .s-l { animation:var(--T) infinite }
-#demos .s-l1 { animation-name:s-l1 }
-#demos .s-l2 { animation-name:s-l2 }
-#demos .s-l3 { animation-name:s-l3 }
-@keyframes s-l1 { 0%,45%{opacity:0;clip-path:inset(0 100% 0 0)}50%,97%{opacity:1;clip-path:inset(0)}100%{opacity:0} }
-@keyframes s-l2 { 0%,50%{opacity:0;clip-path:inset(0 100% 0 0)}57%,97%{opacity:1;clip-path:inset(0)}100%{opacity:0} }
-@keyframes s-l3 { 0%,57%{opacity:0;clip-path:inset(0 100% 0 0)}66%,97%{opacity:1;clip-path:inset(0)}100%{opacity:0} }
-#demos .s-sv { animation:s-sv var(--T) infinite }
-@keyframes s-sv { 0%,77%{opacity:0;transform:scale(.8)}80%,97%{opacity:1;transform:none}100%{opacity:0} }
-@keyframes s-glow { 0%,34%{opacity:.25}40%,74%{opacity:1}82%,100%{opacity:.3} }
-#demos .s-one { margin: 26px 0 0 52px; font-size: 17px; line-height: 1.25; color: #dccbff }
-#demos .s-one small { display: block; max-width: 330px; margin-top: 7px; font-size: 13.5px; line-height: 1.35; color: #cdb4ff }
+.hero-intro { position: relative; z-index: 2 }
+/* Below 1,200 px the picture keeps its size, so the app's letters stay readable, and runs past the edge instead of shrinking. */
+#demos .s-sc { position: relative; z-index: 0; width: 1040px; margin-left: max(50% - 490px, -145px); aspect-ratio: 1040 / 740 }
+#demos .s-view :is(.s-pic, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+#demos .s-view {      /* one soft edge for the picture and the film over it */
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 17%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, #000 5%, #000 83.5%, transparent 90.5%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 17%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0, #000 5%, #000 83.5%, transparent 90.5%); mask-composite: intersect;
+}
+#demos video { opacity: 0 }
+#demos video.on { opacity: 1 }
+#demos .s-cap { position: absolute; z-index: 2; left: 17.6%; top: 5%; display: flex; gap: 30px; font-size: 15px; line-height: 1.25; color: #dccbff; text-shadow: 0 1px 12px #12033a }
+#demos .s-cap b { display: block; font-size: 20px; color: #fff }
+#demos .s-cap span { transition: opacity .5s }
+#demos[data-power="on"] .s-b, #demos[data-power="off"] .s-a { opacity: .62 }
+#demos .s-said { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+#demos .s-said :is(.s-u, .s-an) { padding: 0; border: 0; font: inherit }
+#demos .s-one { position: relative; z-index: 2; margin: -34px 0 0 44px; font-size: 17px; line-height: 1.25; color: #dccbff }
+#demos .s-one small { display: block; max-width: 470px; margin-top: 7px; font-size: 13.5px; line-height: 1.35; color: #cdb4ff }
 #demos .s-one b { display: block; font-size: clamp(22px, 1.75vw, 26px); font-weight: 720; letter-spacing: -.02em; color: #fff }
-@media (max-width: 959px) {
-  #demos .s-sc { width:100%;margin:0;padding-top:104px }
-  #demos .s-dc { width:210px;right:-4px }
-  #demos .s-dc p { font-size:12px;left:auto;right:0;top:-24px;text-align:right }
-  #demos .s-dc .s-b { left:auto;right:0 }
-  #demos .s-dc p b { font-size:15px }
-  #demos .s-sr { margin:0;padding:9px 9px 11px;border-radius:15px 15px 4px 4px }
-  #demos .s-ap { grid-template-columns:96px 1fr;height:366px }
-  #demos .s-side { padding:10px 6px;font-size:11.5px }
-  #demos .s-side .s-name { font-size:13px }
-  #demos .s-side .s-name svg { width:17px }
-  #demos .s-side .s-head { font-size:10.5px;margin-left:5px!important }
-  #demos .s-side p { padding:4px 5px;overflow:hidden;text-overflow:ellipsis }
-  #demos .s-chat { padding:12px 11px }
-  #demos .s-u, #demos .s-an { font-size:14px }
-  #demos .s-u { max-width:100%;padding:9px 11px }
-  #demos .s-kb { height:14px }
-  #demos .s-fly svg { width:36px }
-  #demos .s-fly b { font-size:11.5px }
-  #demos .s-fly b { display:none }
-  #demos .s-f1 { left:4px;top:56px }
-  #demos .s-f2 { left:44px;top:30px }
-  #demos .s-f3 { left:86px;top:8px }
-  #demos .s-sv { font-size:12.5px;right:9px;bottom:10px }
+@media (min-width: 960px) {
+  #demos { height: calc(603.7px + 1.25 * clamp(22px, 1.75vw, 26px)) }
+  #demos .s-sc { position: absolute; left: -38.9%; top: -72px; width: 191.4%; margin: 0 }
+  #demos .s-one { position: absolute; left: 34px; bottom: -52px; margin: 0 }
+  #demos .s-one small { max-width: 356px }
 }
-/* The laptop's screen has a fixed height: on a smaller computer window the third answer ran below its edge, and its label lay on the answer. */
-@media (min-width: 960px) and (max-width: 1279px) {
-  #demos .s-ap { grid-template-columns: 146px 1fr }
-  #demos .s-chat { padding: 16px 16px }
-  #demos .s-u { font-size: 14px }
-  #demos .s-an { margin-top: 12px !important; font-size: 14.5px }
+@media (min-width: 960px) and (max-width: 1199px) { #demos .s-sc { left: -172px; top: -52px; width: 1040px } }
+@media (max-width: 599px) {
+  #demos .s-sc { width: 100vw; margin-left: calc(50% - 50vw); aspect-ratio: 390 / 600 }
+  #demos .s-view {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%); -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%); mask-composite: add;
+  }
+  #demos .s-cap::before { content: ""; position: absolute; z-index: -1; inset: -26px -30px -34px -40px; background: radial-gradient(closest-side, #1a0650b8, #1a065000) }
+  #demos .s-cap { left: 20px; top: 22px; gap: 22px; font-size: 14px }
+  #demos .s-cap b { font-size: 18px }
+  #demos .s-one { margin-top: -8px }
 }
-@media (min-width: 960px) and (max-width: 1009px) { #demos .s-u { max-width: 100%; font-size: 13.5px } #demos .s-an { margin-top: 8px !important; font-size: 14px } #demos .s-an p { margin-bottom: 9px !important } }
-@media (max-width: 340px) { #demos .s-ap { height: 412px } }
-@media (prefers-reduced-motion: reduce) {
-  #demos * { animation: none !important }
-  #demos :is(.s-fly, .s-in, .s-a, .s-spark) { display: none }
-  #demos .s-dc .s-racks circle { fill: #4a3872 }
-}
-#demos .s-pause { position: absolute; z-index: 5; left: -24px; bottom: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #cdb4ff; cursor: pointer }
-@media (max-width: 959px) { #demos .s-pause { left: 0 } }
+#demos .s-pause { position: absolute; z-index: 5; left: -16px; bottom: -44px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #cdb4ff; cursor: pointer }
+@media (max-width: 959px) { #demos .s-pause { left: -8px; bottom: 14px } }
 #demos .s-pause[hidden] { display: none }
 #demos .s-pause svg { width: 30px; height: 30px; padding: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #ffffff59; fill: currentColor }
 #demos .s-pause .s-play, #demos[data-still] .s-pause .s-stop { display: none }
 #demos[data-still] .s-pause .s-play { display: block }
-#demos[data-still] * { animation-play-state: paused !important }
+@media (prefers-reduced-motion: reduce) { #demos :is(video, .s-pause) { display: none } }
 
 .spectrum { height: 12px; background: repeating-linear-gradient(90deg, #0000 0 5px, #1c0748 5px 7px), linear-gradient(90deg, #7c4bea 0 24%, #ffc774 24% 41%, #cdb4ff 41% 63%, #8ff0cf 63% 74%, #ff9ec7 74% 82%, #7c4bea 82%) }
 .facts-strip { background: var(--deep); color: #d9c8ff; padding-block: 16px 18px; font-size: 16px; text-align: center }
