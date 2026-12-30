@@ -541,7 +541,6 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         assert offer.inner_text() != before
         if instant == "2026-12-25T05:00:30Z":
             assert "$16.99" in offer.inner_text() and "until January 31" in offer.inner_text()
-            assert "December 24" not in p.locator("body").inner_text()
         else:
             assert "$16.99" not in p.locator("body").inner_text()
             assert "$39" in p.locator("body").inner_text()

@@ -142,68 +142,10 @@
     }
 
     var compact = win.matchMedia && win.matchMedia("(max-width: 760px), (max-height: 500px)");
-    var observer, nav, dismissed, boundaryTimer;
-    function measureStack() {
-      var height = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
-      if (doc.documentElement.classList.contains("kc-sale-space")) {
-        css(doc.body, { paddingTop: height + "px" });
-      }
-      if (nav) {
-        css(nav, { top: height + "px" });
-        height += Math.ceil(nav.getBoundingClientRect().height);
-      }
-      css(doc.documentElement, { scrollPaddingTop: (height + 8) + "px" });
-    }
-
-    function pinStack() {
-      if (!doc.documentElement || !win.getComputedStyle) { return; }
-      var root = doc.documentElement;
-      if (!bar && doc.body.hasAttribute("data-kc-reserved")) {
-        doc.body.style.removeProperty("padding-top");
-        doc.body.removeAttribute("data-kc-reserved");
-      }
-      if (root.classList.contains("kc-sale-space")) {
-        if (bar) {
-          if (doc.body.getAttribute("data-kc-reserved") !== "") { doc.body.setAttribute("data-kc-reserved", ""); }
-          if (bar.style.position !== "fixed" || bar.style.getPropertyPriority("position") !== "important") {
-            bar.style.setProperty("position", "fixed", "important");
-          }
-        } else {
-          doc.body.style.removeProperty("padding-top");
-          root.classList.remove("kc-sale-space");
-        }
-      }
-      if (!observer) {
-        nav = doc.querySelector("body > header, body > nav, .wrap > nav.crumbs, .wrap > a.back");
-        var body = win.getComputedStyle(doc.body);
-        if (body.overflowX === "hidden" && body.overflowY === "auto") {
-          doc.body.style.overflowX = "clip";
-        }
-        if (nav) {
-          var style = win.getComputedStyle(nav);
-          if (style.backgroundColor === "rgba(0, 0, 0, 0)") {
-            nav.style.backgroundColor = body.backgroundColor !== "rgba(0, 0, 0, 0)" ?
-              body.backgroundColor : win.getComputedStyle(doc.documentElement).backgroundColor;
-          }
-          if (style.display === "inline") { nav.style.display = "block"; }
-          css(nav, { position: "sticky", zIndex: "50" });
-        }
-        if (win.ResizeObserver) {
-          observer = new win.ResizeObserver(measureStack);
-        } else {
-          win.addEventListener("resize", measureStack);
-          observer = { disconnect: function () {}, observe: function () {} };
-        }
-      }
-      observer.disconnect();
-      if (nav) { observer.observe(nav); }
-      if (bar) { observer.observe(bar); }
-      measureStack();
-    }
-
+    // On outlier.host the bar and the menu scroll away with the page. The page itself keeps the space for the bar.
+    var dismissed, boundaryTimer;
     function render() {
       renderOffer();
-      pinStack();
     }
 
     function matchesBar(st, isCompact) {
@@ -247,7 +189,7 @@
 
       bar = css(doc.createElement("div"), {
         background: "#111827", color: "#ffffff", font: "15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif",
-        padding: "9px 44px 9px 14px", textAlign: "center", position: "sticky", top: "0", zIndex: "51"
+        padding: "9px 44px 9px 14px", textAlign: "center", position: "relative", zIndex: "50"
       });
       bar.className = "kc-sale";
       shownCode = barId(st);
@@ -296,9 +238,6 @@
         try { win.sessionStorage.setItem(hiddenKey(barId(st)), "1"); } catch (e) {}
         if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); }
         bar = null;
-        pinStack();
-        var link = nav && (nav.tagName === "A" ? nav : nav.querySelector("a[href], button"));
-        if (link && link.focus) { link.focus({ preventScroll: true }); }
       });
 
       if (isCompact) {
