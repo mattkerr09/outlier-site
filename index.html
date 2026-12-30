@@ -22,7 +22,8 @@
       document.outlierShowSale = function () {
         var code = document.outlierSaleCode();
         if (!code) return false;
-        try { return !sessionStorage.getItem("kc-sale-hidden-New Year sale $16.99"); }
+        var prefix = code === "HOLIDAY" ? "kc-sale-hidden-Holiday sale $" : "kc-sale-hidden-New Year sale $";
+        try { return !Object.keys(sessionStorage).some(function (key) { return key.startsWith(prefix); }); }
         catch (e) { return true; }
       };
       // Plain fallbacks: the tap-safety script replaces both when it loads. A blocked or old browser still
@@ -296,7 +297,7 @@
 
 <body id="top">
 <div class="year-sale" id="year-sale" hidden></div>
-<script src="/js/year-sale.js?v=44689eb7"></script>
+<script src="/js/year-sale.js?v=7aa0d347"></script>
   <header class="masthead">
     <div class="page">
     <a class="brand" href="#top"><img src="/brand/outlier-mark-white.svg" width="38" height="38" alt="">Outlier</a>

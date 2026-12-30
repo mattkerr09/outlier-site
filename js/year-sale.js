@@ -8,9 +8,8 @@
     if (drawn) drawn(on);
     var line = document.querySelector(".hero .offer.once");
     if (on && line) line.textContent = line.textContent.replace(/(\$[\d.]+) until/, "$1 once until");
+    if (bar && !on && !bar.hidden) show();
   };
-})();
-(function () {
   var bar = document.getElementById("year-sale");
   if (!bar) return;
   var sale = { ends: Date.UTC(2027, 1, 1, 4, 59, 59) }, timer; // January 31, midnight Eastern
@@ -24,11 +23,12 @@
   function show() {
     var now = Date.now();
     clearTimeout(timer);
-    var on = now < sale.ends;
-    if (!on) {
-      // A page that was open at midnight keeps the bar's height, so Buy does not move under a finger.
-      if (bar.firstChild) bar.firstChild.textContent = "The New Year sale has ended.";
-      else bar.hidden = true;
+    if (document.hold) {
+      timer = setTimeout(show, 1000);
+      return;
+    }
+    if (now < Date.UTC(2026, 11, 25, 5) || now >= sale.ends) {
+      bar.hidden = true;
       return;
     }
     var days = Math.floor((sale.ends - now) / 86400000);

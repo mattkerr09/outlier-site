@@ -5,14 +5,11 @@ The best O1 page belongs to Round 1. The dedicated O2 and O3 pages are under
 vs/, outside this job's allowed paths, so this round selects only O5.
 Reuse Round 1's visible-number, source-link and first-screen checks.
 """
-import os
 from pathlib import Path
 import re
-import subprocess
-import tempfile
 import unittest
 
-from test_measured_answers import QUICK, check_answer, git, lead_of, visible, where_the_hook_runs
+from test_measured_answers import QUICK, check_answer, pre_push_to_next, lead_of, visible, where_the_hook_runs
 
 
 # Retired the Round 3 O5 measured-answer job's old-base scope and byte pins:
@@ -71,27 +68,7 @@ class MeasuredAnswersRoundThree(unittest.TestCase):
 
     @where_the_hook_runs
     def test_pre_push_to_next(self):
-        with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-3-") as temp:
-            objects = Path(temp) / "objects"
-            objects.mkdir()
-            shared_objects = git("rev-parse", "--git-path", "objects", text=True).strip()
-            env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"),
-                       GIT_OBJECT_DIRECTORY=str(objects),
-                       GIT_ALTERNATE_OBJECT_DIRECTORIES=str((ROOT / shared_objects).resolve()),
-                       GIT_AUTHOR_NAME="Measured answer test", GIT_AUTHOR_EMAIL="test@example.invalid",
-                       GIT_COMMITTER_NAME="Measured answer test", GIT_COMMITTER_EMAIL="test@example.invalid",
-                       PYTHONDONTWRITEBYTECODE="1")
-            git("read-tree", "HEAD", env=env)
-            git("add", "--", *PAGES, TEST, env=env)
-            tree = git("write-tree", env=env, text=True).strip()
-            sha = git("-c", "commit.gpgsign=false", "commit-tree", tree, "-p", "HEAD",
-                      input="Round three measured answer hook fixture\n", env=env, text=True).strip()
-            # Git supplies local ref, local SHA, remote ref and remote SHA.
-            line = f"HEAD {sha} refs/heads/next {'0' * 40}\n"
-            result = subprocess.run(["sh", "scripts/githooks/pre-push", "origin", "."],
-                                    cwd=ROOT, input=line, text=True, env=env)
-            print(f"pre-push to next: exit {result.returncode}", flush=True)
-            self.assertEqual(result.returncode, 0, "pre-push returned nonzero")
+        self.assertEqual(pre_push_to_next(PAGES, TEST), 0, "pre-push returned nonzero")
 
 
 if __name__ == "__main__":

@@ -146,7 +146,7 @@ const vm = require('node:vm');
 const { script, useCurrentScript } = JSON.parse(fs.readFileSync(0, 'utf8'));
 
 class Clock extends Date {
-  static now() { return Date.parse('2026-12-15T12:00:00Z'); }
+  static now() { return Date.parse('2026-12-30T12:00:00Z'); }
 }
 
 const attrs = { src: '/sale-bar.js?v=0123abcd', 'data-app': 'outlier' };
@@ -171,7 +171,7 @@ const document = {
 const window = { document, sessionStorage: { getItem: () => null }, setInterval: () => 1 };
 vm.runInNewContext(script, { Date: Clock, window }, { filename: 'sale-bar.js' });
 assert.equal(bar.className, 'kc-sale');
-assert.match(bar.children[0].textContent, /Only \$[\d.]+ until /);
+assert.equal(bar.children[0].textContent, 'New Year sale: Outlier, only $16.99 until January 31 at midnight Eastern. Then $39. ');
 process.stdout.write(JSON.stringify(bar.className));
 """
 

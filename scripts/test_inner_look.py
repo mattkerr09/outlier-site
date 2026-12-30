@@ -90,23 +90,25 @@ def test_reservation_follows_the_real_strip():
 const assert = require('node:assert/strict');
 const kit = require('./sale-bar.js');
 const run = new Function('document', 'sessionStorage', process.argv[1]);
-for (const {starts, ends} of kit.SALES) {
+for (const {starts, ends, name} of kit.SALES) {
   for (const time of [starts-1, starts, ends-1, ends]) {
     Date.now = () => time;
     const offer = kit.state(time, 'outlier');
-    for (const mode of ['fresh', 'closed', 'blocked']) {
+    for (const mode of ['fresh', 'closed', 'otherPrice', 'blocked']) {
       const classes = new Set();
       let click;
       const document = {
         documentElement: {classList: {add: k => classes.add(k), remove: k => classes.delete(k)}},
         addEventListener(name, fn) { assert.equal(name, 'click'); click = fn; }
       };
-      run(document, {getItem(key) {
-        if (mode === 'blocked') throw Error('session storage unavailable');
-        assert.equal(key, 'kc-sale-hidden-New Year sale $16.99');
-        return mode === 'closed' ? '1' : null;
-      }});
-      const visible = !!offer && mode !== 'closed';
+      const key = 'kc-sale-hidden-' + name + ' $';
+      const storage = {['unrelated-' + key + '16.99']: '1', 'kc-sale-hidden-Other sale $16.99': '1'};
+      if (mode === 'closed') storage[key + '16.99'] = '1';
+      if (mode === 'otherPrice') storage[key + '28.47'] = '1';
+      run(document, mode === 'blocked' ? new Proxy({}, {
+        ownKeys() { throw Error('session storage unavailable'); }
+      }) : storage);
+      const visible = !!offer && mode !== 'closed' && mode !== 'otherPrice';
       assert.equal(classes.has('kc-sale-space'), visible);
       if (visible) {
         click({target: {closest: () => null}});

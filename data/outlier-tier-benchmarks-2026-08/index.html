@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/offer-price.js" defer></script>
+<script src="/js/offer-price.js?v=572988c8" defer></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -20,7 +20,8 @@
       document.outlierShowSale = function () {
         var code = document.outlierSaleCode();
         if (!code) return false;
-        try { return !sessionStorage.getItem("kc-sale-hidden-New Year sale $16.99"); }
+        var prefix = code === "HOLIDAY" ? "kc-sale-hidden-Holiday sale $" : "kc-sale-hidden-New Year sale $";
+        try { return !Object.keys(sessionStorage).some(function (key) { return key.startsWith(prefix); }); }
         catch (e) { return true; }
       };
       if (!document.outlierShowSale()) return;

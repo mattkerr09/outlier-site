@@ -618,7 +618,7 @@ def render(page, day, version):
     # Keep the space for the strip without installing the shell's tap helper.
     from tap_space import BLOCK, reserve_only
     head = reserve_only(head.replace(BLOCK, ""))
-    # A shell with sale words names the script by its hash; a Mac guide has price markers only.
+    # Mac guides use the same versioned price writer as their shell.
     from apply_offer import LOADER, TAG
     head = LOADER.sub(lambda match: TAG, head)
     head = re.sub(r"<title>.*?</title>", f"<title>{escape(page.title)}</title>", head)

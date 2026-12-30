@@ -8,6 +8,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from apply_offer import TAG as OFFER_TAG
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 
@@ -120,7 +121,8 @@ def check_page(raw, home, rel):
     all_text = text + " " + unescape(raw).replace("’", "'").casefold()
     for phrase in BANNED:
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
-    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
+    assert raw.count(OFFER_TAG) == 1, "missing or incorrect price script"
+    page = visible(raw.replace(OFFER_TAG, "", 1).replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
                    .replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1))
     for href in page.links:
         url = urlsplit(href)
@@ -178,6 +180,8 @@ class PrivateAIPages(unittest.TestCase):
                 self.assertIn(sale_tag, raw)
                 with self.assertRaisesRegex(AssertionError, "query parameters"):
                     check_page(raw.replace(sale_tag, sale_tag.replace('?v=', '?tracking='), 1), home, rel)
+                with self.assertRaisesRegex(AssertionError, "incorrect price script"):
+                    check_page(raw.replace(OFFER_TAG, OFFER_TAG.replace('?v=', '?tracking='), 1), home, rel)
                 mac_tag = mac_only_tag(ROOT / "js/mac-only.js")
                 self.assertIn(mac_tag, raw)
                 with self.assertRaisesRegex(AssertionError, "query parameters"):

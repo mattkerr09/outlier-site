@@ -578,7 +578,7 @@ def top_buy(s: str, rel: str) -> str:
 
 
 def _styled(out: str) -> str:
-    from apply_offer import LOADER, loader  # lazy: apply_offer is only needed here
+    from apply_offer import LOADER, TAG  # lazy: apply_offer is only needed here
 
     # The style goes above the sale bar's tag, which must stay the last line of <head>.
     bar = out.find('<script src="/sale-bar.js')
@@ -586,8 +586,7 @@ def _styled(out: str) -> str:
         out = out[:bar] + STYLE + out[bar:]
     out = _style_and_script(out)
     # The sale words switch by themselves through /js/offer-price.js, named by its content hash as apply_offer names it.
-    tag = loader(out)
-    return LOADER.sub(lambda m: tag, out, count=1) if LOADER.search(out) else out.replace("<head>", "<head>\n" + tag.rstrip(), 1)
+    return LOADER.sub(lambda m: TAG, out, count=1) if LOADER.search(out) else out.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
 
 
 def live_arms() -> set[str]:

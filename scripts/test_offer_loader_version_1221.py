@@ -50,6 +50,12 @@ class OfferLoaderVersion(unittest.TestCase):
         for name in sale:
             self.assertEqual(LOADER.findall(texts[name]), [f"/js/offer-price.js?v={self.digest()}"], name)
 
+    def test_every_price_writer_uses_its_content_hash(self):
+        expected = f"/js/offer-price.js?v={self.digest()}"
+        for name in pages():
+            for url in LOADER.findall((ROOT / name).read_text(encoding="utf-8")):
+                self.assertEqual(url, expected, name)
+
     def test_every_page_has_at_most_one_loader(self):
         for name in pages():
             found = LOADER.findall((ROOT / name).read_text(encoding="utf-8"))

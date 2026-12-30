@@ -136,6 +136,24 @@ function load(file) {
 }
 
 const tests = {
+  home() {
+    const bar = new Element('year-sale', '', true);
+    document.getElementById = id => id === 'year-sale' ? bar : null;
+    document.createTextNode = text => new Element('text', text);
+    bar.querySelector = tag => bar.firstChild.children.find(n => n.name === tag);
+    selectors.set('.hero .offer.once', []);
+    now = end - 1;
+    load('js/year-sale.js');
+    load('js/offer-price.js');
+    assert.equal(bar.hidden, false);
+    assert.ok(bar.textContent.includes('Only $16.99 until January 31. Then $39.'));
+    // A suspended tab can refresh its price before its independent countdown timer runs.
+    now = Date.parse('2027-02-01T05:00:00Z');
+    document.refreshOffer();
+    assert.equal(price.textContent, 'Buy Outlier Lifetime Licence: $39');
+    assert.equal(next.hidden, true);
+    assert.equal(bar.hidden, true, bar.textContent);
+  },
   dismissed() {
     load('sale-bar.js');
     assert.equal(buy.textContent, sale);
@@ -233,7 +251,7 @@ tests[process.argv[1]]();
 """
 
 
-@pytest.mark.parametrize("scenario", ["dismissed", "countdown", "preview", "boundaries"])
+@pytest.mark.parametrize("scenario", ["dismissed", "countdown", "preview", "boundaries", "home"])
 def test_sale_bar_writes_only_changes(scenario):
     result = subprocess.run(
         ["node", "-e", HARNESS, scenario], cwd=ROOT, capture_output=True, text=True, timeout=15

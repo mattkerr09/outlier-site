@@ -17,6 +17,7 @@ import bump_site_version
 import home_faq_jsonld
 import top_download
 import windows_switch
+from test_measured_answers import offer_snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,8 +89,7 @@ def build_live_site(site):
     # Overlay the working page's assets so a new link is tested before the runner commits it.
     for directory in ("css", "fonts", "shots"):
         shutil.copytree(ROOT / directory, site / directory, dirs_exist_ok=True)
-    for rel in (*PAGES, "scripts/offer_source.py", "scripts/claim_freshness_gate.py",
-                "scripts/founding_offer_gate.py", "js/offer-price.js", "sale-bar.js"):
+    for rel in {*PAGES, *offer_snapshot(), "scripts/claim_freshness_gate.py", "scripts/founding_offer_gate.py"}:
         shutil.copyfile(ROOT / rel, site / rel)
     staged = not json.loads((ROOT / windows_switch.RECORD).read_bytes())["live"]
     original = hashes(site)

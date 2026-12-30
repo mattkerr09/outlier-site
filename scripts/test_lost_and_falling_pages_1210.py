@@ -247,7 +247,10 @@ def test_revised_page(slug, expected, sitemap):
             "vs/outlier-vs-poe",
         } else "2026-12-16" if slug in {"vs/unified-memory-vs-vram", "learn/run-ai-without-gpu"} else UPDATED
         # 2026-12-27: Vision's download is 16.05 GB (mlx-community/Qwen3.8-27B-4bit, 16,054,541,349 bytes of weights), not 15.5, on these three
-        if slug in {"vs/unified-memory-vs-vram", "how-to/free-up-disk-space-for-ai-models", "vs/outlier-vs-qwen-chat"}:
+        # Only Qwen Chat also quotes the price in its article. The other two changed only in shared boxes.
+        if slug in {"vs/unified-memory-vs-vram", "how-to/free-up-disk-space-for-ai-models"}:
+            date = "2026-12-27"
+        elif slug == "vs/outlier-vs-qwen-chat":
             date = max(offer_date(), "2026-12-27")
         assert visible_date[1] == date
         assert [node.attrs["content"] for node in head.find("meta")

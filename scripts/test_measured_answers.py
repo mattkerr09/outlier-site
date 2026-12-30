@@ -80,6 +80,62 @@ def git(*args, **kwargs):
                           capture_output=True, **kwargs).stdout
 
 
+def offer_snapshot():
+    """Use the working offer and its pages together in temporary gate checkouts."""
+    from apply_offer import assigned, pages
+    return ["sale-bar.js", "scripts/offer_source.py", "js/offer-price.js", "js/year-sale.js", "js/mac-only.js",
+            *(name for name in pages() if assigned(name))]
+
+
+def offline_hook_home(temp):
+    """Check the hook's external inputs in an isolated HOME without contacting live services.
+
+    The real claim and FAQ gates still run on the archive. The separate hook tests
+    exercise missing tools and refusals from each external service.
+    """
+    home = temp / "home"
+    tools = home / "ops/bin"
+    (tools / "ceo").mkdir(parents=True)
+    (tools / "feed-gate.py").write_text(
+        "from pathlib import Path\nimport sys\n"
+        "assert sys.argv[1:] == ['passed', 'outlier', '--feed', 'updates/latest.json']\n"
+        f"assert Path(sys.argv[4]).read_bytes() == Path({str(ROOT / 'updates/latest.json')!r}).read_bytes()\n")
+    (tools / "ceo/selling-pages.py").write_text(
+        "from pathlib import Path\nimport sys\n"
+        "assert sys.argv[1:] == ['--before', 'outlier.host', '.']\n"
+        "for page in ('index.html', 'pricing/index.html', 'download/index.html'):\n"
+        f"    assert Path(page).read_bytes() == (Path({str(ROOT)!r}) / page).read_bytes()\n")
+    return home
+
+
+def pre_push_to_next(pages, test):
+    with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-") as temp:
+        objects = Path(temp) / "objects"
+        objects.mkdir()
+        shared_objects = git("rev-parse", "--git-path", "objects", text=True).strip()
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"),
+                   GIT_OBJECT_DIRECTORY=str(objects),
+                   GIT_ALTERNATE_OBJECT_DIRECTORIES=str((ROOT / shared_objects).resolve()),
+                   GIT_AUTHOR_NAME="Measured answer test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                   GIT_COMMITTER_NAME="Measured answer test", GIT_COMMITTER_EMAIL="test@example.invalid",
+                   PYTHONDONTWRITEBYTECODE="1")
+        git("read-tree", "HEAD", env=env)
+        # The gate identifies our price from the home card. Mixing that card with
+        # articles from an earlier sale makes the old price look like a rival's.
+        files = {*pages, test, *offer_snapshot()}
+        git("add", "--", *sorted(files), env=env)
+        tree = git("write-tree", env=env, text=True).strip()
+        sha = git("-c", "commit.gpgsign=false", "commit-tree", tree, "-p", "HEAD",
+                  input="Measured answer hook fixture\n", env=env, text=True).strip()
+        # Git's four stdin fields: local ref, local SHA, remote ref, remote SHA.
+        line = f"HEAD {sha} refs/heads/next {'0' * 40}\n"
+        if not (Path.home() / "ops").exists():
+            env["HOME"] = str(offline_hook_home(Path(temp)))
+        result = subprocess.run(["sh", "scripts/githooks/pre-push", "origin", "."],
+                                cwd=ROOT, input=line, text=True, env=env)
+        return result.returncode
+
+
 # CEO, 2026-12-29: on these eight pages the answer's first words stand right under the headline, above the Download strip.
 # There, and only there, that paragraph is part of the answer: it is counted on its own (at most 50 words), and
 # what comes before it keeps the old limit of 70. On every other page a paragraph above the Quick answer still counts.
@@ -191,28 +247,7 @@ class MeasuredAnswers(unittest.TestCase):
 
     @where_the_hook_runs
     def test_pre_push_to_next(self):
-        with tempfile.TemporaryDirectory(prefix="outlier-measured-answers-") as temp:
-            objects = Path(temp) / "objects"
-            objects.mkdir()
-            shared_objects = git("rev-parse", "--git-path", "objects", text=True).strip()
-            env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"),
-                       GIT_OBJECT_DIRECTORY=str(objects),
-                       GIT_ALTERNATE_OBJECT_DIRECTORIES=str((ROOT / shared_objects).resolve()),
-                       GIT_AUTHOR_NAME="Measured answer test", GIT_AUTHOR_EMAIL="test@example.invalid",
-                       GIT_COMMITTER_NAME="Measured answer test", GIT_COMMITTER_EMAIL="test@example.invalid",
-                       PYTHONDONTWRITEBYTECODE="1")
-            git("read-tree", "HEAD", env=env)
-            # The archived claim gate reads our own price from the home card.
-            git("add", "--", "index.html", *PAGES, TEST, env=env)
-            tree = git("write-tree", env=env, text=True).strip()
-            sha = git("-c", "commit.gpgsign=false", "commit-tree", tree, "-p", "HEAD",
-                      input="Measured answer hook fixture\n", env=env, text=True).strip()
-            # Git's four stdin fields: local ref, local SHA, remote ref, remote SHA.
-            line = f"HEAD {sha} refs/heads/next {'0' * 40}\n"
-            result = subprocess.run(["sh", "scripts/githooks/pre-push", "origin", "."],
-                                    cwd=ROOT, input=line, text=True, env=env)
-            print(f"pre-push to next: exit {result.returncode}", flush=True)
-            self.assertEqual(result.returncode, 0, "pre-push returned nonzero")
+        self.assertEqual(pre_push_to_next(PAGES, TEST), 0, "pre-push returned nonzero")
 
 
 if __name__ == "__main__":

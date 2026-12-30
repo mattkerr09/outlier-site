@@ -11,7 +11,7 @@ import sys
 import pytest
 
 import apply_offer
-from apply_offer import HERO, LINE, LOADER, PACK, PRODUCT, assigned, loader, pages, render, unmarked
+from apply_offer import HERO, LINE, LOADER, PACK, PRODUCT, TAG, assigned, pages, render, unmarked
 from offer_source import ROOT, current, javascript, offer_at
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
@@ -179,7 +179,8 @@ def test_no_javascript():
                 assert m[0] == m[1] + (f'>{said}</p>' if offer.hero else ' hidden></p>'), name
             schema = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
             metadata = ''.join(schema + re.findall('<meta [^>]*description"[^>]*>', page))
-            for amount in re.findall(r'\$(?:39\b|19\.50|26\.13|79\b|53\.50|71\.69)', metadata):
+            assert 'Then $39' not in metadata, name
+            for amount in re.findall(r'\$(?:39\b|16\.99|19\.50|26\.13|28\.47|34\.99|64\.99|69\b|79\b|53\.50|71\.69)', metadata):
                 assert amount in {offer.price, offer.bundle.split()[0]}, (name, amount)
             assert all(m[0] == m[1] + offer.bundle + m[2] for m in PACK.finditer(page)), name
             if name == 'index.html':
@@ -204,7 +205,7 @@ def test_browser(tmp_path):
     # Inject only the two production scripts under a controlled clock.
     fixtures = {}
     for name, raw in documents():
-        assert len(LOADER.findall(raw)) == 1 and '<head>\n' + loader(raw) in raw, name
+        assert len(LOADER.findall(raw)) == 1 and '<head>\n' + TAG in raw, name
         fixtures[name] = re.sub(r'<script(?! type="application/ld\+json")[^>]*>.*?</script>'
                                 r'|<style[^>]*>.*?</style>', '', raw, flags=re.S)
     payload = json.dumps([fixtures, {t: [*e, LINES[e]] for t, e in TIMES.items()}, (ROOT / 'js/offer-price.js').read_text(),

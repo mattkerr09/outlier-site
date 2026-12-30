@@ -141,8 +141,8 @@ class DownloadLlmsCompare(unittest.TestCase):
         print(f"download: {check_download(raw)} visible article words", flush=True)
         self.control(check_download, raw, raw.replace('<meta charset="UTF-8">',
                      '<meta charset="UTF-8"><meta name="robots" content="noindex">'), "noindex", "download noindex")
-        self.control(check_download, raw, raw.replace('</h1>', '</h1><p>Buy for $16.99</p>', 1),
-                     "static sale price", "static $16.99 outside hidden founding span")
+        self.control(check_download, raw, raw.replace('</h1>', '</h1><p>Black Friday sale: $16.99</p>', 1),
+                     "static sale price", "Black Friday outside hidden founding span")
         if typed_url_pages.is_sale("download/index.html", raw):
             planted = raw.replace('data-pbox-founding hidden>', 'data-pbox-founding>', 1)
         else:

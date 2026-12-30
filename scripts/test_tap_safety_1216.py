@@ -97,17 +97,17 @@ def computer(browser, request):
     context.close()
 
 
-def opener(browser):
+def opener(browser, start="2026-12-30T15:20:00Z"):
     page = browser.new_page()
     page.set_default_timeout(4000)
     nav = []
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script("""Date.now = () => Date.parse('2026-12-16T15:20:00Z');
+    page.add_init_script("""Date.now = () => Date.parse('%s');
         window.events = [];
         window.plausible = (name, opts) => events.push([name, opts?.props]);
         window.shares = [];
-        Object.defineProperty(navigator, 'share', {value: async data => { shares.push(data) }});""")
+        Object.defineProperty(navigator, 'share', {value: async data => { shares.push(data) }});""" % start)
 
     def open_page(path="/", width=375, dismissed=False, delay=False, helper=True, tapjs=True, init="", html=None):
         def route(r):
@@ -139,7 +139,7 @@ def opener(browser):
             page.add_init_script(init)
         page.set_viewport_size({"width": width, "height": 667})
         page.add_init_script(f"""localStorage.clear(); sessionStorage.clear();
-            if ({int(dismissed)}) sessionStorage.setItem('kc-sale-hidden-HOLIDAY','1');""")
+            if ({int(dismissed)}) sessionStorage.setItem('kc-sale-hidden-New Year sale $16.99','1');""")
         page.goto("https://outlier.host" + path + "?utm_source=google")
         page.evaluate("document.fonts.ready")
         return page, nav
@@ -300,7 +300,7 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
     assert buy["width"] >= 44 and buy["height"] >= 44 and buy["y"] >= 0
     price = offer.bounding_box()
     assert buy["y"] + buy["height"] <= price["y"] and price["y"] + price["height"] <= sheet["y"]
-    assert offer.inner_text() == "Only $16.99 once until December 24. Then $39."
+    assert offer.inner_text() == "Only $16.99 once until January 31. Then $39."
     assert p.locator("body > .kc-sale:visible").count() == 0
     credit = p.locator("#demos .s-one b")
     for width in WIDTHS:
@@ -517,7 +517,8 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
     """23 Dec 2026, measured: the /about/ button shrank from 460 to 155 px when the sale ended, so the release landed beside it, and
     Safari sends no click when the pressed text is replaced. The page waits until the press is over."""
     context = visitor(browser, "Mac")
-    for load in opener(context):
+    start = "2026-12-16T15:20:00Z" if instant.startswith("2026-") else "2027-02-01T04:59:58Z"
+    for load in opener(context, start):
         p, nav = load(path, 1440)
         link = p.locator('a[href*="/buy/outlier?"]:visible').first
         link.scroll_into_view_if_needed()
@@ -537,7 +538,13 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         p.mouse.up()
         p.wait_for_timeout(60)
         assert nav == ["/buy/outlier"]
-        assert offer.inner_text() != before and "$16.99" not in p.locator("body").inner_text()
+        assert offer.inner_text() != before
+        if instant == "2026-12-25T05:00:30Z":
+            assert "$16.99" in offer.inner_text() and "until January 31" in offer.inner_text()
+            assert "December 24" not in p.locator("body").inner_text()
+        else:
+            assert "$16.99" not in p.locator("body").inner_text()
+            assert "$39" in p.locator("body").inner_text()
     context.close()
 
 

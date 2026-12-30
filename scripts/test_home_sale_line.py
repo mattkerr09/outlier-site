@@ -249,7 +249,7 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     if not chrome:
         pytest.skip("Chrome Headless Shell is unavailable")
 
-    # The temporary page uses the real fonts and sale script with a fixed holiday clock.
+    # Use the real fonts and both sale scripts during the New Year sale.
     fonts = (ROOT / "css/outlier-home.css").read_text(encoding="utf-8")
 
     def inline_font(match):
@@ -263,12 +263,14 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
                           'content="default-src \'none\'; script-src \'unsafe-inline\'; '
                           'style-src \'unsafe-inline\'; font-src data:; img-src data:">'
                           f'<script>Object.defineProperty(navigator, "userAgent", {{value:"{device}"}});'
-                          f'Date.now = () => Date.parse("{TIMES[2][0]}");</script>', 1)
+                          f'Date.now = () => Date.parse("2027-01-15T12:00:00Z");</script>', 1)
     page = re.sub(r'<link rel="stylesheet" href="/css/outlier-home\.css[^" ]*">',
                   lambda _: f"<style>{fonts}</style>", page)
     sale_script = (ROOT / "sale-bar.js").read_text(encoding="utf-8")
     page = re.sub(r'<script src="/sale-bar\.js[^" ]*" data-app="outlier" defer></script>',
                   lambda _: f'<script data-app="outlier">{sale_script}</script>', page)
+    year_script = (ROOT / "js/year-sale.js").read_text(encoding="utf-8")
+    page = re.sub(r'<script src="/js/year-sale\.js[^" ]*"></script>', lambda _: f'<script>{year_script}</script>', page)
     # With network loads blocked, also run the actual deferred price writer after parsing the body.
     script = (ROOT / "js/offer-price.js").read_text(encoding="utf-8")
     page = page.replace("</body>", f"<script>{script}</script></body>", 1)
@@ -293,8 +295,8 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     assert probe, result.stderr
     layout = json.loads(probe[1])
     assert layout["width"] == width, layout
-    assert layout["text"] == BUY_TEXT + HOLIDAY, layout
-    assert layout["sale"] == HOLIDAY[2:] + ". Then $39." and layout["saleVisible"], layout
+    assert layout["text"] == BUY_TEXT + NEW_YEAR, layout
+    assert layout["sale"] == "Only $16.99 once until January 31. Then $39." and layout["saleVisible"], layout
     assert layout["lines"] == lines, layout
     assert layout["buttonLeft"] <= layout["left"] <= layout["right"] <= layout["buttonRight"], layout
     assert layout["adjacent"] and layout["sheetVisible"] and layout["readable"], layout

@@ -25,21 +25,10 @@ from sitemap_lastmod_from_content import main_text, OFFER_PAGES
 from touch_dateline import JSONLD, META
 
 BOX_ONLY_PAGES = {"privacy.html", "terms.html", "404.html"}
-TAG = '<script src="/js/offer-price.js" defer></script>\n'
-# Cloudflare and the visitor's browser keep /js/offer-price.js for four hours (max-age=14400), and an old copy rewrites the
-# bundle price in the browser. A page that carries the bundle span names the script by its content hash, as sale-bar.js does,
-# so a changed script is a new URL (2026-12-21: the corrected bundle price was turned back into the old one by a cached script).
+# A cached writer can put an old price back even on a page with only a Buy box.
+DIGEST = hashlib.sha256(javascript().encode("utf-8")).hexdigest()[:8]
+TAG = f'<script src="/js/offer-price.js?v={DIGEST}" defer></script>\n'
 LOADER = re.compile(r'<script src="/js/offer-price\.js(?:\?v=[0-9a-f]{8})?" defer></script>\n?')
-
-
-def bundle_loader():
-    digest = hashlib.sha256(javascript().encode('utf-8')).hexdigest()[:8]
-    return TAG.replace('offer-price.js"', f'offer-price.js?v={digest}"')
-
-
-def loader(text):
-    # The same holds for the sale line beside Buy: on 22 December 2026 an old copy would have put the old words back on the home page.
-    return bundle_loader() if re.search(r'data-(?:bundle-price|sale-offer|hero-sale)', text) else TAG
 
 
 PRICE = r'\$\d+(?:\.\d\d)?'
@@ -130,7 +119,7 @@ def render(text, offer, name=None):
     text = LOADER.sub("", text)
     if name is None or wants_space(name):
         text = add_space(text)
-    return text.replace("<head>", "<head>\n" + loader(text).rstrip(), 1)
+    return text.replace("<head>", "<head>\n" + TAG.rstrip(), 1)
 
 
 def dated(text, day, name):

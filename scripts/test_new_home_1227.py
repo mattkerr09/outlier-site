@@ -143,6 +143,8 @@ def test_local_assets_and_original_loads_only():
         "https://kerr-lead-agent.kerrco.workers.dev/embed.js",
     ]
     assert scripts[4]["data-app"] == "outlier"
+    version = hashlib.sha256((ROOT / "js/year-sale.js").read_bytes()).hexdigest()[:8]
+    assert scripts[5]["src"] == f"/js/year-sale.js?v={version}"
     form, = HOME.find("form")
     assert form.attrs["action"] == "https://kerr-subscribe.kerrco.workers.dev/monthly"
     for pic in HOME.find("img"):
@@ -236,7 +238,7 @@ process.stdout.write(JSON.stringify([delay,before,held,state()]));
 """, {"writer": writer, "end": END, "nodes": nodes})
     delay, before, held, after = result
     assert delay == 1
-    assert before == held == [[[False, ", " + SALE.split(". Then")[0]]] + [[False, SALE]] * 4,
+    assert before == held == [[[False, ", only $16.99 until January 31"]] + [[False, SALE]] * 4,
                               ["$16.99", "$16.99", "Buy Outlier Pro", "$16.99", "$16.99", "$16.99"]]
     assert after == [[[True, ""]] * 5, ["$39", "$39", "Buy Outlier Pro", "$39", "$39", "$39"]]
 

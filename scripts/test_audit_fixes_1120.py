@@ -149,8 +149,7 @@ def check_thanks(raw):
         # The strip keeps the receipt's fallback for a purchase started during the sale.
         check_no_sale_copy(raw.replace(RECEIPT_FALLBACK, "", 1))
     # 2026-11-20 (Matthew, 13:04:44Z): the sale line carries no comparison ("% off", "November price") any more.
-    # 2026-12-21: Crisp's checkout price is $19 (dodo-facts.json, 1900 cents), so the old $29 list price is gone from the page.
-    expected = (("Crisp Video", "$19", "$9.99", "$19"),
+    expected = (("Crisp Video", "$29.99", "$9.99", "$29.99"),
                 ("Check Engine SEO", "$39", "$19.99", "$39"))
     for line, (name, regular, sale, later) in zip(lines, expected):
         assert name in line
@@ -188,7 +187,7 @@ class AuditFixes(unittest.TestCase):
                      '<meta charset="UTF-8"><meta name="robots" content="noindex">'), "pricing noindex")
         self.control(check_pricing, raw, raw.replace('<h3>Is it a subscription?</h3>',
                      '<h3>Another question?</h3>'), "FAQ not visible")
-        for price in ("$16.99", "$34.99"):
+        for price in ("Black Friday sale: $16.99", "Black Friday sale: $34.99"):
             # CEO 2026-12-22: the pricing H1 changed.
             self.control(check_pricing, raw, raw.replace('<h1>Outlier pricing: local AI you pay for once</h1>',
                          f'<h1>Outlier pricing: local AI you pay for once</h1><p>{price}</p>'), f"static pricing {price}")

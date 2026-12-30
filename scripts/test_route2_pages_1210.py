@@ -9,6 +9,7 @@ import unittest
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
+from apply_offer import TAG as OFFER_TAG
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 from test_question_pages_1202 import visible
@@ -169,7 +170,9 @@ def check_page(raw, slug):
     assert LIMIT_HEADING in raw, "missing test limits heading"
     sale = sale_bar_tag(ROOT / "sale-bar.js")
     assert raw.count(sale) == 1, "missing or incorrect sale-bar tag"
-    for href in visible(raw.replace(sale, "", 1).replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1)).links:
+    assert raw.count(OFFER_TAG) == 1, "missing or incorrect price script"
+    links = raw.replace(OFFER_TAG, "", 1).replace(sale, "", 1).replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1)
+    for href in visible(links).links:
         dest = urlsplit(href)
         assert not dest.query, f"tracking parameters in {href}"
         assert not dest.netloc or dest.netloc == "outlier.host" or href in TRUSTED_EXTERNAL, f"unexpected external link: {href}"

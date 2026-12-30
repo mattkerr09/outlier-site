@@ -9,6 +9,7 @@ import unittest
 from urllib.parse import urlsplit
 
 from sitemap_test_helpers import assert_sitemap_lastmod
+from apply_offer import TAG as OFFER_TAG
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
 
@@ -86,7 +87,8 @@ def check_page(raw, rel):
         "expected two to four answer sentences"
     article = re.search(r"<article>.*?</article>", raw, re.S)
     assert article and len(visible(article.group()).text.split()) > 300, "article needs substance"
-    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
+    assert raw.count(OFFER_TAG) == 1, "missing or incorrect price script"
+    page = visible(raw.replace(OFFER_TAG, "", 1).replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
                    .replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1))
     # Include metadata and structured data as well as visible prose.
     all_text = (page.text + " " + unescape(raw)).replace("’", "'").casefold()

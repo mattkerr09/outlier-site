@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from sitemap_test_helpers import assert_sitemap_lastmod
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
-from apply_offer import hero_span
+from apply_offer import TAG as OFFER_TAG, hero_span
 from offer_source import SALES, STANDARD, at_ms
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -138,7 +138,8 @@ def check_page(raw, rel):
     assert 2 <= len(re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer)) <= 4, \
         "expected two to four answer sentences"
     assert article_words(raw) > 300, "article needs more than 300 words"
-    page = visible(raw.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
+    assert raw.count(OFFER_TAG) == 1, "missing or incorrect price script"
+    page = visible(raw.replace(OFFER_TAG, "", 1).replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
                    .replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1))
     copy = raw
     for span in GENERATED_OFFERS:

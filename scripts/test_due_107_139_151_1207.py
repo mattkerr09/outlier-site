@@ -117,7 +117,7 @@ def test_answer_boxes(root=ROOT):
 def sale_windows(js):
     """The (code, start, end) windows in sale-bar.js's SALES, as Date.UTC argument strings."""
     return [(code, re.sub(r"\s+", "", start), re.sub(r"\s+", "", end)) for code, start, end in re.findall(
-        r'code:\s*"([A-Z]+)".*?starts:\s*Date\.UTC\(([^)]*)\),\s*ends:\s*Date\.UTC\(([^)]*)\)', js, re.S)]
+        r'code:\s*"([A-Z0-9]+)".*?starts:\s*Date\.UTC\(([^)]*)\),\s*ends:\s*Date\.UTC\(([^)]*)\)', js, re.S)]
 
 
 def test_sale_bar_space(root=ROOT):
@@ -149,9 +149,10 @@ def check_sale_bar_space(root, rel, js, want):
     head = raw[:raw.index("</head>")]
     assert inline[0] in head and head.index(inline[0]) < head.index("<style"), f"{rel}: set before the CSS"
     got = [(c, re.sub(r"\s+", "", s), re.sub(r"\s+", "", e)) for c, s, e in re.findall(
-        r'\["([A-Z]+)",\s*Date\.UTC\(([^)]*)\),\s*Date\.UTC\(([^)]*)\)\]', inline[0])]
+        r'\["([A-Z0-9]+)",\s*Date\.UTC\(([^)]*)\),\s*Date\.UTC\(([^)]*)\)\]', inline[0])]
     assert want and got == want, f"{rel}: inline sale windows {got} differ from sale-bar.js {want}"
-    assert '"kc-sale-hidden-New Year sale $16.99"' in inline[0] and '"kc-sale-hidden-" + id' in js and 'st.name + " " + st.price' in js, rel
+    assert '"kc-sale-hidden-New Year sale $"' in inline[0] and 'key.startsWith(prefix)' in inline[0], rel
+    assert '"kc-sale-hidden-" + id' in js and 'st.name + " " + st.price' in js, rel
 
 
 def test_real_screens(root=ROOT):
