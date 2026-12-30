@@ -205,7 +205,7 @@ def test_home_has_only_one_hero_offer():
         r'<div class="cta-row hero-top-cta">\s*<a class="button installer win"[^>]*>.*?</a>\s*'
         r'<span class="mac-only-note"><button [^>]*data-send-mac-link[^>]*>.*?</button>.*?</span>\s*'
         r'<noscript><a [^>]*href="mailto:[^>]*>.*?</a></noscript>\s*<a class="btn btn-primary hero-download"[^>]*>.*?</a>\s*'
-        + re.escape(tag + markup) + r'</a>\s*<p class="offer" data-hero-sale(?: hidden)?>',
+        + re.escape(tag + markup) + r'</a>\s*<p class="offer once" data-hero-sale(?: hidden)?>',
         hero(page), re.S,
     )
     assert 'class="hero-fits"' in hero(page) and "Download &amp; start" in hero(page)

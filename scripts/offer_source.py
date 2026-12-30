@@ -64,6 +64,11 @@ class Offer:
         return f"{self.hero[2:]}. Then {self.then}." if self.name else ""
 
     @property
+    def once_line(self):
+        """The line in the home page's first screen: "27% off, only $28.47 once until January 31. Then $39." (Matthew, 30 Dec 2026)."""
+        return f"{self.deal}. Then {self.then}." if self.name else ""
+
+    @property
     def schema(self):
         """The price in search markup, with the sale's last day."""
         return self.price[1:] + '"' + (self.valid and f', "priceValidUntil": "{self.valid}"')

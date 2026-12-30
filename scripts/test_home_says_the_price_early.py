@@ -37,12 +37,12 @@ def check(page):
     assert hero, "hero section missing"
     price_area = re.search(
         r'<div class="cta-row hero-top-cta">(?:(?!</div>).)*?data-buy="hero"(?:(?!</div>).)*?'
-        r'<p class="offer" data-hero-sale( hidden)?>([^<]*)</p>\s*'
+        r'<p class="offer once" data-hero-sale( hidden)?>([^<]*)</p>\s*'
         r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*</div>',
         hero[1], re.S,
     )
     assert price_area, "missing offer in the first button row"
-    assert price_area[2] == current().line and bool(price_area[1]) == (not current().line)
+    assert price_area[2] == current().once_line and bool(price_area[1]) == (not current().line)
     assert price_area[3].count("data-pbox-regular") == 1, "expected one hero regular price"
     sale = is_sale("index.html", page)
     if sale:
@@ -59,7 +59,7 @@ def check(page):
     price = re.search(r'<h2 id="pro-price">Pay once for Outlier Pro</h2>\s*'
                       r'<p class="offer" data-hero-sale( hidden)?>([^<]*)</p>\s*'
                       r'<div class="price"><span data-lt-price>([^<]*)</span> <small>once</small></div>', pricing[1])
-    assert price and price.groups()[:2] == price_area.groups()[:2], "hero and pricing sale wording differ"
+    assert price and price.groups()[:2] == (price_area[1], current().line), "hero and pricing sale wording differ"
     assert price[3] == current().price and price[3] + " once" == hero_price[1]
     assert re.search(r'<a [^>]*data-lt-btn[^>]*>Buy Outlier Pro</a>', pricing[1][price.end():])
     if sale:

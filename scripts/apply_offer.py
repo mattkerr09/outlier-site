@@ -98,9 +98,10 @@ def hero_span(offer):
     return f'<span data-sale-offer{hidden}>{offer.hero}</span>'
 
 
-def sale_line(offer):
+def sale_line(offer, once=False):
+    """once: the first screen of the home page. js/year-sale.js keeps the word when js/offer-price.js writes the line again."""
     hidden = "" if offer.hero else " hidden"
-    return f'{hidden}>{offer.line}</p>'
+    return f'{hidden}>{offer.once_line if once else offer.line}</p>'
 
 
 def mark_box(text):
@@ -120,7 +121,7 @@ def render(text, offer, name=None):
 
     text = META_COPY.sub(metadata, mark_box(text))
     text = HERO.sub(hero_span(offer), text)
-    text = LINE.sub(lambda m: m[1] + sale_line(offer), text)
+    text = LINE.sub(lambda m: m[1] + sale_line(offer, 'class="offer once"' in m[1]), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
     text = LOADER.sub("", text)

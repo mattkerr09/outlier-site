@@ -2,6 +2,15 @@
    before the sale ends this script writes the line; a page opened after the end has no bar at all.
    It runs right after its empty box, before the first paint, so nothing below it moves. */
 (function () {
+  // offer-price.js calls outlierSale each time it has written the sale lines. tap-safety.js has its own part there: that runs first.
+  var drawn = document.outlierSale;
+  document.outlierSale = function (on) {
+    if (drawn) drawn(on);
+    var line = document.querySelector(".hero .offer.once");
+    if (on && line) line.textContent = line.textContent.replace(/(\$[\d.]+) until/, "$1 once until");
+  };
+})();
+(function () {
   var bar = document.getElementById("year-sale");
   if (!bar) return;
   var sale = { ends: Date.UTC(2027, 1, 1, 4, 59, 59) }, timer; // January 31, midnight Eastern

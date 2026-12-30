@@ -56,10 +56,10 @@ def test_hero_price():
     assert not re.search(r'class="[^"]*\bcta-bar\b', markup), "old CTA bar remains"
     price = re.search(
         r'<div class="cta-row hero-top-cta">(?:(?!</div>).)*data-buy="hero".*?</a>\s*'
-        r'<p class="offer" data-hero-sale( hidden)?>(.*?)</p>\s*'
+        r'<p class="offer once" data-hero-sale( hidden)?>(.*?)</p>\s*'
         r'<p class="hero-price">(.*?)</p>\s*</div>', markup, re.S,
     )
-    assert price and price[2] == current().line and bool(price[1]) == (not current().line)
+    assert price and price[2] == current().once_line and bool(price[1]) == (not current().line)
     assert price[3] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
     css = (HOME.parent / "css/outlier-home.css").read_text()
     assert "[data-hero-sale]:not([hidden]) + :is(.hero-price," in css
@@ -121,7 +121,8 @@ def test_intro_then_project_and_pro_features():
     page = home()
     between = re.search(r'</h1>(.*?)<div class="cta-row hero-top-cta">', hero(page), re.S)[1]
     assert visible_text(between) == (
-        "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment."
+        "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment. "
+        "With Pro it can search the web and, on a Mac, read your code, edit files and run your tests."
     )
     project = re.search(r'<section [^>]*id="app"[^>]*>(.*?)</section>', page, re.S)[1]
     assert "On Mac, the Pro coding agent can read your project, change files and run your tests." in project

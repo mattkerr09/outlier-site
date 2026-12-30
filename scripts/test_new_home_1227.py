@@ -178,7 +178,8 @@ def test_scheduled_price_in_html_and_no_script_fallback():
         for section in (one("div", "class", "hero-top-cta", page),
                         one("section", "id", "pricing", page), one("section", "id", "why-pay", page), one("section", "id", "bottom", page)):
             line, = tagged("data-hero-sale", section)
-            assert line.text() == offer.line and line.hidden == (now >= END)
+            first = section.attrs.get("class") == "cta-row hero-top-cta"
+            assert line.text() == (offer.once_line if first else offer.line) and line.hidden == (now >= END)
             siblings = [n for n in line.parent.children if isinstance(n, Node)]
             fallback = siblings[siblings.index(line) + 1]
             assert offer.once in fallback.text()

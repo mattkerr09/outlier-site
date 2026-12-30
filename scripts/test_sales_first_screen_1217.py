@@ -177,7 +177,7 @@ def has_download_first(page, css=CSS):
 def test_download_is_first_and_big_and_buy_is_second():
     assert has_download_first(HOME)
     row_html = row()
-    cut = row_html.index('<p class="offer"')
+    cut = row_html.index('<p class="offer once"')
     swapped = HOME.replace(row_html, "".join(reversed(re.findall(r"(\s*<a\b.*?</a>)", row_html[:cut], re.S))) + row_html[cut:], 1)
     assert swapped != HOME
     assert not has_download_first(swapped)

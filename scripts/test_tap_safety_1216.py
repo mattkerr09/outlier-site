@@ -300,7 +300,7 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
     assert buy["width"] >= 44 and buy["height"] >= 44 and buy["y"] >= 0
     price = offer.bounding_box()
     assert buy["y"] + buy["height"] <= price["y"] and price["y"] + price["height"] <= sheet["y"]
-    assert offer.inner_text() == "50% off, only $19.50 until December 24. Then $28.47."
+    assert offer.inner_text() == "50% off, only $19.50 once until December 24. Then $28.47."
     assert p.locator("body > .kc-sale:visible").count() == 0
     credit = p.locator("#demos .s-one b")
     for width in WIDTHS:

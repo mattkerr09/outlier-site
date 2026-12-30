@@ -172,7 +172,12 @@ def test_no_javascript():
             assert not unmarked(name, page), name
             for m in LINE.finditer(page):
                 # Matthew, 23 Dec 2026 ("Yes, on every app"): the line beside the price also names the next price.
-                assert m[0] == m[1] + (f'>{LINES[expected]}</p>' if offer.hero else ' hidden></p>'), name
+                # Matthew, 30 Dec 2026: the home page's first screen says "once" beside the price again.
+                said = LINES[expected] if offer.hero else ''
+                if 'class="offer once"' in m[1]:
+                    assert name == 'index.html'
+                    said = said.replace(' until ', ' once until ', 1)
+                assert m[0] == m[1] + (f'>{said}</p>' if offer.hero else ' hidden></p>'), name
             schema = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
             metadata = ''.join(schema + re.findall('<meta [^>]*description"[^>]*>', page))
             for amount in re.findall(r'\$(?:39\b|19\.50|26\.13|79\b|53\.50|71\.69)', metadata):

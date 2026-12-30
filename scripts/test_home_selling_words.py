@@ -35,7 +35,7 @@ def test_first_screen_and_search_copy():
     assert one("p", "class", "lead", opening).text() == LEAD
     buttons = one("div", "class", "hero-top-cta", opening)
     assert one("a", "data-buy", "hero", buttons).text().startswith("Buy Outlier Pro")
-    assert one("p", "class", "offer", buttons).text() == current().line
+    assert one("p", "class", "offer", buttons).text() == current().once_line
     assert one("a", "class", "hero-download", buttons).text() == "Download for Mac"
     assert one("a", "class", "win", buttons).text() == "Download for Windows"
     assert one("button", "class", "send", buttons).text() == "Send Mac link"
@@ -230,7 +230,7 @@ def test_selling_words_in_headless_chrome(tmp_path, width, height, agent, device
     assert (layout["width"], layout["device"]) == (width, device)
     assert (layout["title"], layout["description"]) == (TITLE, DESCRIPTION)
     actions = ["Send Mac link"] if device == "phone" else ["Download for Windows", "Download for Mac"]
-    price = current().line or f"Free to download. Pro is {current().once}, with a 30-day refund."
+    price = current().once_line or f"Free to download. Pro is {current().once}, with a 30-day refund."
     assert layout["opening"] == [HEADLINE, LEAD, *actions, "Buy Outlier Pro", price]
     assert layout["inView"] and layout["scene"] and layout["stable"], layout
     assert layout["after"] and layout["fits"] and layout["overflow"] == 0, layout
