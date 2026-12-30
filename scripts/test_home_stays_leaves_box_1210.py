@@ -15,7 +15,8 @@ from test_web_off_claims_1121 import HOME_EGRESS
 
 ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-25: the policy said the "New models worth running" form was gone; it is still on 222 pages, so its text changed that day.
-PRIVACY_DATE = "2026-12-25"
+# 2026-12-29: the policy now also names our own server's daily count of presses on Download and Buy, so its text changed again.
+PRIVACY_DATE = "2026-12-29"
 HOME_DATE = max(offer_date(), "2026-12-28")
 # 2026-12-22: new title, description and H1 on /pricing/ (CEO order); the next price change moves the date on again.
 PRICING_DATE = max(offer_date(), "2026-12-28")  # 2026-12-28: how to turn memory on, in both plan paragraphs

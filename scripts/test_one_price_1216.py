@@ -123,7 +123,8 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
         # CEO 2026-12-22, ops launch/ORG/putoff/outlier.md: the terms reworded where the key is stored, so that page's
         # visible date, its dateModified and its sitemap date all moved together.
         # privacy.html moved again on 2026-12-25: it now says the "New models worth running" form is still on many pages.
-        edited = {"terms.html": "2026-12-22", "privacy.html": "2026-12-25"}.get(name, "2026-12-16")
+        # And on 2026-12-29: it now also names our own server's daily count of presses on Download and Buy.
+        edited = {"terms.html": "2026-12-22", "privacy.html": "2026-12-29"}.get(name, "2026-12-16")
         assert f"Last updated: {edited}".encode() in raw and f'"dateModified":"{edited}"'.encode() in raw
         assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == edited
 
