@@ -562,7 +562,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
         <summary>Read the meeting room question and Python answer</summary>
         <div class="transcription">
           <blockquote class="question">Write a short Python function that finds the fewest meeting rooms needed for a list of (start, end) times. Then explain how it works in three short points.</blockquote>
-          <pre class="result transcript" aria-label="Python function from the screenshot"><b>def</b> <span>min_meeting_rooms</span>(intervals: list[tuple[int, int]]) -&gt; int:
+          <pre class="result transcript" aria-label="Python function from the screenshot"><b>def</b> <span>min_meeting_rooms</span>(intervals):
     <b>if not</b> intervals:
         <b>return</b> 0
 
@@ -582,9 +582,9 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
           <div class="explanation">
             <strong>How it works</strong>
             <ol>
-              <li><strong>Sort separately.</strong> Extract and sort all start times and all end times into two independent lists, so you can process them in chronological order.</li>
-              <li><strong>Two-pointer sweep.</strong> Walk through the sorted start times with one pointer and the sorted end times with another. If a meeting starts after (or exactly when) an earlier meeting ends (start &gt;= ends[end_idx]), reuse that room by advancing the end pointer.</li>
-              <li><strong>Count overlaps.</strong> Every time a meeting starts before the earliest available room frees up, you need a new room, so increment the room counter. The final count is the maximum number of simultaneous meetings at any point.</li>
+              <li><strong>Sort separately.</strong> Start times and end times are sorted independently, creating two ordered lists that let us process events chronologically without pairing them back up.</li>
+              <li><strong>Two-pointer sweep.</strong> Iterate through each start time; if a meeting starts after the earliest-ending meeting has finished (start &gt;= ends[end_idx]), reuse that room by advancing the end pointer. Otherwise, allocate a new room.</li>
+              <li><strong>Count peak overlaps.</strong> The rooms counter increments only when no existing room is free at a given start time, effectively tracking the maximum number of simultaneous meetings, which equals the minimum rooms needed.</li>
             </ol>
           </div>
         </div>
@@ -947,7 +947,7 @@ outlier-c 53887  21u  IPv4  TCP  <span class="p-lo">127.0.0.1</span>:8766-&gt;<s
     <button class="original" type="button" popovertarget="nano-screen">See Nano explain a heat pump</button>
     <div class="capture" popover id="nano-screen">
       <button type="button" popovertarget="nano-screen" popovertargetaction="hide">Close screenshot</button>
-      <img src="/shots/home-nano-heat-pump.webp" loading="lazy" width="1044" height="769" alt="Outlier Nano explaining how a heat pump works. The screenshot cuts off at the start of the third sentence.">
+      <img src="/shots/home-nano-heat-pump.webp" loading="lazy" width="1044" height="769" alt="Outlier Nano explaining in three sentences how a heat pump warms a home in winter and cools it in summer.">
     </div>
     <p class="note">The email address on the <a href="/about/">About page</a> reaches Matthew directly.</p>
     <p class="note">Outlier runs open models, including Qwen and Gemma. Speed depends on your computer.</p>

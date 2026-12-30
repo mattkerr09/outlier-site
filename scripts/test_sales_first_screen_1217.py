@@ -68,7 +68,7 @@ def has_shot(page):
         'ran on a Mac with web search off.',
         'popover id="nano-screen"', 'src="/shots/home-nano-heat-pump.webp"',
         'id="core-screen" src="/shots/home-core-meeting-rooms.webp"',
-        'def</b> <span>min_meeting_rooms</span>', 'Count overlaps.',
+        'def</b> <span>min_meeting_rooms</span>', 'Count peak overlaps.',
     )) and "virtual" not in h.lower()
 
 

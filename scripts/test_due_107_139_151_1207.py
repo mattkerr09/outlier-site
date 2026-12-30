@@ -177,7 +177,7 @@ def test_real_screens(root=ROOT):
     nano, = capture.find("img")
     assert nano.attrs == {
         "src": "/shots/home-nano-heat-pump.webp", "width": "1044", "height": "769", "loading": "lazy",
-        "alt": "Outlier Nano explaining how a heat pump works. The screenshot cuts off at the start of the third sentence.",
+        "alt": "Outlier Nano explaining in three sentences how a heat pump warms a home in winter and cools it in summer.",
     }
     for image in (core, nano):
         assert (root / image.attrs["src"].lstrip("/")).is_file(), image.attrs["src"]
