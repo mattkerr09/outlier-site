@@ -300,7 +300,7 @@ def test_a_phone_shows_the_answer_sheet_on_the_first_screen(load):
     assert buy["width"] >= 44 and buy["height"] >= 44 and buy["y"] >= 0
     price = offer.bounding_box()
     assert buy["y"] + buy["height"] <= price["y"] and price["y"] + price["height"] <= sheet["y"]
-    assert offer.inner_text() == "50% off, only $19.50 once until December 24. Then $28.47."
+    assert offer.inner_text() == "Only $16.99 once until December 24. Then $39."
     assert p.locator("body > .kc-sale:visible").count() == 0
     credit = p.locator("#demos .s-one b")
     for width in WIDTHS:
@@ -390,7 +390,7 @@ def test_a_price_change_at_the_boundary_never_stops_the_press(load, path):
     assert result(p) == [notes_shown, None, 0, 0] and nav == []
     link.tap()
     events, stored, stamps, shares = result(p)
-    assert "$39" in p.locator("body").inner_text() and "$19.50" not in link.inner_text()
+    assert "$39" in p.locator("body").inner_text() and "$16.99" not in link.inner_text()
     assert nav == ["/buy/outlier"]
     if path == "/":
         assert stored and events == notes_shown + [["Buy Click", {"placement": "hero"}]]
@@ -433,9 +433,9 @@ def test_late_bar(load, path, dismissed):
             assert banner.count() == int(not dismissed)
             if path == "/":
                 assert banner.is_hidden() and p.locator("body").evaluate("b => getComputedStyle(b).paddingTop") == "0px"
-                assert "$19.50" in p.locator(".hero-top-cta").inner_text()
+                assert "$16.99" in p.locator(".hero-top-cta").inner_text()
             if not dismissed:
-                assert "$19.50" in banner.inner_text()
+                assert "$16.99" in banner.inner_text()
                 assert banner.evaluate("n => n.offsetHeight === parseInt(getComputedStyle(document.body).paddingTop)")
         return rows
     before = positions()
@@ -508,7 +508,7 @@ def test_a_price_text_change_never_stops_the_press(load):
     link.tap()                       # RULES 101, Matthew 2026-12-21: one press is enough
     assert result(p)[0] == shown(p) + [['Buy Click', {'placement':'hero'}]]
     assert nav == ["/buy/outlier"]
-    assert "$99" not in link.text_content() and "$19.50" in p.locator(".hero-top-cta").inner_text()
+    assert "$99" not in link.text_content() and "$16.99" in p.locator(".hero-top-cta").inner_text()
 
 
 @pytest.mark.parametrize("path", ["/", "/about/"])
@@ -530,14 +530,14 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         # Home keeps the button label fixed and puts the price in the same row.
         offer = p.locator(".hero-top-cta") if path == "/" else link
         box, before, label = link.bounding_box(), offer.inner_text(), link.inner_text()
-        assert "$19.50" in before
+        assert "$16.99" in before
         p.mouse.down()
         p.evaluate("""t => { Date.now = () => Date.parse(t); document.dispatchEvent(new Event('visibilitychange')); }""", instant)
         assert link.bounding_box() == box and link.inner_text() == label and offer.inner_text() == before
         p.mouse.up()
         p.wait_for_timeout(60)
         assert nav == ["/buy/outlier"]
-        assert offer.inner_text() != before and "$19.50" not in p.locator("body").inner_text()
+        assert offer.inner_text() != before and "$16.99" not in p.locator("body").inner_text()
     context.close()
 
 
@@ -548,9 +548,9 @@ def test_a_press_that_never_ends_does_not_keep_an_old_price(load):
         Date.now = () => Date.parse('2027-02-01T05:00:30Z');
         document.dispatchEvent(new Event('visibilitychange'));
     }""")
-    assert "$19.50" in p.locator("body").inner_text()
+    assert "$16.99" in p.locator("body").inner_text()
     p.wait_for_timeout(5200)
-    assert "$19.50" not in p.locator("body").inner_text()
+    assert "$16.99" not in p.locator("body").inner_text()
 
 
 def test_a_press_that_began_on_another_link_is_still_dropped(load):

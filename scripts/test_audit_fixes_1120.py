@@ -239,7 +239,7 @@ class AuditFixes(unittest.TestCase):
 
     def test_4_crisp_and_other_receipt_prices(self):
         raw = read("thank-you.html")
-        self.control(check_thanks, raw, raw.replace('data-pbox-regular>$19 once',
+        self.control(check_thanks, raw, raw.replace('data-pbox-regular>$29.99 once',
                      'data-pbox-regular>$29 once', 1), "Crisp $29 once")
 
     def test_5_home_name_and_comments(self):

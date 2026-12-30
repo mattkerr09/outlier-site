@@ -9,12 +9,8 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-# The kit has no bundle SKU. This is the after-sale bundle price in cents, as the shared Buy page charges it:
-# a $97 cart less $28 with ALLTHREE (worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800).
-BUNDLE_CAP = 6900
-# Matthew, 25 Dec 2026 UTC: the New Year sale is 27% off, and the three-app bundle stays as it was. Checkout still takes 33% off
-# its three apps, $64.99 (ops launch/ORG/NEW-YEAR-27.md).
-BUNDLE_BP = {"New Year sale": 3300}
+# Sale price until January 31, then the regular price: one fixed price each, for the app (the kit's FIXED and APPS) and for the
+# three-app bundle (the kit's BUNDLE). No percent and no code: the checkout's own price is the price on the page.
 
 # Use the exported API so changes to the kit's maths also reach the static pages.
 READ = """
@@ -22,22 +18,19 @@ const kit = require('./sale-bar.js');
 const list = kit.APPS.outlier[1];
 const rows = kit.SALES.map(({starts, ends, bp, endsShort, name}) => {
   const state = kit.state(starts,'outlier');
-  const total = [kit.APPS.outlier[1], kit.APPS.crisp[1], kit.APPS.checkengine[1]].reduce(
-    (sum,list) => sum + kit.priceWith(list,BUNDLE_BP[name] || bp), 0);
-  if (!state || state.name !== name || !endsShort || state.ends !== ends ||
-      kit.offer(starts,'outlier') !== state.pct+' off, only '+state.price+' until '+endsShort)
+  if (!state || state.name !== name || !endsShort || state.ends !== ends || state.pct || state.code ||
+      kit.offer(starts,'outlier') !== 'Only '+state.price+' until '+endsShort)
     throw Error('Unexpected Outlier sale');
-  return [starts,ends,name,parseInt(state.pct),kit.priceWith(list,bp),state.price,endsShort,total];
+  return [starts,ends,name,kit.FIXED.outlier,state.price,endsShort,kit.BUNDLE.sale];
 });
-console.log(JSON.stringify([list,rows]));
+console.log(JSON.stringify([list,rows,kit.BUNDLE.after]));
 """
-LIST, SALES = json.loads(subprocess.check_output(["node", "-e", f"const BUNDLE_BP = {json.dumps(BUNDLE_BP)};{READ}"], cwd=ROOT))
+LIST, SALES, BUNDLE_CAP = json.loads(subprocess.check_output(["node", "-e", READ], cwd=ROOT))
 if not isinstance(LIST, int) or LIST <= 0:
     raise ValueError("Missing Outlier list price")
 previous = -1
-for start, end, name, percent, cents, price, short, total in SALES:
-    if not (previous < start <= end and 0 < cents < LIST and total > cents
-            and price == f"${cents/100:.2f}" and 0 < percent <= 100):
+for start, end, name, cents, price, short, total in SALES:
+    if not (previous < start <= end and 0 < cents < LIST and cents < total < BUNDLE_CAP and price == f"${cents/100:.2f}"):
         raise ValueError(f"Invalid or overlapping sale: {name}")
     previous = end
 
@@ -45,7 +38,6 @@ for start, end, name, percent, cents, price, short, total in SALES:
 @dataclass(frozen=True)
 class Offer:
     name: str
-    percent: int
     cents: int
     price: str
     until: str
@@ -55,18 +47,18 @@ class Offer:
 
     @property
     def hero(self):
-        return f", {self.percent}% off, only {self.price} {self.until}" if self.name else ""
+        return f", only {self.price} {self.until}" if self.name else ""
 
     @property
     def line(self):
-        """The offer line by itself, with the next price (Matthew, 23 Dec 2026): "50% off, only $19.50 until December 24. Then
-        $28.47." Only beside a price, never in a button, a title, a description or search markup."""
-        return f"{self.hero[2:]}. Then {self.then}." if self.name else ""
+        """The offer line by itself, with the next price: "Only $16.99 until January 31. Then $39."
+        Only beside a price, never in a button, a title, a description or search markup."""
+        return f"Only {self.price} {self.until}. Then {self.then}." if self.name else ""
 
     @property
     def once_line(self):
-        """The line in the home page's first screen: "27% off, only $28.47 once until January 31. Then $39." (Matthew, 30 Dec 2026)."""
-        return f"{self.deal}. Then {self.then}." if self.name else ""
+        """The line in the home page's first screen: "Only $16.99 once until January 31. Then $39."."""
+        return f"Only {self.once} {self.until}. Then {self.then}." if self.name else ""
 
     @property
     def schema(self):
@@ -75,8 +67,8 @@ class Offer:
 
     @property
     def deal(self):
-        """The offer inside a sentence: "50% off, only $19.50 once until December 24", or "$39 once"."""
-        return f"{self.percent}% off, only {self.price} once {self.until}" if self.name else self.once
+        """The offer inside a sentence: "only $16.99 once until January 31", or "$39 once"."""
+        return f"only {self.once} {self.until}" if self.name else self.once
 
     @property
     def once(self):
@@ -97,19 +89,14 @@ def money(cents):
     return f"${cents / 100:.2f}" if cents % 100 else f"${cents // 100}"
 
 
-def price_after(start, end):
-    """The next sale's price when one starts within a day, else the full price: the kit's rule for the same sentence."""
-    return next((price for s, _, _, _, _, price, *_ in SALES if s > start and s - end_edge(end) < 86400000), money(LIST))
-
-
-STANDARD = Offer("", 0, LIST, money(LIST), "", money(BUNDLE_CAP) + " once")
+STANDARD = Offer("", LIST, money(LIST), "", money(BUNDLE_CAP) + " once")
 
 
 def at_ms(now):
-    for start, end, name, pct, cents, price, short, total in SALES:
+    for start, end, name, cents, price, short, total in SALES:
         if start <= now < end_edge(end):
-            bundle = f"${total / 100:.2f} once through {short}" if total < BUNDLE_CAP else STANDARD.bundle
-            return Offer(name, pct, cents, price, "until " + short, bundle, last_day(end), price_after(start, end))
+            return Offer(name, cents, price, "until " + short, f"${total / 100:.2f} once through {short}", last_day(end),
+                         money(LIST))
     return STANDARD
 
 
@@ -121,12 +108,10 @@ def offer_at(when: datetime):
 
 
 def dated_prices(when: datetime):
-    """Every price still to come, with its last day: "50% off, only $19.50 until December 24, 2026. Then 27% off, only $28.47
-    until January 31, 2027." An assistant can read llms.txt weeks late (CEO, 22 Dec 2026). With no sale: "It costs $39."."""
-    now = when.timestamp() * 1000
-    rows = [f"{pct}% off, only {price} until {short}, {last_day(end)[:4]}."
-            for start, end, name, pct, cents, price, short, total in SALES if now < end_edge(end)]
-    return " Then ".join(rows) if rows else f"It costs {STANDARD.price}."
+    """The price now with its last day, and the price after it: "Only $16.99 until January 31, 2027. Then $39." An assistant
+    can read llms.txt weeks late. With no sale: "It costs $39."."""
+    offer = offer_at(when)
+    return f"Only {offer.price} {offer.until}, {offer.valid[:4]}. Then {offer.then}." if offer.name else f"It costs {offer.price}."
 
 
 def offer_date(when: datetime | None = None):
@@ -134,7 +119,7 @@ def offer_date(when: datetime | None = None):
     now = (when or datetime.now(timezone.utc)).timestamp() * 1000
     days = [datetime.fromtimestamp(t / 1000, timezone.utc).date().isoformat()
             for start, end, *_ in SALES for t in (start, end_edge(end)) if t <= now]
-    return max(["2026-12-16", *days])  # Static price rollout
+    return max(["2026-12-30", *days])  # The day the sale price changed
 
 
 def current():

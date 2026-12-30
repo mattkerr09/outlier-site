@@ -17,7 +17,8 @@ PRICE = REGULAR_PRICE + r"<span data-pbox-founding hidden>([^<]*)</span>"
 def check_no_sale_copy(page):
     for marker in ("data-pbox-founding", "data-founding"):
         assert marker not in page, f"sale markup remains: {marker}"
-    for word in ("16.99", "34.99", "Black Friday"):
+    # The sale's own price is no leftover while the sale runs.
+    for word in {"16.99", "34.99", "Black Friday"} - {current().price[1:], current().bundle.split()[0][1:]}:
         assert word not in page, f"static sale price or wording remains: {word}"
 
 

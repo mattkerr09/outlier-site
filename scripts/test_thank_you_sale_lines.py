@@ -27,11 +27,9 @@ BANNED = re.compile(
     r"only\s+\d[\d,]*\s+left|hurry)\b|\.\s*\.",
     re.I,
 )
-APPROVED_DISCOUNT = re.compile(r"(?<![\w.,])(?:50% off with code HOLIDAY|27% off with code NEWYEAR27)\b")
-LIST_PRICES = ("$19 once.", "$39 once.")  # Crisp lists at $19 since 18 Dec 2026 (dodo-facts.json 1900, kit 3ee7715a10)
-HOLIDAY_LINES = ("Holiday sale: 50% off with code HOLIDAY, applied at checkout. Ends December 24 at midnight Eastern.",) * 2
-# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
-NEW_YEAR_LINES = ("New Year sale: 27% off with code NEWYEAR27, applied at checkout. Ends January 31 at midnight Eastern.",) * 2
+LIST_PRICES = ("$29.99 once.", "$39 once.")
+HOLIDAY_LINES = ("Holiday sale: Only $9.99 until December 24. Then $29.99.", "Holiday sale: Only $19.99 until December 24. Then $39.")
+NEW_YEAR_LINES = ("New Year sale: Only $9.99 until January 31. Then $29.99.", "New Year sale: Only $19.99 until January 31. Then $39.")
 
 HARNESS = r"""
 const fs = require('node:fs');
@@ -138,12 +136,20 @@ class ThankYouSaleLines(unittest.TestCase):
         self.assertIn(b"?src=thank-you-windows&amp;to=", windows[0])
         self.assertEqual([a for a in found if a not in windows], expected)
 
-    def test_only_the_27_line_tells_checkout_27(self):
+    def test_no_link_carries_a_sale_mark(self):
         plain = [o["link"]["href"] for o in self.offers]
-        for now, mark in ((None, ""), ("2026-12-24T12:00:00Z", ""), ("2026-12-25T05:00:00Z", "&sb=27"), ("2027-02-01T05:00:00Z", "")):
+        for now in (None, "2026-12-24T12:00:00Z", "2026-12-25T05:00:00Z", "2027-02-01T05:00:00Z"):
             with self.subTest(now=now):
                 got = run_node(HARNESS, {"script": self.script, "offers": self.offers, "now": now, "hrefs": True})
-                self.assertEqual(got, [h + mark for h in plain])
+                self.assertEqual(got, plain)
+                self.assertFalse([h for h in got if "sb=" in h])
+
+    def test_the_typed_prices_match_the_sale_bar(self):
+        kit = subprocess.check_output(["node", "-e", "const k = require('./sale-bar.js');"
+                                       "console.log(JSON.stringify(['crisp', 'checkengine'].map(a => [k.FIXED[a], k.APPS[a][1]])))"], cwd=ROOT)
+        said = re.search(r"var prices = (\[\[.*?\]\]);", self.script)[1].replace("'", '"')
+        cents = [[round(float(p[1:]) * 100) for p in pair] for pair in json.loads(said)]
+        self.assertEqual(cents, json.loads(kit))
 
     def test_sales_match_master(self):
         sources = [self.script, MASTER.read_text(encoding="utf-8")]
@@ -184,7 +190,7 @@ process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array
                     f" {offers[1]} Get Check Engine",
                 ])
                 for line in lines:
-                    self.assertNotRegex(APPROVED_DISCOUNT.sub("", line, count=1), BANNED)
+                    self.assertNotRegex(line, BANNED)
 
 
 if __name__ == "__main__":

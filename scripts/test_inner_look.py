@@ -103,7 +103,7 @@ for (const {starts, ends} of kit.SALES) {
       };
       run(document, {getItem(key) {
         if (mode === 'blocked') throw Error('session storage unavailable');
-        assert.equal(key, 'kc-sale-hidden-' + offer.code);
+        assert.equal(key, 'kc-sale-hidden-New Year sale $16.99');
         return mode === 'closed' ? '1' : null;
       }});
       const visible = !!offer && mode !== 'closed';

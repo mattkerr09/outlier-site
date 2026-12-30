@@ -19,8 +19,8 @@ ARTICLES = ("learn/what-is-127-0-0-1-8766", "learn/does-chatgpt-use-a-data-cente
             "how-to/run-qwen-locally-mac", "vs/mac-vs-nvidia-gpu-local-ai", "vs/4-bit-vs-8-bit-quantization",
             "how-to/run-ai-on-16gb-mac", "vs/m1-vs-m4-for-local-ai", "vs/local-ai-vs-claude-code", "best/local-llm-for-coding")
 START = "AI that runs on your computer, with no data center. Private, offline, yours. Free to start. Pro is "
-WHEN = {"2026-12-23T12:00:00": "50% off, only $19.50 once until December 24.",
-        "2026-12-25T05:00:00": "27% off, only $28.47 once until January 31.",
+WHEN = {"2026-12-23T12:00:00": "only $16.99 once until December 24.",
+        "2026-12-25T05:00:00": "only $16.99 once until January 31.",
         "2027-02-01T05:00:00": "$39 once."}
 
 

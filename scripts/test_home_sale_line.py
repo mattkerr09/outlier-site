@@ -21,9 +21,8 @@ BUY_TAG = ('<a class="btn btn-ghost" data-buy="hero" '
            'href="https://outlier.host/buy/outlier?src=home-hero" '
            'rel="noopener noreferrer nofollow">')
 BUY_LABEL = re.compile(r'<span class="btn-label">([^<]*)<span data-sale-offer( hidden)?>([^<]*)</span></span>')
-HOLIDAY = ", 50% off, only $19.50 until December 24"
-# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
-NEW_YEAR = ", 27% off, only $28.47 until January 31"
+HOLIDAY = ", only $16.99 until December 24"
+NEW_YEAR = ", only $16.99 until January 31"
 TIMES = (
     ("2026-12-06T08:16:43.999Z", ""),
     ("2026-12-06T08:16:44Z", HOLIDAY),
@@ -64,11 +63,11 @@ const document = {
   },
   querySelectorAll(selector) {
     if (selector === '[data-sale-offer]') return offer ? [offer] : [];
-    if (selector === '[data-sale-bar]') return [];
+    if (selector === '[data-sale-bar]' || selector === '[data-sale-then]') return [];
     throw Error(`Unexpected selector ${selector}`);
   },
 };
-const dismissed = new Set(['kc-sale-hidden-HOLIDAY', 'kc-sale-hidden-NEWYEAR27']);
+const dismissed = new Set(['kc-sale-hidden-Holiday sale $16.99', 'kc-sale-hidden-New Year sale $16.99']);
 const window = {
   document,
   sessionStorage: { getItem: key => dismissed.has(key) ? '1' : null },
@@ -240,7 +239,7 @@ def test_hero_holiday_offer_joins_the_buy_label():
         "steps": [(TIMES[2][0], "check")],
         "labelText": label[1] if label else None,
     })
-    assert result == [[False, HOLIDAY, "Buy Outlier Pro, 50% off, only $19.50 until December 24"]]
+    assert result == [[False, HOLIDAY, "Buy Outlier Pro, only $16.99 until December 24"]]
 
 
 # The Buy label fits on one line and the dated price occupies its own full row.
@@ -295,7 +294,7 @@ def test_hero_buy_label_fits_in_headless_chrome(tmp_path, width, lines):
     layout = json.loads(probe[1])
     assert layout["width"] == width, layout
     assert layout["text"] == BUY_TEXT + HOLIDAY, layout
-    assert layout["sale"] == HOLIDAY[2:] + ". Then $28.47." and layout["saleVisible"], layout
+    assert layout["sale"] == HOLIDAY[2:] + ". Then $39." and layout["saleVisible"], layout
     assert layout["lines"] == lines, layout
     assert layout["buttonLeft"] <= layout["left"] <= layout["right"] <= layout["buttonRight"], layout
     assert layout["adjacent"] and layout["sheetVisible"] and layout["readable"], layout

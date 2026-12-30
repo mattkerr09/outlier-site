@@ -44,15 +44,15 @@ def loader(text):
 
 PRICE = r'\$\d+(?:\.\d\d)?'
 # The two price statements in llms.txt, as offer_source.dated_prices writes them.
-_SALE = r'\d+% off, only ' + PRICE + r' until [A-Z][a-z]+ \d{1,2}, \d{4}\.'
-LLMS_PRICES = _SALE + '(?: Then ' + _SALE + ')*|It costs ' + PRICE + r'\.'
+_SALE = r'(?:\d+% off, o|O)nly ' + PRICE + r' until [A-Z][a-z]+ \d{1,2}, \d{4}\.'
+LLMS_PRICES = _SALE + '(?: Then (?:' + _SALE + '|' + PRICE + r'\.))*|It costs ' + PRICE + r'\.'
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
                      r'(?=[ >])[^<>]*>(?:: | of |only |Buy Outlier Lifetime Licence: )?)' + PRICE)
 PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
 LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*</p>')
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
 META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
-AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[5] for row in SALES)}
+AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[4] for row in SALES), "$28.47", "$19.50"}
 KNOWN = re.compile('(?:' + '|'.join(map(re.escape, sorted(AMOUNTS))) + r')(?!\d|\.\d)')
 # A new amount can also be wrong. Require explicit ownership for new Outlier
 # prices even if the kit has never sold the product at that price.
@@ -86,6 +86,9 @@ def unmarked(name, text):
         # and its explanation, without exempting any other amount on the page.
         text = text.replace("2 adults and 3 children</td><td>$46.50</td><td>$39</td>", "", 1)
         text = text.replace("The ticket answer, $39, is what 2 adults and 2 children would pay.", "", 1)
+    if name == "vs/otter-ai-alternative-local/index.html":
+        # Otter's own monthly price is the same amount as Outlier's sale price.
+        text = text.replace("Pro $16.99/user/month billed monthly", "", 1)
     if name == "learn/api-key-or-ai-plan-cost/index.html":
         # GitHub Copilot's own three monthly prices.
         text = text.replace("<td>$10, $39, $100</td>", "", 1)

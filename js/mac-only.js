@@ -4,17 +4,6 @@
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a');
   if (!a || !/\/buy\//.test(a.href)) return;
-  /* A Buy press on a page that shows the 27% price, $28.47, tells checkout so (sb=27). A page still showing an older price
-     anywhere ("$19.50 until December 24. Then $28.47." too) sends nothing, so nobody is charged more than they were shown. */
-  try {
-    var u = new URL(a.href, location.href), words = (document.body.innerText || '').replace(/\s+/g, ' ');
-    if (/^(outlier\.host|kerr-affiliate-hub\.kerrco\.workers\.dev)$/.test(u.hostname) && u.pathname === '/buy/outlier' &&
-        u.searchParams.get('sb') !== '27' && /\$28\.47\b/.test(words) &&
-        !/\b33\s?% off|\b50\s?% off(?: Outlier)?,? only|\$(?:26\.13|19\.50)\b/i.test(words)) {
-      u.searchParams.set('sb', '27');
-      a.href = u.toString();
-    }
-  } catch (err) {}
   if (a.hasAttribute('data-buy')) return;
   var send = function () {
     var src = /[?&]src=([^&]+)/.exec(a.href);

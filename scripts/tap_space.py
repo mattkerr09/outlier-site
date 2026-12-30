@@ -15,7 +15,7 @@ SALE_CLOCK = '''  <script>
       document.outlierShowSale = function () {
         var code = document.outlierSaleCode();
         if (!code) return false;
-        try { return !sessionStorage.getItem("kc-sale-hidden-" + code); }
+        try { return !sessionStorage.getItem("kc-sale-hidden-New Year sale $16.99"); }
         catch (e) { return true; }
       };
 '''

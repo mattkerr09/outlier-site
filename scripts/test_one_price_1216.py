@@ -16,14 +16,13 @@ from offer_source import ROOT, current, javascript, offer_at
 from sitemap_lastmod_from_content import sitemap_entries
 from test_page_dates_not_after_last_text_change import declared_dates
 
-HOLIDAY = ("$19.50", ", 50% off, only $19.50 until December 24", "$48.50 once through December 24")
-# Matthew, 2026-12-25T00:33Z: the New Year sale is 27% off, not 33% (ops launch/ORG/NEW-YEAR-27.md).
-NEW_YEAR = ("$28.47", ", 27% off, only $28.47 until January 31", "$64.99 once through January 31")
+HOLIDAY = ("$16.99", ", only $16.99 until December 24", "$34.99 once through December 24")
+NEW_YEAR = ("$16.99", ", only $16.99 until January 31", "$34.99 once through January 31")
 # After the sale the checkout charges $69: worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800.
 LIST = ("$39", "", "$69 once")
 # The words Matthew asked for on 23 Dec 2026 ("Yes, on every app"), by the sale that is running.
-LINES = {HOLIDAY: "50% off, only $19.50 until December 24. Then $28.47.",
-         NEW_YEAR: "27% off, only $28.47 until January 31. Then $39.", LIST: ""}
+LINES = {HOLIDAY: "Only $16.99 until December 24. Then $39.",
+         NEW_YEAR: "Only $16.99 until January 31. Then $39.", LIST: ""}
 TIMES = {
     "2026-12-06T08:16:43Z": LIST,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -129,7 +128,7 @@ def test_box_only_boundaries(tmp_path, monkeypatch, name):
         assert sitemap_entries((ROOT / "sitemap.xml").read_text())["https://outlier.host/" + name] == edited
 
 
-@pytest.mark.parametrize("late,day,price", [("2027-01-02", "2026-12-25", NEW_YEAR[0]), ("2027-02-02", "2027-02-01", LIST[0])])
+@pytest.mark.parametrize("late,day,price", [("2027-01-02", "2026-12-30", NEW_YEAR[0]), ("2027-02-02", "2027-02-01", LIST[0])])
 def test_late_write_uses_boundary_day(tmp_path, monkeypatch, late, day, price):
     name = "index.html"
     december = offer_at(datetime.fromisoformat("2026-12-16T00:00:00+00:00"))
@@ -142,10 +141,10 @@ def test_late_write_uses_boundary_day(tmp_path, monkeypatch, late, day, price):
 
 
 def test_reject_mixed_copy():
-    assert unmarked('index.html', '<p>Pro is $39 once</p><span data-pro>$19.50</span>')
-    assert unmarked('index.html', '<p>Pro is $19.50 once</p><span data-pro>$39</span>')
+    assert unmarked('index.html', '<p>Pro is $39 once</p><span data-pro>$16.99</span>')
+    assert unmarked('index.html', '<p>Pro is $16.99 once</p><span data-pro>$39</span>')
     for bare in ('Pro is $39.00 (list)', 'Outlier Pro costs $49', 'Pro is &#36;49 once'):
-        assert unmarked('index.html', f'<p>{bare}</p><span data-pro>$19.50</span>')
+        assert unmarked('index.html', f'<p>{bare}</p><span data-pro>$16.99</span>')
     assert render('<span data-pro>$1</span>', current()) == f'<span data-pro>{current().price}</span>'
     rival = '<script type="application/ld+json">{"text":"Ollama cloud plans (Pro is $20 a month)"}</script>'
     assert render(rival, current()) == rival

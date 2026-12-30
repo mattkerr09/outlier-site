@@ -37,7 +37,7 @@
       var link = document.createElement("a");
       link.href = "#pricing";
       add(link, "b", "New Year sale:");
-      add(link, "span", "27% off, only $28.47 until January 31. Then $39.");
+      add(link, "span", "Only $16.99 until January 31. Then $39.");
       add(link, "i", left);
       bar.appendChild(link);
     }

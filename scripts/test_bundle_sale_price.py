@@ -26,8 +26,8 @@ FAQ = f"Outlier is {current().once} and the bundle is {{price}}. Nano and Lite s
 PAGES = {"pricing/index.html": (BUNDLE, FAQ), "download/index.html": (BUNDLE,)}
 # After the sale the checkout charges $69: worker.js BUNDLE_STANDARD_CENTS = 9700 - 2800.
 REGULAR = "$69 once"
-HOLIDAY = "$48.50 once through December 24"
-NEWYEAR = "$64.99 once through January 31"
+HOLIDAY = "$34.99 once through December 24"
+NEWYEAR = "$34.99 once through January 31"
 TIMES = {
     "2026-12-06T08:16:43Z": REGULAR,
     "2026-12-06T08:16:44Z": HOLIDAY,
@@ -102,10 +102,11 @@ def visible(markup):
 
 
 class BundleSalePrice(unittest.TestCase):
-    def test_holiday_total(self):
-        # Crisp lists at $19 (Dodo 1900), Check Engine SEO and Outlier at $39; the hub charges $48.50 under HOLIDAY.
-        total = Decimal("9.50") + Decimal("19.50") + Decimal("19.50")
-        self.assertEqual(HOLIDAY.split()[0], f"${total:.2f}")
+    def test_the_bundle_costs_less_than_its_apps(self):
+        # The bundle has its own sale price; the three apps in the sale are $9.99, $16.99 and $19.99.
+        total = Decimal("9.99") + Decimal("16.99") + Decimal("19.99")
+        self.assertEqual(HOLIDAY.split()[0], "$34.99")
+        self.assertLess(Decimal("34.99"), total)
 
     def test_bundle_prices(self):
         node = shutil.which("node")

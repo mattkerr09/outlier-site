@@ -115,9 +115,15 @@ def price_patterns(offer: dict) -> list[re.Pattern]:
     return pats
 
 
-def leftover_patterns(offer: dict) -> list[re.Pattern]:
-    """Once the offer is over, none of this may be left in a served file, hidden or not."""
-    return price_patterns(offer) + [
+#: The first day a later sale charges a figure this offer used.
+LATER_SALES = dt.datetime(2026, 12, 30, tzinfo=dt.timezone.utc)
+
+
+def leftover_patterns(offer: dict, now: dt.datetime) -> list[re.Pattern]:
+    """Once the offer is over, none of this may be left in a served file, hidden or not. A later sale charges
+    the same figures again; from its first day scripts/apply_offer.py --check watches them on every page."""
+    stale = [{**o, "prices": [] if now >= LATER_SALES else o.get("prices", [])} for o in offer["offers"]]
+    return price_patterns({**offer, "offers": stale}) + [
         re.compile(r"kerr-lead-agent\.kerrco\.workers\.dev/founding"),   # the bar, and the seat reads
         re.compile(r"\bdata-pbox-founding\b"), re.compile(r"\bdata-founding\b"), re.compile(r"data-founding-ends"),
         re.compile(r"\bfounding\s+(?:seats?|offer)\b", re.I),
@@ -361,7 +367,7 @@ def check(root: pathlib.Path, now: dt.datetime, live: bool) -> int:
         for rel, src in files:
             src, flagged = receipt_notes(rel.as_posix(), src, offer)
             bad += flagged
-            hits = sorted({m.group(0) for p in leftover_patterns(offer) for m in p.finditer(src)})
+            hits = sorted({m.group(0) for p in leftover_patterns(offer, now) for m in p.finditer(src)})
             if hits:
                 bad.append(f"{rel}: still carries {', '.join(hits[:6])}")
     else:

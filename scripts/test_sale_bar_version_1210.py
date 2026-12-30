@@ -171,7 +171,7 @@ const document = {
 const window = { document, sessionStorage: { getItem: () => null }, setInterval: () => 1 };
 vm.runInNewContext(script, { Date: Clock, window }, { filename: 'sale-bar.js' });
 assert.equal(bar.className, 'kc-sale');
-assert.match(bar.children[0].textContent, / off Outlier, /);
+assert.match(bar.children[0].textContent, /Only \$[\d.]+ until /);
 process.stdout.write(JSON.stringify(bar.className));
 """
 

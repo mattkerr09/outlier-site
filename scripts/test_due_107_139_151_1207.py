@@ -151,7 +151,7 @@ def check_sale_bar_space(root, rel, js, want):
     got = [(c, re.sub(r"\s+", "", s), re.sub(r"\s+", "", e)) for c, s, e in re.findall(
         r'\["([A-Z]+)",\s*Date\.UTC\(([^)]*)\),\s*Date\.UTC\(([^)]*)\)\]', inline[0])]
     assert want and got == want, f"{rel}: inline sale windows {got} differ from sale-bar.js {want}"
-    assert '"kc-sale-hidden-"' in inline[0] and "hiddenKey" in js and '"kc-sale-hidden-" + code' in js, rel
+    assert '"kc-sale-hidden-New Year sale $16.99"' in inline[0] and '"kc-sale-hidden-" + id' in js and 'st.name + " " + st.price' in js, rel
 
 
 def test_real_screens(root=ROOT):

@@ -84,7 +84,7 @@ def test_the_new_questions_answer_mac_and_windows_without_a_price_or_a_date():
 
 def test_claims_that_are_gone_stay_gone():
     page = HOME.text()
-    for gone in ("$16.99", "Black Friday", "in testing", "92.6", "never on our servers", "othing is uploaded", "best memory"):
+    for gone in ("Black Friday", "in testing", "92.6", "never on our servers", "othing is uploaded", "best memory"):
         assert gone not in page, gone
     for word in ("better than", "summar", "long file", "long document", " was $", " save "):
         assert word not in NEW.lower(), word

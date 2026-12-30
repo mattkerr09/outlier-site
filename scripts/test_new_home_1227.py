@@ -18,7 +18,7 @@ HTML = (ROOT / "index.html").read_text()
 CSS = (ROOT / "css/outlier-home.css").read_text()
 HOME = Page(HTML).root
 END = 1801457999000  # 2027-02-01 04:59:59 UTC, the checkout cutoff
-SALE = "27% off, only $28.47 until January 31. Then $39."
+SALE = "Only $16.99 until January 31. Then $39."
 
 
 def elements(root):
@@ -189,7 +189,7 @@ def test_scheduled_price_in_html_and_no_script_fallback():
         assert offer.deal in one("meta", "name", "description", page).attrs["content"]
         assert f'"price": "{offer.price[1:]}"' in raw
         if now >= END:
-            assert "$28.47" not in raw and "January 31" not in raw
+            assert "$16.99" not in raw and "January 31" not in raw
     assert "[data-sale-offer], [data-hero-sale]:not([hidden]) + :is(.hero-price, .offer, .price) { display: none }" in CSS
 
 
@@ -237,7 +237,7 @@ process.stdout.write(JSON.stringify([delay,before,held,state()]));
     delay, before, held, after = result
     assert delay == 1
     assert before == held == [[[False, ", " + SALE.split(". Then")[0]]] + [[False, SALE]] * 4,
-                              ["$28.47", "$28.47", "Buy Outlier Pro", "$28.47", "$28.47", "$28.47"]]
+                              ["$16.99", "$16.99", "Buy Outlier Pro", "$16.99", "$16.99", "$16.99"]]
     assert after == [[[True, ""]] * 5, ["$39", "$39", "Buy Outlier Pro", "$39", "$39", "$39"]]
 
 

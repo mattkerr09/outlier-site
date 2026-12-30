@@ -37,6 +37,8 @@ import subprocess
 import sys
 import time
 
+from offer_source import offer_at
+
 PRODUCT_ID = "pdt_0Nlgdu1f0s30YekSmpGwA"
 CHECKOUT = f"https://checkout.dodopayments.com/buy/{PRODUCT_ID}"
 UA = "kerr-ops-price-gate/1"
@@ -136,6 +138,12 @@ def main(argv: list[str], *, now: float | None = None) -> int:
     except ValueError as e:
         print(f"FAIL: {e}")
         return 1
+
+    # In the sale the product's own price is the sale price, so checkout must charge exactly what the pages
+    # say at this moment. The regular price is a fault until the sale ends, and the sale price is one after it.
+    sale = offer_at(dt.datetime.fromtimestamp(time.time() if now is None else now, dt.timezone.utc))
+    if sale.name:
+        amounts = {sale.cents: f"the sale price on the pages, {sale.price} {sale.until}"}
 
     # 2026-12-22 (Merge Desk): the file said $29 for a month while Dodo charged $39, and this gate passed on the other accepted price.
     regular = regular_price(root)

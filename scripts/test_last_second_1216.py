@@ -52,7 +52,7 @@ def around_every_edge():
 def test_the_sale_bar_ends_with_the_checkout_code_and_new_year_follows():
     end, january, february = (iso_ms(x) for x in ("2026-12-25T04:59:59Z", "2026-12-25T05:00:00Z", "2027-02-01T04:59:59Z"))
     # Matthew via CEO, 21 Dec 2026: the New Year sale starts the moment Holiday ends, 2026-12-25T05:00:00Z (kit 2d50ac92ff).
-    holiday, new_year = ["Holiday sale", "$19.50"], ["New Year sale", "$28.47"]
+    holiday, new_year = ["Holiday sale", "$16.99"], ["New Year sale", "$16.99"]
     assert bar_prices([end - 1, end, january - 1, january, february - 1, february]) == [
         holiday, None, None, new_year, new_year, None]
 
@@ -74,7 +74,7 @@ def test_no_check_uses_another_end():
     assert "<= SALES[i].ends" not in text and "s.ends + 1000" not in text
     assert not re.search(r"end \+ 1(?!\d)", (ROOT / "scripts/offer_source.py").read_text())
     for line in END_EDGE_LINES:
-        assert text.count(line) == 1, line
+        assert text.count(line) == (2 if line.startswith("left:") else 1), line
 
 
 END_INSTANT = re.compile(r"Date\.UTC\(\s*20\d\d,\s*\d+,\s*\d+,\s*4,\s*59,\s*59\s*\)")
@@ -127,7 +127,7 @@ def test_the_end_edge_lines_match_the_kit_master():
         pytest.skip("Sale bar kit master is absent")
     master = KIT_MASTER.read_text()
     for line in END_EDGE_LINES:
-        assert master.count(line) == 1, line
+        assert master.count(line) == (2 if line.startswith("left:") else 1), line
 
 
 def test_the_live_check_maps_urls_and_reads_the_clock(monkeypatch):

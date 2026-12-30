@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const sale = ', 27% off, only $28.47 until January 31';
+const sale = ', only $16.99 until January 31';
 const end = Date.parse('2027-02-01T04:59:59Z');
 let now = Date.parse('2026-12-27T12:00:00Z');
 let tick;
@@ -95,6 +95,7 @@ const body = new Element('Body');
 const banner = () => body.children.find(n => n.className === 'kc-sale');
 const selectors = new Map([
   ['[data-sale-bar]', [regular]],
+  ['[data-sale-then]', []],
   ['[data-sale-offer]', [buy, offer]],
   ['[data-sale-offer],[data-hero-sale]', [buy, offer, next]],
   ['[data-pbox-regular]:not([data-bundle-price]),[data-lt-price],[data-lt-btn],[data-pro]', [lifetime]],
@@ -140,7 +141,7 @@ const tests = {
     assert.equal(buy.textContent, sale);
     assert.equal(buy.hidden, false);
     banner().children.find(n => n.getAttribute('aria-label') === 'Hide the sale bar').listeners.get('click')();
-    assert.equal(sessionStorage.getItem('kc-sale-hidden-NEWYEAR27'), '1');
+    assert.equal(sessionStorage.getItem('kc-sale-hidden-New Year sale $16.99'), '1');
     assert.equal(body.children.length, 0);
 
     writes.length = 0;
@@ -175,9 +176,9 @@ const tests = {
     assert.match(preview.className, /kc-sale-preview/);
     assert.equal(preview.firstChild.textContent, 'Outlier' + sale);
     assert.ok(root.classList.contains('kc-sale-space'));
-    assert.equal(price.textContent, 'Buy Outlier Lifetime Licence: $28.47');
-    assert.equal(next.textContent, '27% off, only $28.47 until January 31. Then $39.');
-    assert.equal(bundle.textContent, '$64.99 once through January 31');
+    assert.equal(price.textContent, 'Buy Outlier Lifetime Licence: $16.99');
+    assert.equal(next.textContent, 'Only $16.99 until January 31. Then $39.');
+    assert.equal(bundle.textContent, '$34.99 once through January 31');
 
     writes.length = 0;
     document.refreshOffer();
@@ -199,9 +200,9 @@ const tests = {
   boundaries() {
     const start = Date.parse('2026-12-25T05:00:00Z');
     now = start - 1001;
-    storage.set('kc-sale-hidden-HOLIDAY', '1');
+    storage.set('kc-sale-hidden-Holiday sale $16.99', '1');
     load('sale-bar.js');
-    assert.match(buy.textContent, /50% off, only \$19.50/);
+    assert.match(buy.textContent, /only \$16.99/);
     assert.equal(body.firstChild, null);
 
     now = start - 1000;

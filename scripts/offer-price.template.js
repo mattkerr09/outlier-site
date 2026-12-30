@@ -14,7 +14,7 @@
       let a=n.firstChild;
       a?.data&&set(a,T,a.data.replace(/\$\d+(\.\d\d)?/,()=>p))
     });
-    all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h&&h.slice(2)+`. Then ${q}.`:h);set(n,'hidden',!h)});
+    all('[data-sale-offer],[data-hero-sale]',n=>{set(n,T,n.tagName=='P'?h&&'O'+h.slice(3)+`. Then ${q}.`:h);set(n,'hidden',!h)});
     all('[data-bundle-price]',n=>set(n,T,b));
     all('meta[content*="$"],script[type="application/ld+json"]',n=>{
       let k=n.content?'content':T,s=n[k];
