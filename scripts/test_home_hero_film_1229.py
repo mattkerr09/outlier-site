@@ -221,3 +221,28 @@ def test_data_saver_keeps_the_picture_and_loads_no_film(site):
     assert not films and page.locator("#demos video").count() == 0 and not page.locator("#demos .s-pause").is_visible()
     assert page.evaluate("document.querySelector('#demos .s-pic').naturalWidth") > 0
     page.close()
+
+
+def test_a_short_stop_by_the_browser_does_not_end_the_film(site):
+    """30 December 2026, seen live: a page hidden for a moment while the film loads lost it for good."""
+    browser, url = site
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.add_init_script("""const play = HTMLMediaElement.prototype.play; let first = true;
+        HTMLMediaElement.prototype.play = function () { const p = play.call(this); if (first) { first = false; this.pause(); } return p }""")
+    page.goto(url, wait_until="load")
+    page.locator("#demos video").wait_for(state="attached")
+    page.wait_for_timeout(300)
+    assert page.locator("#demos video").count() == 1
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_function("(v => v && !v.paused && v.currentTime > .3)(document.querySelector('#demos video'))")
+    page.close()
+
+
+def test_a_browser_that_forbids_the_film_gets_the_sharp_picture(site):
+    browser, url = site
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page.add_init_script("HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'))")
+    page.goto(url, wait_until="load")
+    page.wait_for_function("document.querySelector('#demos .s-pic').currentSrc.endsWith('/shots/hero-app.avif')")
+    assert page.locator("#demos video").count() == 0 and not page.locator("#demos .s-pause").is_visible()
+    page.close()

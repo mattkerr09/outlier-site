@@ -12,7 +12,11 @@
     scene.toggleAttribute("data-still", rest);
     if (!film) return;
     if (rest) film.pause();
-    else { var go = film.play(); if (go) go.catch(function () { if (film && film.paused && !paused && !away) drop(); }); }
+    else {
+      var v = film, go = v.play();
+      // Only a browser that forbids it ends the film. One that stops it for a moment (the visitor looks at another tab) gets it going again below.
+      if (go) go.catch(function (why) { if (film === v && why.name !== "AbortError" && v.paused && !paused && !away) drop(); });
+    }
   }
   function drop() {
     if (film) film.remove();
@@ -46,6 +50,7 @@
   });
   if (phone && phone.addEventListener) phone.addEventListener("change", function () { if (film) { drop(); ready(); } });
   if (calm && calm.addEventListener) calm.addEventListener("change", function () { if (calm.matches) { button.setAttribute("data-gone", ""); drop(); } });
+  document.addEventListener("visibilitychange", function () { if (film && !document.hidden) show(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (seen) {
     away = !seen[seen.length - 1].isIntersecting;
     ready();
