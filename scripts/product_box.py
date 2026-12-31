@@ -500,10 +500,18 @@ _TOP_BUY = {
         vs/self-hosted-vs-on-device-ai""",
 }
 TOP_BUY = {f"{page}/index.html": where for where, pages in _TOP_BUY.items() for page in pages.split()}
+# These two hand-written answer boxes also have a Buy offer. Docs has both boxes.
+ANSWER_BUY = {"docs/index.html", "learn/what-is-127-0-0-1-8766/index.html"}
 _TOP_BUY_BLOCK = re.compile(r'<div class="pbox" data-pbox="topbuy">\n.*?\n</div>\n', re.S)
 PHONE_ONLY = (
     '<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}'
     '@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}'
+    # Keep the offer beside Buy and the requirements directly under the button.
+    # At 375px, 42% left 105px inside the button for a 111px label. Give it 8rem where it fits.
+    '.pbox[data-pbox="topbuy"]{display:grid;grid-template-columns:clamp(42%,8rem,48%) 1fr;column-gap:.6rem}'
+    '.pbox[data-pbox="topbuy"] .pbox-btns a{display:flex;align-self:flex-start;align-items:center;justify-content:center;text-align:center;padding-inline:.5rem;flex:1}'
+    '.pbox[data-pbox="topbuy"] [data-hero-sale]{align-self:center;margin-block:0;line-height:1.35;text-wrap:balance}'
+    '.pbox[data-pbox="topbuy"] .pbox-req{grid-column:1/-1}'
     # The box it joins offers the Mac link by email, so mac-only.js's note under this Buy would be the same offer twice.
     '.pbox[data-pbox="topbuy"] .mac-only-note{display:none}'
     '.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}'
@@ -515,18 +523,35 @@ def top_buy_src(rel: str) -> str:
     return page_tag(rel)[:SRC_MAX - len(suffix)].rstrip("-") + suffix
 
 
+def buy_offer() -> str:
+    from apply_offer import sale_line
+
+    return f'<p data-hero-sale{sale_line(offer_at(_now))}'
+
+
+def answer_buy(s: str, rel: str) -> str:
+    """Move the legacy inline offer out of Buy, or refresh the adjacent paragraph."""
+    from apply_offer import HERO, LINE
+
+    button = r'(<a class="pbox-buy pbox-buy-main" [^>]+>Buy Outlier Pro)'
+    pattern = rf'{button}(?:{HERO.pattern})?</a></p>(?:\n{LINE.pattern})?'
+    out, count = re.subn(pattern, lambda m: m[1] + '</a></p>\n' + buy_offer(), s)
+    if count != 1:
+        raise ValueError(f"{rel}: expected one answer box Buy button")
+    return out
+
+
 def top_buy_box(rel: str, twin: bool = False, req: str = "") -> str:
     """`req`: the requirements line of the box this row joins. A phone reads it here, under Buy, and not again below.
     `twin`: the page already has a Buy link with these words, so this one's name also says where it sits (RULES 112)."""
-    hero = "" if AFTER_SALE and not offer_at(_now).hero else offer_at(_now).hero
-    hidden = "" if hero else " hidden"
     where = f'<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">, {PLACE["top"]}</span>' if twin else ""
     joined = TOP_BUY[rel] == "join"
     return (
         '<div class="pbox" data-pbox="topbuy">\n'
         + (PHONE_ONLY if joined else "")
         + f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={top_buy_src(rel)}" rel="nofollow">'
-          f'Buy Outlier Pro<span data-sale-offer{hidden}>{hero}</span>{where}</a></p>\n'
+          f'Buy Outlier Pro{where}</a></p>\n'
+          f'{buy_offer()}\n'
         + (req if joined else f'<p class="pbox-req">{WINDOWS_LINE} {REFUND} {TAX}</p>') + '\n'
         + '</div>\n'
     )
@@ -537,13 +562,20 @@ def top_buy_follows_answer(s: str) -> bool:
     return bool(m) and s[_div_end(s, m.start()):].lstrip().startswith(f'<div class="pbox" {TOP_BUY_MARK}>')
 
 
-def join_row(s: str, rel: str) -> str:
+def join_row(s: str, rel: str, *, existing: str = "") -> str:
     """The phone's Buy row, on the box after the Quick answer, with that box's requirements under Buy."""
     out = _TOP_BUY_BLOCK.sub("", s)
     m = re.search(r'<div class="pbox" data-pbox="answer">.*?(<p class="pbox-req">.*?</p>)\n?</div>', out, re.S)
     if not m:
         raise ValueError(f"{rel}: no box after the answer for the phone's Buy row")
-    return out[:m.start()] + top_buy_box(rel, "Buy Outlier Pro<span data-sale-offer" in out, m[1]) + out[m.start():]
+    if existing:
+        # A platform change only updates requirements. The page may preview a different sale.
+        row, count = re.subn(r'<p class="pbox-req">.*?</p>', lambda _: m[1], existing)
+        if count != 1:
+            raise ValueError(f"{rel}: expected one requirements line in the phone row")
+    else:
+        row = top_buy_box(rel, "Buy Outlier Pro</a>" in out, m[1])
+    return out[:m.start()] + row + out[m.start():]
 
 
 def _line_start(s: str, at: int) -> int:
@@ -553,6 +585,10 @@ def _line_start(s: str, at: int) -> int:
 
 def top_buy(s: str, rel: str) -> str:
     """The page with its top Buy box written (again): the same bytes when it is already right."""
+    if rel in ANSWER_BUY:
+        s = answer_buy(s, rel)
+        if rel not in TOP_BUY:
+            return s
     out = _TOP_BUY_BLOCK.sub("", s)
     where = TOP_BUY[rel]
     at = -1
@@ -573,7 +609,7 @@ def top_buy(s: str, rel: str) -> str:
             at = _line_start(out, out.find("</h1>") + m.start())
     if at < 0:
         raise ValueError(f"{rel}: no place for the top Buy box ({where})")
-    out = out[:at] + top_buy_box(rel, "Buy Outlier Pro<span data-sale-offer" in out) + out[at:]
+    out = out[:at] + top_buy_box(rel, "Buy Outlier Pro</a>" in out) + out[at:]
     return _styled(out)
 
 
@@ -618,7 +654,7 @@ def main(argv: list[str]) -> int:
     version = current_version()
     changed = 0
     if "--top-buy" in argv:
-        for rel in TOP_BUY:
+        for rel in sorted(TOP_BUY.keys() | ANSWER_BUY):
             p = ROOT / rel
             if not _present(rel):
                 continue

@@ -9,6 +9,7 @@ import shutil
 import pytest
 
 from sealed import launch_sealed      # an exact copy of ops/kit/sealed-buy (M-125): the browser has no route to the internet
+from offer_source import STANDARD
 from windows_switch import render as render_windows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -511,6 +512,26 @@ def test_a_price_text_change_never_stops_the_press(load):
     assert "$99" not in link.text_content() and "$16.99" in p.locator(".hero-top-cta").inner_text()
 
 
+@pytest.mark.parametrize("path", ["/about/", "/ai-assistants/", "/best/"])
+def test_phone_next_price_keeps_the_buy_button_whole(load, path):
+    page, _ = load(path, width=375)
+    row = page.locator('[data-pbox="topbuy"]')
+    button, line = row.locator(".pbox-buy"), row.locator("[data-hero-sale]")
+    assert line.inner_text().endswith(f"Then {STANDARD.price}.")
+    assert button.evaluate("""a => {
+        const label = document.createRange();
+        label.selectNodeContents(a);
+        const r = a.getBoundingClientRect();
+        return label.getClientRects().length === 1 && r.left >= 0 && r.right <= innerWidth &&
+               r.height >= 44 && a.scrollWidth <= a.clientWidth;
+    }""")
+    with_price = button.bounding_box()
+    line.evaluate("p => p.textContent = p.textContent.split('. Then ')[0]")
+    short = button.bounding_box()
+    # Even on a page with a long introduction, wrapping the offer cannot push Buy off screen.
+    assert with_price == short
+
+
 @pytest.mark.parametrize("path", ["/", "/about/"])
 @pytest.mark.parametrize("instant", ["2026-12-25T04:59:59.200Z", "2026-12-25T05:00:30Z", "2027-02-01T05:00:30Z"])
 def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, instant):
@@ -528,10 +549,12 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         # ended, so any movement below comes from the press or the price.
         p.wait_for_timeout(100)
         p.wait_for_function("e => !e.getAnimations().length", arg=link.element_handle())
-        # Home keeps the button label fixed and puts the price in the same row.
-        offer = p.locator(".hero-top-cta") if path == "/" else link
+        # Both pages keep the label fixed. Watch the price beside that same button through release.
+        offer = p.locator(".hero-top-cta") if path == "/" else p.locator('[data-pbox="topbuy"] [data-hero-sale]')
         box, before, label = link.bounding_box(), offer.inner_text(), link.inner_text()
         assert "$16.99" in before
+        if path == "/about/":
+            assert label == "Buy Outlier Pro" and before.endswith(f"Then {STANDARD.price}.")
         p.mouse.down()
         p.evaluate("""t => { Date.now = () => Date.parse(t); document.dispatchEvent(new Event('visibilitychange')); }""", instant)
         assert link.bounding_box() == box and link.inner_text() == label and offer.inner_text() == before
@@ -539,11 +562,16 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         p.wait_for_timeout(60)
         assert nav == ["/buy/outlier"]
         assert offer.inner_text() != before
+        assert link.inner_text() == label
         if instant == "2026-12-25T05:00:30Z":
             assert "$16.99" in offer.inner_text() and "until January 31" in offer.inner_text()
+            if path == "/about/":
+                assert offer.inner_text().endswith(f"Then {STANDARD.price}.")
         else:
             assert "$16.99" not in p.locator("body").inner_text()
             assert "$39" in p.locator("body").inner_text()
+            if path == "/about/":
+                assert offer.is_hidden() and not offer.text_content()
     context.close()
 
 

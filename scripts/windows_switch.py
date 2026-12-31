@@ -353,10 +353,14 @@ def render(text: str, page: str, url: str | None) -> str:
         text = mac_only.stamp(text, MAC_VERSION)
     text = top_download.remove(text)
     text = FIT_WINDOWS.sub(FIT_MARK, text)
-    # The phone's Buy row repeats the answer box's requirements: take it off for the edits below, then write it from their result.
-    joined = product_box.PHONE_ONLY in text
-    text = _render(product_box._TOP_BUY_BLOCK.sub("", text) if joined else text, page, url)
-    text = top_download.add(product_box.join_row(text, page) if joined else text, page, url)
+    # Set the phone row aside while editing the requirements it repeats. Keep its offer intact.
+    row = product_box._TOP_BUY_BLOCK.search(text) if product_box.TOP_BUY.get(page) == "join" else None
+    if row:
+        text = text[:row.start()] + text[row.end():]
+    text = _render(text, page, url)
+    if row:
+        text = product_box.join_row(text, page, existing=row[0])
+    text = top_download.add(text, page, url)
     return text.replace(FIT_MARK, fit_windows_box(url)) if url else text
 
 

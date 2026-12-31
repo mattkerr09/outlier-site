@@ -106,7 +106,12 @@ def after_download_panel(windows: bool) -> str:
         f'<li>Pick a model. Outlier suggests a free one that fits your Mac, and the smallest, Nano, is about {buy_line.MODELS["nano"].disk:.1f} GB. A model downloads once.</li>\n'
         '</ol>\n'
         + (AFTER_DOWNLOAD_WINDOWS if windows else "")
-        + '<p data-after="mac">Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund<span data-sale-offer hidden></span>. ' + buy_line.BUY_LINES + '</p>\n'
+        # After a click this pale panel moves inside the dark Buy box. Keep its own text colour.
+        + '<section data-after="mac" style="--amber:var(--text)">\n'
+        '<p>Pro adds the bigger models and the coding agent on Mac, as a one-time payment with a 30-day refund.</p>\n'
+        f'<p data-hero-sale{sale_line(OFFER)}\n'
+        f'<p>{buy_line.BUY_LINES}</p>\n'
+        '</section>\n'
         '<p class="pbox-btns" data-after="mac"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=download-after" '
         'rel="nofollow" aria-label="Buy Outlier Pro, after your download">Buy Outlier Pro</a></p>\n'
         '</div>\n'

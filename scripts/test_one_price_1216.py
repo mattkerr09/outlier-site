@@ -52,7 +52,7 @@ def documents():
     for name in pages():
         if assigned(name) or rest(name):
             s = (ROOT / name).read_text()
-            if rest(name) or re.search(r'\$(?:39\b|19\.50|26\.13)|data-pbox-regular|data-pro>|pbox-price">|data-sale-offer', s):
+            if rest(name) or re.search(r'\$(?:39\b|19\.50|26\.13)|data-pbox-regular|data-pro>|pbox-price">|data-sale-offer|data-hero-sale', s):
                 yield name, s
 
 

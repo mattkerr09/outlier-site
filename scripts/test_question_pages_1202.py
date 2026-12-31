@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from sitemap_test_helpers import assert_sitemap_lastmod
 from stamp_mac_only_version import mac_only_tag
 from stamp_sale_bar_version import sale_bar_tag
-from apply_offer import TAG as OFFER_TAG, hero_span
+from apply_offer import TAG as OFFER_TAG, sale_line
 from offer_source import SALES, STANDARD, at_ms
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,10 +65,9 @@ BANNED = ("always Outlier", "% off", "was $")
 QUICK = re.compile(r'<div class="quick-answer">.*?</div>', re.S)
 ARTICLE = re.compile(r"<article>.*?</article>", re.S)
 SCHEMA = re.compile(r'<script type="application/ld\+json">\s*(.*?)</script>', re.S)
-# 2026-12-17 (CEO order, Buy step on the port page): the answer box Buy button carries the generated sale span,
-# exactly as the home hero does. Only the exact bytes apply_offer.py writes for a scheduled sale (or the hidden
-# empty span after it) are exempt from BANNED; a typed "% off" anywhere else, even in a hand-made span, still fails.
-GENERATED_OFFERS = {hero_span(at_ms(start)) for start, *_ in SALES} | {hero_span(STANDARD)}
+# Only the port page's answer box has a sale. Accept the exact scheduled paragraph beside Buy once.
+GENERATED_OFFERS = {f'Buy Outlier Pro</a></p>\n<p data-hero-sale{sale_line(offer)}'
+                    for offer in [STANDARD, *(at_ms(start) for start, *_ in SALES)]}
 NUMBER =r"\d+(?:[.,]\d+)?"
 RATE = re.compile(
     rf"({NUMBER}(?:\s*(?:[-–—]|to)\s*{NUMBER})?)\s*(?:GB\s*/\s*s\b|(?:GB|gigabytes) per second\b)",
@@ -142,8 +141,11 @@ def check_page(raw, rel):
     page = visible(raw.replace(OFFER_TAG, "", 1).replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)
                    .replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1))
     copy = raw
-    for span in GENERATED_OFFERS:
-        copy = copy.replace(span, "")
+    if rel == PORT:
+        for offer in GENERATED_OFFERS:
+            if offer in copy:
+                copy = copy.replace(offer, "Buy Outlier Pro</a></p>", 1)
+                break
     all_text = (visible(copy.replace(sale_bar_tag(ROOT / "sale-bar.js"), "", 1)).text + " "
                 + unescape(copy)).replace("’", "'").casefold()
     for phrase in BANNED:
@@ -252,6 +254,7 @@ class QuestionPages(unittest.TestCase):
                 plants.append(('<a href="https://example.invalid/">Unknown source</a>', "unknown external URL"))
                 # A typed offer in the generator's own span shape is not the generator's bytes, so it still fails.
                 plants.append(('<span data-sale-offer>, 90% off, $1 until December 24</span>', "forbidden phrase"))
+                plants.append((f'<p data-hero-sale>90% off, only $1 until December 24. Then {STANDARD.price}.</p>', "forbidden phrase"))
                 if rel != PORT:
                     plants.append(('<a href="/download/?utm_source=test">Tracked link</a>', "query parameters"))
                 for plant, error in plants:

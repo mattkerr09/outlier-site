@@ -132,8 +132,17 @@ def test_rival_gate_knows_only_our_exact_sale_line(tmp_path, slug):
     def prose(text):
         page.write_text(text, encoding="utf-8")
         return "".join(gate.read_page(page).prose)
-    assert raw.count(line) == 1 and current().line not in prose(raw)
+    # Download has a second offer in the Mac instructions shown after a click.
+    box = re.search(r'<div class="pbox" data-pbox="answer">(.*?)</div>', raw, re.S)
+    assert box and box[1].count(line) == 1
+    if slug == "download":
+        panel = re.search(r'<section data-after="mac"[^>]*>(.*?)</section>', raw, re.S)
+        assert panel and panel[1].count(line) == 1 and panel.start() > box.end()
+    assert raw.count(line) == (2 if slug == "download" else 1)
+    assert current().line not in prose(raw)
     rival = f"LM Studio Pro costs {current().then} a month."
-    assert rival in prose(raw.replace(line, f"{line}<p>{rival}</p>"))
     changed = current().line.replace("Then ", "LM Studio is ")
-    assert changed in prose(raw.replace(current().line, changed))
+    for match in re.finditer(re.escape(line), raw):
+        before, after = raw[:match.start()], raw[match.end():]
+        assert rival in prose(before + f"{line}<p>{rival}</p>" + after)
+        assert changed in prose(before + line.replace(current().line, changed) + after)
