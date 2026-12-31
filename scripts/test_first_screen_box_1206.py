@@ -59,7 +59,8 @@ class Page(HTMLParser):
             href = next((value for name, value in attrs if name == "href"), "")
             self.links.append((self.source_offset(), href or ""))
         elif tag == "style":
-            self.in_style = True
+            # The phone's top Buy box carries its own styles; a page without that box doesn't need them (2026-12-31).
+            self.in_style = not any(attrs.get("data-pbox") == "topbuy" for _, attrs in self.open_divs)
 
     def handle_startendtag(self, tag, attrs):
         assert tag != "div", f"{self.path}: self-closing div"
@@ -226,6 +227,10 @@ def main():
     check_pages(pages)
     pages, cases = regression_cases()
     check_pages(pages)
+    top_buy = '<div class="pbox" data-pbox="topbuy"><style>\n.pbox[data-pbox="topbuy"]{display:flex}\n</style></div>\n'
+    answer = '<div class="pbox" data-pbox="answer">'
+    sample = PATTERN_PAGES[0]
+    check_pages({**pages, sample: pages[sample].replace(answer, top_buy + answer, 1)})
     for case in cases:
         check_regression(check_pages, pages, case)
     print("First-screen boxes passed on all five pages and all eight regression cases")
