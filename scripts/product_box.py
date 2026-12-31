@@ -503,19 +503,48 @@ TOP_BUY = {f"{page}/index.html": where for where, pages in _TOP_BUY.items() for 
 # These two hand-written answer boxes also have a Buy offer. Docs has both boxes.
 ANSWER_BUY = {"docs/index.html", "learn/what-is-127-0-0-1-8766/index.html"}
 _TOP_BUY_BLOCK = re.compile(r'<div class="pbox" data-pbox="topbuy">\n.*?\n</div>\n', re.S)
+TOP_BUY_STYLE = (
+    '<style>.pbox-offer .pbox-next,.kc-sale .pbox-next{white-space:nowrap}'
+    '@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{display:flex;flex-direction:column}'
+    # mac-only.js inserts its Send link right after the button row. Keep it below the offer and requirements.
+    '.pbox[data-pbox="topbuy"] .mac-buy-note{order:1}'
+    '.pbox[data-pbox="topbuy"] .pbox-btns a{box-sizing:border-box;width:100%;min-height:48px}}</style>\n')
 PHONE_ONLY = (
     '<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}'
     '@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}'
-    # Keep the offer beside Buy and the requirements directly under the button.
-    # At 375px, 42% left 105px inside the button for a 111px label. Give it 8rem where it fits.
-    '.pbox[data-pbox="topbuy"]{display:grid;grid-template-columns:clamp(42%,8rem,48%) 1fr;column-gap:.6rem}'
-    '.pbox[data-pbox="topbuy"] .pbox-btns a{display:flex;align-self:flex-start;align-items:center;justify-content:center;text-align:center;padding-inline:.5rem;flex:1}'
-    '.pbox[data-pbox="topbuy"] [data-hero-sale]{align-self:center;margin-block:0;line-height:1.35;text-wrap:balance}'
-    '.pbox[data-pbox="topbuy"] .pbox-req{grid-column:1/-1}'
     # The box it joins offers the Mac link by email, so mac-only.js's note under this Buy would be the same offer twice.
     '.pbox[data-pbox="topbuy"] .mac-only-note{display:none}'
     '.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}'
     '.pbox[data-pbox="topbuy"]+.pbox .pbox-buy,.pbox[data-pbox="topbuy"]+.pbox .pbox-req{display:none}}</style>\n')
+
+# offer-price.js replaces the paragraph's text on a price change. sale-bar.js
+# inserts a fresh banner on each layout change. Restore only the nonbreaking
+# span, without editing the text either script uses to recognise its own offer.
+NEXT_PRICE = r"""<script>
+(() => {
+  const line = document.currentScript.parentNode.querySelector('[data-hero-sale]');
+  function keepTogether(el) {
+    if (!el || el.firstElementChild) return;
+    const match = /\bThen \$\d+(?:\.\d+)?\./.exec(el.textContent);
+    if (!match) return;
+    const span = document.createElement('span');
+    span.className = 'pbox-next';
+    span.textContent = match[0];
+    el.replaceChildren(match.input.slice(0, match.index), span, match.input.slice(match.index + match[0].length));
+  }
+  const watch = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.target === line) keepTogether(line);
+      else for (const node of record.addedNodes) {
+        if (node.classList?.contains('kc-sale')) keepTogether(node.firstElementChild);
+      }
+    }
+  });
+  watch.observe(line, {childList:true});
+  watch.observe(document.body, {childList:true});
+})();
+</script>
+"""
 
 
 def top_buy_src(rel: str) -> str:
@@ -523,10 +552,11 @@ def top_buy_src(rel: str) -> str:
     return page_tag(rel)[:SRC_MAX - len(suffix)].rstrip("-") + suffix
 
 
-def buy_offer() -> str:
+def buy_offer(*, top=False) -> str:
     from apply_offer import sale_line
 
-    return f'<p data-hero-sale{sale_line(offer_at(_now))}'
+    attrs = ' class="pbox-offer"' if top else ''
+    return f'<p{attrs} data-hero-sale{sale_line(offer_at(_now), top=top)}'
 
 
 def answer_buy(s: str, rel: str) -> str:
@@ -548,11 +578,13 @@ def top_buy_box(rel: str, twin: bool = False, req: str = "") -> str:
     joined = TOP_BUY[rel] == "join"
     return (
         '<div class="pbox" data-pbox="topbuy">\n'
+        + TOP_BUY_STYLE
         + (PHONE_ONLY if joined else "")
         + f'<p class="pbox-btns"><a class="pbox-buy" href="{HUB}/buy/outlier?src={top_buy_src(rel)}" rel="nofollow">'
           f'Buy Outlier Pro{where}</a></p>\n'
-          f'{buy_offer()}\n'
+          f'{buy_offer(top=True)}\n'
         + (req if joined else f'<p class="pbox-req">{WINDOWS_LINE} {REFUND} {TAX}</p>') + '\n'
+        + NEXT_PRICE
         + '</div>\n'
     )
 

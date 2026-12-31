@@ -38,7 +38,8 @@ LLMS_PRICES = _SALE + '(?: Then (?:' + _SALE + '|' + PRICE + r'\.))*|It costs ' 
 PRODUCT = re.compile(r'(<[^<>]* (?:data-pro|data-pbox-regular(?! data-bundle-price)|data-lt-price|data-lt-btn)'
                      r'(?=[ >])[^<>]*>(?:: | of |only |Buy Outlier Lifetime Licence: )?)' + PRICE)
 PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</span>)')
-LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*</p>')
+LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*'
+                  r'(?:<span class="pbox-next">Then ' + PRICE + r'\.</span>)?</p>')
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
 META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
 AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[4] for row in SALES), "$28.47", "$19.50"}
@@ -90,10 +91,14 @@ def hero_span(offer):
     return f'<span data-sale-offer{hidden}>{offer.hero}</span>'
 
 
-def sale_line(offer, once=False):
+def sale_line(offer, once=False, *, top=False):
     """once: the first screen of the home page. js/year-sale.js keeps the word when js/offer-price.js writes the line again."""
     hidden = "" if offer.hero else " hidden"
-    return f'{hidden}>{offer.once_line if once else offer.line}</p>'
+    line = offer.once_line if once else offer.line
+    if top and line:
+        prefix, then = line.rsplit(" Then ", 1)
+        line = f'{prefix} <span class="pbox-next">Then {then}</span>'
+    return f'{hidden}>{line}</p>'
 
 
 def mark_box(text):
@@ -113,7 +118,8 @@ def render(text, offer, name=None):
 
     text = META_COPY.sub(metadata, mark_box(text))
     text = HERO.sub(hero_span(offer), text)
-    text = LINE.sub(lambda m: m[1] + sale_line(offer, 'class="offer once"' in m[1]), text)
+    text = LINE.sub(lambda m: m[1] + sale_line(offer, 'class="offer once"' in m[1],
+                                              top='class="pbox-offer"' in m[1]), text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
     text = LOADER.sub("", text)

@@ -132,10 +132,35 @@
       <p>Both run models entirely on your own hardware, so privacy is not the difference between them. text-generation-webui, renamed TextGen in its 4.x releases, is free, AGPL-3.0 open source, runs on Windows, Linux and macOS, and loads any model across five swappable inference backends, but you bring your own weights and flags. Outlier is a closed-source app that ships six tiers on Mac and picks the settings for you.</p>
     </div>
 <div class="pbox" data-pbox="topbuy">
-<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}.pbox[data-pbox="topbuy"]{display:grid;grid-template-columns:clamp(42%,8rem,48%) 1fr;column-gap:.6rem}.pbox[data-pbox="topbuy"] .pbox-btns a{display:flex;align-self:flex-start;align-items:center;justify-content:center;text-align:center;padding-inline:.5rem;flex:1}.pbox[data-pbox="topbuy"] [data-hero-sale]{align-self:center;margin-block:0;line-height:1.35;text-wrap:balance}.pbox[data-pbox="topbuy"] .pbox-req{grid-column:1/-1}.pbox[data-pbox="topbuy"] .mac-only-note{display:none}.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.pbox[data-pbox="topbuy"]+.pbox .pbox-buy,.pbox[data-pbox="topbuy"]+.pbox .pbox-req{display:none}}</style>
+<style>.pbox-offer .pbox-next,.kc-sale .pbox-next{white-space:nowrap}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{display:flex;flex-direction:column}.pbox[data-pbox="topbuy"] .mac-buy-note{order:1}.pbox[data-pbox="topbuy"] .pbox-btns a{box-sizing:border-box;width:100%;min-height:48px}}</style>
+<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}.pbox[data-pbox="topbuy"] .mac-only-note{display:none}.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.pbox[data-pbox="topbuy"]+.pbox .pbox-buy,.pbox[data-pbox="topbuy"]+.pbox .pbox-req{display:none}}</style>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=vs-outlier-vs-text-generation-webui-top-buy" rel="nofollow">Buy Outlier Pro</a></p>
-<p data-hero-sale>Only $16.99 until January 31. Then $39.</p>
+<p class="pbox-offer" data-hero-sale>Only $16.99 until January 31. <span class="pbox-next">Then $39.</span></p>
 <p class="pbox-req">Nano and Lite are free on Mac and Windows. Windows runs just those two models, even with Pro. The larger models require a Mac. For Mac, you need Apple silicon and macOS 15 or later. For Windows, you need Windows 10 22H2 or Windows 11 on a 64-bit x86 processor with AVX2. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<script>
+(() => {
+  const line = document.currentScript.parentNode.querySelector('[data-hero-sale]');
+  function keepTogether(el) {
+    if (!el || el.firstElementChild) return;
+    const match = /\bThen \$\d+(?:\.\d+)?\./.exec(el.textContent);
+    if (!match) return;
+    const span = document.createElement('span');
+    span.className = 'pbox-next';
+    span.textContent = match[0];
+    el.replaceChildren(match.input.slice(0, match.index), span, match.input.slice(match.index + match[0].length));
+  }
+  const watch = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.target === line) keepTogether(line);
+      else for (const node of record.addedNodes) {
+        if (node.classList?.contains('kc-sale')) keepTogether(node.firstElementChild);
+      }
+    }
+  });
+  watch.observe(line, {childList:true});
+  watch.observe(document.body, {childList:true});
+})();
+</script>
 </div>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your computer, and chats work with the Wi-Fi off.</p>

@@ -132,10 +132,35 @@
       <p>For local AI, the M1 and M4 differ in two things that matter: memory ceiling (16GB on base M1 versus 32GB on M4, 64GB on M4 Pro, 128GB on M4 Max) and memory bandwidth (roughly 68GB/s versus 120GB/s). Capacity decides which models run at all; bandwidth decides how fast they generate, and the measured M1-to-M4 speedup on LLaMA 7B is 1.70x against a bandwidth ratio of 1.76x. The 11-to-38 TOPS Neural Engine gap is the wrong number to shop on: local models run on the GPU, not the Neural Engine. The M1 family is not one number: Apple's 2021 release gives the M1 Pro up to 200GB/s and the M1 Max up to 400GB/s, both above a base M4's 120GB/s.</p>
     </div>
 <div class="pbox" data-pbox="topbuy">
-<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}.pbox[data-pbox="topbuy"]{display:grid;grid-template-columns:clamp(42%,8rem,48%) 1fr;column-gap:.6rem}.pbox[data-pbox="topbuy"] .pbox-btns a{display:flex;align-self:flex-start;align-items:center;justify-content:center;text-align:center;padding-inline:.5rem;flex:1}.pbox[data-pbox="topbuy"] [data-hero-sale]{align-self:center;margin-block:0;line-height:1.35;text-wrap:balance}.pbox[data-pbox="topbuy"] .pbox-req{grid-column:1/-1}.pbox[data-pbox="topbuy"] .mac-only-note{display:none}.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.pbox[data-pbox="topbuy"]+.pbox .pbox-buy,.pbox[data-pbox="topbuy"]+.pbox .pbox-req{display:none}}</style>
+<style>.pbox-offer .pbox-next,.kc-sale .pbox-next{white-space:nowrap}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{display:flex;flex-direction:column}.pbox[data-pbox="topbuy"] .mac-buy-note{order:1}.pbox[data-pbox="topbuy"] .pbox-btns a{box-sizing:border-box;width:100%;min-height:48px}}</style>
+<style>@media (min-width:561px){.pbox[data-pbox="topbuy"]{display:none}}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{margin-bottom:0;padding-bottom:1px;border-bottom:0;border-radius:12px 12px 0 0}.pbox[data-pbox="topbuy"] .mac-only-note{display:none}.pbox[data-pbox="topbuy"]+.pbox{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.pbox[data-pbox="topbuy"]+.pbox .pbox-buy,.pbox[data-pbox="topbuy"]+.pbox .pbox-req{display:none}}</style>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=vs-m1-vs-m4-for-local-ai-top-buy" rel="nofollow">Buy Outlier Pro</a></p>
-<p data-hero-sale>Only $16.99 until January 31. Then $39.</p>
+<p class="pbox-offer" data-hero-sale>Only $16.99 until January 31. <span class="pbox-next">Then $39.</span></p>
 <p class="pbox-req">Free to start (Nano and Lite). macOS 15+, Apple silicon. On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<script>
+(() => {
+  const line = document.currentScript.parentNode.querySelector('[data-hero-sale]');
+  function keepTogether(el) {
+    if (!el || el.firstElementChild) return;
+    const match = /\bThen \$\d+(?:\.\d+)?\./.exec(el.textContent);
+    if (!match) return;
+    const span = document.createElement('span');
+    span.className = 'pbox-next';
+    span.textContent = match[0];
+    el.replaceChildren(match.input.slice(0, match.index), span, match.input.slice(match.index + match[0].length));
+  }
+  const watch = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.target === line) keepTogether(line);
+      else for (const node of record.addedNodes) {
+        if (node.classList?.contains('kc-sale')) keepTogether(node.firstElementChild);
+      }
+    }
+  });
+  watch.observe(line, {childList:true});
+  watch.observe(document.body, {childList:true});
+})();
+</script>
 </div>
 <div class="pbox" data-pbox="answer">
 <p>Outlier is AI without the data center. The AI runs on your Mac's own chip, and chats work with the Wi-Fi off. Your words go online only through features you use, such as web search and Research.</p>

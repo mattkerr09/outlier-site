@@ -40,9 +40,12 @@ def check_lines(raw, name, offer):
     assert not HERO.search(body), name
     lines = list(LINE.finditer(body))
     assert len(lines) == count, name
+    assert sum('class="pbox-offer"' in m[1] for m in lines) == int(name in product_box.TOP_BUY), name
     assert sum('class="offer once"' in m[1] for m in lines) == int(name == "index.html"), name
     for m in lines:
         line = offer.once_line if 'class="offer once"' in m[1] else offer.line
+        if 'class="pbox-offer"' in m[1] and offer.hero:
+            line = line.replace(f"Then {offer.then}.", f'<span class="pbox-next">Then {offer.then}.</span>')
         assert m[0] == m[1] + (f">{line}</p>" if offer.hero else " hidden></p>"), name
     # Catch unmarked, split and repeated sentences outside the renderer too.
     text = " ".join(unescape(re.sub(r"<[^>]+>", " ", body)).split())
@@ -75,7 +78,7 @@ def test_regenerated_boxes_and_download():
         assert new == raw, name
         if name in product_box.TOP_BUY:
             row = product_box._TOP_BUY_BLOCK.search(new)[0]
-            assert len(LINE.findall(row)) == 1 and '</a></p>\n<p data-hero-sale' in row, name
+            assert len(LINE.findall(row)) == 1 and '</a></p>\n<p class="pbox-offer" data-hero-sale' in row, name
     download = typed_url_pages.build("download")
     check_lines(download, "download/index.html", current())
     assert download == (ROOT / "download/index.html").read_text()
@@ -107,9 +110,13 @@ def test_next_prices_follow_checkout():
 def test_reject_incomplete_wrong_and_repeated_prices(replacement):
     name = "about/index.html"
     raw = render((ROOT / name).read_text(), JANUARY, name)
-    assert raw.count(JANUARY.line) == 1
+
+    def marked(text):
+        return re.sub(r'Then \$\d+\.', r'<span class="pbox-next">\g<0></span>', text)
+
+    assert raw.count(marked(JANUARY.line)) == 1
     with pytest.raises(AssertionError):
-        check_lines(raw.replace(JANUARY.line, replacement), name, JANUARY)
+        check_lines(raw.replace(marked(JANUARY.line), marked(replacement)), name, JANUARY)
 
 
 def test_late_script_on_cached_pages_and_expiry_during_a_press():
@@ -121,7 +128,7 @@ def test_late_script_on_cached_pages_and_expiry_during_a_press():
     assert len(lines) == len(product_box.TOP_BUY) + sum(EXTRA.values()) - EXTRA["index.html"]
     states = run_node(r"""
 const {lines, script} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-const nodes = lines.map(s => ({tagName:'P', hidden:false, textContent:s.split('>')[1].split('<')[0]}));
+const nodes = lines.map(s => ({tagName:'P', hidden:false, textContent:s.replace(/<[^>]+>/g, '')}));
 const events = {}, document = {
   querySelectorAll: s => s.includes('[data-hero-sale]') ? nodes : [],
   querySelector: () => null, addEventListener: (event, fn) => events[event] = fn

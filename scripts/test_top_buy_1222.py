@@ -10,6 +10,8 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
+import pytest
+
 import product_box
 import top_download
 
@@ -118,6 +120,32 @@ def test_two_boxes_never_touch():
         if after:   # the requirements stand under the Buy a phone sees, word for word those of the box below
             words = re.findall(r'<p class="pbox-req">.*?</p>', raw[block.start():product_box._div_end(raw, block.end() + raw[block.end():].index("<div"))])
             assert len(words) == 2 and words[0] == words[1], rel
+
+
+@pytest.mark.parametrize("joined", [True, False])
+def test_phone_buy_fills_one_column_above_the_offer(joined):
+    box = '.pbox[data-pbox="topbuy"]'
+    for rel, where in product_box.TOP_BUY.items():
+        if (where == "join") != joined:
+            continue
+        raw = (ROOT / rel).read_text(encoding="utf-8")
+        row = product_box._TOP_BUY_BLOCK.search(raw)[0]
+        assert row.index('class="pbox-btns"') < row.index(" data-hero-sale") < row.index('class="pbox-req"'), rel
+        css = "".join(re.findall(r"<style>(.*?)</style>", row, re.S))
+        phone = re.findall(r"@media\s*\(max-width:\s*560\.98px\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", css)
+        rules = re.findall(r"([^{}]+)\{([^{}]+)\}", "".join(phone))
+
+        def declarations(selector):
+            return {prop.strip() for target, body in rules if target.strip() == selector for prop in body.split(";")}
+
+        layout = declarations(box)
+        assert not any(prop.startswith("grid-template-columns") for prop in layout), rel
+        assert {"display:flex", "flex-direction:column"} <= layout, rel
+        assert "order:1" in declarations(box + " .mac-buy-note"), rel
+        assert {"width:100%", "min-height:48px"} <= declarations(box + " .pbox-btns a"), rel
+        assert ".pbox-offer .pbox-next,.kc-sale .pbox-next{white-space:nowrap}" in css, rel
+        if joined:
+            assert '@media (min-width:561px){' + box + '{display:none}}' in css, rel
 
 
 def test_the_answer_comes_before_the_box():

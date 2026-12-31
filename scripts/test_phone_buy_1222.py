@@ -35,12 +35,50 @@ def test_the_gguf_page_has_buy_near_its_answer(load, width, limit):
     assert p.evaluate(SHOWN)["first"][0] < limit
 
 
-@pytest.mark.parametrize("width", [320, 390, 560, 561, 1280])
+@pytest.mark.parametrize("width", [320, 375, 390, 560, 561, 1280])
 @pytest.mark.parametrize("page", ["learn/what-is-a-system-prompt", "vs/outlier-vs-aider", "vs/mac-vs-nvidia-gpu-local-ai"])
 def test_a_joined_box_shows_one_buy_and_its_requirements_once(load, page, width):
     assert product_box.TOP_BUY[f"{page}/index.html"] == "join"
     p, _ = load(f"/{page}/", width=width)
     shown = p.evaluate(SHOWN)
     assert len(shown["buy"]) == len(shown["terms"]) == 1, shown
+    row = p.locator('[data-pbox="topbuy"]')
+    if width >= 561:
+        assert not row.is_visible()
+        return
+    line = row.locator("[data-hero-sale]").bounding_box()
+    buy = row.locator(".pbox-buy").bounding_box()
+    terms = row.locator(".pbox-req").bounding_box()
+    assert buy["y"] + buy["height"] <= line["y"]
+    assert line["y"] + line["height"] <= terms["y"]
+    assert terms["y"] - buy["y"] - buy["height"] - line["height"] < 40
+    assert buy["height"] >= 44 and buy["width"] == line["width"] == terms["width"]
+    assert buy["x"] == line["x"] == terms["x"]
+
+
+@pytest.mark.parametrize("width", [320, 375, 390, 430, 560, 561, 1280])
+@pytest.mark.parametrize("page", ["about", "best/best-ai-assistant-mac-2026"])
+def test_next_price_survives_text_replacement(load, page, width):
+    p, _ = load(f"/{page}/", width=width)
+    box = p.locator('[data-pbox="topbuy"]')
     if width <= 560:
-        assert 0 <= shown["terms"][0][0] - shown["buy"][0][1] < 40, "the requirements stand right under Buy on a phone"
+        buy = box.locator(".pbox-buy").bounding_box()
+        price = box.locator("[data-hero-sale]").bounding_box()
+        terms = box.locator(".pbox-req").bounding_box()
+        assert buy["height"] >= 44 and buy["width"] == price["width"] == terms["width"]
+        assert buy["y"] + buy["height"] <= price["y"] < terms["y"]
+        if width == 375:
+            assert buy["width"] == pytest.approx(303, abs=1)
+        if page == "about":
+            note = box.locator(".mac-buy-note").bounding_box()
+            assert terms["y"] + terms["height"] <= note["y"]
+    if box.is_visible():
+        offer = box.locator("[data-hero-sale]")
+        for rewrite in (False, True):
+            if rewrite:
+                offer.evaluate("p => p.textContent = p.textContent")
+            assert offer.inner_text() == "Only $16.99 until January 31. Then $39."
+            assert offer.locator(".pbox-next").evaluate("s => s.getClientRects().length") == 1
+    banner = p.locator("body > .kc-sale > span:first-child")
+    assert "Then $39." in banner.inner_text()
+    assert banner.locator(".pbox-next").evaluate("s => s.getClientRects().length") == 1

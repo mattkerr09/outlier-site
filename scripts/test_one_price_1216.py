@@ -176,6 +176,8 @@ def test_no_javascript():
                 if 'class="offer once"' in m[1]:
                     assert name == 'index.html'
                     said = said.replace(' until ', ' once until ', 1)
+                if 'class="pbox-offer"' in m[1] and offer.hero:
+                    said = said.replace('Then $39.', '<span class="pbox-next">Then $39.</span>')
                 assert m[0] == m[1] + (f'>{said}</p>' if offer.hero else ' hidden></p>'), name
             schema = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
             metadata = ''.join(schema + re.findall('<meta [^>]*description"[^>]*>', page))

@@ -131,9 +131,34 @@
       </ul>
     </div>
 <div class="pbox" data-pbox="topbuy">
+<style>.pbox-offer .pbox-next,.kc-sale .pbox-next{white-space:nowrap}@media (max-width:560.98px){.pbox[data-pbox="topbuy"]{display:flex;flex-direction:column}.pbox[data-pbox="topbuy"] .mac-buy-note{order:1}.pbox[data-pbox="topbuy"] .pbox-btns a{box-sizing:border-box;width:100%;min-height:48px}}</style>
 <p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=run-offline-ai-coding-apple-silicon-top-buy" rel="nofollow">Buy Outlier Pro</a></p>
-<p data-hero-sale>Only $16.99 until January 31. Then $39.</p>
+<p class="pbox-offer" data-hero-sale>Only $16.99 until January 31. <span class="pbox-next">Then $39.</span></p>
 <p class="pbox-req">On Mac, Quick and Core need 24 GB of memory; each is a 15 to 16 GB download. On Windows, only Nano and Lite run, even with Pro. Refund window: 30 days, no questions asked. Priced in US dollars. Checkout shows your currency and any local tax.</p>
+<script>
+(() => {
+  const line = document.currentScript.parentNode.querySelector('[data-hero-sale]');
+  function keepTogether(el) {
+    if (!el || el.firstElementChild) return;
+    const match = /\bThen \$\d+(?:\.\d+)?\./.exec(el.textContent);
+    if (!match) return;
+    const span = document.createElement('span');
+    span.className = 'pbox-next';
+    span.textContent = match[0];
+    el.replaceChildren(match.input.slice(0, match.index), span, match.input.slice(match.index + match[0].length));
+  }
+  const watch = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.target === line) keepTogether(line);
+      else for (const node of record.addedNodes) {
+        if (node.classList?.contains('kc-sale')) keepTogether(node.firstElementChild);
+      }
+    }
+  });
+  watch.observe(line, {childList:true});
+  watch.observe(document.body, {childList:true});
+})();
+</script>
 </div>
 
     <p class="lead">Got an M-series Mac with 16 GB of RAM or more? Then you can run a real AI coding workflow with no internet, no API key, nothing touching the cloud. This is what that actually looks like in 2026: the stack I run, the tradeoffs I've lived with, and the spots where local still loses to the cloud.</p>
