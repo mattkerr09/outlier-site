@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import unittest
 
+from kit_edge import site_rows
+
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT_MASTER = Path.home() / "ops" / "kit" / "sale-bar" / "sale-bar.js"
@@ -160,7 +162,7 @@ const arrays = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify(arrays.map(array => vm.runInNewContext(array))));
 """
         page, master = run_node(evaluator, arrays)
-        self.assertEqual(page, master)
+        self.assertEqual(page, site_rows(master) if MASTER == KIT_MASTER else master)
 
     def test_offer_text(self):
         self.assertNotIn("innerHTML", self.script)

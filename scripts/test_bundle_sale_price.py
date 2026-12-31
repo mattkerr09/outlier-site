@@ -13,6 +13,7 @@ import unittest
 # The gate uses -I. Load the local helpers without creating cache files.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+from kit_edge import site_rows  # noqa: E402
 from offer_source import current, javascript, offer_date  # noqa: E402
 from typed_url_pages import bundle_sale_script  # noqa: E402
 from windows_switch import RECORD, live_installer_url, windows_button  # noqa: E402
@@ -218,7 +219,7 @@ class BundleSalePrice(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         output = json.loads(result.stdout)
-        self.assertEqual(output["pageTable"], output["masterTable"], "Sale schedule differs from the master")
+        self.assertEqual(output["pageTable"], site_rows(output["masterTable"]), "Sale schedule differs from the master")
         self.assertEqual(len(output["rendered"]), len(TIMES))
         for (time, price), sentences in zip(TIMES.items(), output["rendered"]):
             with self.subTest(time=time):

@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 from pathlib import Path
-from offer_source import current, dated_prices
+from offer_source import current, dated_prices, offer_at
 from types import SimpleNamespace
 
 import pytest
@@ -34,7 +34,35 @@ def site(tmp_path):
     for path in (Path("data/product-facts.json"), OFFER):
         (tmp_path / path.parent).mkdir(parents=True)
         (tmp_path / path).write_bytes((ROOT / path).read_bytes())
+    product_price(tmp_path, 3900)   # the November sale used a code: Dodo's own price stayed 3900 all through it
     return tmp_path
+
+
+def product_price(site, cents):
+    facts = site / "data/product-facts.json"
+    facts.write_text(json.dumps(dict(json.loads(facts.read_text()), price_cents=cents)), encoding="utf-8")
+
+
+def test_the_shipped_price_file_says_todays_price():
+    """No network: the file in this commit against the sale table in this commit, at this moment."""
+    offer = offer_at(dt.datetime.now(dt.timezone.utc))
+    assert json.loads((ROOT / "data/product-facts.json").read_text())["price_cents"] == offer.cents
+
+
+@pytest.mark.parametrize("when,file_says,checkout,expected", [
+    ("2026-12-31T00:00:00Z", 1699, "$16.99", 0), ("2027-02-01T04:59:58Z", 1699, "$16.99", 0),
+    ("2026-12-31T00:00:00Z", 1699, "$39", 1), ("2026-12-31T00:00:00Z", 1699, "$28.47", 1),    # the checkout moved, the file did not
+    ("2026-12-31T00:00:00Z", 3900, "$16.99", 1), ("2026-12-31T00:00:00Z", 3900, "$39", 1),    # the file is old
+    ("2026-12-31T00:00:00Z", 2847, "$16.99", 1),
+    ("2027-02-01T05:00:00Z", 3900, "$39", 0), ("2027-02-01T05:00:00Z", 3900, "$16.99", 1),    # the sale is over
+    ("2027-02-01T05:00:00Z", 1699, "$39", 1), ("2027-02-01T05:00:00Z", 1699, "$16.99", 1),
+])
+def test_a_sale_that_is_the_products_own_price(site, monkeypatch, capsys, when, file_says, checkout, expected):
+    product_price(site, file_says)
+    monkeypatch.setattr(gate, "fetch_checkout", lambda: page(checkout))
+    now = dt.datetime.fromisoformat(when.replace("Z", "+00:00"))
+    assert gate.main([str(site)], now=now.timestamp()) == expected
+    assert ("sync_product_facts.py" in capsys.readouterr().out) == (file_says != offer_at(now).cents)
 
 
 def end(site):

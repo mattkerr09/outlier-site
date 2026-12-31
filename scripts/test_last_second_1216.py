@@ -120,14 +120,20 @@ def test_the_tap_space_script_ends_the_sale_with_the_sale_bar():
     assert dict(zip(stamps, json.loads(reply.stdout))) == stamps
 
 
-def test_the_end_edge_lines_match_the_kit_master():
-    """Replaces the byte-for-byte compare with the kit master. The site copy is the 12 Dec file plus the three
-    end-edge lines; the kit master also holds the 14 Dec reserved-space code, which needs its own touch test."""
+def test_the_sale_ends_where_the_kit_master_ends_it():
+    """Asks both files, not their wording. They agree at every edge but one named second: from 04:59:59Z on 1 February the site says
+    $39, while the kit and the checkout keep the sale price until 05:00:00Z (scripts/kit_edge.py)."""
     if not KIT_MASTER.is_file():
         pytest.skip("Sale bar kit master is absent")
-    master = KIT_MASTER.read_text()
-    for line in END_EDGE_LINES:
-        assert master.count(line) == (2 if line.startswith("left:") else 1), line
+    stamps = ["2026-12-06T08:16:43.999Z", "2026-12-06T08:16:44.000Z", "2026-12-25T05:00:00.000Z", "2026-12-31T00:00:00.000Z",
+              "2027-02-01T04:59:58.999Z", "2027-02-01T04:59:59.000Z", "2027-02-01T04:59:59.999Z", "2027-02-01T05:00:00.000Z"]
+    script = ("const kit = require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2]).map(t => {"
+              " const s = kit.state(t, 'outlier'); return s ? [s.name, s.price] : null; })));")
+    site, kit = (json.loads(subprocess.run(["node", "-e", script, str(f), json.dumps([iso_ms(t) for t in stamps])],
+                                           capture_output=True, text=True, timeout=60, check=True).stdout) for f in (SALE_BAR, KIT_MASTER))
+    assert {t: (a, b) for t, a, b in zip(stamps, site, kit) if a != b} == {
+        t: (None, ["New Year sale", "$16.99"]) for t in stamps[5:7]}
+    assert site[4] == ["New Year sale", "$16.99"] and site[7] is None
 
 
 def test_the_live_check_maps_urls_and_reads_the_clock(monkeypatch):

@@ -146,9 +146,11 @@ def main(argv: list[str], *, now: float | None = None) -> int:
         amounts = {sale.cents: f"the sale price on the pages, {sale.price} {sale.until}"}
 
     # 2026-12-22 (Merge Desk): the file said $29 for a month while Dodo charged $39, and this gate passed on the other accepted price.
-    regular = regular_price(root)
-    if cents != regular:
-        print(f"FAIL: {facts_p.name} says {cents} cents, the offer's regular price is {regular} cents. "
+    # 2026-12-31: since 30 December the sale price IS the product's own price at Dodo, with no code, so in a sale the file must say the
+    # sale price and from its end on the regular one. Only one of the two is right at any moment.
+    due, which = (sale.cents, "sale") if sale.name else (regular_price(root), "regular")
+    if cents != due:
+        print(f"FAIL: {facts_p.name} says {cents} cents, the offer's {which} price is {due} cents. "
               f"The file is old: run scripts/sync_product_facts.py")
         return 1
 
