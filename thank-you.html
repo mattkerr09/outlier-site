@@ -381,10 +381,19 @@ plausible.init()
         if (h) h.textContent = 'Thank you \u2014 you own it.';
         if (lead) lead.textContent = 'Your payment went through. Outlier Pro is a one-time purchase, '
           + 'so this is the last time you pay for it. Here is how to get running.';
-      } else if (st0) {
+      } else if (['failed', 'cancelled', 'canceled', 'requires_payment_method'].includes(st0)) {
         if (h) h.textContent = 'Your payment did not go through';
         if (lead) lead.innerHTML = 'Nothing was charged. You can <a href="/#pricing">try again from the pricing page</a>, '
           + 'or email <a href="mailto:matt@outlier.host">matt@outlier.host</a> and I will sort it out.';
+      } else if (st0) {
+        // An unfamiliar status can still settle. Do not invite another payment.
+        if (h) h.textContent = 'Your payment is not finished yet';
+        if (lead) lead.textContent = "Please don't pay again now. If your payment goes through, "
+          + 'your license key comes by email. Nothing after a day, or your bank shows a charge? '
+          + 'Email matt@outlier.host and I will sort it out.';
+        var offers = document.querySelector('.xsell');
+        if (offers) offers.hidden = true;
+        return;
       }
       var key = r.license_key;
       if (!key) return;                       // no key -> panel stays hidden
