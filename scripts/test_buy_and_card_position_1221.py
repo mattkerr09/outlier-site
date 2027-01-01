@@ -50,7 +50,7 @@ def test_buy_keeps_the_same_row_on_a_computer():
 def test_price_stays_with_buy_and_the_comparison_follows_the_examples():
     # Dec 27: the full comparison moved out of the opening. Both the dated
     # price and its fallback still belong with Buy, before the answer sheet.
-    assert lines_after_buy(HOME) == ["offer", "hero-price", "platform-limit"]
+    assert lines_after_buy(HOME) == ["offer", "hero-price", "hero-terms", "platform-limit"]
     assert hero(HOME).index('data-hero-sale') < hero(HOME).index('class="hero-price"') < hero(HOME).index('id="demos"')
     assert HOME.count("data-price-card") == 1
     assert (HOME.index('id="coding"') < HOME.index('id="pricing"') < HOME.index("data-price-card")

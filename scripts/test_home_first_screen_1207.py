@@ -57,7 +57,7 @@ def test_hero_price():
     price = re.search(
         r'<div class="cta-row hero-top-cta">(?:(?!</div>).)*data-buy="hero".*?</a>\s*'
         r'<p class="offer once" data-hero-sale( hidden)?>(.*?)</p>\s*'
-        r'<p class="hero-price">(.*?)</p>\s*<p class="hero-terms">Free to download\. 30-day refund\.</p>\s*</div>', markup, re.S,
+        r'<p class="hero-price">(.*?)</p>\s*<p class="hero-terms">30-day refund\.</p>\s*</div>', markup, re.S,
     )
     assert price and price[2] == current().once_line and bool(price[1]) == (not current().line)
     assert price[3] == f'Free to download. Pro is <span data-pbox-regular>{current().once}</span>, with a 30-day refund.'
@@ -122,6 +122,7 @@ def test_intro_then_project_and_pro_features():
     between = re.search(r'</h1>(.*?)<div class="cta-row hero-top-cta">', hero(page), re.S)[1]
     assert visible_text(between) == (
         "No usage caps. Your chats and files stay on your own computer. Free on Mac and Windows. Pro is one payment. "
+        "No usage caps. Your chats and files stay on your own computer. "
         "With Pro it can read your codebase, edit files, run your tests and search the web. "
         "With Pro it can search the web and, on a Mac, read your code, edit files and run your tests."
     )

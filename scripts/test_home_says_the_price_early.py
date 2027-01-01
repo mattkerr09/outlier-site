@@ -39,7 +39,8 @@ def check(page):
     price_area = re.search(
         r'<div class="cta-row hero-top-cta">(?:(?!</div>).)*?data-buy="hero"(?:(?!</div>).)*?'
         r'<p class="offer once" data-hero-sale( hidden)?>([^<]*)</p>\s*'
-        r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*</div>',
+        r'<p class="hero-price">Free to download\. (.*?), with a 30-day refund\.</p>\s*'
+        r'<p class="hero-terms">30-day refund\.</p>\s*</div>',
         hero[1], re.S,
     )
     assert price_area, "missing offer in the first button row"
