@@ -562,7 +562,12 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
         p.wait_for_timeout(60)
         assert nav == ["/buy/outlier"]
         assert offer.inner_text() != before
-        assert link.inner_text() == label
+        if path == "/about/":
+            assert link.inner_text() == label
+        else:
+            # 1 Jan 2027: the home Buy label carries the offer, so after the release it must name the new one, exactly.
+            assert link.inner_text() == {"2026-12-25T04:59:59.200Z": "Buy Outlier Pro", "2026-12-25T05:00:30Z": "Buy Outlier Pro, only $16.99 until January 31",
+                                         "2027-02-01T05:00:30Z": "Buy Outlier Pro"}[instant]
         if instant == "2026-12-25T05:00:30Z":
             assert "$16.99" in offer.inner_text() and "until January 31" in offer.inner_text()
             if path == "/about/":
