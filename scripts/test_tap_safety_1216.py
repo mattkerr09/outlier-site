@@ -5,6 +5,7 @@ import mimetypes
 import os
 import re
 import shutil
+import sys
 
 import pytest
 
@@ -40,13 +41,27 @@ STAMP = """document.addEventListener('click', e => {
 }, true);"""
 
 
+def headless_chrome():
+    # The gate isolates HOME but points PLAYWRIGHT_BROWSERS_PATH at the installed
+    # cache. On Mac the Python binding can also live under the original Library.
+    cache = Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH", Path.home() / "Library/Caches/ms-playwright"))
+    if cache.is_absolute() and cache.parts[-3:] == ("Library", "Caches", "ms-playwright"):
+        version = f"{sys.version_info.major}.{sys.version_info.minor}"
+        packages = cache.parents[1] / "Python" / version / "lib/python/site-packages"
+        if (packages / "playwright").is_dir() and str(packages) not in sys.path:
+            sys.path.append(str(packages))
+    chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
+    if chrome or not cache.is_absolute():
+        return chrome
+    shells = cache.glob("chromium_headless_shell-*/*/chrome-headless-shell")
+    shell = max(shells, key=lambda p: int(p.parents[1].name.rsplit("-", 1)[1]), default=None)
+    return str(shell) if shell else None
+
+
 @pytest.fixture(scope="module")
 def browser():
+    chrome = headless_chrome()
     pw = pytest.importorskip("playwright.sync_api")
-    chrome = os.environ.get("OUTLIER_HEADLESS_CHROME") or shutil.which("chrome-headless-shell")
-    if not chrome:
-        chrome = next((Path.home() / "Library/Caches/ms-playwright").glob(
-            "chromium_headless_shell-*/*/chrome-headless-shell"), None)
     if not chrome:
         pytest.skip("Chrome Headless Shell unavailable")
     with pw.sync_playwright() as driver:
