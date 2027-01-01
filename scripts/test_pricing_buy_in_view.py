@@ -82,11 +82,17 @@ def base_file(path):
 
 @pytest.fixture(scope="module")
 def chromium():
+    # CI runs the page tests without installing browsers. The local gate requires both.
+    missing = pytest.skip if os.environ.get("CI") else pytest.fail
     chrome = headless_chrome()
     try:
         playwright = import_module("playwright.sync_api")
     except ModuleNotFoundError as error:
-        pytest.fail(f"The pricing browser gate needs Python Playwright: {error}")
+        if error.name not in {"playwright", "playwright.sync_api"}:
+            raise
+        missing(f"The pricing browser gate needs Python Playwright: {error}")
+    if not chrome:
+        missing("The pricing browser gate needs Chrome Headless Shell")
 
     with playwright.sync_playwright() as driver, launch_sealed(driver.chromium, executable_path=chrome) as browser:
         yield browser
