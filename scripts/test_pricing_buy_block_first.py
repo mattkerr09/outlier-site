@@ -57,12 +57,16 @@ def test_offer_before_first_buy(slug):
     assert box[1].lstrip().startswith(offer)
     buttons = re.search(r'<p class="pbox-btns">(.*?)</p>', box[1], re.S)
     assert buttons
-    expected = [("pbox-buy", "Buy Outlier Pro"), ("pbox-dl", "Download for Mac")]
+    label = "Buy Outlier Pro"
+    if slug == "pricing":
+        suffix = current().hero or f", {current().once}"
+        label += f"<span data-pricing-buy-offer>{suffix}</span>"
+    expected = [("pbox-buy", label), ("pbox-dl", "Download for Mac")]
     # 14 Dec (CEO): once data/windows_release.json is live, windows_switch.py adds the Windows button after Mac.
     from windows_switch import RECORD, live_installer_url
     if live_installer_url(ROOT / RECORD):
         expected.append(("pbox-dl", "Download for Windows"))
-    assert re.findall(r'<a class="(pbox-buy|pbox-dl)"[^>]+>([^<]+)</a>', buttons[1]) == expected
+    assert re.findall(r'<a class="(pbox-buy|pbox-dl)"[^>]+>(.*?)</a>', buttons[1]) == expected
 
 
 def test_refund_inside_first_buy_box(pricing):

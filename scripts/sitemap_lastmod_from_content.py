@@ -32,7 +32,7 @@ CHROME_CLASSES = {"byline", "byline-row", "crumb", "crumbs", "cta", "cta-band", 
                   # "phone-send-top": the phone order of 2026-12-22, a button only a phone sees (scripts/phone_send_top.py).
                   "phone-link", "phone-send-top", "related", "sale-bar", "sublist", "subscribe-strip", "updated-pill"}
 SALE_ATTRS = {"data-founding", "data-hero-sale", "data-lt-offer", "data-pbox-founding",
-              "data-pbox-sale-button", "data-sale-bar"}
+              "data-pbox-sale-button", "data-sale-bar", "data-pricing-buy-offer"}
 OFFER_PAGES = {"pricing/index.html", "download/index.html"}
 # The retired renderer put this shared note after every Download for Mac button.
 LEGACY_DOWNLOAD_NOTE = re.compile(

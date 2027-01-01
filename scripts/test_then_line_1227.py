@@ -50,7 +50,7 @@ def check_lines(raw, name, offer):
     # Catch unmarked, split and repeated sentences outside the renderer too.
     text = " ".join(unescape(re.sub(r"<[^>]+>", " ", body)).split())
     january = text.lower().count(SALE.lower()) + text.lower().count(SALE.replace(" until ", " once until ").lower())
-    assert january == (count if offer == JANUARY else 0), name
+    assert january == (count + int(name == "pricing/index.html") if offer == JANUARY else 0), name
     assert len(re.findall(r"\bThen\s+\$[\d.]+", text)) == (count if offer.hero else 0), name
     assert not any(re.search(r"\bThen\s+\$", unescape(meta)) for meta in META_COPY.findall(raw)), name
     if count and offer == STANDARD:

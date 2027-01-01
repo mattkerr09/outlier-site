@@ -130,6 +130,9 @@ class BundleSalePrice(unittest.TestCase):
                                 b'rel="nofollow noopener">Get the bundle</a>')
         mac = mac.replace(b">Download free</a>", b">Download for Mac</a>")
         buy = buy.replace(b">Buy Pro</a>", b">Buy Outlier Pro</a>")
+        if page == "pricing/index.html":
+            suffix = current().hero or f", {current().once}"
+            buy = buy.replace(b"</a>", f"<span data-pricing-buy-offer>{suffix}</span></a>".encode())
         url = live_installer_url(ROOT / RECORD)
         windows = [windows_button(page, url).encode("utf-8")] if url is not None else []
         expected_links[index:index + 3] = [buy, mac, *windows, bundle]

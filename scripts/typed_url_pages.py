@@ -58,6 +58,42 @@ PRICING_MEMORY_CSS = '''    .pbox { display: grid; grid-template-columns: minmax
     /* The memory table sits inside the purple box: the table colours for light paper do not apply. */
     body .pbox .pro-memory tr > :is(th, td) { color: var(--text); background: none; min-width: 0; }
     body .pbox .pro-memory tbody tr { background: none; }
+    @media (max-width: 600px) {
+      [data-pricing-buy-offer] { display: none; }
+    }
+    @media (min-width: 1000px) {
+      #main > article { padding-block-start: 16px; }
+      #main .crumb { margin-bottom: 6px; }
+      #main h1 + .pbox { margin-block-start: 10px; padding-block-start: 16px; }
+      #main h1 + .pbox > .pbox-btns {
+        display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr);
+        grid-auto-columns: max-content; margin-block-start: 8px;
+      }
+      /* Reserve room for a two-line Buy label through the offer change. */
+      #main h1 + .pbox > .pbox-btns > a { align-content: center; padding-block: 9px; }
+      #main h1 + .pbox > .pbox-btns > .pbox-buy { min-block-size: 68px; }
+    }
+'''
+
+
+PRICING_BUY_OFFER_SCRIPT = '''<script>
+(() => {
+  const box = document.querySelector('[data-pbox="answer"]');
+  const label = box.querySelector('[data-pricing-buy-offer]').firstChild;
+  const sale = box.querySelector('[data-hero-sale]');
+  const price = box.querySelector('.pbox-price [data-pbox-regular]');
+  // Mirror the offer loader's updates to the price line, including its hold during a tap.
+  const update = () => {
+    const offer = sale.hidden ? price.textContent : sale.textContent.split('. Then ', 1)[0].replace(/^Only /, 'only ');
+    const text = ', ' + offer;
+    if (label.data !== text) label.data = text;
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(sale, {childList: true, attributes: true, attributeFilter: ['hidden']});
+  observer.observe(price, {childList: true, characterData: true, subtree: true});
+  update();
+})();
+</script>
 '''
 
 
@@ -375,6 +411,7 @@ def build(slug: str) -> str:
     box = box.replace('</div>\n', bundle + '</div>\n', 1)
     if slug == "pricing":
         box = box.replace(f"{product_box.TAX}</p>", f"{product_box.TAX} {TURKEY_LINE}</p>", 1)
+        box = box.replace('Buy Outlier Pro</a>', 'Buy Outlier Pro<span data-pricing-buy-offer></span></a>', 1)
         box = pricing_buy_box(box)
         privacy_box = pricing_privacy_box()
         end_box = product_box.end_box("pricing", version, requirements=False)
@@ -396,6 +433,7 @@ def build(slug: str) -> str:
         + CHOOSE_LINE
         + "  </div>\n</article>\n</main>\n\n" + footer + "\n" + tail + product_box.SCRIPT
         + windows_switch.MAC_NOTE + '\n'
+        + (PRICING_BUY_OFFER_SCRIPT if slug == "pricing" else "")
         + (AFTER_DOWNLOAD_SCRIPT if slug == "download" else "")
         + "</body>\n</html>\n"
     )

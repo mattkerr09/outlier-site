@@ -43,6 +43,7 @@ LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*'
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
 # Home page, computers: the price and the day after the sale's last one, in the line under the hero buttons.
 NEXT = re.compile(r'(content:"Free to download\. Pro: pay once, )' + PRICE + r' from [A-Z][a-z]+ \d{1,2}(\. ")')
+PRICING_BUY_OFFER = re.compile(r'(<span data-pricing-buy-offer>)[^<]*(</span>)')
 META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
 AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[4] for row in SALES), "$28.47", "$19.50"}
 KNOWN = re.compile('(?:' + '|'.join(map(re.escape, sorted(AMOUNTS))) + r')(?!\d|\.\d)')
@@ -69,7 +70,8 @@ def assigned(name):
 def unmarked(name, text):
     """Refuse ambiguous new prose instead of guessing whose price it is."""
     text = re.sub(r'<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>', '', text, flags=re.S)
-    text = PRODUCT.sub('', LINE.sub('', HERO.sub('', PACK.sub('', text))))
+    for carrier in (PRODUCT, LINE, HERO, PACK, PRICING_BUY_OFFER):
+        text = carrier.sub('', text)
     if name == "vs/outlier-vs-github-copilot/index.html":
         for phrase in COPILOT:
             text = text.replace(phrase, '', 1)
@@ -120,6 +122,7 @@ def render(text, offer, name=None):
 
     text = META_COPY.sub(metadata, mark_box(text))
     text = HERO.sub(hero_span(offer), text)
+    text = PRICING_BUY_OFFER.sub(lambda m: m[1] + (offer.hero or f", {offer.once}") + m[2], text)
     text = LINE.sub(lambda m: m[1] + sale_line(offer, 'class="offer once"' in m[1],
                                               top='class="pbox-offer"' in m[1]), text)
     if offer.valid:
@@ -185,10 +188,11 @@ def main():
             print(f"{name}: review unmarked price and wrap Outlier amounts in <span data-pro>")
             print("Run python3 scripts/apply_offer.py --write")
             return 1
-        if not (PRODUCT.search(marked) or HERO.search(raw) or PACK.search(raw) or LINE.search(raw)):
+        fields = (PRODUCT, HERO, PACK, LINE, PRICING_BUY_OFFER)
+        if not any(rx.search(marked) for rx in fields):
             continue
         count += 1
-        carriers += sum(len(rx.findall(marked)) for rx in (PRODUCT, HERO, PACK, LINE))
+        carriers += sum(len(rx.findall(marked)) for rx in fields)
         new = render(raw, offer, name)
         if len(LOADER.findall(new)) != 1:
             raise ValueError(f'{name}: missing offer loader')

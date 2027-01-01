@@ -71,6 +71,21 @@
     /* The memory table sits inside the purple box: the table colours for light paper do not apply. */
     body .pbox .pro-memory tr > :is(th, td) { color: var(--text); background: none; min-width: 0; }
     body .pbox .pro-memory tbody tr { background: none; }
+    @media (max-width: 600px) {
+      [data-pricing-buy-offer] { display: none; }
+    }
+    @media (min-width: 1000px) {
+      #main > article { padding-block-start: 16px; }
+      #main .crumb { margin-bottom: 6px; }
+      #main h1 + .pbox { margin-block-start: 10px; padding-block-start: 16px; }
+      #main h1 + .pbox > .pbox-btns {
+        display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr);
+        grid-auto-columns: max-content; margin-block-start: 8px;
+      }
+      /* Reserve room for a two-line Buy label through the offer change. */
+      #main h1 + .pbox > .pbox-btns > a { align-content: center; padding-block: 9px; }
+      #main h1 + .pbox > .pbox-btns > .pbox-buy { min-block-size: 68px; }
+    }
   </style>
   <script async src="https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js"></script>
   <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -111,7 +126,7 @@
 <p data-hero-sale>Only $16.99 until January 31. Then $39.</p>
 <p>Runs on your own chip. Chat privately with Wi-Fi off. On Mac, Pro adds bigger models and the coding agent.</p>
 <p class="pro-fit"><strong>Under 24 GB, try the free version first: the bigger Pro models won’t run.</strong> <span>On Windows, only Nano and Lite run, even with Pro.</span></p>
-<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Outlier Pro</a> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1048/Outlier-1.11.1048-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=pricing-page-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1048/Outlier_1.11.1048_x64-setup.exe" rel="nofollow">Download for Windows</a></p>
+<p class="pbox-btns"><a class="pbox-buy" href="https://outlier.host/buy/outlier?src=pricing-page" rel="nofollow">Buy Outlier Pro<span data-pricing-buy-offer>, only $16.99 until January 31</span></a> <a class="pbox-dl" href="https://outlier.host/dl/outlier?src=pricing-page&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1048/Outlier-1.11.1048-arm64.dmg" rel="nofollow">Download for Mac</a> <a class="pbox-dl" data-windows-download href="https://outlier.host/dl/outlier?src=pricing-page-windows&amp;to=https://github.com/Outlier-host/outlier-app-releases/releases/download/v1.11.1048/Outlier_1.11.1048_x64-setup.exe" rel="nofollow">Download for Windows</a></p>
 <table class="pro-memory" aria-label="Minimum Mac memory for Outlier Pro models">
 <thead><tr><th scope="col">Pro model on Mac</th><th scope="col">Minimum memory</th></tr></thead>
 <tbody>
@@ -208,6 +223,24 @@
   var script = document.createElement('script');
   script.src = '/js/mac-only.js?v=17dade44';
   document.head.appendChild(script);
+})();
+</script>
+<script>
+(() => {
+  const box = document.querySelector('[data-pbox="answer"]');
+  const label = box.querySelector('[data-pricing-buy-offer]').firstChild;
+  const sale = box.querySelector('[data-hero-sale]');
+  const price = box.querySelector('.pbox-price [data-pbox-regular]');
+  // Mirror the offer loader's updates to the price line, including its hold during a tap.
+  const update = () => {
+    const offer = sale.hidden ? price.textContent : sale.textContent.split('. Then ', 1)[0].replace(/^Only /, 'only ');
+    const text = ', ' + offer;
+    if (label.data !== text) label.data = text;
+  };
+  const observer = new MutationObserver(update);
+  observer.observe(sale, {childList: true, attributes: true, attributeFilter: ['hidden']});
+  observer.observe(price, {childList: true, characterData: true, subtree: true});
+  update();
 })();
 </script>
 </body>
