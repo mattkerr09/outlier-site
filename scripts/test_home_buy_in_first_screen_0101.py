@@ -2,6 +2,8 @@
 Buy must lie wholly inside the first screen, with the price in its label, for Mac and Windows visitors."""
 import pytest
 
+from offer_source import current
+
 from test_tap_safety_1216 import browser, opener, visitor  # noqa: F401  (browser is a fixture)
 
 
@@ -18,6 +20,14 @@ def test_buy_is_inside_the_first_screen_with_its_price(browser, system, height, 
         reason = p.locator(".hero .lead-short").bounding_box()
         assert reason["y"] >= 0 and reason["y"] + reason["height"] <= box["y"], (reason, box)
         assert box["y"] + box["height"] <= limit, box
+        offer, terms = p.locator(".hero .hero-top-cta .offer"), p.locator(".hero .hero-top-cta .hero-terms")
+        assert terms.is_visible() and not offer.is_visible() and terms.inner_text().endswith("30-day refund.")
+        assert terms.evaluate("e => getComputedStyle(e, '::before').content") == '"Free to download. Pro: pay once, $39 from February 1. "'
+        assert terms.bounding_box()["height"] < 30, "the line must stay one line"
+        does = p.locator(".hero .jobs:visible").bounding_box()
+        assert does["y"] >= height or does["y"] + does["height"] <= height, ("cut by the bottom edge", does)
+        # The date and price written there must be the running sale's: a changed sale fails here until the line is read again.
+        assert current().line == "Only $16.99 until January 31. Then $39.", current().line
         assert box["x"] >= 0 and box["x"] + box["width"] <= 1366, box
         assert box["y"] >= 0 and box["y"] + box["height"] <= 768, box
         assert " ".join(buy.inner_text().split()) == "Buy Outlier Pro, only $16.99 until January 31"

@@ -11,7 +11,7 @@ documents, 404 and llms.txt. Receipt cross-sells belong to other products.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 from html import unescape
 from pathlib import Path
@@ -41,6 +41,8 @@ PACK = re.compile(r'(<span (?:data-pbox-regular )?data-bundle-price>)[^<]*(</spa
 LINE = re.compile(r'(<p(?: class="[\w -]+")? data-hero-sale)(?: hidden)?>[^<]*'
                   r'(?:<span class="pbox-next">Then ' + PRICE + r'\.</span>)?</p>')
 HERO = re.compile(r'<span data-sale-offer(?: hidden)?>[^<]*</span>')
+# Home page, computers: the price and the day after the sale's last one, in the line under the hero buttons.
+NEXT = re.compile(r'(content:"Free to download\. Pro: pay once, )' + PRICE + r' from [A-Z][a-z]+ \d{1,2}(\. ")')
 META_COPY = re.compile(r'<meta [^>]*description"[^>]*>|<script type="application/ld\+json">.*?</script>', re.S)
 AMOUNTS = {STANDARD.price, f"${STANDARD.cents / 100:.2f}", *(row[4] for row in SALES), "$28.47", "$19.50"}
 KNOWN = re.compile('(?:' + '|'.join(map(re.escape, sorted(AMOUNTS))) + r')(?!\d|\.\d)')
@@ -120,6 +122,9 @@ def render(text, offer, name=None):
     text = HERO.sub(hero_span(offer), text)
     text = LINE.sub(lambda m: m[1] + sale_line(offer, 'class="offer once"' in m[1],
                                               top='class="pbox-offer"' in m[1]), text)
+    if offer.valid:
+        day = date.fromisoformat(offer.valid) + timedelta(days=1)
+        text = NEXT.sub(lambda m: f'{m[1]}{offer.then} from {day:%B} {day.day}{m[2]}', text)
     text = PACK.sub(lambda m: m[1] + offer.bundle + m[2], text)
     text = PRODUCT.sub(lambda m: m[1] + offer.price, text)
     text = LOADER.sub("", text)
