@@ -405,7 +405,7 @@ class BestPagesUnranked(unittest.TestCase):
         ):
             with self.assertRaises(AssertionError):
                 check_unranked(plant)
-        plant = raw.replace('<p>Yes. Ollama, Jan, and GPT4All', '<p>Changed. Ollama, Jan, and GPT4All')
+        plant = raw.replace("<p>Yes. Outlier's Nano and Lite", "<p>Changed. Outlier's Nano and Lite")
         with self.assertRaises(AssertionError):
             check_faq(plant)
 
