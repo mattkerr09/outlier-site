@@ -1,5 +1,6 @@
 """Offline checks for the inner pages. No browser or external requests."""
 from pathlib import Path
+import hashlib
 import re
 import subprocess
 
@@ -18,10 +19,15 @@ PAGES = sorted(ROOT.glob("*/index.html")) + sorted(ROOT.glob("*/*/index.html"))
 def test_every_inner_page_uses_one_shared_theme():
     # The two chip articles checked by test_question_pages_1202 forbid query strings.
     assert len(PAGES) >= 317
+    # Both sheets carry the first 8 (inner) or 12 (bar) of their own sha256, so a returning visitor never keeps old colours.
+    stamp = lambda name, size: f"/{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:size]}"
+    barred = 0
     for page in PAGES:
         raw = page.read_text()
         head = raw.split("</head>")[0]
-        assert re.findall(r'<link rel="stylesheet" href="([^"]+)"', head) == ["/css/outlier-inner.css"], page
+        bar = [stamp("css/topbar.css", 12)] if "data-topbar" in head else []  # the top bar's own sheet, second
+        barred += bool(bar)
+        assert re.findall(r'<link rel="stylesheet" href="([^"]+)"', head) == [stamp("css/outlier-inner.css", 8), *bar], page
         assert not re.search(r":root\s*\{|scroll-behavior:\s*smooth|#07060b", head), page
         if "location.replace(" in head:
             assert head.index("location.replace(") < head.index('rel="stylesheet"')

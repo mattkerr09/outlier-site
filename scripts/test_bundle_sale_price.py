@@ -4,6 +4,7 @@ from decimal import Decimal
 from html import unescape
 import json
 from pathlib import Path
+import hashlib
 import re
 import shutil
 import subprocess
@@ -167,7 +168,8 @@ class BundleSalePrice(unittest.TestCase):
         after = [i for i, link in enumerate(expected_links) if b'rel="canonical"' in link][0] + 1
         expected_links[after:after] = [
             b'<link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>',
-            b'<link rel="stylesheet" href="/css/outlier-inner.css">']
+            b'<link rel="stylesheet" href="/css/outlier-inner.css?v=%s">'
+            % hashlib.sha256((ROOT / "css/outlier-inner.css").read_bytes()).hexdigest()[:8].encode()]
         old_mark = b'src="https://outlier.host/logo.png" alt="" class="nav-logo" width="26" height="26"'
         new_mark = b'src="/brand/outlier-mark-white.svg" alt="" class="nav-logo" width="38" height="38"'
         self.assertEqual(sum(old_mark in link for link in expected_links), 1)

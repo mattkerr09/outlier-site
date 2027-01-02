@@ -4,6 +4,9 @@
   var d = document, root = d.documentElement;
   var SITE = {"app": "outlier", "prices": "/sale-bar.js", "match": "/buy/outlier(\\?|$)", "fallback": "https://outlier.host/buy/outlier?src=x"};
   var app = SITE.app, prices = SITE.prices;
+  /* Read the very file this page already asks for (same ?v=), so the bar can never show an older price. */
+  var tag = d.querySelector('script[src^="' + prices + '"]');
+  if (tag) { prices = tag.getAttribute("src"); }
   var head = d.querySelector("body > header, body > nav, header.masthead");
   if (!head) { return; }
   var row = head.querySelector(":scope > .wrap, :scope > .page") || head;
@@ -20,6 +23,8 @@
   }
   var box = el("div", "tb"), line = el("div", "tb-line"), price = el("span", "tb-price"), now = el("span", ""), then = el("span", "");
   var dl = el("a", "tb-dl", "Download"), buy = el("a", "tb-buy", "Buy");
+  /* Check Engine names the next price with this mark everywhere, and its price checks read it. */
+  if (/checkout-offers/.test(prices)) { then.setAttribute("data-sale-then", ""); then.hidden = true; }
   price.appendChild(now); price.appendChild(d.createTextNode(" ")); price.appendChild(then);
   dl.href = "/download/"; dl.setAttribute("data-track", "topbar-download");
   buy.setAttribute("data-track", "topbar-buy");
@@ -79,6 +84,7 @@
     var b = p.sale ? "Then " + p.regular + "." : "";
     if (now.textContent !== a) { now.textContent = a; }
     if (then.textContent !== b) { then.textContent = b; }
+    if (then.hidden === !!b) { then.hidden = !b; }
   }
   function useRows(src) {
       var rows = src.match(/mountCheckoutOffers\(window, (\[.*?\])\.map\(formatOffer\)\)/);
@@ -104,11 +110,11 @@
       };
       write(); place();
     };
-    s.src = prices + "?topbar";
+    s.src = prices + (prices.indexOf("?") < 0 ? "?" : "&") + "topbar";
     d.head.appendChild(s);
   }
   if (/checkout-offers/.test(prices)) {
-    fetch(prices).then(function (r) { return r.text(); }).then(useRows);
+    fetch(prices).then(function (r) { return r.text(); }).then(useRows).catch(function () {});  /* no price line, never a page error */
   } else if (d.readyState === "complete") {
     useScript();
   } else {

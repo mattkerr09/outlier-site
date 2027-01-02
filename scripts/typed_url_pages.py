@@ -307,7 +307,7 @@ def is_sale(path: str, text: str) -> bool:
     return strip_page(path, text) != text
 
 
-SHEET_LINE = '  <link rel="stylesheet" href="/css/outlier-inner.css">\n'
+SHEET_LINE = '  <link rel="stylesheet" href="/css/outlier-inner.css?v=d8454778">\n'
 
 
 def _shell() -> tuple[str, str, str, str]:
