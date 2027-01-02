@@ -48,7 +48,8 @@ check("Can a 16 GB Mac run local AI?" in vis_faq and len(vis_faq) == 6, "16 GB F
 # 2026-12-22: the speed paragraph changed (withdrawn Lite and Core figures), so the page date moved.
 # LM Studio, Ollama and Msty Studio versions were last re-read on 2026-12-21.
 # 2026-12-27: Vision's download is 16.05 GB (the size of its files on Hugging Face), not 15.5, so the page date moved again.
-check('<meta name="last-modified" content="2026-12-27">' in PAGE and "Last updated 2026-12-27" in PAGE and '"dateModified": "2026-12-27"' in PAGE, "install dates not 27 December 2026")
+# 2027-01-02: the page says why Outlier is better than LM Studio and Ollama (owner's order), so the page date moved again.
+check('<meta name="last-modified" content="2027-01-02">' in PAGE and "Last updated 2027-01-02" in PAGE and '"dateModified": "2027-01-02"' in PAGE, "install dates not 2 January 2027")
 body = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", PAGE, flags=re.S)
 check(not re.search("[–—]", body), "em or en dash in the page")
 for word in [" best ", "fastest", "#1", "unlike ", "only app"]:
