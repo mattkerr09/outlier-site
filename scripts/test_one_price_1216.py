@@ -134,6 +134,8 @@ def test_late_write_uses_boundary_day(tmp_path, monkeypatch, late, day, price):
     december = offer_at(datetime.fromisoformat("2026-12-16T00:00:00+00:00"))
     (tmp_path / name).write_text(render((ROOT / name).read_text(), december, name))
     written = write_offer(tmp_path, monkeypatch, name, f"{late}T05:00:00Z").decode()
+    # 2027-01-02: the home's own words changed after the sale boundary (owner's order); a late price write keeps that later day.
+    day = max([day] + [d for _, d in declared_dates((ROOT / name).read_text())])
     assert f'data-lt-price>{price}' in written
     assert sorted(declared_dates(written)) == sorted([
         ("visible", day), ("JSON-LD dateModified", day), ("meta last-modified", day),
