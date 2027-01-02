@@ -23,9 +23,9 @@ def test_the_answers_sit_below_the_first_screen():
     hero, facts = (next(i for i, n in enumerate(parts) if name in n.attrs.get("class", "").split())
                    for name in ("hero", "facts-strip"))
     assert hero < facts < parts.index(APP) < parts.index(WHY)
-    assert WHY.find("h2")[0].text().replace("\xa0", " ") == "Why pay when LM Studio and Ollama are free?"
-    # The four reasons of the November page. Nothing here may send a buyer away.
-    for reason in ("No account.", "No cloud to sell you.", "One payment, then it’s yours.", "Sized to your computer."):
+    assert WHY.find("h2")[0].text().replace("\xa0", " ") == "Why Outlier, not LM Studio or Ollama?"
+    # 2027-01-02, the owner's order: say why Outlier is better. Nothing here may send a buyer away.
+    for reason in ("No account.", "No model hunting.", "No cloud plan to sell you.", "One payment for Pro."):
         assert reason in WHY.text(), reason
     for away in ("may not need to", "start there", "for free too"):
         assert away not in WHY.text(), away
@@ -42,14 +42,11 @@ def test_the_plan_table_names_its_sources_and_its_day():
     ours = plans.pop("Outlier Pro")
     assert "One payment" in ours[0] and (current().line or current().once) in ours[0]
     assert {name: cells[0] for name, cells in plans.items()} == {
-        "ChatGPT Plus": "$20 a month", "Claude Pro": "$20 a month",
-        "LM Studio Bionic+": "$20 a month", "Ollama Pro": "$20 a month"}
-    for name in ("LM Studio Bionic+", "Ollama Pro"):
-        assert "Local models are free." in plans[name][1], name
+        "ChatGPT Plus": "$20 a month", "Claude Pro": "$20 a month"}  # 2027-01-02: LM Studio and Ollama rows out (owner)
     source, = tagged("data-claims-checked", WHY)
     assert source.attrs["data-claims-checked"] == "2026-12-28" and "December 28, 2026" in source.text()
     assert {a.attrs["href"] for a in source.find("a")} == {
-        "https://chatgpt.com/pricing", "https://claude.com/pricing", "https://lmstudio.ai/pricing", "https://ollama.com/pricing"}
+        "https://chatgpt.com/pricing", "https://claude.com/pricing"}
 
 
 def test_each_skill_says_which_plan_and_computer_has_it():
