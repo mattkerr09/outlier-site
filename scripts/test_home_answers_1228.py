@@ -25,7 +25,7 @@ def test_the_answers_sit_below_the_first_screen():
     assert hero < facts < parts.index(APP) < parts.index(WHY)
     assert WHY.find("h2")[0].text().replace("\xa0", " ") == "Why Outlier, not LM Studio or Ollama?"
     # 2027-01-02, the owner's order: say why Outlier is better. Nothing here may send a buyer away.
-    for reason in ("No account.", "No model hunting.", "No cloud plan to sell you.", "One payment for Pro."):
+    for reason in ("No account.", "No model hunting.", "No cloud to sell you.", "One payment, then it’s yours."):
         assert reason in WHY.text(), reason
     for away in ("may not need to", "start there", "for free too"):
         assert away not in WHY.text(), away
