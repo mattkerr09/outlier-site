@@ -112,6 +112,11 @@ body > nav, body > header, .crumbs {
   background: url("/brand/outlier-mark-white.svg") center / contain no-repeat;
 }
 .crumbs::before { vertical-align: middle; margin-right: 8px }
+/* Under a header of its own the breadcrumb is plain text: no second logo, no second band. */
+body > :is(nav, header) ~ main .crumbs { padding: 14px 0 0; margin-bottom: 14px; background: none; border: 0; border-image: none; color: #4b4560; font-size: 15px; font-weight: 500 }
+body > :is(nav, header) ~ main .crumbs a { color: #43169a; text-decoration: underline }
+body > :is(nav, header) ~ main .crumbs span { color: #4b4560 }
+body > :is(nav, header) ~ main .crumbs::before { content: none }
 :is(nav, header, .hero, .cta-band, div.cta) :focus-visible { outline-color: white }
 
 /* A short introduction and a readable measure for long answers. */
