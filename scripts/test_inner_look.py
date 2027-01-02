@@ -40,7 +40,7 @@ def test_every_inner_page_uses_one_shared_theme():
 
 def test_shared_theme_and_mobile_overflow():
     css = CSS.read_text()
-    for token in ("#4b1aa6", "#1c0748", "#cdb4ff", "#ffc774", "#f6f4fc", "Hanken Grotesk",
+    for token in ("#4b1aa6", "#1c0748", "#cdb4ff", "#d9c8ff", "#f6f4fc", "Hanken Grotesk",
                   ".kc-sale", ".nav-inner", ".crumbs", ".pbox-btns", ".foot", ":focus-visible"):
         assert token in css
     assert not re.search(r"@import|@keyframes|(?:animation|transition|transform|scroll-behavior)\s*:", css)
