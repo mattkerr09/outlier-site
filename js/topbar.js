@@ -202,7 +202,8 @@
   addEventListener("pageshow", sync);
   addEventListener("resize", place);
   setInterval(sync, 5000);
-  var watch = new MutationObserver(function () { setTimeout(place); });
+  /* At once, so a sale bar that comes late never shows beside our line for a frame; then again after the script that added it. */
+  var watch = new MutationObserver(function () { place(); setTimeout(place); });
   watch.observe(d.body, { childList: true });
   watch.observe(row, { childList: true });
   watch.observe(box, { childList: true });
