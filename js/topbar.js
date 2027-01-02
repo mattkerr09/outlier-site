@@ -1,0 +1,167 @@
+/* The header stays at the top with Download, Buy and today's price. No price or date is typed here:
+   both come from this site's own price script (data-prices). */
+(function () {
+  var d = document, root = d.documentElement;
+  var SITE = {"app": "outlier", "prices": "/sale-bar.js", "match": "/buy/outlier(\\?|$)", "fallback": "https://outlier.host/buy/outlier?src=x"};
+  var app = SITE.app, prices = SITE.prices;
+  var head = d.querySelector("body > header, body > nav, header.masthead");
+  if (!head) { return; }
+  var row = head.querySelector(":scope > .wrap, :scope > .page") || head;
+  var isBuy = new RegExp(SITE.match);
+  var outside = ".tb-head, nav, footer, .tb, .kc-sale, .year-sale";
+  function el(name, cls, text) { var e = d.createElement(name); e.className = cls; if (text) { e.textContent = text; } return e; }
+  function shown(e) { return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; }
+
+  var page = location.pathname.replace(/index\.html$|\.html$/, "").replace(/^\/|\/$/g, "").replace(/\//g, "-") || "home";
+  /* Anything above the menu row inside the header (a note) goes under the header, so that only the row sticks. */
+  if (row !== head) {
+    var after = head;
+    while (head.firstElementChild !== row) { var note = head.firstElementChild; after.after(note); after = note; }
+  }
+  var box = el("div", "tb"), line = el("div", "tb-line"), price = el("span", "tb-price"), now = el("span", ""), then = el("span", "");
+  var dl = el("a", "tb-dl", "Download"), buy = el("a", "tb-buy", "Buy");
+  price.appendChild(now); price.appendChild(d.createTextNode(" ")); price.appendChild(then);
+  dl.href = "/download/"; dl.setAttribute("data-track", "topbar-download");
+  buy.setAttribute("data-track", "topbar-buy");
+  line.appendChild(price); var slot = el("span", "topbar-slot"); slot.hidden = true;
+  box.appendChild(slot); box.appendChild(dl); box.appendChild(buy);
+  head.classList.add("tb-head"); row.classList.add("tb-row");
+  row.appendChild(box);
+  /* A note between the top of the page and the header (the language line) goes under the header. */
+  while (head.previousElementSibling && head.previousElementSibling.tagName === "P") { head.after(head.previousElementSibling); }
+  head.before(line);
+  root.classList.add("tb-ready");
+
+  /* Buy: the page's own main Buy address; only the src label says it was the top bar. */
+  function syncBuy() {
+    var all = [].filter.call(d.querySelectorAll("a[href]"), function (a) {
+      return isBuy.test(a.getAttribute("href")) && !a.closest(outside);
+    });
+    var from = all.filter(shown)[0] || all[0];
+    var href = from ? from.getAttribute("href") : SITE.fallback;
+    href = href.replace(/([?&]src=)[^&#]*/, "$1" + page + "-topbar");
+    if (buy.getAttribute("href") !== href) { buy.setAttribute("href", href); }
+    if (from) {
+      ["rel", "data-buy", "data-ev", "data-crisp-checkout"].forEach(function (k) {
+        if (from.hasAttribute(k)) { buy.setAttribute(k, from.getAttribute(k)); }
+      });
+    }
+  }
+
+  /* Download: press whatever the page itself offers this visitor (Mac, Windows, or "send the link" on a phone).
+     A page with nothing of its own goes to the download page. */
+  function mainDownload() {
+    var all = [].filter.call(d.querySelectorAll("a[href], button"), function (a) {
+      if (a.closest(outside) || !shown(a)) { return false; }
+      return /\/dl\//.test(a.getAttribute("href") || "") ||
+        a.matches("[data-send-mac-link], [data-send-link], [data-phone-link], [data-phone-send]");
+    });
+    var ua = navigator.userAgent, phone = /iPhone|iPad|Android/.test(ua);
+    var send = all.filter(function (a) { return !/\/dl\//.test(a.getAttribute("href") || ""); });
+    if (phone) { return send[0]; }
+    var files = all.filter(function (a) { return send.indexOf(a) < 0; });
+    var win = files.filter(function (a) { return /win/i.test(a.textContent + a.getAttribute("href").split("&to=")[0]); });
+    var mac = files.filter(function (a) { return win.indexOf(a) < 0; });
+    return /Windows/.test(ua) ? win[0] : /Macintosh/.test(ua) ? mac[0] : undefined;
+  }
+  dl.addEventListener("click", function (e) {
+    var from = mainDownload();
+    if (from && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); from.click(); }
+  });
+
+  /* Price */
+  var read = null;
+  function money(c) { return "$" + (c / 100).toFixed(2).replace(/\.00$/, ""); }
+  function write() {
+    if (!read) { return; }
+    var p = read(Date.now());
+    var a = p.sale ? "Only " + p.sale + " until " + p.ends + "." : p.regular + " once.";
+    var b = p.sale ? "Then " + p.regular + "." : "";
+    if (now.textContent !== a) { now.textContent = a; }
+    if (then.textContent !== b) { then.textContent = b; }
+  }
+  function useRows(src) {
+      var rows = src.match(/mountCheckoutOffers\(window, (\[.*?\])\.map\(formatOffer\)\)/);
+      rows = JSON.parse(rows[1]);
+      var full = rows.filter(function (r) { return !r.sale; })[0].cents;
+      read = function (t) {
+        var r = rows.filter(function (x) { return x.sale && t >= x.sale.starts && t < x.sale.ends; })[0];
+        return { sale: r && money(r.cents), ends: r && r.sale.endsShort, regular: money(full) };
+      };
+      write(); place();
+  }
+  /* The sale script hands out its own figures when it finds a "module" to give them to (it then draws nothing).
+     No eval: the site's content rules forbid it. Run after every deferred script, and take "module" away at once. */
+  function useScript() {
+    var s = d.createElement("script");
+    window.module = { exports: {} };
+    s.onload = function () {
+      var api = window.module.exports;
+      delete window.module;
+      read = function (t) {
+        var s = api.state(t, app);
+        return { sale: s && s.price, ends: s && s.endsShort, regular: s ? s.then : money(api.APPS[app][1]) };
+      };
+      write(); place();
+    };
+    s.src = prices + "?topbar";
+    d.head.appendChild(s);
+  }
+  if (/checkout-offers/.test(prices)) {
+    fetch(prices).then(function (r) { return r.text(); }).then(useRows);
+  } else if (d.readyState === "complete") {
+    useScript();
+  } else {
+    d.addEventListener("DOMContentLoaded", useScript);
+  }
+
+  /* Keep any sale bar and the header together as one block at the top. */
+  function set(e, k, v) { if (e.style.getPropertyValue(k) !== v) { e.style.setProperty(k, v, "important"); } }
+  function place() {
+    var h = 0;
+    /* A note a page script puts into the menu row goes under the header: only the menu stays at the top. */
+    if (row !== head) {
+      [].forEach.call(row.children, function (c) {
+        if (c !== box && !/^(A|NAV|UL|DETAILS|BUTTON)$/i.test(c.tagName) && c.textContent.trim().length > 60 && !c.querySelector("nav, summary")) { head.after(c); }
+      });
+    }
+    /* A page script that writes a note after every download link writes one here too: the bar keeps only its buttons. */
+    [].slice.call(box.children).forEach(function (c) { if (c !== slot && c !== dl && c !== buy) { c.remove(); } });
+    /* A slot kept for a sale bar that never came (the sale is over) gives up its room. */
+    [].forEach.call(d.querySelectorAll("body > [data-sale-slot]"), function (slot) {
+      if (!/\$\d/.test(slot.textContent) && d.readyState === "complete") { set(slot, "display", "none"); }
+    });
+    /* The price line above the menu: the site's own sale bar where there is one, otherwise ours. */
+    var own = [].filter.call(d.querySelectorAll(".year-sale, .kc-sale"), shown);
+    line.hidden = own.some(function (bar) { return /\$\d/.test(bar.textContent); });
+    /* An ended sale bar that still holds its space gives that space to our line, so nothing below moves. */
+    [].forEach.call(d.querySelectorAll("body > .year-sale, body > .kc-sale"), function (bar) {
+      if (bar.offsetHeight && (!shown(bar) || !/\$\d/.test(bar.textContent))) {
+        line.style.minHeight = bar.offsetHeight + "px"; set(bar, "display", "none"); line.hidden = false;
+      }
+    });
+    [].forEach.call(d.querySelectorAll(".year-sale, .kc-sale, .tb-line"), function (bar) {
+      if (bar.parentNode !== d.body) { bar = bar.closest("body > *"); }
+      if (!shown(bar)) { return; }
+      var pos = getComputedStyle(bar).position;
+      if (pos === "static" || pos === "relative") { set(bar, "position", "sticky"); }
+      if (pos === "absolute") { set(bar, "position", "fixed"); }
+      set(bar, "top", h + "px"); set(bar, "z-index", "1001");
+      h += bar.offsetHeight;
+    });
+    var skip = row === head ? 0 : Math.round(row.getBoundingClientRect().top - head.getBoundingClientRect().top);
+    set(root, "--topbar-top", (h - skip) + "px");
+    set(root, "scroll-padding-top", (h + head.offsetHeight - skip + 8) + "px");
+  }
+  function sync() { syncBuy(); write(); place(); }
+  sync();
+  addEventListener("load", sync);
+  addEventListener("pageshow", sync);
+  addEventListener("resize", place);
+  setInterval(sync, 5000);
+  var watch = new MutationObserver(function () { setTimeout(place); });
+  watch.observe(d.body, { childList: true });
+  watch.observe(row, { childList: true });
+  watch.observe(box, { childList: true });
+  if (window.ResizeObserver) { new ResizeObserver(place).observe(head); }
+})();
