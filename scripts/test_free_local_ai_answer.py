@@ -175,8 +175,9 @@ class FreeLocalAIAnswer(unittest.TestCase):
              "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc",
              "752c517a79741d955835aeead262a232bc76d87f5ded41f09ce5d53efc0146b5"),
             # re-pinned 2026-11-20: the rival rows were corrected from that day's live re-read (118acb694)
+            # re-pinned 2027-01-02: two cells say what the paid plans of LM Studio and Ollama are for (independent review that day)
             (r'<table(?: aria-label="[^"]*")?>.*?</table>',
-             "d6ccd3ad9c58b707df220f39d1a06135520db6ea1bb9bf7d7282c4a4959246d0", None),
+             "784f026a9084e69c1eb961b2a02bba86f63c9f471c5ed67434419f8f7ea287fb", None),
             # re-pinned 2026-12-17: the claims1 re-read moved the claim date from 2026-11-20 to 2026-12-16; only the date changed in these two blocks
             (r'<p>Prices and licences read .*?</p>',
              "0aa7aa30db3b3708de52c0ec8b0e6310bf5fe1feb34968e4629678150c836f68", None),
