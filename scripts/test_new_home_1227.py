@@ -133,18 +133,20 @@ def test_local_assets_and_original_loads_only():
     assert one("link", "rel", "preload").attrs["href"] == "/fonts/home-hanken-grotesk.woff2"
     # Browsers keep the style file for four hours, so its address carries the file's own number.
     number = hashlib.sha256((ROOT / "css/outlier-home.css").read_bytes()).hexdigest()[:8]
-    assert one("link", "rel", "stylesheet").attrs["href"] == f"/css/outlier-home.css?v={number}"
+    sheets = [n.attrs["href"] for n in HOME.find("link") if n.attrs.get("rel") == "stylesheet"]
+    bar = hashlib.sha256((ROOT / "css/topbar.css").read_bytes()).hexdigest()[:12]
+    assert sheets == [f"/css/outlier-home.css?v={number}", f"/css/topbar.css?v={bar}"]
     assert CSS.count("font-display: swap") == CSS.count("@font-face") == 3
     scripts = [n.attrs for n in HOME.find("script") if "src" in n.attrs]
     assert [s["src"].split("?")[0] for s in scripts] == [
         "/js/offer-price.js", "/js/tap-safety.js",
         "https://stats.kerrandcompanyholdings.com/js/pa-xi1xnOwGkopAzD_lBWALO.js",
-        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/sale-bar.js", "/js/year-sale.js", "/js/scene.js",
+        "https://kerr-affiliate-hub.kerrco.workers.dev/snippet.js", "/js/topbar.js", "/sale-bar.js", "/js/year-sale.js", "/js/scene.js",
         "https://kerr-lead-agent.kerrco.workers.dev/embed.js",
     ]
-    assert scripts[4]["data-app"] == "outlier"
+    assert scripts[5]["data-app"] == "outlier"
     version = hashlib.sha256((ROOT / "js/year-sale.js").read_bytes()).hexdigest()[:8]
-    assert scripts[5]["src"] == f"/js/year-sale.js?v={version}"
+    assert scripts[6]["src"] == f"/js/year-sale.js?v={version}"
     form, = HOME.find("form")
     assert form.attrs["action"] == "https://kerr-subscribe.kerrco.workers.dev/monthly"
     for pic in HOME.find("img"):

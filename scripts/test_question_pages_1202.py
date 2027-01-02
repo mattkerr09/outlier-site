@@ -155,10 +155,8 @@ def check_page(raw, rel):
     for href in page.anchors if rel == PORT else page.links:
         url = urlsplit(href)
         if rel != PORT:
-            # The one exception: our own sheets and bar script (css/outlier-inner.css, css/topbar.css, js/topbar.js) named by their exact hash.
-            own = {f"/{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:size]}"
-                   for name, size in (("css/outlier-inner.css", 8), ("css/topbar.css", 12), ("js/topbar.js", 12))}
-            assert not url.query or href in own, f"link has query parameters: {href}"
+            # The one exception: the top bar's own two files, named by their exact hash.
+            assert not url.query or (url.query and href in {f"/{n}?v={hashlib.sha256((ROOT / n).read_bytes()).hexdigest()[:12]}" for n in ("css/topbar.css", "js/topbar.js")}), f"link has query parameters: {href}"
         if href == LOOPBACK and rel == PORT:
             continue
         if url.scheme or url.netloc:

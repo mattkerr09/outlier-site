@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "_seo_build" / "scripts"))
 from render import WORKING_SET_GB  # noqa: E402
 from stamp_sale_bar_version import sale_bar_tag  # noqa: E402
 from tap_space import BLOCK  # noqa: E402
+from topbar_tags import with_topbar  # noqa: E402
 
 OUT = ROOT / "tools" / "can-my-mac-run-it" / "index.html"
 URL = "https://outlier.host/tools/can-my-mac-run-it/"
@@ -305,7 +306,7 @@ def main(date):
 {tail}"""
     OUT.parent.mkdir(parents=True, exist_ok=True)
     from phone_send_top import emit  # the phone order of 2026-12-22
-    OUT.write_text(emit(page, OUT.relative_to(ROOT).as_posix()), encoding="utf-8")
+    OUT.write_text(with_topbar(emit(page, OUT.relative_to(ROOT).as_posix())), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} · {len(data['macs'])} Macs · answer: {answer}")
 
 

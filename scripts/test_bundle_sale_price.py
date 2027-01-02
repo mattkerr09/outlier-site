@@ -2,9 +2,9 @@
 """Check the bundle copy on both pages without a browser or network."""
 from decimal import Decimal
 from html import unescape
+import hashlib
 import json
 from pathlib import Path
-import hashlib
 import re
 import shutil
 import subprocess
@@ -168,8 +168,7 @@ class BundleSalePrice(unittest.TestCase):
         after = [i for i, link in enumerate(expected_links) if b'rel="canonical"' in link][0] + 1
         expected_links[after:after] = [
             b'<link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>',
-            b'<link rel="stylesheet" href="/css/outlier-inner.css?v=%s">'
-            % hashlib.sha256((ROOT / "css/outlier-inner.css").read_bytes()).hexdigest()[:8].encode(),
+            b'<link rel="stylesheet" href="/css/outlier-inner.css">',
             # The top bar's sheet (css/topbar.css) follows it.
             b'<link rel="stylesheet" href="/css/topbar.css?v=%s" data-topbar>'
             % hashlib.sha256((ROOT / "css/topbar.css").read_bytes()).hexdigest()[:12].encode()]

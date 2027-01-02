@@ -3,6 +3,7 @@
 
 Every fact on the page was read on the linked source on 2026-12-16. This test pins the facts the page states, the
 sources it links and where it is listed, so a later edit cannot change a number or a source without this test saying so."""
+import hashlib
 import json
 import re
 import unittest
@@ -111,7 +112,8 @@ def check_page(raw):
     links = raw.replace(OFFER_TAG, "", 1).replace(sale, "", 1).replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1)
     for href in visible(links).links:
         dest = urlsplit(href)
-        assert not dest.query, f"tracking parameters in {href}"
+        # The one exception: the top bar's own two files, named by their exact hash.
+        assert not dest.query or (dest.query and href in {f"/{n}?v={hashlib.sha256((ROOT / n).read_bytes()).hexdigest()[:12]}" for n in ("css/topbar.css", "js/topbar.js")}), f"tracking parameters in {href}"
         if dest.netloc and dest.netloc != "outlier.host":
             external.add(href)
     assert external == SOURCES, f"sources changed: {sorted(external ^ SOURCES)}"

@@ -18,7 +18,7 @@ def buys(p):
 @pytest.mark.parametrize("path, place", [("/pricing/", "pricing-page"), ("/learn/cloud-ai-vs-local-ai-cost/", None)])
 def test_a_buy_press_is_counted_once(load, path, place, init, tapjs):
     p, nav = load(path, init=init, tapjs=tapjs)
-    link = p.locator(BUY + ":visible").first
+    link = p.locator(BUY + ":not(.tb a):visible").first  # the page's own button; the bar's Buy is tested in tap_safety
     want = place or link.evaluate("n => new URL(n.href).searchParams.get('src')")
     link.tap()
     assert buys(p) == [["Buy Click", {"placement": want}]]

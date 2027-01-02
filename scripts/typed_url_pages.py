@@ -307,7 +307,7 @@ def is_sale(path: str, text: str) -> bool:
     return strip_page(path, text) != text
 
 
-SHEET_LINE = '  <link rel="stylesheet" href="/css/outlier-inner.css?v=d8454778">\n'
+SHEET_LINE = '  <link rel="stylesheet" href="/css/outlier-inner.css">\n'
 
 
 def _shell() -> tuple[str, str, str, str]:
@@ -322,6 +322,9 @@ def _shell() -> tuple[str, str, str, str]:
     tail_start = s.find(OFFER_BAR)
     tail = s[tail_start:s.index('<script data-pbox-script>', tail_start)] if tail_start != -1 else ""
     return head, nav, footer, tail
+
+
+TOPBAR_LINES = re.compile(r"<(?:link [^>]*data-topbar>|script [^>]*data-topbar[^>]*></script>)\n")
 
 
 def _page_head(head: str, slug: str, meta: dict) -> str:
@@ -353,7 +356,9 @@ def _page_head(head: str, slug: str, meta: dict) -> str:
         h += "".join('<script type="application/ld+json">' + json.dumps(v) + '</script>\n' for v in schema)
     if slug in PAGES:
         h = "\n" + bundle_sale_script() + h.lstrip("\n")
-    return h + product_box.STYLE + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
+    # The top bar's two lines (copied with /about/'s head) sit right before the sale bar, as on every page.
+    bar = "".join(TOPBAR_LINES.findall(h))
+    return TOPBAR_LINES.sub("", h) + product_box.STYLE + bar + sale_bar_tag(SALE_BAR_SOURCE) + "\n"
 
 
 # The footer comes from /about/, which carries the partner link. A page may hold one company link (test_sister_links_nofollow), and

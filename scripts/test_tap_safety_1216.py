@@ -395,7 +395,7 @@ def test_every_home_buy_link_buys_on_the_first_tap(load, place):
 @pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
 def test_a_price_change_at_the_boundary_never_stops_the_press(load, path):
     p, nav = load(path)
-    link = p.locator('a[href*="/buy/outlier?"]').first
+    link = p.locator('a[href*="/buy/outlier?"]:not(.tb a)').first
     p.evaluate("""document.addEventListener('pointerdown', e => {
         Date.now = () => Date.parse('2027-02-01T05:00:00Z');
         document.dispatchEvent(new Event('visibilitychange'));
@@ -484,7 +484,7 @@ def test_static_reservations(path):
 @pytest.mark.parametrize("width", WIDTHS)
 def test_sale_expiry_does_not_move_pressed_button(load, path, width):
     p, _ = load(path, width)
-    link = p.locator('a[href*="/buy/outlier?"]').first
+    link = p.locator('a[href*="/buy/outlier?"]:not(.tb a)').first
     link.evaluate("""a => {
         const rect = () => { const r=a.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
         window.before = rect();
@@ -556,7 +556,7 @@ def test_nothing_changes_under_the_finger_and_the_price_follows(browser, path, i
     start = "2026-12-16T15:20:00Z" if instant.startswith("2026-") else "2027-02-01T04:59:58Z"
     for load in opener(context, start):
         p, nav = load(path, 1440)
-        link = p.locator('a[href*="/buy/outlier?"]:visible').first
+        link = p.locator('a[href*="/buy/outlier?"]:not(.tb a):visible').first
         link.scroll_into_view_if_needed()
         box = link.bounding_box()
         p.mouse.move(box["x"] + box["width"] - 6, box["y"] + box["height"] / 2)
@@ -681,3 +681,47 @@ def test_the_laptop_shows_its_whole_answer(load, width):
     }""")
     assert seen["inside"] and seen["free"], seen
     assert seen["letters"] >= (9.3 if width < 360 else 10.4 if width < 600 else 11.6), seen
+
+
+@pytest.mark.parametrize("path", ["/", "/pricing/", "/download/", "/vs/outlier-vs-ollama/"])
+def test_the_top_bar_buy_opens_checkout_once_and_counts_once(load, path):
+    p, nav = load(path)
+    link = p.locator(".tb a.tb-buy")
+    assert link.evaluate("n => new URL(n.href).pathname") == "/buy/outlier"
+    link.tap()
+    events, stored, stamps, shares = result(p)
+    place = link.evaluate("n => n.dataset.buy || new URL(n.href).searchParams.get('src')")
+    assert place.endswith("topbar") and [e for e in events if e[0] == "Buy Click"] == [["Buy Click", {"placement": place}]]
+    assert nav == ["/buy/outlier"] and stamps == shares == 0
+
+
+@pytest.mark.parametrize("system", ["Mac", "Windows"])
+def test_the_top_bar_download_is_counted_once(computer_of, system):
+    p, nav = computer_of(system)
+    p.locator(".tb a.tb-dl").click()
+    events = result(p)[0]
+    assert [e for e in events if e[0] == "Download"] == [["Download", {"placement": "topbar"}]]
+    assert nav == ["/dl/outlier"]
+
+
+def test_the_top_bar_download_sends_the_link_from_a_phone(load):
+    p, nav = load()
+    p.locator(".tb a.tb-dl").tap()
+    events, _, _, shares = result(p)
+    assert [e for e in events if e[0] == "Send Mac Link"] == [["Send Mac Link", {"from": "topbar"}]]
+    assert shares == 1 and nav == []
+
+
+@pytest.fixture
+def computer_of(browser):
+    contexts = []
+
+    def make(system):
+        context = visitor(browser, system)
+        contexts.append(context)
+        gen = opener(context)
+        return next(gen)("/", 1366)
+
+    yield make
+    for context in contexts:
+        context.close()

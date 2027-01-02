@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the ten December guides, with a failing control for each requirement."""
+import hashlib
 import csv
 from html import escape, unescape
 import json
@@ -174,7 +175,8 @@ def check_page(raw, slug):
     links = raw.replace(OFFER_TAG, "", 1).replace(sale, "", 1).replace(mac_only_tag(ROOT / "js/mac-only.js"), "", 1)
     for href in visible(links).links:
         dest = urlsplit(href)
-        assert not dest.query, f"tracking parameters in {href}"
+        # The one exception: the top bar's own two files, named by their exact hash.
+        assert not dest.query or (dest.query and href in {f"/{n}?v={hashlib.sha256((ROOT / n).read_bytes()).hexdigest()[:12]}" for n in ("css/topbar.css", "js/topbar.js")}), f"tracking parameters in {href}"
         assert not dest.netloc or dest.netloc == "outlier.host" or href in TRUSTED_EXTERNAL, f"unexpected external link: {href}"
     copy = unescape(raw).casefold()
     for phrase in BANNED:

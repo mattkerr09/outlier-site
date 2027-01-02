@@ -46,8 +46,10 @@
     var href = from ? from.getAttribute("href") : SITE.fallback;
     href = href.replace(/([?&]src=)[^&#]*/, "$1" + page + "-topbar");
     if (buy.getAttribute("href") !== href) { buy.setAttribute("href", href); }
+    /* The bar counts under its own place name, never the name of the button it copied the address from. */
+    if (from && from.hasAttribute("data-buy")) { buy.setAttribute("data-buy", "topbar"); }
     if (from) {
-      ["rel", "data-buy", "data-ev", "data-crisp-checkout"].forEach(function (k) {
+      ["rel", "data-ev", "data-crisp-checkout"].forEach(function (k) {
         if (from.hasAttribute(k)) { buy.setAttribute(k, from.getAttribute(k)); }
       });
     }
@@ -69,9 +71,31 @@
     var mac = files.filter(function (a) { return win.indexOf(a) < 0; });
     return /Windows/.test(ua) ? win[0] : /Macintosh/.test(ua) ? mac[0] : undefined;
   }
+  /* A computer gets a real link to the same file, so the press is the visitor's own and is counted. */
+  function syncDownload() {
+    var from = mainDownload(), href = from && from.getAttribute("href");
+    if (!href || !/\/dl\//.test(href)) { href = "/download/"; dl.removeAttribute("data-entry"); }
+    else {
+      href = href.replace(/([?&]src=)([^&#]*)/, function (m, k, v) { return k + page + "-topbar" + (/-windows$/.test(v) ? "-windows" : ""); });
+      dl.setAttribute("data-entry", "topbar");
+    }
+    if (dl.getAttribute("href") !== href) { dl.setAttribute("href", href); }
+  }
+  /* A phone sends itself the link. The page's own send buttons answer only a real press, so the bar cannot press
+     one for the visitor: it does the same sharing itself. */
   dl.addEventListener("click", function (e) {
     var from = mainDownload();
-    if (from && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); from.click(); }
+    if (!e.isTrusted || !from || /\/dl\//.test(from.getAttribute("href") || "")) { return; }
+    e.preventDefault();
+    var url = "https://outlier.host/?utm_source=phone-share&utm_medium=share";
+    if (window.kcCarry) { url = window.kcCarry(url); }
+    var text = "Outlier for Mac is free to start. Open this on your Mac to download it.";
+    if (window.plausible) { try { window.plausible("Send Mac Link", { props: { from: "topbar" } }); } catch (err) {} }
+    function email() {
+      location.href = "mailto:?subject=" + encodeURIComponent("Outlier for Mac: download link") + "&body=" + encodeURIComponent(text + "\n\n" + url);
+    }
+    if (!navigator.share) { email(); return; }
+    navigator.share({ title: "Outlier for Mac", text: text, url: url }).catch(function (error) { if (error.name !== "AbortError") { email(); } });
   });
 
   /* Price */
@@ -110,6 +134,7 @@
       };
       write(); place();
     };
+    s.onerror = function () { delete window.module; };  /* a file that never came must not silence a later one */
     s.src = prices + (prices.indexOf("?") < 0 ? "?" : "&") + "topbar";
     d.head.appendChild(s);
   }
@@ -124,6 +149,7 @@
   /* Keep any sale bar and the header together as one block at the top. */
   function set(e, k, v) { if (e.style.getPropertyValue(k) !== v) { e.style.setProperty(k, v, "important"); } }
   function place() {
+    if (d.hold) { return; }  /* nothing moves under a finger (js/tap-safety.js) */
     var h = 0;
     /* A note a page script puts into the menu row goes under the header: only the menu stays at the top. */
     if (row !== head) {
@@ -159,9 +185,17 @@
     set(root, "--topbar-top", (h - skip) + "px");
     set(root, "scroll-padding-top", (h + head.offsetHeight - skip + 8) + "px");
   }
-  function sync() { syncBuy(); write(); place(); }
+  var waiting = 0;
+  function sync() {
+    if (d.hold) { clearTimeout(waiting); waiting = setTimeout(sync, 100); return; }  /* follows as soon as the press ends */
+    syncBuy(); syncDownload(); write(); place();
+  }
+  d.addEventListener("visibilitychange", sync);
+  /* A press ends with its click, after js/tap-safety.js lets go: catch up at once. */
+  addEventListener("click", function () { if (waiting) { waiting = 0; setTimeout(sync); } }, true);
   sync();
   addEventListener("load", sync);
+  addEventListener("load", function () { setTimeout(sync, 600); });
   addEventListener("pageshow", sync);
   addEventListener("resize", place);
   setInterval(sync, 5000);

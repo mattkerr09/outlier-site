@@ -2,6 +2,7 @@
 """Offline checks for the second three private AI articles, with failing controls."""
 from html import unescape
 from html.parser import HTMLParser
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -96,7 +97,8 @@ def check_page(raw, rel):
         assert phrase.casefold() not in all_text, f"forbidden phrase: {phrase}"
     for href in page.links:
         url = urlsplit(href)
-        assert not url.query, f"link has query parameters: {href}"
+        # The one exception: the top bar's own two files, named by their exact hash.
+        assert not url.query or (url.query and href in {f"/{n}?v={hashlib.sha256((ROOT / n).read_bytes()).hexdigest()[:12]}" for n in ("css/topbar.css", "js/topbar.js")}), f"link has query parameters: {href}"
         if url.scheme or url.netloc:
             assert url.scheme == "https" and (url.hostname == "outlier.host" or href in SOURCES), \
                 f"unknown external URL: {href}"

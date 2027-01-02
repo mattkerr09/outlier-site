@@ -109,6 +109,7 @@ document.addEventListener('click', function (e) {
       else Array.prototype.forEach.call(node.childNodes, function (n) { reword(n, words); });
     }
     Array.prototype.forEach.call(links, function (a) {
+      if (a.closest('.tb')) return;                    // the top bar picks its file itself
       var row = a.parentNode, beside = Array.prototype.slice.call(row.children);
       var own = beside.filter(function (e) { return e.hasAttribute('data-windows-download'); })[0];
       if (own) {                                       // both buttons are here: Windows first, the Mac one stays
@@ -256,7 +257,7 @@ document.addEventListener('click', function (e) {
   // only where no Download note already says the same thing. The home price card and tiers stay as they are.
   function showBuyNotes() {
     Array.prototype.forEach.call(document.querySelectorAll('a[href*="/buy/outlier"]'), function (a) {
-      if (!a.href || !a.parentNode) return;
+      if (!a.href || !a.parentNode || a.closest('.tb')) return;   // the top bar holds only its buttons
       if (location.pathname === '/' && a.closest('.price-card, .tier')) return;
       var strip = a.closest('[data-pbox="top"]');
       if (strip && strip.querySelector('a[data-phone-send]')) return;   // the strip's own button already sends the Mac link

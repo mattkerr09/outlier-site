@@ -19,7 +19,7 @@ import subprocess
 from tap_space import RESERVE_ONLY
 
 ROOT = Path(__file__).resolve().parents[1]
-SHEET = '<link rel="stylesheet" href="/css/outlier-inner.css?v=d8454778">'
+SHEET = '<link rel="stylesheet" href="/css/outlier-inner.css">'
 PRELOAD = '<link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>'
 REDIRECT_SHEET = '<noscript>' + SHEET[:-1] + ' referrerpolicy="no-referrer"></noscript>'
 LOGO = re.compile(r'<img src="(?:https://outlier\.host)?/logo\.png" alt="([^"]*)" class="nav-logo" width="26" height="26">')
