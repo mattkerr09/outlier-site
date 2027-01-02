@@ -2,6 +2,7 @@
 """Offline checks for the three December question pages, with failing controls."""
 from html import unescape
 from html.parser import HTMLParser
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -154,7 +155,10 @@ def check_page(raw, rel):
     for href in page.anchors if rel == PORT else page.links:
         url = urlsplit(href)
         if rel != PORT:
-            assert not url.query, f"link has query parameters: {href}"
+            # The one exception: our own sheets and bar script (css/outlier-inner.css, css/topbar.css, js/topbar.js) named by their exact hash.
+            own = {f"/{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:size]}"
+                   for name, size in (("css/outlier-inner.css", 8), ("css/topbar.css", 12), ("js/topbar.js", 12))}
+            assert not url.query or href in own, f"link has query parameters: {href}"
         if href == LOOPBACK and rel == PORT:
             continue
         if url.scheme or url.netloc:

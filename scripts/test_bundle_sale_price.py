@@ -169,7 +169,10 @@ class BundleSalePrice(unittest.TestCase):
         expected_links[after:after] = [
             b'<link rel="preload" as="font" type="font/woff2" href="/fonts/hanken-grotesk-latin.woff2" crossorigin>',
             b'<link rel="stylesheet" href="/css/outlier-inner.css?v=%s">'
-            % hashlib.sha256((ROOT / "css/outlier-inner.css").read_bytes()).hexdigest()[:8].encode()]
+            % hashlib.sha256((ROOT / "css/outlier-inner.css").read_bytes()).hexdigest()[:8].encode(),
+            # The top bar's sheet (css/topbar.css) follows it.
+            b'<link rel="stylesheet" href="/css/topbar.css?v=%s" data-topbar>'
+            % hashlib.sha256((ROOT / "css/topbar.css").read_bytes()).hexdigest()[:12].encode()]
         old_mark = b'src="https://outlier.host/logo.png" alt="" class="nav-logo" width="26" height="26"'
         new_mark = b'src="/brand/outlier-mark-white.svg" alt="" class="nav-logo" width="38" height="38"'
         self.assertEqual(sum(old_mark in link for link in expected_links), 1)
