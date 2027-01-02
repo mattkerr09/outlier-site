@@ -11,7 +11,7 @@ body > .year-sale, body > .year-sale a { box-sizing: border-box; min-height: 44p
 body > .year-sale a { padding-top: 4px; padding-bottom: 4px; display: flex !important; flex-wrap: wrap; gap: 0 .35em; align-items: center; justify-content: center; }
 body > .kc-sale { box-sizing: border-box; min-height: 44px !important; padding-top: 3px !important; padding-bottom: 3px !important; line-height: 1.25 !important; }
 .tb-head { position: sticky !important; top: var(--topbar-top, 0) !important; z-index: 1000 !important; background-color: var(--topbar-bg) !important; }
-:is(body > header, body > nav) > :is(.wrap, .page), body > header.masthead:not(:has(> .wrap, > .page)) { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 0; height: auto !important; min-height: 52px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+:is(body > header, body > nav) > :is(.wrap, .page, .nav-inner), body > header.masthead:not(:has(> .wrap, > .page)) { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 0; height: auto !important; min-height: 52px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
 .tb { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .tb .topbar-slot { box-sizing: border-box; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--topbar-fg); border-radius: 50%; color: var(--topbar-fg); background: var(--topbar-bg); }
 .tb .topbar-slot[hidden] { display: none; }
@@ -20,7 +20,7 @@ body > .kc-sale { box-sizing: border-box; min-height: 44px !important; padding-t
 .tb a.tb-buy { color: var(--topbar-buy-fg); background: var(--topbar-buy); border-color: var(--topbar-buy); }
 .tb a:focus-visible { outline: 3px solid var(--topbar-fg); outline-offset: 2px; }
 @media (max-width: 760px) {
-  :is(body > header, body > nav) > :is(.wrap, .page), body > header.masthead:not(:has(> .wrap, > .page)) { column-gap: 6px; width: auto !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 12px !important; padding-right: 12px !important; }
+  :is(body > header, body > nav) > :is(.wrap, .page, .nav-inner), body > header.masthead:not(:has(> .wrap, > .page)) { column-gap: 6px; width: auto !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 12px !important; padding-right: 12px !important; }
   .tb { gap: 6px; }
   .tb a.tb-dl, .tb a.tb-buy { padding: 0 8px; font-size: 12px; }
   body > .kc-sale, body > .year-sale { font-size: 12px !important; line-height: 1.3 !important; }
@@ -61,3 +61,13 @@ body > .kc-sale strong, body > .kc-sale button { border-color: currentColor !imp
 /* A bare header (terms, privacy, page not found) lines up with the header of the other pages; the sale line sits in the middle. */
 @media (min-width: 761px) { body > header.masthead:not(:has(> .wrap, > .page)) { padding-left: max(16px, calc((100% - 1192px) / 2)) !important; padding-right: max(16px, calc((100% - 1192px) / 2)) !important; } }
 body:has(> header.masthead > a.brand) > .kc-sale { padding-top: 13px !important; padding-bottom: 13px !important; }
+/* A phone keeps the bar in one row: the menu shows what fits beside the buttons, and a link that doesn't fit is left out whole. */
+@media (max-width: 760px) {
+  .tb-row > ul.nav-links { flex: 0 1 auto !important; min-width: 0; height: 44px; overflow: hidden; flex-wrap: wrap !important; justify-content: flex-end; align-content: flex-start; }
+  .tb-row > ul.nav-links > li { height: 44px; display: flex; align-items: center; }
+  .tb-row:has(> ul.nav-links) { flex-wrap: nowrap !important; }
+}
+@media (max-width: 380px) { .tb-row > span:not(.tb) { display: none; } }
+/* The plain pages keep the height of their sale line from the first paint. */
+body:has(> header.masthead > a.brand) > .tb-line { min-height: 45px; }
+@media (scripting: enabled) { html:not(.tb-ready):not(.kc-sale-space) body:has(> header.masthead > a.brand):not(:has(.kc-sale)) > header.masthead { margin-top: 45px; } }

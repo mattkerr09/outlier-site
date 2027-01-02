@@ -9,7 +9,7 @@
   if (tag) { prices = tag.getAttribute("src"); }
   var head = d.querySelector("body > header, body > nav, header.masthead");
   if (!head) { return; }
-  var row = head.querySelector(":scope > .wrap, :scope > .page") || head;
+  var row = head.querySelector(":scope > .wrap, :scope > .page, :scope > .nav-inner") || head;
   var isBuy = new RegExp(SITE.match);
   var outside = ".tb-head, nav, footer, .tb, .kc-sale, .year-sale";
   function el(name, cls, text) { var e = d.createElement(name); e.className = cls; if (text) { e.textContent = text; } return e; }
@@ -44,7 +44,8 @@
     });
     var from = all.filter(shown)[0] || all[0];
     var href = from ? from.getAttribute("href") : SITE.fallback;
-    href = href.replace(/([?&]src=)[^&#]*/, "$1" + page + "-topbar");
+    if (/[?&]src=/.test(href)) { href = href.replace(/([?&]src=)[^&#]*/, "$1" + page + "-topbar"); }
+    else { href += (href.indexOf("?") < 0 ? "?" : "&") + "src=" + page + "-topbar"; }
     if (buy.getAttribute("href") !== href) { buy.setAttribute("href", href); }
     /* The bar counts under its own place name, never the name of the button it copied the address from. */
     if (from && from.hasAttribute("data-buy")) { buy.setAttribute("data-buy", "topbar"); }
@@ -67,7 +68,7 @@
     var send = all.filter(function (a) { return !/\/dl\//.test(a.getAttribute("href") || ""); });
     if (phone) { return send[0]; }
     var files = all.filter(function (a) { return send.indexOf(a) < 0; });
-    var win = files.filter(function (a) { return /win/i.test(a.textContent + a.getAttribute("href").split("&to=")[0]); });
+    var win = files.filter(function (a) { return /\.exe\b/i.test(a.getAttribute("href")); });  /* the file decides, never a word such as "window" */
     var mac = files.filter(function (a) { return win.indexOf(a) < 0; });
     return /Windows/.test(ua) ? win[0] : /Macintosh/.test(ua) ? mac[0] : undefined;
   }
@@ -76,7 +77,7 @@
     var from = mainDownload(), href = from && from.getAttribute("href");
     if (!href || !/\/dl\//.test(href)) { href = "/download/"; dl.removeAttribute("data-entry"); }
     else {
-      href = href.replace(/([?&]src=)([^&#]*)/, function (m, k, v) { return k + page + "-topbar" + (/-windows$/.test(v) ? "-windows" : ""); });
+      href = href.replace(/([?&]src=)([^&#]*)/, function (m, k, v) { return k + page + "-topbar" + (/\.exe\b/i.test(href) ? "-windows" : ""); });
       dl.setAttribute("data-entry", "topbar");
     }
     if (dl.getAttribute("href") !== href) { dl.setAttribute("href", href); }
@@ -165,7 +166,9 @@
     });
     /* The price line above the menu: the site's own sale bar where there is one, otherwise ours. */
     var own = [].filter.call(d.querySelectorAll(".year-sale, .kc-sale"), shown);
-    line.hidden = own.some(function (bar) { return /\$\d/.test(bar.textContent); });
+    line.hidden = own.some(function (bar) { return /\$\d/.test(bar.textContent); }) ||
+      /* The page keeps room for its own sale bar: wait for it, so that nothing jumps when it comes. */
+      (d.readyState !== "complete" && root.classList.contains("kc-sale-space"));
     /* An ended sale bar that still holds its space gives that space to our line, so nothing below moves. */
     [].forEach.call(d.querySelectorAll("body > .year-sale, body > .kc-sale"), function (bar) {
       if (bar.offsetHeight && (!shown(bar) || !/\$\d/.test(bar.textContent))) {
