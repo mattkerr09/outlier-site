@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGE_PATH = "best/free-local-ai-mac/index.html"
 PAGE = ROOT / PAGE_PATH
 CANONICAL = "https://outlier.host/best/free-local-ai-mac/"
-EDIT_DATE = max(offer_date(), "2026-12-29")   # 2026-12-29: the answer's first sentence stands under the headline (CEO); before that: a price change moves it too; re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
+EDIT_DATE = max(offer_date(), "2027-01-02")   # 2027-01-02: rivals are no longer called free (owner); 2026-12-29: the answer's first sentence stands under the headline (CEO); before that: a price change moves it too; re-pinned 2026-12-18: the AI-referral edit added the promise sentence and price row; earlier 2026-12-17: the claims1 re-read (read 2026-12-16) re-dated the page; before that 2026-11-20, the CEO-ordered /best/ unranking (8560cbe7d, 118acb694)
 
 
 def text(raw):
@@ -175,8 +175,9 @@ class FreeLocalAIAnswer(unittest.TestCase):
              "91502cf6791b7129351f19e72251b32a1aed9dc0773ae355da647b708bb4b5dc",
              "752c517a79741d955835aeead262a232bc76d87f5ded41f09ce5d53efc0146b5"),
             # re-pinned 2026-11-20: the rival rows were corrected from that day's live re-read (118acb694)
+            # re-pinned 2027-01-02: two cells say what the paid plans of LM Studio and Ollama are for (independent review that day)
             (r'<table(?: aria-label="[^"]*")?>.*?</table>',
-             "195f4ec45ac69133221665f2b7e6b78bdea178eb36085a0fc484ade32fd7cd4d", None),
+             "784f026a9084e69c1eb961b2a02bba86f63c9f471c5ed67434419f8f7ea287fb", None),
             # re-pinned 2026-12-17: the claims1 re-read moved the claim date from 2026-11-20 to 2026-12-16; only the date changed in these two blocks
             (r'<p>Prices and licences read .*?</p>',
              "0aa7aa30db3b3708de52c0ec8b0e6310bf5fe1feb34968e4629678150c836f68", None),
@@ -189,7 +190,7 @@ class FreeLocalAIAnswer(unittest.TestCase):
             # re-pinned 2026-12-17: the claims1 re-read could not confirm that Ollama works offline, so the third bullet now
             # says "Outlier, Jan and LM Studio also work offline." and the first two bullets are unchanged
             (r'<div class="quick-answer">.*?(<ul>.*?</ul>)',
-             "d8e531f81f79d2f3f2f5234b3290d4d1b10df06aad35d8ae4bbb0edca308d28a", None),
+             "0408c5184dac93d20a5d42be1df5f75d75c91de26b10f0459e3162ffef90953d", None),
         )
         stripped = strip_page(PAGE_PATH, self.raw)
 

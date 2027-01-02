@@ -85,7 +85,7 @@ def test_single_plan_comparison_with_lifetime_offer():
 
 
 def test_home_dates_match_offer_and_edit():
-    date = max(offer_date(), "2026-12-28")
+    date = max(offer_date(), "2027-01-02")  # 2027-01-02: the why-Outlier section
     assert_offer_sitemap_date("/", date)
     assert date and sorted(declared_dates(home())) == [
         ("JSON-LD dateModified", date), ("meta last-modified", date), ("visible", date),

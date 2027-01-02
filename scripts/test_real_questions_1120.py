@@ -37,9 +37,9 @@ STAMP = 'measured on Outlier 1.11.1012, 17 Nov 2026'
 MONEY = re.compile(r'\$\d+(?:\.\d+)?')
 # Include the amount AND billing period, rather than permitting a price anywhere.
 PRICES = {
-    'LM Studio': (('$0.00', '$20.00', '$100.00'), ('Free', 'Bionic+', 'Pro', 'a month')),
+    'LM Studio': ((), ()),  # 2027-01-02: no price beside LM Studio or Ollama (owner)
     'Msty Studio': (('$0.00', '$149.00', '$349.00'), ('Free', 'a year per user', 'one-time per user')),
-    'Ollama': (('$0.00', '$20.00'), ('local use', 'a month')),
+    'Ollama': ((), ()),
     'Cursor': (('$8.00',), ('Plus', 'a month')),
     'Jan': ((), ()), 'AnythingLLM': ((), ()), 'GPT4All': ((), ()),
 }
@@ -123,7 +123,7 @@ def check_page(raw, rel):
     assert STAMP in answer, 'missing measurement build/date'
     assert '1.11.1013' not in answer, 'unapproved measurement build'
     # 2026-12-17: the LM Studio page's claims re-read (read 2026-12-16) moved its dateline to the day that edit landed
-    modified = offer_date() if rel == CURSOR else '2026-12-21' if rel == MSTY else '2026-12-17'
+    modified = offer_date() if rel == CURSOR else '2027-01-02'  # 2027-01-02: LM Studio and Ollama are no longer called free (owner)
     visible_date = modified if rel == CURSOR else '21 December 2026' if rel == MSTY else '17 December 2026'
     assert f'name="last-modified" content="{modified}"' in raw, 'meta date'
     assert f'Last updated {visible_date}' in shown(raw), 'visible date'
@@ -215,8 +215,8 @@ class RealQuestions(unittest.TestCase):
                     plants += [(raw.replace('$8.00', '$9.00'), 'rival price'),
                                (raw.replace('localhost cannot reach your Mac', 'localhost reaches your Mac'), 'Cursor limit')]
                 else:
-                    plants += [(raw.replace('$20.00', '$21.00'), 'rival price'),
-                               (raw.replace('$100.00 a month', '$100.00 a year'), 'rival billing period'),
+                    # 2027-01-02: no price stands beside LM Studio now, so the planted fault adds one.
+                    plants += [(raw.replace('optional hosted plans', 'optional hosted plans at $21.00'), 'rival price'),
                                (raw.replace('"acceptedAnswer": {"@type": "Answer", "text": "',
                                             '"acceptedAnswer": {"@type": "Answer", "text": "Wrong. ', 1), 'FAQ schema mismatch')]
                 if rel == MSTY:

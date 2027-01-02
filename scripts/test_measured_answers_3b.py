@@ -50,7 +50,7 @@ class MeasuredAnswersRoundThreeB(unittest.TestCase):
                                  "Canada question", "model loaded and saved prompt work reused",
                                  "your wait may differ",
                                  # 2026-12-22: the untested note became the fact a buyer can use.
-                                 "LM Studio's local app is free too"):
+                                 "Outlier also picks tested models for you."):  # 2027-01-02: was that LM Studio's app is free too (owner)
                         self.assertIn(text, answer.text)
                     table = re.search(r"<h3>Table 3:.*?</table>", source, re.S)
                     self.assertIsNotNone(table)

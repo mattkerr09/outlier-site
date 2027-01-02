@@ -234,9 +234,11 @@ def test_revised_page(slug, expected, sitemap):
                  "vs/outlier-vs-continue-dev": "2026-12-22",
                  # 2026-12-22: the page gained the steps for bringing chats in from ChatGPT and Claude (import-steps-1222)
                  # 2026-12-28: its row on long documents now says "Questions about a short PDF" (what the app does today)
-                 "how-to/move-from-chatgpt-to-local-ai": "2026-12-28",
+                 "how-to/move-from-chatgpt-to-local-ai": "2027-01-02",  # 1.11.1048: the import is under Privacy and backups
                  # 2026-12-22: Core's withdrawn 20.7 came out of this page
-                 "learn/run-ai-without-gpu": "2026-12-22"}
+                 "learn/run-ai-without-gpu": "2026-12-22",
+                 # 2027-01-02: two table cells no longer call rivals free (owner)
+                 "learn/ai-without-usage-limits": "2027-01-02"}
         # 2026-12-25: these two show the price only in the shared Buy box, so a new sale leaves their dateline alone
         # (apply_offer.py redates a page only when it writes a sale line there). The price switch showed it: both kept
         # 2026-12-22 while this rule asked for the sale's first day.

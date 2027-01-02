@@ -38,9 +38,13 @@ PAGE_DATES = {"best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-
               "best/free-local-ai-mac/index.html": max(offer_date(), "2026-12-29"), "best/local-llm-2026/index.html": "2026-12-17",
               "best/local-ai-for-mac/index.html": max(offer_date(), "2026-12-29"),  # 2026-12-29: the answer stands under the headline
               "best/best-ai-assistant-mac-2026/index.html": max(offer_date(), "2026-12-21")}
+# 2027-01-02: rivals are no longer called free (owner), so these six pages changed.
 # 2026-12-22: the withdrawn Lite, Quick, Core and Vision speeds came out of these two pages.
 PAGE_DATES.update({"best/local-llm-2026/index.html": "2026-12-22", "best/local-llm-for-coding/index.html": "2026-12-28",
                    "best/private-ai-no-cloud/index.html": max(offer_date(), "2026-12-28")})   # 2026-12-28 (CEO): the page says how to turn memory on
+# 2027-01-02: Ollama and LM Studio are no longer called free (owner), so these six pages changed.
+PAGE_DATES.update({f"best/{p}index.html": "2027-01-02" for p in ("", "best-ai-assistant-mac-2026/", "free-local-ai-mac/",
+                   "local-ai-for-mac/", "local-llm-2026/", "local-llm-for-coding/")})
 EXTRA_TABLES = {"best/best-ai-assistant-mac-2026/index.html": [
     # 2026-12-21: the cost-over-a-year table from the CEO's rewrite list.
     "ChatGPT Go", "ChatGPT Plus", "Claude Pro, billed annually", "Outlier Nano and Lite", "Outlier Pro",
@@ -91,7 +95,10 @@ REREAD_1216 = (
 )
 
 
-def reread_1216(raw, path):
+from rivals_0102 import ordered
+
+
+def _reread_1216(raw, path):
     """The base text as it reads after the 2026-12-16 re-read: rival changes applied, claim dates moved."""
     # 2026-12-22: the four "(not timed by us)" notes came out of the rival cells; the cells' facts are unchanged.
     raw = raw.replace("Pages from disk (not timed by us)", "Pages from disk")
@@ -111,6 +118,11 @@ def release_neutral(link):
 
 
 @lru_cache(maxsize=None)
+def reread_1216(raw, path):
+    """...and then the owner's order of 2 January 2027 (rivals are not called free)."""
+    return ordered(_reread_1216(raw, path), path)
+
+
 def base_text(path):
     return subprocess.run(
         ["git", "show", f"{BASE}:{path}"], cwd=ROOT, check=True,
@@ -393,7 +405,7 @@ class BestPagesUnranked(unittest.TestCase):
         ):
             with self.assertRaises(AssertionError):
                 check_unranked(plant)
-        plant = raw.replace('<p>Yes. Ollama, Jan, and GPT4All', '<p>Changed. Ollama, Jan, and GPT4All')
+        plant = raw.replace("<p>Yes. Outlier's Nano and Lite", "<p>Changed. Outlier's Nano and Lite")
         with self.assertRaises(AssertionError):
             check_faq(plant)
 
